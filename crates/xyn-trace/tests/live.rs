@@ -29,16 +29,32 @@ fn monitor_replay_matches_dump_after_changes_and_removal() {
     let final_graph = replay.snapshot().unwrap();
     assert_eq!(final_graph.source, Source::Live);
     assert_eq!(final_graph.graph, Snapshot::file(DUMP).unwrap().graph);
+    let mut one_read = Replay::default();
+    assert_eq!(
+        one_read
+            .push(STREAM)
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        updates
+    );
+    assert_eq!(one_read.snapshot(), Some(final_graph));
     assert!(updates.iter().any(|diff| !diff.nodes.changed.is_empty()));
     assert!(updates.iter().any(|diff| !diff.links.removed.is_empty()));
 }
 
 #[test]
 fn monitor_restarts_after_child_is_killed() {
-    let dir = std::env::temp_dir().join(format!("xyn-live-trace-{}", std::process::id()));
-    fs::create_dir_all(&dir).unwrap();
-    let dump = dir.join("input");
-    let program = dir.join("pw-dump");
+    let dir = tempfile::Builder::new()
+        .permissions(fs::Permissions::from_mode(0o700))
+        .tempdir()
+        .unwrap();
+    assert_eq!(
+        fs::metadata(dir.path()).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    let dump = dir.path().join("input");
+    let program = dir.path().join("pw-dump");
     fs::write(&dump, DUMP).unwrap();
     fs::write(
         &program,
@@ -74,7 +90,6 @@ fn monitor_restarts_after_child_is_killed() {
     });
     assert_ne!(monitor.child_pid(), Some(pid));
     drop(monitor);
-    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

@@ -1628,6 +1628,7 @@ dependencies = [
  "proptest",
  "rustix",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
