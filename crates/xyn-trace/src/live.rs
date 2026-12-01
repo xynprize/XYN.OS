@@ -3,6 +3,7 @@ use std::{
     io::{self, Read},
     path::PathBuf,
     process::{Child, ChildStdout, Command, Stdio},
+    thread,
     time::{Duration, Instant},
 };
 
@@ -43,6 +44,7 @@ impl Snapshot {
 pub enum Error {
     Io(io::ErrorKind),
     Exited,
+    DrainBudget,
     LineLimit,
     BatchLimit,
     RegistryLimit,
@@ -229,6 +231,26 @@ impl Monitor {
         self.poll_step(on_batch).map(|_| ())
     }
 
+    /// Read through the last queued batch before control-plane graph edits.
+    /// At most 128 reads (1 MiB), also bounded by the caller's wait budget.
+    pub(crate) fn drain(&mut self, budget: Duration) -> Result<(), Error> {
+        let start = Instant::now();
+        for _ in 0..128 {
+            let read = self.poll_step(|_, _| {})?;
+            if !read && self.replay.frame.is_empty() {
+                return Ok(());
+            }
+            let remaining = budget.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                return Err(Error::DrainBudget);
+            }
+            if !read {
+                thread::sleep(remaining.min(Duration::from_millis(1)));
+            }
+        }
+        Err(Error::DrainBudget)
+    }
+
     fn poll_step(&mut self, on_batch: impl FnMut(&Snapshot, GraphDiff)) -> Result<bool, Error> {
         let result = self.read(on_batch);
         if result.is_err() {
@@ -266,14 +288,8 @@ impl Monitor {
         let count = match pipe.read(&mut bytes) {
             Ok(0) => return Err(Error::Exited),
             Ok(count) => count,
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
-                ) =>
-            {
-                return Ok(false);
-            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(false),
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => return Ok(true),
             Err(error) => return Err(io_error(error)),
         };
         self.replay.push_with(&bytes[..count], |next, diff| {

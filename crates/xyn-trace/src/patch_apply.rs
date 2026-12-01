@@ -36,6 +36,7 @@ pub enum Error {
     Recording,
     Stale,
     SnapshotChanged,
+    MonitorBusy,
     Unresolved(Box<LinkKey>),
     UnsupportedRoute(Box<LinkKey>),
     Io(io::ErrorKind),
@@ -120,6 +121,31 @@ fn link_identity(registry: &Registry, [out, input]: [Endpoint; 2]) -> Option<End
                 .or_else(|| props["object.serial"].as_str()?.parse().ok()),
         })
     }))
+}
+
+// Compare the inputs used to validate routes. Display strings, observed
+// sample rates and link state do not affect eligibility or feedback.
+fn same_route_inputs(base: &Graph, current: &Graph) -> bool {
+    base.nodes()
+        .iter()
+        .map(|(key, node)| (key, node.source_kind, node.recall_capture))
+        .eq(current
+            .nodes()
+            .iter()
+            .map(|(key, node)| (key, node.source_kind, node.recall_capture)))
+        && base
+            .ports()
+            .iter()
+            .map(|(key, port)| (key, port.media, &port.positions))
+            .eq(current
+                .ports()
+                .iter()
+                .map(|(key, port)| (key, port.media, &port.positions)))
+        && base
+            .ambiguous_nodes()
+            .keys()
+            .eq(current.ambiguous_nodes().keys())
+        && base.member_edges == current.member_edges
 }
 
 impl Applier {
@@ -219,18 +245,21 @@ impl Applier {
                         Operation::Remove(link) => (link, false),
                     };
                     let ends = bindings(initial, link)?;
-                    Ok((link, add, ends, link_identity(initial, ends)))
+                    let old_link = if add {
+                        None
+                    } else {
+                        link_identity(initial, ends)
+                    };
+                    Ok((link, add, ends, old_link))
                 })
                 .collect::<Result<_, Error>>()?;
             let mut expected_links: BTreeSet<_> = base.links().keys().cloned().collect();
             for ((link, add, ends, old_link), planned) in
                 operations.into_iter().zip(preview.commands)
             {
-                refresh(monitor, generation)?;
+                drain(monitor, generation, self.timeout)?;
                 let current = &monitor.snapshot().ok_or(Error::Stale)?.graph;
-                if current.nodes() != base.nodes()
-                    || current.ports() != base.ports()
-                    || current.ambiguous_links() != base.ambiguous_links()
+                if !same_route_inputs(&base, current)
                     || !current.links().keys().eq(expected_links.iter())
                     || current.links().contains_key(link) == add
                 {
@@ -257,7 +286,7 @@ impl Applier {
                 }
             }
             for (link, add, _, _) in &journal {
-                if !add {
+                if !add && !expected_links.contains(link) {
                     policy.forget_route(link);
                 }
             }
@@ -266,7 +295,7 @@ impl Applier {
         if result.is_err() {
             for (link, added, ends, observed_id) in journal.into_iter().rev() {
                 let rollback = (|| {
-                    refresh(monitor, generation)?;
+                    drain(monitor, generation, self.timeout)?;
                     let registry = monitor.registry().ok_or(Error::Stale)?;
                     if bindings(registry, link)? != ends
                         || link_identity(registry, ends) != observed_id
@@ -299,6 +328,17 @@ impl Applier {
             stale: monitor.is_stale(),
         }
     }
+}
+
+fn drain(monitor: &mut Monitor, generation: u64, budget: Duration) -> Result<(), Error> {
+    monitor.drain(budget).map_err(|error| match error {
+        crate::live::Error::DrainBudget => Error::MonitorBusy,
+        _ => Error::Stale,
+    })?;
+    if monitor.is_stale() || monitor.generation() != generation {
+        return Err(Error::Stale);
+    }
+    Ok(())
 }
 
 fn refresh(monitor: &mut Monitor, generation: u64) -> Result<(), Error> {
