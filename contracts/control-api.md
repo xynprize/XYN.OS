@@ -1022,3 +1022,30 @@ external salvage in the project root's dedicated takes directory.
 Adapters should write recoverable recordings there. Recovery preserves
 the source and writes a separate repaired WAV for later inspection
 or import. Reported takes and salvage run off the audio callback.
+#### Timeline clip edits
+
+Pattern clip edits update the model and export. The pattern playback thread
+owns live pattern playback. Maolan audio clip edits are assigned to prompt 44.
+
+Pattern and audio clips retain separate edit routes. These Edit-scoped
+commands each use the existing transaction, history and journal paths.
+Unknown clips or tracks return NOT_FOUND. Positions cannot be negative.
+An explicit clip length must be positive. The engine receives the
+validated command before the model commits.
+
+| Route | Arguments and behavior |
+|---|---|
+| clip.move | clipId, startTick and optional trackId. A move to a different track requires an instrument track. |
+| clip.resize | clipId and at least one of offsetTicks or lengthTicks. Changing offset shifts the start by the same amount. With an omitted length, left trim preserves the right edge. Explicit null follows the remaining pattern length. |
+| clip.remove | clipId. Keeps the pattern available to the project and session. |
+| audioClip.move | clipId, startSample and optional trackId. Uses audio tracks and preserves the asset, source trim and fades. |
+
+As with placement, clips on the same track may touch at their edges
+and may not overlap in time. Bundle multiple moves in project.transaction
+for one undo step. Commands validate in the supplied order.
+
+The CLI supports xyn clip move CLIP TICK [TRACK], xyn clip resize CLIP
+with --offset TICKS and/or --length TICKS|null, xyn clip remove CLIP,
+and xyn audio-clip move CLIP SAMPLE [TRACK]. XynScript supports
+clip.move(id, tick[, track]), clip.resize(id, offsetTicks=...,
+lengthTicks=null), clip.remove(id), and audioClip.move(id, sample[, track]).

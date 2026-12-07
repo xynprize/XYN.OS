@@ -60,6 +60,13 @@ impl<F: FnMut() -> String> Planner<'_, F> {
                 _ => return None,
             },
             ExprKind::Identifier("tempoMap") if name == "setMeter" => "tempoMap.setMeter",
+            ExprKind::Identifier("clip") => match name {
+                "move" => "clip.move",
+                "resize" => "clip.resize",
+                "remove" => "clip.remove",
+                _ => return None,
+            },
+            ExprKind::Identifier("audioClip") if name == "move" => "audioClip.move",
             ExprKind::Identifier("instrument") if name == "setSample" => "instrument.setSample",
             _ if name == "placeInMeter" => "clip.place",
             _ => return None,
@@ -97,6 +104,57 @@ impl<F: FnMut() -> String> Planner<'_, F> {
                     json!({"markerId":text(id)?, "name":text(name)?})
                 }
                 "marker.remove" => json!({"markerId":text(one_arg(args, span)?)?}),
+                "clip.move" | "audioClip.move" => {
+                    let (id, start, track) = if args.len() == 3 {
+                        let [id, start, track] = positional(args, span)?;
+                        (id, start, Some(self.track(track)?))
+                    } else {
+                        let [id, start] = positional(args, span)?;
+                        (id, start, None)
+                    };
+                    let mut payload = json!({"clipId":text(id)?,"trackId":track});
+                    if action == "clip.move" {
+                        payload["startTick"] = unsigned(start)?.into();
+                    } else {
+                        payload["startSample"] = sample(start)?.into();
+                    }
+                    payload
+                }
+                "clip.resize" => {
+                    let Some((id, changes)) = args.split_first() else {
+                        return Err(at(
+                            span,
+                            "clip.resize requires a clip ID and named trim fields",
+                        ));
+                    };
+                    if id.name.is_some() || changes.is_empty() {
+                        return Err(at(
+                            span,
+                            "clip.resize requires a clip ID and named trim fields",
+                        ));
+                    }
+                    let mut payload = json!({"clipId":text(&id.value)?});
+                    for change in changes {
+                        let (key, value) = match change.name {
+                            Some("offsetTicks") => ("offsetTicks", json!(unsigned(&change.value)?)),
+                            Some("lengthTicks")
+                                if matches!(change.value.kind, ExprKind::Identifier("null")) =>
+                            {
+                                ("lengthTicks", Value::Null)
+                            }
+                            Some("lengthTicks") => ("lengthTicks", json!(unsigned(&change.value)?)),
+                            _ => {
+                                return Err(at(change.span, "expected offsetTicks or lengthTicks"));
+                            }
+                        };
+                        if payload.get(key).is_some() {
+                            return Err(at(change.span, "duplicate trim field"));
+                        }
+                        payload[key] = value;
+                    }
+                    payload
+                }
+                "clip.remove" => json!({"clipId":text(one_arg(args, span)?)?}),
                 "instrument.setSample" => {
                     let [track, asset] = positional(args, span)?;
                     json!({"trackId":self.track(track)?, "asset":text(asset)?})

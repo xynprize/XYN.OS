@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use xyn_protocol::{
-    AssetRegister, AudioClipFade, AudioClipPlace, AudioClipSplit, AudioClipTrim, AudioFades, Error,
-    ErrorCode, MAX_SAMPLE_RATE, MIN_SAMPLE_RATE,
+    AssetRegister, AudioClipFade, AudioClipMove, AudioClipPlace, AudioClipSplit, AudioClipTrim,
+    AudioFades, Error, ErrorCode, MAX_SAMPLE_RATE, MIN_SAMPLE_RATE,
 };
 
 use super::{Project, TrackKind, error, invalid, require_space, validate_id};
@@ -157,6 +157,21 @@ impl Project {
             })
         };
         self.insert_audio(&args.clip_id, clip)
+    }
+
+    pub(super) fn move_audio_clip(&mut self, args: &AudioClipMove) -> Result<(), Error> {
+        let previous = self.audio_clip(&args.clip_id)?.clone();
+        let mut clip = previous.clone();
+        clip.start_sample = args.start_sample;
+        if let Some(track_id) = &args.track_id {
+            clip.track_id.clone_from(track_id);
+        }
+        self.insert_audio(&args.clip_id, clip)?;
+        if let Err(err) = self.validate_clip_ranges(None) {
+            self.audio_clips.insert(args.clip_id.clone(), previous);
+            return Err(err);
+        }
+        Ok(())
     }
 
     pub(super) fn remove_audio(&mut self, id: &str) -> Result<(), Error> {

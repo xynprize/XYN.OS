@@ -135,6 +135,9 @@ routes! {
     ClipPlace(ClipPlace) => "clip.place": Edit,
     InstrumentSet(InstrumentSet) => "instrument.set": Edit,
     InstrumentSetSample(InstrumentSetSample) => "instrument.setSample": Edit,
+    ClipMove(ClipMove) => "clip.move": Edit,
+    ClipResize(ClipResize) => "clip.resize": Edit,
+    ClipRemove(ClipRemove) => "clip.remove": Edit,
     AssetRegister(AssetRegister) => "asset.register": Edit,
     SceneCreate(SceneCreate) => "scene.create": Edit,
     SceneRemove(SceneRemove) => "scene.remove": Edit,
@@ -150,6 +153,7 @@ routes! {
     SessionGet(SessionGet) => "session.get": Read,
     SessionCapture(SessionCapture) => "session.capture": Edit,
     AudioClipPlace(AudioClipPlace) => "audioClip.place": Edit,
+    AudioClipMove(crate::AudioClipMove) => "audioClip.move": Edit,
     AudioClipRemove(AudioClipRemove) => "audioClip.remove": Edit,
     AudioClipTrim(AudioClipTrim) => "audioClip.trim": Edit,
     AudioClipSplit(AudioClipSplit) => "audioClip.split": Edit,
@@ -208,6 +212,9 @@ impl Command {
                 | Self::ClipPlace(_)
                 | Self::InstrumentSet(_)
                 | Self::InstrumentSetSample(_)
+                | Self::ClipMove(_)
+                | Self::ClipResize(_)
+                | Self::ClipRemove(_)
                 | Self::SceneCreate(_)
                 | Self::SceneRemove(_)
                 | Self::SceneRename(_)
@@ -216,6 +223,7 @@ impl Command {
                 | Self::SlotClear(_)
                 | Self::AssetRegister(_)
                 | Self::AudioClipPlace(_)
+                | Self::AudioClipMove(_)
                 | Self::AudioClipRemove(_)
                 | Self::AudioClipTrim(_)
                 | Self::AudioClipSplit(_)
@@ -649,6 +657,42 @@ pub struct ClipPlace {
     pub bar: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bar_in_meter: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClipMove {
+    pub clip_id: String,
+    pub start_tick: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClipResize {
+    pub clip_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset_ticks: Option<u32>,
+    /// Omitted leaves the current length policy. Explicit null follows the pattern.
+    #[serde(
+        default,
+        deserialize_with = "resize_length",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub length_ticks: Option<Option<u32>>,
+}
+
+fn resize_length<'de, D: serde::Deserializer<'de>>(
+    value: D,
+) -> Result<Option<Option<u32>>, D::Error> {
+    Option::<u32>::deserialize(value).map(Some)
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClipRemove {
+    pub clip_id: String,
 }
 
 /// Set a parameter from a display value such as `-24 dB` or `5:1`.

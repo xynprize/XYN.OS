@@ -336,6 +336,11 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "lengthSamples"
             ]),
         ),
+        "audioClip.move" => (
+            "Move an audio clip in time or to another audio track",
+            json!({"clipId":id,"startSample":{"type":"integer","minimum":0},"trackId":id}),
+            json!(["clipId", "startSample"]),
+        ),
         "audioClip.remove" => (
             "Remove an audio clip without deleting its source asset",
             json!({"clipId":id}),
@@ -393,6 +398,23 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                     "numerator":{"type":"integer","minimum":1,"maximum":32},
                     "denominator":{"enum":[1,2,4,8,16,32]}}}}}),
             json!(["points"]),
+        ),
+        "clip.move" => (
+            "Move a pattern clip in time or to another instrument track",
+            json!({"clipId":id,"startTick":tick,"trackId":id}),
+            json!(["clipId", "startTick"]),
+        ),
+        "clip.resize" => (
+            "Trim a pattern clip or restore its implicit length",
+            json!({"clipId":id,"offsetTicks":tick,"lengthTicks":{"anyOf":[
+                {"type":"integer","minimum":1,"maximum":u32::MAX},{"type":"null"}
+            ]}}),
+            json!(["clipId"]),
+        ),
+        "clip.remove" => (
+            "Remove a pattern clip and retain its pattern",
+            json!({"clipId":id}),
+            json!(["clipId"]),
         ),
         "clip.place" => (
             "Place a pattern clip at a tick or zero-based 4/4 bar",
@@ -574,6 +596,9 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     let mut schema = json!({"type": "object", "properties": properties, "required": required, "additionalProperties": false});
     if route == "clip.place" {
         schema["oneOf"] = json!([{"required": ["startTick"]}, {"required": ["bar"]}, {"required":["barInMeter"]}]);
+    }
+    if route == "clip.resize" {
+        schema["anyOf"] = json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}]);
     }
     if route == "transport.seek" {
         schema["oneOf"] = json!([{"required":["tick"]}, {"required":["markerId"]}]);
@@ -1018,4 +1043,64 @@ fn set_play_mode_schema_ties_the_ids_to_pattern_mode() {
         schema["else"],
         json!({"not":{"anyOf":[{"required":["patternId"]},{"required":["trackId"]}]}})
     );
+}
+
+#[test]
+fn clip_edit_schemas_and_wire_distinguish_omitted_and_null_length() {
+    use crate::{Command, tool_request};
+    let id = "00000000-0000-4000-8000-000000000001";
+    let cases = [
+        (
+            "clip.move",
+            json!({"clipId":id,"startTick":0}),
+            json!({"clipId":id,"startTick":-1}),
+        ),
+        (
+            "audioClip.move",
+            json!({"clipId":id,"startSample":0}),
+            json!({"clipId":id,"startSample":-1}),
+        ),
+        (
+            "clip.remove",
+            json!({"clipId":id}),
+            json!({"clipId":id,"trackId":id}),
+        ),
+        (
+            "clip.resize",
+            json!({"clipId":id,"lengthTicks":null}),
+            json!({"clipId":id,"lengthTicks":-1}),
+        ),
+    ];
+    for (route, valid, invalid) in cases {
+        let action = action(route).unwrap();
+        assert_eq!(action.scope, Capability::Edit);
+        assert_eq!(action.arguments["additionalProperties"], false);
+        let decode =
+            |args| Command::decode(&tool_request("fixture".into(), route.into(), args, None));
+        assert!(decode(valid).unwrap().is_reversible());
+        assert!(decode(invalid).is_err());
+    }
+    let schema = action("clip.resize").unwrap().arguments;
+    assert_eq!(
+        schema["properties"]["lengthTicks"]["anyOf"][0]["minimum"],
+        1
+    );
+    assert_eq!(
+        schema["anyOf"],
+        json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}])
+    );
+    for (params, expected) in [
+        (json!({"clipId":id,"offsetTicks":4}), None),
+        (json!({"clipId":id,"lengthTicks":null}), Some(None)),
+    ] {
+        let command = Command::decode(&tool_request(
+            "fixture".into(),
+            "clip.resize".into(),
+            params.clone(),
+            None,
+        ))
+        .unwrap();
+        assert!(matches!(&command, Command::ClipResize(args) if args.length_ticks==expected));
+        assert_eq!(command.to_route().unwrap().args, params);
+    }
 }

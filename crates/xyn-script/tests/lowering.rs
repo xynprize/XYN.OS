@@ -655,3 +655,38 @@ fn instrument_set_sample_names_the_track_and_the_asset() {
     let reply = session.dispatch(request);
     assert_eq!(reply.status, Status::Failed);
 }
+
+#[test]
+fn clip_script_forms_lower_to_the_native_edit_routes() {
+    let (mut session, bindings) = setup();
+    let clip = uuid(42);
+    for (source, route, args) in [
+        (
+            format!("clip.move(\"{clip}\", 960, channel2)"),
+            "clip.move",
+            json!({"clipId":clip,"startTick":960,"trackId":uuid(1)}),
+        ),
+        (
+            format!("clip.resize(\"{clip}\", offsetTicks=5, lengthTicks=null)"),
+            "clip.resize",
+            json!({"clipId":clip,"offsetTicks":5,"lengthTicks":null}),
+        ),
+        (
+            format!("clip.remove(\"{clip}\")"),
+            "clip.remove",
+            json!({"clipId":clip}),
+        ),
+        (
+            format!("audioClip.move(\"{clip}\", 4800, channel2)"),
+            "audioClip.move",
+            json!({"clipId":clip,"startSample":4800,"trackId":uuid(1)}),
+        ),
+    ] {
+        let request = script(&source, &snapshot(&mut session), &bindings, &source);
+        assert_eq!(
+            request.args["commands"][0],
+            json!({"command":route,"args":args}),
+            "{source}"
+        );
+    }
+}

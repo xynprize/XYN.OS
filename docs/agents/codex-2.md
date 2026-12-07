@@ -471,3 +471,32 @@ engine ownership rule.
 - startup_salvages_a_torn_take_without_changing_the_original checks daemon startup recovery.
 - Prompt 39 commit 6c887cf passed the GitHub check and engine-maolan jobs in run 46735106012. Prompt 40 commit 488c98a passed all 15 native Windows model and protocol tests and all ten Linux bundle tests. Prompt 41 verification is pending.
 - The shared UUID helper uses the getrandom version already in the workspace. No third-party package or licence changes. Revert the implementation to roll back and keep recording sources and journals.
+
+## Prompt 42c: clip edits on main
+
+Replayed the prompt 43 clip edits from the retired stack onto main at #130.
+Main owns instrument.set and instrument.setSample through #128 and #130.
+The earlier Codex 2 prompt 41a is superseded. Block W results below are historical.
+
+## Block W verification
+
+GitHub check and engine-maolan passed on all five code revisions.
+
+| Prompt | Branch | Verified revision | CI |
+|---|---|---|---|
+| 39 | codex/c2-review-fixes-8 | 6c887cf | [46735106012](https://github.com/ethanrxla/XYN.OS/actions/runs/46735106012) |
+| 40 | codex/c2-engine-context | a4b8800 | [46784963236](https://github.com/ethanrxla/XYN.OS/actions/runs/46784963236) |
+| 41 | codex/c2-take-wiring | cf1960f | [46784980929](https://github.com/ethanrxla/XYN.OS/actions/runs/46784980929) |
+| 41a | codex/c2-instrument-sound | d6dbf15 | [46784998385](https://github.com/ethanrxla/XYN.OS/actions/runs/46784998385) |
+| 43 | codex/c2-clip-edits | d7ddd55 | [46785473985](https://github.com/ethanrxla/XYN.OS/actions/runs/46785473985) |
+
+The verified Windows checkout passed Rust formatting and 17 locked
+model and protocol tests. On Linux, workspace formatting, Clippy with
+warnings denied, the locked workspace test suite (534 passed, 7 ignored),
+and the daemon render fixture passed. The standalone Maolan check
+against ALSA null also passed all 28 tests.
+
+The stack includes Codex 1's take importer from PR #95 and Claude's
+Maolan commits cc36469 and 6f05456. The engine context carries the bundle
+asset base and host project root while preserving the legacy snapshot
+paths. Block W ends at prompt 43.
