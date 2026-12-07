@@ -32,3 +32,15 @@ A task is complete only if its acceptance criteria pass, artifacts are reproduci
 7. Write new Xyn-owned core, services, engine adapters, XynScript, CLI/TUI and graphical shell in Rust by default. Read docs/13-rust-tui.md. Keep Nix configuration in Nix; reuse upstream C/C++ dependencies without gratuitous rewrites. C++ engine fallback or foreign-code adapters require a reviewed ADR; do not force an RXLA rewrite. Audit unsafe/FFI boundaries and keep all control-plane work off audio threads.
 8. Evaluate Maolan first, SoundCraft/Transit as a related candidate family, Tracktion as fallback; Sushi is a reference/contingency. Do not choose by language alone or treat forks as independent evidence. Use shared fixtures and the December scorecard. No runtime engine selected yet.
 9. Keep the TUI a client of the same API. It must never own transport, block DSP or replace the graphical native plugin editor. TUI polish is secondary to the music workflow. Pin Cargo.lock/toolchain and provide actual fmt/clippy/test/build evidence; disclose missing hardware tests.
+
+## Pull request hygiene (all agents)
+
+Several agents (Claude Code, Codex, Hermes) work in this repo at once. Every open PR costs a paid AI review, so open fewer, cleaner PRs.
+
+- **Check before opening.** Run `gh pr list --state open` first. If an open PR already covers the same feature or files, update that PR instead of opening a new one. If you're redoing it, close the old one and link the new one.
+- **One concern per PR.** Don't bundle unrelated changes. Split them.
+- **Never reuse a branch whose PR already merged.** Start a fresh branch from the latest default branch.
+- **Rebase before claiming shared numbers or IDs.** Fetch and rebase onto the default branch before picking a migration number, spec or requirement ID, or version number. Parallel PRs have collided on these before.
+- **Stacked PRs:** keep the PR chain in sync with the branches. Every branch that has new work needs a PR. Once the bottom PR merges, retarget the next one onto the default branch.
+- **Evidence in the PR body:** say why it exists, what changed, and paste real test or CI output. Reviewers trust that evidence and don't rebuild everything.
+- **Don't leave finished work in draft.** When it's done and green, mark it ready for review.
