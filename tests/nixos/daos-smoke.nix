@@ -253,6 +253,19 @@ pkgs.testers.runNixOSTest {
         print(f"gain change {change:.2f} dB")
         assert abs(change + 12) <= 1.5, f"expected -12 dB, measured {change:.2f} dB"
 
+    with subtest("hard-left pan reaches the live stereo output"):
+        xyn("track.set", {"trackId": TRACK, "pan": -1.0})
+        capture("hard-left")
+        def peak_of_channel(channel):
+            stats = as_dev(f"sox /tmp/hard-left.wav -n remix {channel} stat 2>&1")
+            return float(re.search(r"Maximum\s+amplitude:\s+(\S+)", stats).group(1))
+        left = peak_of_channel(1)
+        right = peak_of_channel(2)
+        assert left > 0.01 and right < 0.001, f"hard-left output: left={left} right={right}"
+        change = 20 * math.log10(left / quiet["peak"])
+        assert abs(change - 3.01) <= 1.5, f"hard left vs centred: {change:.2f} dB"
+        xyn("track.set", {"trackId": TRACK, "pan": 0.0})
+
     with subtest("muting the track silences it"):
         xyn("track.set", {"trackId": TRACK, "muted": True})
         muted = capture("muted")
@@ -376,7 +389,7 @@ pkgs.testers.runNixOSTest {
     # The recordings are a by-product for Trace; only an empty monitor stream fails the test.
     machine.succeed("grep -q 'PipeWire:Interface:Node' /tmp/pw-monitor.json")
     machine.succeed(
-        "cd /tmp && tar czf /tmp/evidence.tgz tone.wav quiet.wav muted.wav trimmed.wav recovered.wav"
+        "cd /tmp && tar czf /tmp/evidence.tgz tone.wav quiet.wav hard-left.wav muted.wav trimmed.wav recovered.wav"
         + " device-back.wav device-late.wav"
         + " *.log pw-*.json* pw-top.txt"
     )

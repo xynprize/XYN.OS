@@ -47,6 +47,8 @@ pub struct ProjectContext {
     pub bundle: bool,
     /// Base for assets marked rootRelative in the snapshot.
     pub project_root: Option<PathBuf>,
+    /// Runtime project identity. Saving or restarting keeps it; replacing the model changes it.
+    pub project_generation: u64,
 }
 
 /// Engine adapter called exclusively on the control thread.
@@ -150,6 +152,11 @@ pub trait EngineControl {
             ErrorCode::Unsupported,
             "engine transport unavailable",
         ))
+    }
+
+    /// Whether a completed take still belongs to the attached project after an engine restart.
+    fn has_pending_takes(&self) -> bool {
+        false
     }
 
     /// Return closed files from the recording that just stopped. Hand off
@@ -259,6 +266,7 @@ pub struct Session<E> {
     history: History,
     transport: Option<TransportState>,
     recording_pending: bool,
+    project_generation: u64,
     /// FL Studio's pattern/song switch; outside undo and the saved project.
     play_mode: xyn_protocol::PlayMode,
     receipts: VecDeque<(Request, Response)>,
@@ -289,6 +297,7 @@ impl<E: EngineControl> Session<E> {
             history: History::default(),
             transport: None,
             recording_pending: false,
+            project_generation: 0,
             play_mode: xyn_protocol::PlayMode::Song,
             receipts: VecDeque::new(),
             events: Events::default(),
@@ -835,7 +844,7 @@ impl<E: EngineControl> Session<E> {
             return Ok(outcome);
         }
 
-        if self.recording_pending
+        if (self.recording_pending || self.engine.has_pending_takes())
             && matches!(
                 command,
                 Command::ProjectOpen(_)
@@ -859,12 +868,16 @@ impl<E: EngineControl> Session<E> {
         if matches!(command, Command::ProjectNew(_)) {
             let project = Project::default();
             let payload = project_payload(&project)?;
-            let context = self.project_context(None);
+            let context = ProjectContext {
+                project_generation: next,
+                ..self.project_context(None)
+            };
             self.call_engine(|engine| {
                 engine.restore_project_with_context(&payload, &context, true)
             })?;
             self.launches = launch::LaunchSchedule::default();
             self.project = project;
+            self.project_generation = next;
             self.active_file = None;
             self.bundle_origin = None;
             self.history = History::default();
@@ -1106,7 +1119,10 @@ impl<E: EngineControl> Session<E> {
                 let origin = active.files.is_bundle().then_some(active.path.as_str());
                 let payload = bundle::engine_payload(&recovered.project)?;
                 let locations = session.restore_plugin_locations(&recovered.project);
-                let context = session.project_context(origin);
+                let context = ProjectContext {
+                    project_generation: next,
+                    ..session.project_context(origin)
+                };
                 let offline = match session.call_engine(|engine| {
                     plugins::restore_with_plugins(engine, &payload, &context, &locations, true)
                 }) {
@@ -1128,6 +1144,7 @@ impl<E: EngineControl> Session<E> {
                 }
                 let count = journal.record_count();
                 session.project = recovered.project;
+                session.project_generation = next;
                 session.history = History::default();
                 session.revision = next.max(journal.revision());
                 active.journal = Some(journal);

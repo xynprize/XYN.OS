@@ -173,7 +173,6 @@ impl<E: EngineControl> Session<E> {
         }
         self.launches = Default::default();
         self.transport = None;
-        self.recording_pending = false;
         self.events.publish(
             self.revision,
             EventKind::Transport,
@@ -200,6 +199,7 @@ impl<E: EngineControl> Session<E> {
         self.refresh_engine();
         restored?;
         self.require_engine()?;
+        self.recording_pending = self.engine.has_pending_takes();
         Ok(self.engine_status_payload())
     }
 }

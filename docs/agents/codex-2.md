@@ -549,3 +549,45 @@ No new dependencies or licences. The live use of per-track input assignments
 and Maolan clip edits are assigned to prompt 44. VM runs were disabled.
 The two later branches were pushed for stacking. Windows GitHub authentication
 was unavailable for opening their drafts. Stopped at the end of block W4.
+
+## Prompt 44 live strip
+
+- Pan now matches the export, including the approximately 3.01 dB centre attenuation.
+  Phase, swap, width and solo replay through history, open and engine recovery.
+  FX off is held for live insert support. Master gain and mute use the hardware output.
+- Main already implements audio clip removal, input monitoring and basic bundle context.
+  Kept those paths. Added clip moves and verified WAV aliases for portable bundles.
+- A failed Stop can leave completed takes queued. A restart keeps them tagged to the
+  recording project, which stays attached until a successful Stop collects them.
+- Upstream meter gap: Maolan's Client::meter_snapshot returns output peaks only.
+  It exposes neither both taps nor RMS, true peak and clip counts off the audio thread.
+  MeterBus remains unavailable on this adapter. The existing control-side meter protocol stays usable.
+- The Maolan Cargo workspace now directly uses the already-locked xyn-render and
+  tempfile 3.27.0 dependencies. tempfile is MIT OR Apache-2.0. The Maolan Nix
+  source list already includes xyn-render. No change to the Maolan vendor pin.
+- PR #138 review fixes keep the Maolan recording tap active when solo mutes an
+  armed track and reuse stable private WAV aliases when Maolan caches a stream.
+  The small recording-tap patch is listed in the vendored Maolan patch notes.
+
+### Block X verification
+
+- Prompt 44 is on codex/c2-live-strip at tested commit 392e11a. Draft PR #138
+  is stacked into codex/c2-window-fields. The branch includes main f5a962d and
+  the pattern thread through ce5df72.
+- On Linux, the engine workspace passed cargo fmt --check, cargo clippy
+  --locked --offline --all-targets -- -D warnings and cargo test --locked
+  --offline. 72 tests passed, including three sessions on ALSA null.
+- The vendored maolan-engine track suite passed 81 tests, including a muted
+  recording with nonzero raw input, monitor enabled, and overlapping clips.
+  The recording tap retained its preallocated buffer and the output was silent.
+- Workspace fmt and Clippy passed. The xyn-control and xyn-daemon test run
+  passed 177 tests, with one ignored subprocess entry point.
+- Workspace, Maolan and shell CI passed at https://github.com/ethanrxla/XYN.OS/actions/runs/46840726335.
+- Audio and control-preview VM tests passed on 7e92e1f. The DAOS smoke step exited 1 at https://github.com/ethanrxla/XYN.OS/actions/runs/46838989147/job/143318848269. The engine, control and VM test sources match the tested PR head. The Cloud network blocks the detailed GitHub job log, so the failing assertion is unverified.
+
+The audio tap fix is recorded in the Maolan vendor patch ledger with upstream
+submission pending. MIDI take handling belongs to the pattern thread.
+
+Roll back the prompt 44 code commits in reverse order. The project schema is
+16. Bundle WAV aliases are temporary. Recorded WAVs remain project data.
+Block X code is pushed. DAOS diagnosis is pending access to the job log.
