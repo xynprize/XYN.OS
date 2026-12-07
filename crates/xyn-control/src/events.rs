@@ -15,7 +15,7 @@ use std::{
 
 use rtrb::{Consumer, Producer, RingBuffer};
 use serde_json::Value;
-use xyn_protocol::{Error, ErrorCode, Event, EventKind, Subscribe};
+use xyn_protocol::{Error, ErrorCode, Event, EventKind, SUBSCRIBABLE_EVENT_KINDS, Subscribe};
 
 use crate::{history::Gesture, project::error};
 
@@ -309,15 +309,14 @@ impl Events {
             ));
         }
         if args.kinds.as_ref().is_some_and(|kinds| {
-            kinds.len() > 7
+            kinds.len() > SUBSCRIBABLE_EVENT_KINDS.len()
                 || kinds.iter().enumerate().any(|(idx, kind)| {
-                    matches!(kind, EventKind::Resync | EventKind::Shutdown)
-                        || kinds[..idx].contains(kind)
+                    !SUBSCRIBABLE_EVENT_KINDS.contains(kind) || kinds[..idx].contains(kind)
                 })
         }) {
             return Err(error(
                 ErrorCode::InvalidArgument,
-                "expected unique model, transport, history, project, engine, render or meters kinds",
+                "expected unique model, transport, history, project, engine, render, meters, record.take or record.warning kinds",
             ));
         }
         self.subscribers

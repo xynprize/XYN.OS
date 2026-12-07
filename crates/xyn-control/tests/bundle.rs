@@ -1176,3 +1176,32 @@ fn three_clip_moves_commit_and_undo_as_one_transaction() {
         moved["clips"]
     );
 }
+
+#[test]
+fn audit_reports_an_unavailable_instrument_without_an_effect_instance() {
+    let folder = Folder::new();
+    let mut session = folder.session(Engine::default());
+    apply(
+        &mut session,
+        "instrument",
+        "track.create",
+        json!({"trackId":TRACK,"kind":"instrument","name":"Keys","pluginId":"fixture:absent"}),
+    );
+    apply(
+        &mut session,
+        "save",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    apply(
+        &mut session,
+        "open",
+        "project.open",
+        json!({"path":"Song.json"}),
+    );
+    let audit = apply(&mut session, "audit", "project.audit", json!({}));
+    assert_eq!(
+        audit["missingPlugins"],
+        json!([{"trackId":TRACK,"pluginId":"fixture:absent"}])
+    );
+}

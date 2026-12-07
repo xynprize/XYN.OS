@@ -2,7 +2,7 @@
 
 use crate::{
     Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRANSACTION_COMMANDS,
-    MIN_TEMPO_BPM, required_capability,
+    MIN_TEMPO_BPM, SUBSCRIBABLE_EVENT_KINDS, required_capability,
 };
 use serde_json::{Value, json};
 
@@ -124,8 +124,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             "Subscribe to acknowledged session changes",
             json!({
                 "fromSequence":{"type":"integer","minimum":0},
-                "kinds":{"type":"array","uniqueItems":true,"maxItems":9,
-                         "items":{"enum":["model","transport","history","project","engine","render","meters","record.take","record.warning"]}},
+                "kinds":{"type":"array","uniqueItems":true,"maxItems":SUBSCRIBABLE_EVENT_KINDS.len(),
+                         "items":{"enum":SUBSCRIBABLE_EVENT_KINDS}},
                 "metersHz":{"type":"integer","minimum":1,"maximum":60}
             }),
             json!([]),

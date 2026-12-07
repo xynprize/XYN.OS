@@ -515,3 +515,78 @@ fn failed_automatic_checkpoint_emits_a_project_warning_and_preserves_edits() {
     assert_eq!(restored.result.unwrap()["tracks"][TRACK]["gainDb"], -20.0);
     assert!(restarted.stop(Signal::TERM).success());
 }
+
+#[test]
+fn automatic_retry_clears_the_old_journal_without_republishing_the_checkpoint() {
+    use std::os::unix::fs::MetadataExt;
+
+    let fixture = Fixture::new();
+    let mut child = fixture.start(fixture.binary());
+    let socket = fixture.socket();
+    request(&socket, "save", "project.save", json!({"path":"Song.json"}));
+    let edit = request(
+        &socket,
+        "track",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Before checkpoint"}),
+    );
+
+    let projects = fixture.projects();
+    let journal = projects.join(".xyn-journals/Song.json");
+    let parked = projects.join("saved-journal");
+    fs::rename(&journal, &parked).unwrap();
+    // A directory at the journal path makes only the truncate step fail.
+    fs::create_dir(&journal).unwrap();
+    let saved = request(
+        &socket,
+        "checkpoint",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    let warning = saved.result.unwrap()["journalWarning"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(warning.contains("could not clear journal"), "{warning}");
+    let checkpoint = projects.join("Song.json");
+    let published_inode = fs::metadata(&checkpoint).unwrap().ino();
+    let value: Value = serde_json::from_slice(&fs::read(&checkpoint).unwrap()).unwrap();
+    assert_eq!(value["revision"], edit.revision);
+
+    let rejected = call(
+        &socket,
+        &tool_request(
+            "blocked".into(),
+            "track.set".into(),
+            json!({"trackId":TRACK,"gainDb":-20}),
+            None,
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        rejected.error.unwrap().code,
+        xyn_protocol::ErrorCode::IoError
+    );
+    assert_eq!(rejected.revision, edit.revision);
+    fs::remove_dir(&journal).unwrap();
+    fs::rename(&parked, &journal).unwrap();
+
+    let until = Instant::now() + Duration::from_secs(8);
+    while fs::metadata(&journal).unwrap().len() != 0 {
+        assert!(
+            Instant::now() < until,
+            "automatic journal clear did not retry"
+        );
+        thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(fs::metadata(&checkpoint).unwrap().ino(), published_inode);
+    let resumed = request(
+        &socket,
+        "resumed",
+        "track.set",
+        json!({"trackId":TRACK,"gainDb":-9}),
+    );
+    assert_eq!(resumed.revision, edit.revision + 1);
+    assert!(fs::metadata(&journal).unwrap().len() > 0);
+    assert!(child.stop(Signal::TERM).success());
+}

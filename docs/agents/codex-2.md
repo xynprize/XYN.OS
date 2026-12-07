@@ -500,3 +500,14 @@ The stack includes Codex 1's take importer from PR #95 and Claude's
 Maolan commits cc36469 and 6f05456. The engine context carries the bundle
 asset base and host project root while preserving the legacy snapshot
 paths. Block W ends at prompt 43.
+
+## Prompt 42b: review fixes on main
+
+- Retry journal cleanup against the published checkpoint, with edits blocked until it succeeds.
+- Reject Tab overrides that would leave the TUI panel action unbound.
+- Include missing instrument descriptors in project audit without an effect instance ID.
+- Block project replacement during pending capture and drain finished takes on every successful Stop.
+  Main already preserves Maolan capture on Play. The daemon test also covers an adapter that acknowledges Playing during pending capture.
+- Match the event filter to the nine kinds in the shared action registry.
+- Fix the fact-boundary recovery in Codex 1's xyn-take crate because it affects import.
+- Maolan audioClip.remove remains part of prompt 44.

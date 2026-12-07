@@ -125,6 +125,7 @@ impl<E: EngineControl> Session<E> {
         }
         self.launches = Default::default();
         self.transport = None;
+        self.recording_pending = false;
         self.events.publish(
             self.revision,
             EventKind::Transport,

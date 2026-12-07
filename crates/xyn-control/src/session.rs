@@ -239,6 +239,7 @@ struct ActiveFile {
     read_only: bool,
     files: Box<dyn ProjectFileAccess>,
     journal: Option<Journal>,
+    checkpoint_cleanup_pending: bool,
 }
 
 /// The single writer for one active project and its versioned Control API.
@@ -257,6 +258,7 @@ pub struct Session<E> {
     revision: u64,
     history: History,
     transport: Option<TransportState>,
+    recording_pending: bool,
     /// FL Studio's pattern/song switch; outside undo and the saved project.
     play_mode: xyn_protocol::PlayMode,
     receipts: VecDeque<(Request, Response)>,
@@ -286,6 +288,7 @@ impl<E: EngineControl> Session<E> {
             revision: 0,
             history: History::default(),
             transport: None,
+            recording_pending: false,
             play_mode: xyn_protocol::PlayMode::Song,
             receipts: VecDeque::new(),
             events: Events::default(),
@@ -396,6 +399,13 @@ impl<E: EngineControl> Session<E> {
             .filter(|active| !active.read_only)
             .and_then(|active| active.journal.as_ref())
             .map_or(0, Journal::record_count)
+    }
+
+    /// A published checkpoint still needs its old journal cleared.
+    pub fn attached_checkpoint_cleanup_pending(&self) -> bool {
+        self.active_file
+            .as_ref()
+            .is_some_and(|active| active.checkpoint_cleanup_pending)
     }
 
     /// Notify the existing project event feed without advancing the revision.
@@ -820,6 +830,19 @@ impl<E: EngineControl> Session<E> {
             return Ok(outcome);
         }
 
+        if self.recording_pending
+            && matches!(
+                command,
+                Command::ProjectOpen(_)
+                    | Command::ProjectNew(_)
+                    | Command::ProjectSnapshotRestore(_)
+            )
+        {
+            return Err(error(
+                ErrorCode::Busy,
+                "stop recording before replacing the project",
+            ));
+        }
         self.require_engine()?;
         let next = self.next_revision()?;
         if let Command::ProjectSnapshotRestore(args) = command {
@@ -891,17 +914,19 @@ impl<E: EngineControl> Session<E> {
                     ));
                 }
             }
-            let ending_recording = action == TransportCommand::Stop
-                && self
-                    .transport
-                    .is_some_and(|state| state.mode == TransportMode::Recording);
             let acknowledged = self.call_engine(|engine| engine.transport(action))?;
+            if acknowledged.mode == TransportMode::Recording {
+                self.recording_pending = true;
+            }
             self.transport = Some(acknowledged);
             self.revision = next;
             let mut state = serde_json::json!(acknowledged);
             self.publish_transport(next);
-            if ending_recording && acknowledged.mode == TransportMode::Stopped {
+            if action == TransportCommand::Stop {
                 self.finish_recording(&mut state);
+                if acknowledged.mode == TransportMode::Stopped {
+                    self.recording_pending = false;
+                }
             }
             return Ok(Some(state));
         }
@@ -1070,6 +1095,14 @@ impl<E: EngineControl> Session<E> {
             options.take_over_stale_lock,
             ErrorCode::LoadFailed,
             |session, active| {
+                if active.checkpoint_cleanup_pending
+                    && let Some(warning) = active.clear_checkpoint_journal()
+                {
+                    return Err(error(
+                        ErrorCode::IoError,
+                        warning["journalWarning"].as_str().expect("journal warning"),
+                    ));
+                }
                 let (checkpoint, bytes) = active.read_recovery_input()?;
                 let saved = checkpoint::decode(&checkpoint)?;
                 checkpoint::check_open_model_size(&saved.project)?;
@@ -1137,6 +1170,9 @@ impl<E: EngineControl> Session<E> {
     /// O(model bytes) serialization plus atomic replacement and journal I/O.
     /// An existing destination also requires bounded checkpoint parsing and model validation.
     fn save_project(&mut self, active: &mut ActiveFile) -> Result<Option<Value>, Error> {
+        if active.checkpoint_cleanup_pending {
+            return Ok(active.clear_checkpoint_journal());
+        }
         if active.files.is_bundle() && active.journal.is_none() {
             return Err(error(
                 ErrorCode::PermissionDenied,
@@ -1193,17 +1229,8 @@ impl<E: EngineControl> Session<E> {
             return Err(file_error(err, ErrorCode::IoError));
         }
 
-        let mut journal = Journal::for_checkpoint(&bytes, self.revision);
-        let result = if let Err(err) = active.files.truncate_journal(0) {
-            journal.mark_write_failed();
-            Some(journal_warning(format!(
-                "checkpoint saved; could not clear journal: {err}"
-            )))
-        } else {
-            None
-        };
-        active.journal = Some(journal);
-        Ok(result)
+        active.journal = Some(Journal::for_checkpoint(&bytes, self.revision));
+        Ok(active.clear_checkpoint_journal())
     }
 
     /// Verify newly supplied assets on the control thread, before engine application.
@@ -1259,6 +1286,7 @@ impl<E: EngineControl> Session<E> {
                 read_only,
                 files,
                 journal: None,
+                checkpoint_cleanup_pending: false,
             }
         };
         let result = operation(self, &mut file);
@@ -1419,6 +1447,25 @@ impl<E: EngineControl> Session<E> {
 }
 
 impl ActiveFile {
+    /// Retry against the published checkpoint without replacing it.
+    fn clear_checkpoint_journal(&mut self) -> Option<Value> {
+        let journal = self.journal.as_mut().expect("published checkpoint journal");
+        match self.files.truncate_journal(0) {
+            Ok(()) => {
+                self.checkpoint_cleanup_pending = false;
+                journal.resume_after_checkpoint_cleanup();
+                None
+            }
+            Err(err) => {
+                self.checkpoint_cleanup_pending = true;
+                journal.mark_write_failed();
+                Some(journal_warning(format!(
+                    "checkpoint saved; could not clear journal: {err}"
+                )))
+            }
+        }
+    }
+
     /// Read a coherent checkpoint and journal pair. A read-only client may
     /// race a cooperating writer's save, so verify the checkpoint again.
     fn read_recovery_input(&self) -> Result<(Vec<u8>, Vec<u8>), Error> {
