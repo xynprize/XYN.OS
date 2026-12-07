@@ -217,6 +217,7 @@ impl<E: EngineControl> Session<E> {
 pub(super) fn engine_payload(project: &Project) -> Result<Value, Error> {
     let mut model = project_payload(project)?;
     project.decorate_missing_plugins(&mut model, true);
+    project.omit_hardware_inputs(&mut model);
     Ok(model)
 }
 

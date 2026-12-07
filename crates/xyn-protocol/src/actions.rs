@@ -1,8 +1,8 @@
 //! Shared metadata for wire routes and local UI actions.
 
 use crate::{
-    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRANSACTION_COMMANDS,
-    MIN_TEMPO_BPM, SUBSCRIBABLE_EVENT_KINDS, required_capability,
+    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRACKS,
+    MAX_TRANSACTION_COMMANDS, MIN_TEMPO_BPM, SUBSCRIBABLE_EVENT_KINDS, required_capability,
 };
 use serde_json::{Value, json};
 
@@ -24,6 +24,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     let label = json!({"type": "string", "minLength": 1, "maxLength": MAX_LABEL_CHARS});
     let tick = json!({"type":"integer","minimum":0,"maximum":u32::MAX});
     let slot = json!({"type": "integer", "minimum": 0, "maximum": 65535});
+    let colour = json!({"type":["string","null"],"pattern":"^#[0-9a-fA-F]{6}$"});
+    let display_order = json!({"type":"integer","minimum":i32::MIN,"maximum":i32::MAX});
     let (description, properties, required) = match route {
         "session.restrict" => (
             "Narrow the current connection scope",
@@ -514,7 +516,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
         ),
         "track.create" => (
             "Create an audio or instrument track",
-            json!({"trackId": id, "name": label, "kind": {"enum":["audio","instrument"]}, "pluginId":label}),
+            json!({"trackId":id,"name":label,"kind":{"enum":["audio","instrument"]},
+                "pluginId":label,"colour":colour,"displayOrder":display_order}),
             json!(["trackId", "name"]),
         ),
         "track.set" => (
@@ -523,14 +526,27 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "gainDb":{"type":"number","minimum":-144,"maximum":24},"gestureId":label,
                 "solo":{"type":"boolean"},"soloSafe":{"type":"boolean"},
                 "pan":{"type":"number","minimum":-1,"maximum":1},"inputMonitor":{"enum":["off","auto","on"]},
-                "colour":{"type":["string","null"],"pattern":"^#[0-9a-fA-F]{6}$"},
-                "displayOrder":{"type":"integer","minimum":i32::MIN,"maximum":i32::MAX},
+                "colour":colour,"displayOrder":display_order,
                 "rowHeight":{"type":"integer","minimum":20,"maximum":512},"folded":{"type":"boolean"},
                 "busKind":{"enum":["bus","return"]},"mainOutput":{"anyOf":[id,{"const":"master"}]},
                 "phaseInvert":{"type":"boolean"},"swapLR":{"type":"boolean"},
                 "stereoSeparation":{"type":"number","minimum":-1,"maximum":1},"fxOff":{"type":"boolean"},
                 "meterTap":{"enum":["preFader","postFader"]}}),
             json!(["trackId"]),
+        ),
+        "track.reorder" => (
+            "Reorder every non-master track in one edit",
+            json!({"trackIds":{"type":"array","items":id,"uniqueItems":true,"maxItems":MAX_TRACKS}}),
+            json!(["trackIds"]),
+        ),
+        "track.setInput" => (
+            "Store or clear an audio track's hardware input assignment",
+            json!({"trackId":id,"input":{"oneOf":[{"type":"null"},{
+                "type":"object","additionalProperties":false,"required":["kind","channels"],
+                "properties":{"kind":{"const":"hardware"},"channels":{"type":"array",
+                    "minItems":2,"maxItems":2,"items":slot}}
+            }]}}),
+            json!(["trackId", "input"]),
         ),
         "fx.add" => (
             "Create a track-owned plugin instance",
@@ -839,6 +855,30 @@ pub const TERMINAL_ACTIONS: &[KeyAction] = &[
         label: "Remove",
         help: "Remove an effect from the selected track",
         keys: &["x"],
+    },
+    KeyAction {
+        id: "track.create",
+        label: "New track",
+        help: "Create an audio or instrument track with optional colour and order",
+        keys: &["N"],
+    },
+    KeyAction {
+        id: "track.setInput",
+        label: "Track input",
+        help: "Store or clear hardware channels for the selected audio track",
+        keys: &["I"],
+    },
+    KeyAction {
+        id: "track.reorder.up",
+        label: "Track earlier",
+        help: "Move the selected non-master track earlier",
+        keys: &["K"],
+    },
+    KeyAction {
+        id: "track.reorder.down",
+        label: "Track later",
+        help: "Move the selected non-master track later",
+        keys: &["J"],
     },
     KeyAction {
         id: "project.undo",

@@ -64,7 +64,7 @@ The host enables both routes with `Session::with_project_store(RootedProjectStor
 
 Save serializes the project model, including tracks, effects, routes, sends and timeline, in a JSON envelope with `schemaVersion: 12` and the last applied `revision`. A mode 0600 temporary file in the destination directory is synced before rename, and the directory is synced afterward. Save leaves the revision and history unchanged. If the directory sync fails, the rename may already have published the new file. Save and open are unavailable inside transactions.
 
-Open rejects corrupt files (including duplicate object fields or map keys), unsupported versions and invalid model state before asking `EngineControl::restore_project` to replace the engine state. A validation or engine error leaves the project, revision and history unchanged. Successful open replaces the model and clears history. Opening a version 1 file preserves tracks and routes and initializes empty pattern and clip maps. The next save writes schema 10. Undo history, request receipts and opaque plugin state stay outside the checkpoint.
+Open rejects corrupt files (including duplicate object fields or map keys), unsupported versions and invalid model state before asking `EngineControl::restore_project` to replace the engine state. A validation or engine error leaves the project, revision and history unchanged. Successful open replaces the model and clears history. Opening a version 1 file preserves tracks and routes and initializes empty pattern and clip maps. The next save writes schema 16. Undo history, request receipts and opaque plugin state stay outside the checkpoint.
 
 ### Snapshot and delta events
 
@@ -139,7 +139,8 @@ The server checks permission before dispatch or receipt lookup. Denials return
 `PERMISSION_DENIED` with the missing capability and current revision. Recording
 also requires an armed track and a writable project. Stop a pending
 recording before opening another project, starting a new project, or
-restoring a snapshot. Every successful Stop collects any completed takes. `project.new` restores the
+restoring a snapshot. Every successful Stop collects any completed takes.
+`project.new` restores the
 empty model before dropping the old file handle and clearing history, and ends
 subscriptions with the same boundary as open. Its work is bounded by the old
 model and history released on success.
@@ -831,6 +832,44 @@ output budget.
 
 #### Mixer fields
 
+`project.get` returns every strip's mixer settings, including these neutral values.
+
+| Track field | Neutral value |
+|---|---|
+| `pan`, `stereoSeparation` | `0` |
+| `phaseInvert`, `swapLR`, `fxOff`, `solo`, `soloSafe` | `false` |
+| `colour` | `null` |
+| `displayOrder` | `0` |
+| `meterTap` | `"postFader"` |
+| `input` | `null` |
+
+`track.create` accepts optional `colour` and `displayOrder` with the same
+validation as `track.set`. Colour is a `#RRGGBB` string or `null`. Order is a
+signed 32-bit integer. Both are part of the create's single undo step.
+
+`track.reorder` takes `{"trackIds":[...]}` with every non-master track,
+including buses and returns, exactly once. It sets dense `displayOrder` values
+`0` through `n-1` in one reversible edit. A missing, unknown, repeated, or master
+track ID returns `INVALID_ARGUMENT`. The master keeps its existing order.
+
+`track.setInput` takes `{"trackId":"...","input":{"kind":"hardware","channels":[0,1]}}`
+for an audio track. The two values are zero-based unsigned 16-bit hardware
+channel indices in left-to-right order. An explicit `input: null` clears the
+assignment. Schema 16 stores this assignment with journal and undo support.
+It is stored and is not yet used by the live engine. An instrument, bus, or
+master reports `input: null`. The pattern playback thread owns instrument input.
+
+Effect instances in `project.get` include `displayName` from the registered
+manifest, the plug-in registry's descriptor name if the manifest is absent, or
+the descriptor ID if both names are unavailable.
+
+The CLI exposes the routes through `xyn call ROUTE JSON` and `xyn --help`.
+MCP uses the same action schemas. XynScript supports
+`track.create("Vocals", colour="#BC5577", displayOrder=2)`,
+`track.reorder(channel2, channel1)`, and `track.setInput(channel1, 0, 1)`
+or `track.setInput(channel1, null)`. The TUI shows strip colour and order and
+includes key actions for track creation, hardware input and reordering.
+
 `track.set` accepts `solo`, `soloSafe`, `pan` (−1 to 1),
 `inputMonitor` (`off`, `auto`, `on`), `colour` (`#RRGGBB` or
 null), `displayOrder`, `rowHeight` (20–512, default 36), `folded`,
@@ -925,7 +964,8 @@ with pending edits. A successful checkpoint clears the covered journal
 without changing the revision. A failed automatic checkpoint reports a
 `project` event with `command: "project.checkpoint"`, `status: "failed"`
 and `journalWarning`, and retries at most once every five seconds while
-the attachment has pending records or a published checkpoint still needs journal cleanup. `project.saveAs` exports a portable
+the attachment has pending records or a published checkpoint still needs journal cleanup.
+`project.saveAs` exports a portable
 copy and leaves the active attachment in `active.json` unchanged.
 
 #### Library routes

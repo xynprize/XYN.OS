@@ -511,3 +511,41 @@ paths. Block W ends at prompt 43.
 - Match the event filter to the nine kinds in the shared action registry.
 - Fix the fact-boundary recovery in Codex 1's xyn-take crate because it affects import.
 - Maolan audioClip.remove remains part of prompt 44.
+
+## Prompt 43a: window fields
+
+- Project reads materialize neutral mixer fields and resolve effect names from
+  manifests, registry descriptors, and descriptor IDs.
+- Track creation accepts colour and order. Reorder validates a complete
+  non-master permutation. Audio input assignments are stored in schema 16.
+- CLI and MCP use the native action registry. XynScript and the TUI use the
+  same edit routes. The adapter continues to use its current capture input.
+- Schema 13 and 15 projects read neutral defaults and save under schema 16.
+  No new dependencies. Revert the window-fields commit to roll back code.
+  Use a pre-schema-16 checkpoint when reverting to an older build.
+
+## Block W4 verification
+
+- Main through d8b7585 (#129) is merged into the clip branch and carried forward.
+- 42c is done on codex/c2-clip-edits-main at a7a613e. Draft PR #132 targets main.
+  The clip replay retains main's instrument routes from #128 and #130.
+  Linux targeted tests passed 201 tests.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799897033.
+  To roll back the replay, revert the four clip replay commits in reverse order.
+- 42b is done on codex/c2-review-fixes-9 at 07d0fd3. Linux targeted tests passed
+  216 tests, with one ignored subprocess entry point.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896858.
+  Revert 847ebdd and 99c1e01 in that order to roll back the code.
+- 43a is done on codex/c2-window-fields at tested code head 8a8269c. Linux
+  workspace formatting and Clippy passed. The local workspace test run passed
+  510 tests with 7 ignored, excluding the plug-in scanner and lab packages.
+  Standalone Maolan passed 62 tests, including the three ALSA null-device tests.
+  Windows model and protocol passed 20 tests using the existing toolchain and cache.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896795/attempts/2. The workspace job passed on rerun.
+  The optimized local test run also passed 510 tests with 7 ignored.
+  Revert 39a29b1 and be00e08 in that order to roll back the window fields.
+
+No new dependencies or licences. The live use of per-track input assignments
+and Maolan clip edits are assigned to prompt 44. VM runs were disabled.
+The two later branches were pushed for stacking. Windows GitHub authentication
+was unavailable for opening their drafts. Stopped at the end of block W4.

@@ -730,6 +730,11 @@ impl<E: EngineControl> Session<E> {
             }
             let mut snapshot = project_payload(&self.project)?;
             self.project.decorate_missing_plugins(&mut snapshot, false);
+            self.project.decorate_track_view(&mut snapshot, |id| {
+                self.manifests
+                    .display_name(id)
+                    .or_else(|| self.libraries.display_name(id))
+            });
             let (undo, redo) = self.history.depth();
             snapshot["undoDepth"] = undo.into();
             snapshot["redoDepth"] = redo.into();
@@ -985,21 +990,7 @@ impl<E: EngineControl> Session<E> {
         self.check_asset(command, None)?;
         checkpoint::check_history_size(&staged)?;
         let (record, delta) = self.prepare_commands(next, std::slice::from_ref(command))?;
-        let location = self.plugin_location_for(command)?;
-        let after = if self.engine.wants_project(std::slice::from_ref(command)) {
-            Some(bundle::engine_payload(&staged)?)
-        } else {
-            None
-        };
-        self.call_engine(|engine| {
-            if let Some(location) = &location {
-                engine.resolve_plugin(location);
-            }
-            match &after {
-                Some(project) => engine.apply_with_project(command, project),
-                None => engine.apply(command),
-            }
-        })?;
+        self.apply_engine_edit(command, &staged)?;
         let changed = staged.transport_metadata_changed(&self.project);
         self.commit_edit(
             staged,
@@ -1839,7 +1830,25 @@ mod tests {
         let migrated = snapshot.result.unwrap();
         project["tracks"][TRACK]["kind"] = "audio".into();
         project["tracks"][TRACK]["armed"] = true.into();
-        assert_eq!(migrated["tracks"][TRACK], project["tracks"][TRACK]);
+        let mut expected_view = project["tracks"][TRACK].clone();
+        expected_view.as_object_mut().unwrap().extend(
+            json!({
+                "pan":0.0,"stereoSeparation":0.0,"phaseInvert":false,"swapLR":false,
+                "fxOff":false,"solo":false,"soloSafe":false,"colour":null,"displayOrder":0,
+                "meterTap":"postFader","input":null
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        for effect in expected_view["effects"]
+            .as_object_mut()
+            .unwrap()
+            .values_mut()
+        {
+            effect["displayName"] = json!("fixture");
+        }
+        assert_eq!(migrated["tracks"][TRACK], expected_view);
         assert_eq!(migrated["tracks"].as_object().unwrap().len(), 2);
         let save = session.dispatch(request(
             "save",
@@ -1850,7 +1859,8 @@ mod tests {
         let saved: Value =
             serde_json::from_slice(&std::fs::read(dir.0.join("saved.json")).unwrap()).unwrap();
         assert_eq!(saved["schemaVersion"], checkpoint::SCHEMA_VERSION);
-        assert_eq!(saved["project"]["tracks"], migrated["tracks"]);
+        assert_eq!(saved["project"]["tracks"][TRACK], project["tracks"][TRACK]);
+        assert_eq!(saved["project"]["tracks"].as_object().unwrap().len(), 2);
         for key in ["patterns", "clips", "routes"] {
             assert_eq!(saved["project"][key], project[key]);
         }

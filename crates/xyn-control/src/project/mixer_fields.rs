@@ -1,4 +1,7 @@
-use xyn_protocol::{BusKind, Error, ErrorCode, InputMonitor, TrackSet};
+use std::collections::BTreeSet;
+
+use serde_json::{Value, json};
+use xyn_protocol::{BusKind, Error, ErrorCode, InputMonitor, TrackInput, TrackSet};
 
 use super::{Project, Track, TrackKind, error, invalid};
 
@@ -31,6 +34,68 @@ pub(super) fn check_mix(mix: f32) -> Result<f32, Error> {
 }
 
 impl Project {
+    /// O(tracks log tracks). Validate the permutation before changing any strip.
+    pub(super) fn reorder_tracks(&mut self, order: &[String]) -> Result<(), Error> {
+        let message = "trackIds must contain every non-master track exactly once";
+        if order.len() != self.tracks.len() - 1 {
+            return Err(invalid(message));
+        }
+        let mut seen = BTreeSet::new();
+        for id in order {
+            if !seen.insert(id)
+                || self
+                    .tracks
+                    .get(id)
+                    .is_none_or(|track| track.kind == TrackKind::Master)
+            {
+                return Err(invalid(message));
+            }
+        }
+        for (position, id) in order.iter().enumerate() {
+            self.track_mut(id)?.display_order = position as i32;
+        }
+        Ok(())
+    }
+
+    /// Materialize neutral defaults only in client views.
+    pub(crate) fn decorate_track_view<'a>(
+        &self,
+        payload: &mut Value,
+        effect_name: impl Fn(&str) -> Option<&'a str>,
+    ) {
+        for (id, track) in &self.tracks {
+            let view = &mut payload["tracks"][id];
+            view["pan"] = json!(track.pan.unwrap_or_default());
+            view["stereoSeparation"] = json!(track.stereo_separation);
+            view["phaseInvert"] = json!(track.phase_invert);
+            view["swapLR"] = json!(track.swap_lr);
+            view["fxOff"] = json!(track.fx_off);
+            view["solo"] = json!(track.solo);
+            view["soloSafe"] = json!(track.solo_safe);
+            view["colour"] = json!(track.colour);
+            view["displayOrder"] = json!(track.display_order);
+            view["meterTap"] = json!(track.meter_tap);
+            view["input"] = json!(track.input);
+            for (instance, effect) in &track.effects {
+                let name = effect_name(&effect.plugin_id)
+                    .map_or_else(|| effect.plugin_id.clone(), str::to_owned);
+                view["effects"][instance]["displayName"] = name.into();
+            }
+        }
+    }
+
+    /// Exclude stored hardware assignments until an adapter implements them.
+    pub(crate) fn omit_hardware_inputs(&self, payload: &mut Value) {
+        for (id, track) in &self.tracks {
+            if track.input.is_some() {
+                payload["tracks"][id]
+                    .as_object_mut()
+                    .expect("track object")
+                    .remove("input");
+            }
+        }
+    }
+
     /// O((tracks + graph edges) log tracks) when setting a main output.
     pub(super) fn set_main_output(&mut self, id: &str, output: &str) -> Result<(), Error> {
         self.validate_source(id)?;
@@ -60,6 +125,26 @@ impl Project {
 }
 
 impl Track {
+    pub(super) fn set_colour(&mut self, colour: &Option<String>) -> Result<(), Error> {
+        if let Some(hex) = colour
+            && (hex.len() != 7
+                || !hex.starts_with('#')
+                || !hex.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit))
+        {
+            return Err(invalid("colour must be a #RRGGBB value or null"));
+        }
+        self.colour.clone_from(colour);
+        Ok(())
+    }
+
+    pub(super) fn set_input(&mut self, input: Option<TrackInput>) -> Result<(), Error> {
+        if self.kind != TrackKind::Audio {
+            return Err(invalid("track.setInput requires an audio track"));
+        }
+        self.input = input;
+        Ok(())
+    }
+
     /// O(colour bytes). All values are validated before the staged model
     /// becomes visible to the engine or the session.
     pub(super) fn apply_mixer_fields(&mut self, args: &TrackSet) -> Result<(), Error> {
@@ -92,14 +177,7 @@ impl Track {
             self.input_monitor = monitor;
         }
         if let Some(colour) = &args.colour {
-            if let Some(hex) = colour
-                && (hex.len() != 7
-                    || !hex.starts_with('#')
-                    || !hex.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit))
-            {
-                return Err(invalid("colour must be a #RRGGBB value or null"));
-            }
-            self.colour.clone_from(colour);
+            self.set_colour(colour)?;
         }
         if let Some(order) = args.display_order {
             self.display_order = order;

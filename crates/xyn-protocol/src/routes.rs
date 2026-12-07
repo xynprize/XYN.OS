@@ -18,6 +18,9 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+/// Total non-master tracks in one project, including buses and returns.
+pub const MAX_TRACKS: usize = 128;
+
 macro_rules! routes {
     ($($variant:ident($args:ty) =>  $name:literal : $capability:ident),+ $(,)?) => {
         /// The currently implemented version 1 routes.
@@ -108,6 +111,8 @@ routes! {
     TrackCreate(TrackCreate) => "track.create": Edit,
     TrackClone(TrackClone) => "track.clone": Edit,
     TrackSet(TrackSet) => "track.set": Edit,
+    TrackReorder(TrackReorder) => "track.reorder": Edit,
+    TrackSetInput(TrackSetInput) => "track.setInput": Edit,
     TrackRemove(TrackRemove) => "track.remove": Edit,
     FxAdd(FxAdd) => "fx.add": Edit,
     FxMove(FxMove) => "fx.move": Edit,
@@ -185,6 +190,8 @@ impl Command {
                 | Self::TrackClone(_)
                 | Self::TrackRemove(_)
                 | Self::TrackSet(_)
+                | Self::TrackReorder(_)
+                | Self::TrackSetInput(_)
                 | Self::BusCreate(_)
                 | Self::SendAdd(_)
                 | Self::SendSet(_)
@@ -278,6 +285,24 @@ pub struct TrackCreate {
     pub kind: SourceTrackKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plugin_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_order: Option<i32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TrackReorder {
+    pub track_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TrackSetInput {
+    pub track_id: String,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub input: Option<crate::TrackInput>,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

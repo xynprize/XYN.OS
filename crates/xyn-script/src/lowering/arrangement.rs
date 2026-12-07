@@ -38,6 +38,102 @@ impl<F: FnMut() -> String> Planner<'_, F> {
         )
     }
 
+    pub(super) fn track_action(
+        &mut self,
+        name: &str,
+        args: &[Argument<'_>],
+        span: Span,
+    ) -> Result<String, LowerError> {
+        match name {
+            "create" => self.create_track(args, span),
+            "reorder" => {
+                let mut order = Vec::new();
+                for arg in args {
+                    if arg.name.is_some() {
+                        return Err(at(arg.span, "expected a positional track reference"));
+                    }
+                    order.push(self.track(&arg.value)?);
+                }
+                self.emit(span, "track.reorder", json!({"trackIds":order}))?;
+                Ok("track.reorder".into())
+            }
+            "setInput" => {
+                let (id, input) = if args.len() == 2 {
+                    let [track, clear] = positional(args, span)?;
+                    if !matches!(clear.kind, ExprKind::Identifier("null")) {
+                        return Err(at(clear.span, "expected null or two hardware channels"));
+                    }
+                    (self.track(track)?, Value::Null)
+                } else {
+                    let [track, left, right] = positional(args, span)?;
+                    let channel = |expr: &Expr<'_>| {
+                        u16::try_from(unsigned(expr)?).map_err(|_| {
+                            at(expr.span, "hardware channel must be between 0 and 65535")
+                        })
+                    };
+                    (
+                        self.track(track)?,
+                        json!({"kind":"hardware","channels":[channel(left)?,channel(right)?]}),
+                    )
+                };
+                self.emit(span, "track.setInput", json!({"trackId":id,"input":input}))?;
+                Ok(id)
+            }
+            _ => Err(at(span, "unsupported track action")),
+        }
+    }
+
+    /// O(track options + log tracks) to make the created track visible in the script.
+    fn create_track(&mut self, args: &[Argument<'_>], span: Span) -> Result<String, LowerError> {
+        let Some((label, options)) = args.split_first() else {
+            return Err(at(span, "track.create requires a track name"));
+        };
+        if label.name.is_some() {
+            return Err(at(label.span, "expected a positional track name"));
+        }
+        let label = text(&label.value)?;
+        let id = self.fresh(span)?;
+        let mut data = json!({"trackId":id,"name":label});
+        for option in options {
+            let (key, value) = match option.name {
+                Some("kind") => ("kind", json!(text(&option.value)?)),
+                Some("colour") if matches!(option.value.kind, ExprKind::Identifier("null")) => {
+                    ("colour", Value::Null)
+                }
+                Some("colour") => ("colour", json!(text(&option.value)?)),
+                Some("displayOrder") => {
+                    let number = number(&option.value, None)?;
+                    if number.fract() != 0.0
+                        || !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&number)
+                    {
+                        return Err(at(
+                            option.span,
+                            "displayOrder must be a signed 32-bit integer",
+                        ));
+                    }
+                    ("displayOrder", json!(number as i32))
+                }
+                _ => return Err(at(option.span, "expected kind, colour or displayOrder")),
+            };
+            if data.get(key).is_some() {
+                return Err(at(option.span, "duplicate track creation field"));
+            }
+            data[key] = value;
+        }
+        let kind = data["kind"].as_str().unwrap_or("audio").to_owned();
+        self.emit(span, "track.create", data)?;
+        self.model.tracks.insert(
+            id.clone(),
+            Track {
+                kind: Some(kind),
+                name: label.into(),
+                effects: BTreeMap::new(),
+                effect_chain: Vec::new(),
+            },
+        );
+        Ok(id)
+    }
+
     /// Lower a bounded timeline command using the same editable API as the CLI.
     pub(super) fn timeline_action(
         &mut self,

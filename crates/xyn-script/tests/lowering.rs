@@ -690,3 +690,33 @@ fn clip_script_forms_lower_to_the_native_edit_routes() {
         );
     }
 }
+
+#[test]
+fn mixer_track_forms_lower_and_apply_together() {
+    let (mut session, bindings) = setup();
+    let request = script(
+        r##"
+let vocals = track.create("Vocals", colour="#BC5577", displayOrder=-3)
+track.setInput(vocals, 1, 4)
+track.reorder(channel8, vocals, channel2)
+"##,
+        &snapshot(&mut session),
+        &bindings,
+        "new-strip",
+    );
+    let id = uuid(100);
+    assert_eq!(
+        request.args["commands"],
+        json!([
+            {"command":"track.create","args":{"trackId":id,"name":"Vocals","colour":"#BC5577","displayOrder":-3}},
+            {"command":"track.setInput","args":{"trackId":id,"input":{"kind":"hardware","channels":[1,4]}}},
+            {"command":"track.reorder","args":{"trackIds":[uuid(2),id,uuid(1)]}}
+        ])
+    );
+    let reply = session.dispatch(request);
+    assert_eq!(reply.status, Status::Applied, "{reply:?}");
+    let view = snapshot(&mut session).result.unwrap();
+    assert_eq!(view["tracks"][&id]["colour"], "#BC5577");
+    assert_eq!(view["tracks"][&id]["displayOrder"], 1);
+    assert_eq!(view["tracks"][&id]["input"]["channels"], json!([1, 4]));
+}
