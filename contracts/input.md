@@ -18,12 +18,13 @@ The default user toggles are Ctrl+T for Studio/Piano and Ctrl+Shift+T for Off/re
 An input normally resolves once per press. Held bindings suppress repeat actions and
 retire on release. Desktop-reserved keys, including Super chords, pass through.
 
-On leaving Piano, queue one note-off for each sounding MIDI pitch before reporting
-the mode change. A keymap swap queues the same releases before installing the new
-map and keeps held raw keys from sounding again until released. Read shell focus
-changes before polling the device. The reader closes when effective mode leaves
-Piano. It opens only for focused Piano and returns typed errors on permission or
-device failure. Keep physical input out of logs, persisted state and event payloads.
+On leaving Piano, queue one note-off for each held MIDI pitch with an admitted
+onset before reporting the mode change. A keymap swap queues the same releases
+before installing the new map and keeps held raw keys from sounding again until
+released. Read shell focus changes before polling the device. The reader closes
+when effective mode leaves Piano. It opens only for focused Piano and returns
+typed errors on permission or device failure. Keep physical input out of logs,
+persisted state and event payloads.
 
 ## Proposed event payloads
 

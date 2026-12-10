@@ -474,3 +474,22 @@ shell verification remain pending.
 - Daemon dispatch, the live registry and VM checks remain for the adapter
   owners. Prompt 47a was completed on the separate `codex/c1-click-fixes`
   branch at `9961fb5`.
+
+### Prompt 41 done
+
+- `codex/c1-input-contract` implementation `b00aa0c`, stacked on prompt 40
+  at `db7ffd2` as specified in prompt 41. The contract proposes the wire
+  events, routes and capability checks and lists all 37 preset view actions
+  with the fixture-catalog gaps. The Control API and shell teams own adoption.
+- The `replay` example feeds generated shell events and raw key records to
+  `PianoInput` and drains its `LiveNotes` consumer. The fixture produces note
+  60 at frame 6, its Typing-triggered release at frame 12, note 62 at frame 8
+  of the next block and its disconnect-triggered release at frame 16.
+- WSL Ubuntu, Rust 1.99.1. `nix develop -c cargo test -p xyn-input --locked
+  --all-targets` passed 36 tests, including the two replay tests. The 37 view
+  IDs match the shipped presets and all three proposed event examples parse
+  as JSON. `cargo fmt --all --check` and `cargo clippy --workspace
+  --all-targets --locked -- -D warnings` passed. At the draft handoff,
+  `cargo test --workspace --locked` and `scripts/check` were still running
+  on the shared WSL host. VM, device permission and live shell/engine
+  validation are pending.
