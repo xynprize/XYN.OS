@@ -997,10 +997,11 @@ or `"postFader"`. Schema 14 persists it and older checkpoints default
 to post-fader.
 
 Daemon recovery can serve a recovered model with the engine offline.
-The initial `project.get` returns `journalWarning` for a degraded startup,
-and the engine event feed reports the reason. Engine mutations and preview
-remain gated until restart restores the graph. Restart publishes a
-transport event with `reset: true` before attempting that restore. A
+Each first page of `project.get` includes `journalWarning` for a degraded
+startup until the project is replaced. The engine event feed reports the
+reason. Engine mutations and preview remain gated until restart restores the
+graph. Restart publishes a transport event with `reset: true` before attempting
+that restore. A
 missing remembered checkpoint starts an empty session and reports a startup
 warning. A healthy engine remains available, and the previous path stays
 remembered until an explicit attachment change succeeds. The socket client
