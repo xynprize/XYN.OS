@@ -797,12 +797,11 @@ fn daemon_binding_survives_a_failed_engine_and_a_failed_restore() {
         } else {
             "graph refused"
         }));
-        assert!(
+        assert_eq!(
             request(socket, "get-again", "project.get", json!({}))
                 .result
-                .unwrap()
-                .get("journalWarning")
-                .is_none()
+                .unwrap()["journalWarning"],
+            reason
         );
         let preview = request(
             socket,

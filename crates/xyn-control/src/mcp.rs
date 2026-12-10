@@ -408,9 +408,11 @@ mod notification_tests {
         let dir = std::env::temp_dir().join(format!("xyn-mcp-scopes-{}", std::process::id()));
         let listener = LocalListener::bind(&dir).unwrap();
         let path = listener.path().to_owned();
+        let projects = std::fs::canonicalize(&dir).unwrap();
+        let store = crate::storage::RootedProjectStore::new(&projects).unwrap();
         let server = thread::spawn(move || {
-            let mut session = Session::new(ScopedEngine);
-            for _ in 0..21 {
+            let mut session = Session::new(ScopedEngine).with_project_store(store);
+            for _ in 0..26 {
                 unix::serve_client(listener.accept().unwrap(), &mut session).unwrap();
             }
         });
@@ -425,6 +427,7 @@ mod notification_tests {
             }
             let mut routes = vec![
                 ("read", "xyn_project_get", json!({})),
+                ("read", "xyn_service_paths", json!({})),
                 (
                     "edit",
                     "xyn_track_create",
@@ -489,6 +492,11 @@ mod notification_tests {
                     assert_eq!(
                         result["structuredContent"]["error"]["message"],
                         format!("missing capability: {capability}")
+                    );
+                } else if *name_on_wire == "xyn_service_paths" {
+                    assert_eq!(
+                        result["structuredContent"]["result"]["sampleImportDir"],
+                        json!(projects.join("Samples"))
                     );
                 }
             }

@@ -43,11 +43,15 @@ impl Fixture {
     }
 
     fn binary(&self) -> Process {
+        let mut command = self.default_binary();
+        command.arg("--projects").arg(self.projects());
+        command
+    }
+
+    fn default_binary(&self) -> Process {
         let mut command = Process::new(env!("CARGO_BIN_EXE_xynd"));
         command
             .env("XDG_RUNTIME_DIR", &self.0)
-            .arg("--projects")
-            .arg(self.projects())
             .env_remove("NOTIFY_SOCKET")
             .env_remove("WATCHDOG_USEC")
             .env_remove("WATCHDOG_PID");
@@ -141,6 +145,32 @@ fn request(path: &Path, id: &str, route: &str, args: Value) -> Response {
     let reply = call(path, &tool_request(id.into(), route.into(), args, None)).unwrap();
     assert_eq!(reply.status, Status::Applied, "{reply:?}");
     reply
+}
+
+#[test]
+fn reports_the_effective_project_and_sample_paths_without_creating_samples() {
+    let fixture = Fixture::new();
+    let home = fixture.0.join("home");
+    let default_root = home.join("XynOS/Projects");
+    for (mut command, expected_root) in [
+        (fixture.default_binary(), default_root),
+        (fixture.binary(), fixture.projects()),
+    ] {
+        command
+            .env("HOME", &home)
+            .env("XDG_STATE_HOME", home.join("state"));
+        let mut child = fixture.start(command);
+        let response = request(&fixture.socket(), "paths", "service.paths", json!({}));
+        let root = expected_root.canonicalize().unwrap();
+        let samples = root.join("Samples");
+        assert_eq!(response.revision, 0);
+        assert_eq!(
+            response.result,
+            Some(json!({"projectsRoot":root,"sampleImportDir":samples}))
+        );
+        assert!(!samples.exists());
+        assert!(child.stop(Signal::TERM).success());
+    }
 }
 
 #[test]
