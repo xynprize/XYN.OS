@@ -76,6 +76,9 @@ let
     cargoTestFlags = [ "--workspace" ];
     nativeBuildInputs = [ makeWrapper ];
     XYN_SHELL_FONTS = fonts;
+    # rustc segfaulted (stack overflow, its own hint) compiling the `pxfm` dependency inside the VM's
+    # in-place rebuild, though CI built it. A 64 MiB compiler stack, as that hint suggests, avoids it.
+    RUST_MIN_STACK = "67108864";
     postFixup = ''
       patchelf --add-rpath ${lib.makeLibraryPath displayLibraries} $out/bin/xyn-shell
       wrapProgram $out/bin/xyn-shell --set-default XYN_SHELL_FONTS ${fonts}
