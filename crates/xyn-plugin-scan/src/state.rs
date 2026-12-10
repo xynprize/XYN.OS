@@ -2,7 +2,7 @@
 
 use std::{
     collections::BTreeSet,
-    fs::{self, File, OpenOptions},
+    fs::{File, OpenOptions},
     io::{self, Read, Write},
     os::unix::{
         ffi::{OsStrExt, OsStringExt},
@@ -217,39 +217,56 @@ impl Snapshot {
             }
         }
         bytes.0.extend_from_slice(b"]}");
-        static NEXT: AtomicU64 = AtomicU64::new(0);
-        let (temp, mut file) = loop {
-            let temp = directory.join(format!(
-                ".scanner-state-{}-{}.tmp",
-                std::process::id(),
-                NEXT.fetch_add(1, Ordering::Relaxed)
-            ));
-            match OpenOptions::new()
-                .create_new(true)
-                .write(true)
-                .mode(0o600)
-                .open(&temp)
-            {
-                Ok(file) => break (temp, file),
-                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
-                Err(error) => return Err(error.into()),
-            }
-        };
-        let result = (|| {
-            file.write_all(&bytes.0)?;
-            file.sync_all()?;
-            before_rename()?;
-            fs::rename(&temp, directory.join(FILE_NAME))?;
-            File::open(directory)?.sync_all()
-        })();
-        if result.is_err() {
-            let _ = fs::remove_file(temp);
-        }
-        result.map_err(Error::Io)
+        atomic_replace(directory, FILE_NAME.as_ref(), &bytes.0, before_rename).map_err(Error::Io)
     }
 }
 
-struct Bounded(Vec<u8>);
+pub(crate) fn atomic_replace(
+    directory: &Path,
+    name: &std::ffi::OsStr,
+    bytes: &[u8],
+    before_rename: impl FnOnce() -> io::Result<()>,
+) -> io::Result<()> {
+    use rustix::fs::{AtFlags, Mode, OFlags, fsync, open, openat, renameat, unlinkat};
+
+    let directory = open(
+        directory,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    )?;
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let (temp, mut file) = loop {
+        let temp = format!(
+            ".xyn-scan-{}-{}.tmp",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        );
+        match openat(
+            &directory,
+            temp.as_str(),
+            OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::CLOEXEC,
+            Mode::RUSR | Mode::WUSR,
+        ) {
+            Ok(file) => break (temp, File::from(file)),
+            Err(rustix::io::Errno::EXIST) => continue,
+            Err(error) => return Err(error.into()),
+        }
+    };
+    let result = (|| {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        before_rename()?;
+        renameat(&directory, temp.as_str(), &directory, name)?;
+        fsync(&directory)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = unlinkat(&directory, temp.as_str(), AtFlags::empty());
+    }
+    result
+}
+
+pub(crate) struct Bounded(pub(crate) Vec<u8>);
 impl Write for Bounded {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         if bytes.len() > MAX_STATE_BYTES - self.0.len() {
@@ -283,7 +300,7 @@ fn preserve(directory: &Path, path: &Path) -> io::Result<PathBuf> {
     unreachable!("unbounded iterator")
 }
 
-mod path_bytes {
+pub(crate) mod path_bytes {
     use super::*;
     use std::ffi::OsString;
 
@@ -334,6 +351,8 @@ pub(crate) mod error_kind {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use super::*;
 
     #[test]

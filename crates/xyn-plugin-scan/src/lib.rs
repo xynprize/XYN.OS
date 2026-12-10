@@ -9,7 +9,9 @@
 //! apply independently to stdout and stderr. Quarantine is in-memory and keyed by path.
 
 pub mod discovery;
+pub mod paths;
 pub mod queue;
+pub mod registry;
 pub mod sandbox;
 pub mod state;
 
@@ -109,6 +111,7 @@ pub enum Failure {
     StagingLimit,
     StagingInvalid,
     StagingIo(#[serde(with = "state::error_kind")] io::ErrorKind),
+    StagingDestinationIo(#[serde(with = "state::error_kind")] io::ErrorKind),
     StartChild(#[serde(with = "state::error_kind")] io::ErrorKind),
     ProcessIo(#[serde(with = "state::error_kind")] io::ErrorKind),
 }
@@ -396,7 +399,8 @@ fn publish(
                 | Failure::SandboxStage { .. }
                 | Failure::StagingLimit
                 | Failure::StagingInvalid
-                | Failure::StagingIo(_)),
+                | Failure::StagingIo(_)
+                | Failure::StagingDestinationIo(_)),
             ) => Status::PreparationFailed(failure),
             Err(failure) => {
                 state.quarantine.insert(path.clone(), failure.clone());
@@ -479,6 +483,9 @@ fn staging_failure(error: discovery::Error) -> Failure {
             Failure::StagingLimit
         }
         discovery::Error::Io { error, .. } => Failure::StagingIo(error.kind()),
+        discovery::Error::StagingDestinationIo(error) => {
+            Failure::StagingDestinationIo(error.kind())
+        }
         discovery::Error::InvalidModuleInfo(_) | discovery::Error::UnsafeEntry(_) => {
             Failure::StagingInvalid
         }
