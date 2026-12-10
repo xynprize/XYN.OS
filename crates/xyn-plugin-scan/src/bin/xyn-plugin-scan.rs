@@ -86,12 +86,14 @@ fn scan(
                 }));
             }
             Some(Status::PreparationFailed(
-                Failure::SandboxSetup | Failure::SandboxStage { .. },
+                Failure::SandboxSetup
+                | Failure::SandboxStage { .. }
+                | Failure::StagingDestinationIo(_),
             ))
             | Some(Status::Quarantined(Failure::StartChild(_)))
             | Some(Status::LaunchFailed { .. }) => {
                 return Err(format!(
-                    "launcher refused scan: {:?}",
+                    "scan infrastructure failed: {:?}",
                     supervisor.status(&candidate.path)
                 ));
             }
