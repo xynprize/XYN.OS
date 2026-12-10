@@ -415,7 +415,7 @@ fn publish(
     state.active = None;
 }
 
-fn valid_path(path: &Path) -> bool {
+pub fn valid_path(path: &Path) -> bool {
     path.is_absolute()
         && path.file_name().is_some()
         && !path.components().any(|part| part == Component::ParentDir)
@@ -809,7 +809,7 @@ fn decode_manifest(bytes: &[u8]) -> Result<Manifest, Failure> {
         .ok_or(Failure::BadManifest)
 }
 
-fn valid_manifest(manifest: &Manifest) -> bool {
+pub fn valid_manifest(manifest: &Manifest) -> bool {
     let valid_text =
         |s: &str| !s.trim().is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control);
     let strings = [

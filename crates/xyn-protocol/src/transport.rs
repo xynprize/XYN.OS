@@ -32,6 +32,26 @@ impl From<Tempo> for f64 {
     }
 }
 
+/// What the transport plays, as in FL Studio: the playlist (song), or one pattern looped on
+/// one instrument track (pattern). `transport.setPlayMode`; not saved, not undone.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "mode", rename_all = "camelCase", deny_unknown_fields)]
+pub enum PlayMode {
+    #[default]
+    Song,
+    #[serde(rename_all = "camelCase")]
+    Pattern {
+        pattern_id: String,
+        track_id: String,
+    },
+}
+
+impl PlayMode {
+    pub fn is_song(&self) -> bool {
+        *self == Self::Song
+    }
+}
+
 /// An acknowledged transport action. Position is in project ticks at the fixed PPQ.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum TransportCommand {

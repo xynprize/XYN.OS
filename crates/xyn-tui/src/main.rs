@@ -72,7 +72,7 @@ fn run() -> Result<()> {
         // mapping a number the user read on screen to a different effect.
         if prompt
             .as_ref()
-            .is_some_and(|prompt| !prompt.shows(selected(&mixer)))
+            .is_some_and(|prompt| !prompt.shows(mixer.selected_track()))
         {
             prompt = None;
             status = "The effects changed while you were choosing; press remove again".into();
@@ -123,7 +123,9 @@ fn run() -> Result<()> {
                     input.text.pop();
                     None
                 }
-                KeyCode::Char(ch) if !ch.is_control() && input.text.chars().count() < 128 => {
+                KeyCode::Char(ch)
+                    if !ch.is_control() && input.text.chars().count() < input.limit() =>
+                {
                     input.text.push(ch);
                     None
                 }
@@ -195,16 +197,31 @@ fn run() -> Result<()> {
                 Some("gain.up") => Some(Action::Gain(1.0)),
                 Some("gain.down") => Some(Action::Gain(-1.0)),
                 Some("mute") => Some(Action::ToggleMute),
+                Some("mixer.solo") => Some(Action::ToggleSolo),
+                Some("mixer.pan.left") => Some(Action::Pan(-0.1)),
+                Some("mixer.pan.right") => Some(Action::Pan(0.1)),
+                Some("mixer.phase") => Some(Action::TogglePhase),
+                Some("mixer.swap") => Some(Action::ToggleSwap),
+                Some("mixer.separation.down") => Some(Action::Separation(-0.1)),
+                Some("mixer.separation.up") => Some(Action::Separation(0.1)),
+                Some("mixer.fx") => Some(Action::ToggleFx),
                 Some("arm") => Some(Action::ToggleArm),
                 Some("project.undo") => Some(Action::Undo),
                 Some("project.redo") => Some(Action::Redo),
-                Some(id @ ("insert" | "remove")) => {
-                    // Bind a removal to the track and chain on screen now;
-                    // live updates while typing must not change its target.
-                    let target = selected(&mixer)
+                Some("track.reorder.up") => Some(Action::ReorderTrack(-1)),
+                Some("track.reorder.down") => Some(Action::ReorderTrack(1)),
+                Some(id @ ("insert" | "remove" | "track.create" | "track.setInput")) => {
+                    let kind = match id {
+                        "insert" => PromptKind::Insert,
+                        "remove" => PromptKind::Remove,
+                        "track.create" => PromptKind::CreateTrack,
+                        _ => PromptKind::SetTrackInput,
+                    };
+                    let target = mixer
+                        .selected_track()
                         .map(|(id, track)| (id.clone(), track.effect_ids().to_vec()));
                     prompt = Some(Prompt {
-                        insert: id == "insert",
+                        kind,
                         text: String::new(),
                         target,
                     });
@@ -274,21 +291,24 @@ fn editor_input(editor: &mut Editor, mixer: &mut Mixer, id: Option<&str>) -> Opt
 }
 
 struct Prompt {
-    insert: bool,
+    kind: PromptKind,
     text: String,
     /// Track ID and effect chain shown when a removal prompt opened.
     target: Option<(String, Vec<String>)>,
 }
 
-fn selected(mixer: &Mixer) -> Option<(&String, &Track)> {
-    mixer.tracks.iter().nth(mixer.selected)
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PromptKind {
+    Insert,
+    Remove,
+    CreateTrack,
+    SetTrackInput,
 }
 
 impl Prompt {
-    /// Whether the selected track and its effect order still match what
-    /// the removal prompt captured. Insert prompts need no target.
+    /// Keep a removal bound to its captured track and effect chain.
     fn shows(&self, current: Option<(&String, &Track)>) -> bool {
-        if self.insert {
+        if self.kind != PromptKind::Remove {
             return true;
         }
         match (&self.target, current) {
@@ -301,23 +321,57 @@ impl Prompt {
     }
 
     fn label(&self) -> &str {
-        if self.insert {
-            "Plugin descriptor ID"
+        match self.kind {
+            PromptKind::Insert => "Plugin descriptor ID",
+            PromptKind::Remove => "Effect slot",
+            PromptKind::CreateTrack => "Track JSON (name, kind, colour, displayOrder)",
+            PromptKind::SetTrackInput => "Hardware channels (left right or null)",
+        }
+    }
+
+    fn limit(&self) -> usize {
+        if self.kind == PromptKind::CreateTrack {
+            512
         } else {
-            "Effect slot"
+            128
         }
     }
 
     fn submit(self) -> std::result::Result<Action, &'static str> {
         let text = self.text.trim();
-        if self.insert && !text.is_empty() {
-            Ok(Action::Insert(text.into()))
-        } else if !self.insert {
-            let slot = text.parse().map_err(|_| "enter an effect slot number")?;
-            let (track, chain) = self.target.as_ref().ok_or("select a track first")?;
-            xyn_tui::removal(track, chain, slot).map_err(|_| "effect slot is out of range")
-        } else {
-            Err("enter a plugin descriptor ID")
+        match self.kind {
+            PromptKind::Insert if !text.is_empty() => Ok(Action::Insert(text.into())),
+            PromptKind::Insert => Err("enter a plugin descriptor ID"),
+            PromptKind::Remove => {
+                let slot = text.parse().map_err(|_| "enter an effect slot number")?;
+                let (track, chain) = self.target.as_ref().ok_or("select a track first")?;
+                xyn_tui::removal(track, chain, slot).map_err(|_| "effect slot is out of range")
+            }
+            PromptKind::CreateTrack => {
+                let args =
+                    serde_json::from_str(text).map_err(|_| "enter a track creation JSON object")?;
+                Ok(Action::CreateTrack(args))
+            }
+            PromptKind::SetTrackInput => {
+                let (track_id, _) = self.target.ok_or("select an audio track first")?;
+                let input = if text == "null" {
+                    None
+                } else {
+                    let channels = text.split_whitespace().collect::<Vec<_>>();
+                    let [left, right] = channels.as_slice() else {
+                        return Err("enter two hardware channel indices or null");
+                    };
+                    let parse = |channel: &str| {
+                        channel
+                            .parse::<u16>()
+                            .map_err(|_| "hardware channel must be between 0 and 65535")
+                    };
+                    Some(xyn_protocol::TrackInput::Hardware {
+                        channels: [parse(left)?, parse(right)?],
+                    })
+                };
+                Ok(Action::SetTrackInput { track_id, input })
+            }
         }
     }
 }
@@ -375,8 +429,11 @@ fn draw(
     if height > 1 {
         row(out, width, 1, &ui.transport.label())?;
     }
-    let mut y = 2;
-    let available = height.saturating_sub(5);
+    if height > 2 {
+        row(out, width, 2, &mixer.engine_label())?;
+    }
+    let mut y = 3;
+    let available = height.saturating_sub(7);
     let track_rows = if available > 2 {
         available / 2
     } else {
@@ -385,19 +442,27 @@ fn draw(
     let start = mixer
         .selected
         .saturating_sub(usize::from(track_rows.saturating_sub(1)));
-    for (index, track) in mixer
-        .tracks
-        .values()
+    for (index, (id, track)) in mixer
+        .ordered_tracks()
         .enumerate()
         .skip(start)
         .take(usize::from(track_rows))
     {
         let marker = if index == mixer.selected { ">" } else { " " };
-        row(out, width, y, &track_row(track, marker, width))?;
+        let display = match mixer.meter_peaks.get(id) {
+            Some(peak) if width >= 56 => {
+                let peak = peak_label(*peak);
+                let remaining =
+                    width - unicode_width::UnicodeWidthStr::width(peak.as_str()) as u16 - 2;
+                format!("{}  {peak}", track_row(track, marker, remaining))
+            }
+            _ => track_row(track, marker, width),
+        };
+        row(out, width, y, &display)?;
         y += 1;
     }
     if available > track_rows
-        && let Some(track) = mixer.tracks.values().nth(mixer.selected)
+        && let Some((_, track)) = mixer.selected_track()
     {
         let capacity = usize::from(available - track_rows - 1);
         let last = last_insert_page(track, capacity);
@@ -416,17 +481,63 @@ fn draw(
         )?;
         y += 1;
         for (slot, effect) in insert_rows(track, *page, capacity) {
-            let state = if effect.bypass { "bypassed" } else { "active" };
+            let state = if track.fx_off {
+                "held"
+            } else if effect.bypass {
+                "bypassed"
+            } else {
+                "active"
+            };
             row(
                 out,
                 width,
                 y,
-                &format!("{slot}  {}  {state}", effect.plugin_id),
+                &format!(
+                    "{slot}  {}  {state}",
+                    effect.display_name.as_deref().unwrap_or(&effect.plugin_id)
+                ),
             )?;
             y += 1;
         }
     } else {
         *page = 0;
+    }
+    if height >= 7
+        && let Some((id, track)) = mixer.selected_track()
+    {
+        let on = |value| if value { "on" } else { "off" };
+        row(
+            out,
+            width,
+            height - 4,
+            &format!(
+                "Solo {} · Pan {:+.1} · Phase {} · Swap {}",
+                on(track.solo),
+                track.pan,
+                on(track.phase_invert),
+                on(track.swap_lr)
+            ),
+        )?;
+        let peak = mixer
+            .meter_peaks
+            .get(id)
+            .map_or_else(|| "—".into(), |peak| peak_label(*peak));
+        let input = match track.input {
+            Some(xyn_protocol::TrackInput::Hardware {
+                channels: [left, right],
+            }) => format!("{left}/{right}"),
+            None => "—".into(),
+        };
+        row(
+            out,
+            width,
+            height - 3,
+            &format!(
+                "Separation {:+.1} · FX {} · Peak {peak} · Input {input}",
+                track.stereo_separation,
+                on(!track.fx_off)
+            ),
+        )?;
     }
     if height >= 3 {
         row(
@@ -580,6 +691,14 @@ fn draw_editor(
     out.flush()
 }
 
+fn peak_label(peak: f64) -> String {
+    if peak <= 0.0 {
+        "−∞ dBFS".into()
+    } else {
+        format!("{:+.1} dBFS", 20.0 * peak.log10())
+    }
+}
+
 fn track_row(track: &Track, marker: &str, width: u16) -> String {
     let mute = if track.muted { "muted" } else { "live" };
     let arm = if track.armed {
@@ -589,7 +708,12 @@ fn track_row(track: &Track, marker: &str, width: u16) -> String {
     } else {
         "disarmed"
     };
-    let state = format!("{:+.1} dB  {mute}  {arm}", track.gain_db);
+    let mut state = format!("{:+.1} dB  {mute}  {arm}", track.gain_db);
+    if width >= 54 {
+        use std::fmt::Write as _;
+        let colour = track.colour.as_deref().unwrap_or("—");
+        let _ = write!(state, "  Order {}  Colour {colour}", track.display_order);
+    }
     let width = usize::from(width);
     let state_width = state
         .chars()
@@ -669,7 +793,7 @@ mod tests {
         let (slot, effect) = insert_rows(&track, 1, 9).last().unwrap();
         assert_eq!(effect.plugin_id, "effect-12");
         let prompt = Prompt {
-            insert: false,
+            kind: PromptKind::Remove,
             text: slot.to_string(),
             target: Some(("track".into(), track.effect_ids().to_vec())),
         };
@@ -684,7 +808,7 @@ mod tests {
         let id = "track".to_string();
         let before = track("Track");
         let prompt = Prompt {
-            insert: false,
+            kind: PromptKind::Remove,
             text: "1".into(),
             target: Some((id.clone(), before.effect_ids().to_vec())),
         };
@@ -696,7 +820,7 @@ mod tests {
         assert!(!prompt.shows(Some((&"other".to_string(), &before))));
         assert!(!prompt.shows(None));
         let insert = Prompt {
-            insert: true,
+            kind: PromptKind::Insert,
             text: String::new(),
             target: None,
         };

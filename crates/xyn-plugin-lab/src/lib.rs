@@ -281,6 +281,11 @@ impl Registry {
         record
     }
 
+    /// Iterate the registered build archive in stable content-hash order.
+    pub fn builds(&self) -> impl Iterator<Item = &BuildRecord> {
+        self.builds.values().map(Arc::as_ref)
+    }
+
     /// O(log builds). Select a build by content identity.
     pub fn by_hash(&self, hash: &BuildHash) -> Option<&Arc<BuildRecord>> {
         self.builds.get(hash)

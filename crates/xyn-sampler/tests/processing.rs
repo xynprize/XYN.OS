@@ -296,6 +296,7 @@ fn ahdsr_uses_output_frames_and_release_starts_at_the_current_level() {
         decay: Duration::from_millis(4),
         sustain: 0.5,
         release: Duration::from_millis(4),
+        ..Envelope::default()
     };
     let mut sampler = Sampler::new(config(1), vec![zone]).unwrap();
     let output = render::<160>(&mut sampler, &[note_on(0, 60), note_off(96, 60)]);

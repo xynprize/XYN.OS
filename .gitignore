@@ -22,3 +22,9 @@ local/
 
 # Cargo
 target/
+
+# Rendered design assets (design/blender scripts write here)
+build/
+
+# Python bytecode
+__pycache__/

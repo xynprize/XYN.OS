@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS playlist tracks close-up</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1180px; padding: 20px 24px 28px; }
+h1 { font: 600 20px var(--xyn-font-family-label); margin-bottom: 2px; }
+h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .03em; color: var(--xyn-color-text-secondary); margin: 22px 0 8px; }
+p.note { font: 400 12px/1.5 var(--xyn-font-family-ui); color: var(--xyn-color-text-secondary); max-width: 900px; }
+.row { display: flex; gap: 20px; align-items: flex-start; }
+.frame { border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-panel); overflow: hidden; background: var(--xyn-color-bg-base); width: max-content; }
+.heading { height: 22px; display: flex; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); }
+.heading span { display: flex; align-items: center; padding-left: 6px; border-right: 1px solid var(--xyn-color-border-strong); color: var(--xyn-color-text-secondary); } .heading span:last-child { border-right: 0; }
+.fig { font: 400 11px var(--xyn-font-family-ui); color: var(--xyn-color-text-muted); margin-top: 6px; }
+.keys { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; align-items: center; font: 400 12px/1.4 var(--xyn-font-family-ui); color: var(--xyn-color-text-secondary); }
+.keys b { color: var(--xyn-color-text-primary); font-weight: 600; }
+.keys .slot, .keys .send, .keys .iof { width: 76px; }
+.three { display: flex; gap: 24px; align-items: flex-start; }
+.three .hw { width: max-content; background: var(--xyn-color-bg-chassis); border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-panel); overflow: hidden; }
+.sizes { display: grid; grid-template-columns: max-content max-content; gap: 10px 14px; align-items: center; }
+.sizes .lab { font: 400 11px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+</style></head><body class="skin">
+<h1>Playlist tracks</h1>
+<p class="note">A playlist track, a channel rack row and a mixer strip are one track. They share a number, a name, a colour, a light and an order. The playlist header is that track's strip laid along its row, so plug-ins go on a track right where it is arranged.</p>
+
+<h2>THE HEADER — tag, then INSERTS, SENDS and I/O. Rows are 36 high; each column can be hidden from the playlist title bar</h2>
+<div class="row"><div class="frame"><div class="heading" id="heading"></div><div id="rows"></div></div>
+<div class="keys" style="max-width:430px">
+  <span class="slot"><span class="led on"></span><b>Compressor</b></span><span><b>Insert slot.</b> Click the name to open the plug-in. Click the light to bypass. Drag it to reorder.</span>
+  <span class="slot add">+</span><span><b>Next free slot.</b> Drop a plug-in or a preset from the browser here or anywhere in the column, or click to pick one.</span>
+  <span class="send" style="--c:var(--xyn-color-track-violet)"><i></i><b>Reverb</b><u>-12</u></span><span><b>Send.</b> The return's colour and name, and the level in dB. Drag the number to set it.</span>
+  <span class="iof">In 1</span><span><b>I/O.</b> Where the sound comes from, over where it goes: an instrument or an input, then a bus or the master.</span>
+</div></div>
+<div class="fig">B1 Drums is a bus and the folder of the six tracks that feed it. Perc (6) is muted. 808 (7) is selected. Hat (3) has a bypassed EQ. Melody (9) has its effects switched off on its mixer strip, so both of its plug-ins are struck through. Vox (10) is armed and monitoring its input.</div>
+
+<h2>ONE TRACK, EVERY VIEW — track 7, the 808. Its four plug-ins are one list, shown in three places</h2>
+<div class="three">
+  <div><div class="frame" id="v1"></div><div class="fig">Playlist row: where its clips are, with its plug-ins beside them</div>
+    <div class="hw" style="padding:6px 0;margin-top:14px" id="v2"></div><div class="fig">Channel rack row: where its pattern is</div>
+    <p class="note" style="max-width:470px;margin-top:16px">The number, the name, the colour and the light are the same object in every view: mute the 808 in one and it is muted in all of them. The order is the same too, so the seventh row of the playlist is the strip numbered 7. Reorder the plug-ins in any of the three lists and the other two follow.</p></div>
+  <div><div class="hw" style="display:flex" id="v3"></div><div class="fig">Mixer, slim strips</div></div>
+  <div><div class="hw" style="display:flex" id="v4"></div><div class="fig">Mixer, wide strip</div></div>
+  <div><div class="hw" style="height:364px;display:flex" id="v5"></div><div class="fig">Mixer, the track's panel</div></div>
+</div>
+
+<h2>ROW HEIGHTS — two slots across; a taller row shows more of the chain</h2>
+<div class="sizes" id="sizes"></div>
+
+<h2>SLOT STATES — never by colour alone</h2>
+<div class="keys" id="states" style="grid-template-columns:max-content 1fr max-content 1fr;max-width:1000px"></div>
+<script src="preview.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), W = (n) => tok("size-track-header-" + n);
+$("heading").innerHTML = [["Track", "tag"], ["Inserts", "inserts"], ["Sends", "sends"], ["I/O", "io"]].map(([n, k]) => `<span class="micro" style="width:${W(k)}px">${n}</span>`).join("");
+$("rows").innerHTML = ["B1", "1", "3", "6", "7", "8", "9", "10", "R1", "M"].map((n) => trackHead(trk(n), { cols: "iso" })).join("");
+const t7 = trk("7");
+$("v1").innerHTML = trackHead(t7, { cols: "i" });
+$("v2").innerHTML = channel(...RACK_DEMO[6]);
+$("v3").innerHTML = strip(trk("6"), { sel: t7, group: "red" }) + strip(t7, { sel: t7 }) + strip(trk("8"), { sel: t7 });
+$("v4").innerHTML = wideStrip(t7, { sel: t7 });
+$("v5").innerHTML = `<div class="panel">${trackPanel(t7)}</div>`;
+const many = { ...trk("10"), fx: [["De-esser"], ["Compressor"], ["EQ"], ["Saturator", 1], ["Tape"], ["Limiter"]] };
+$("sizes").innerHTML = [["mini", 20], ["small", 36], ["medium", 56], ["large", 96]].map(([s, h]) => `<span class="lab">${s} · ${h}</span><div class="frame">${trackHead(many, { cols: "iso", size: s })}</div>`).join("");
+$("states").innerHTML = [
+  [slot("EQ"), "<b>Active.</b> Light on, name bright."],
+  [slot("EQ", "byp"), "<b>Bypassed.</b> Light out, name dimmed. The plug-in keeps its place."],
+  [slot("EQ", "pend"), "<b>Pending.</b> Sent, not yet confirmed by the engine: dim amber and three dots. Never drawn as done."],
+  [slot("EQ", "err"), "<b>Failed.</b> Red outline and a mark; the hint line says why. No dialog."],
+  [slot("EQ", "", false, true), "<b>Held.</b> The track's effects key is off. Name struck through; its own light stays, dimmed, to show what comes back."],
+  [slot("EQ", "sel"), "<b>Selected.</b> Violet outline; Delete removes it."],
+  [socket(), "<b>Empty.</b> A sunk socket with a plus."],
+  [socket("drop", "Drop"), "<b>Drop target.</b> Dashed violet while a plug-in is dragged over it."],
+  [socket("more", "+3"), "<b>More.</b> The chain is longer than the row shows; click for the whole list."],
+].map(([a, b]) => `${a}<span>${b}</span>`).join("");
+</script></body></html>

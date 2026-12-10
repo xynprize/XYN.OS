@@ -286,15 +286,15 @@ fn create_directory(parent: &File, name: &str) -> io::Result<File> {
     bundle_directory(parent, name)
 }
 
-struct StagedDirectory<'a> {
+pub(super) struct StagedDirectory<'a> {
     parent: &'a File,
-    dir: File,
+    pub(super) dir: File,
     name: String,
     published: bool,
 }
 
 impl<'a> StagedDirectory<'a> {
-    fn new(parent: &'a File) -> io::Result<Self> {
+    pub(super) fn new(parent: &'a File) -> io::Result<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         for _ in 0..32 {
             let name = format!(
@@ -322,7 +322,7 @@ impl<'a> StagedDirectory<'a> {
         ))
     }
 
-    fn publish(mut self, target: &str) -> io::Result<()> {
+    pub(super) fn publish(mut self, target: &str) -> io::Result<()> {
         self.dir.sync_all()?;
         renameat_with(
             self.parent,

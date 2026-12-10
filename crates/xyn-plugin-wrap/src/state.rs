@@ -7,7 +7,11 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use xyn_media::{AssetHash, decode_verified_file};
-use xyn_sampler::{Channels, Envelope, Sampler, SamplerConfig, SamplerZone, TriggerMode};
+use xyn_sampler::{
+    Channels, Declick, Envelope, Filter, FilterKind, Lfo, LfoShape, LoopMode, ModEnvelope,
+    ModTarget, Modulation, Sampler, SamplerConfig, SamplerZone, SourceEffects, StretchMode,
+    TimeStretch, TriggerMode,
+};
 
 const VERSION: u32 = 1;
 const MAX_STATE: usize = 1024 * 1024;
@@ -41,16 +45,249 @@ struct Zone {
     loop_points: Option<[usize; 2]>,
     choke_group: Option<u8>,
     envelope: Option<EnvelopeState>,
+    /// Fraction 0..1 of the trimmed region where notes start.
+    start_offset: Option<f32>,
+    #[serde(default)]
+    ping_pong: bool,
+    declick: Option<DeclickState>,
+    effects: Option<EffectsState>,
+    modulation: Option<ModulationState>,
+    filter: Option<FilterState>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct EnvelopeState {
+    #[serde(default)]
+    delay_ms: u64,
     attack_ms: u64,
     hold_ms: u64,
     decay_ms: u64,
     sustain: f32,
     release_ms: u64,
+    #[serde(default)]
+    attack_tension: f32,
+    #[serde(default)]
+    decay_tension: f32,
+    #[serde(default)]
+    release_tension: f32,
+}
+
+impl EnvelopeState {
+    fn envelope(&self) -> Envelope {
+        Envelope {
+            delay: Duration::from_millis(self.delay_ms),
+            attack: Duration::from_millis(self.attack_ms),
+            hold: Duration::from_millis(self.hold_ms),
+            decay: Duration::from_millis(self.decay_ms),
+            sustain: self.sustain,
+            release: Duration::from_millis(self.release_ms),
+            attack_tension: self.attack_tension,
+            decay_tension: self.decay_tension,
+            release_tension: self.release_tension,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum DeclickState {
+    Generic,
+    Transient,
+    Smooth,
+    Off,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct EffectsState {
+    remove_dc: bool,
+    swap_stereo: bool,
+    reverse_polarity: bool,
+    normalize: bool,
+    fade_in_ms: u64,
+    fade_out_ms: u64,
+    loop_crossfade_ms: u64,
+    trim_silence: f32,
+    length: Option<f32>,
+    stretch: Option<StretchState>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StretchState {
+    /// `resample` or `stretch`.
+    mode: String,
+    #[serde(default)]
+    pitch_cents: f32,
+    multiplier: Option<f32>,
+    time_ms: Option<u64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct ModulationState {
+    volume_lfo: Option<LfoState>,
+    pan: Option<TargetState>,
+    pitch: Option<TargetState>,
+    mod_x: Option<TargetState>,
+    mod_y: Option<TargetState>,
+    pitch_range_semitones: Option<f32>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct TargetState {
+    envelope: Option<ModEnvelopeState>,
+    lfo: Option<LfoState>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModEnvelopeState {
+    amount: f32,
+    #[serde(flatten)]
+    shape: EnvelopeState,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LfoState {
+    amount: f32,
+    /// `sine`, `triangle`, `saw` or `pulse`.
+    shape: String,
+    rate_hz: f32,
+    #[serde(default)]
+    delay_ms: u64,
+    #[serde(default)]
+    attack_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FilterState {
+    /// `low_pass`, `low_pass_24`, `high_pass`, `band_pass` or `notch`.
+    kind: String,
+    cutoff: f32,
+    #[serde(default)]
+    resonance: f32,
+}
+
+impl LfoState {
+    fn lfo(&self) -> io::Result<Lfo> {
+        let shape = match self.shape.as_str() {
+            "sine" => LfoShape::Sine,
+            "triangle" => LfoShape::Triangle,
+            "saw" => LfoShape::Saw,
+            "pulse" => LfoShape::Pulse,
+            _ => return Err(bad("unknown LFO shape")),
+        };
+        Ok(Lfo {
+            enabled: true,
+            amount: self.amount,
+            shape,
+            rate_hz: self.rate_hz,
+            delay: Duration::from_millis(self.delay_ms),
+            attack: Duration::from_millis(self.attack_ms),
+        })
+    }
+}
+
+impl TargetState {
+    fn target(&self) -> io::Result<ModTarget> {
+        Ok(ModTarget {
+            envelope: self
+                .envelope
+                .as_ref()
+                .map_or_else(ModEnvelope::default, |e| ModEnvelope {
+                    enabled: true,
+                    amount: e.amount,
+                    shape: e.shape.envelope(),
+                }),
+            lfo: self
+                .lfo
+                .as_ref()
+                .map(LfoState::lfo)
+                .transpose()?
+                .unwrap_or_default(),
+        })
+    }
+}
+
+impl ModulationState {
+    fn modulation(&self) -> io::Result<Modulation> {
+        let target = |t: &Option<TargetState>| {
+            t.as_ref()
+                .map(TargetState::target)
+                .transpose()
+                .map(Option::unwrap_or_default)
+        };
+        let defaults = Modulation::default();
+        Ok(Modulation {
+            volume_lfo: self
+                .volume_lfo
+                .as_ref()
+                .map(LfoState::lfo)
+                .transpose()?
+                .unwrap_or_default(),
+            pan: target(&self.pan)?,
+            pitch: target(&self.pitch)?,
+            mod_x: target(&self.mod_x)?,
+            mod_y: target(&self.mod_y)?,
+            pitch_range_semitones: self
+                .pitch_range_semitones
+                .unwrap_or(defaults.pitch_range_semitones),
+        })
+    }
+}
+
+impl EffectsState {
+    fn effects(&self) -> io::Result<SourceEffects> {
+        let stretch = match &self.stretch {
+            None => TimeStretch::default(),
+            Some(stretch) => TimeStretch {
+                mode: match stretch.mode.as_str() {
+                    "resample" => StretchMode::Resample,
+                    "stretch" => StretchMode::Stretch,
+                    _ => return Err(bad("unknown stretch mode")),
+                },
+                pitch_cents: stretch.pitch_cents,
+                multiplier: stretch.multiplier.unwrap_or(1.0),
+                time: stretch.time_ms.map(Duration::from_millis),
+            },
+        };
+        Ok(SourceEffects {
+            remove_dc: self.remove_dc,
+            swap_stereo: self.swap_stereo,
+            reverse_polarity: self.reverse_polarity,
+            stretch,
+            normalize: self.normalize,
+            fade_in: Duration::from_millis(self.fade_in_ms),
+            fade_out: Duration::from_millis(self.fade_out_ms),
+            loop_crossfade: Duration::from_millis(self.loop_crossfade_ms),
+            trim_silence: self.trim_silence,
+            length: self.length.unwrap_or(1.0),
+        })
+    }
+}
+
+impl FilterState {
+    fn filter(&self) -> io::Result<Filter> {
+        let kind = match self.kind.as_str() {
+            "off" => FilterKind::Off,
+            "low_pass" => FilterKind::LowPass,
+            "low_pass_24" => FilterKind::LowPass24,
+            "high_pass" => FilterKind::HighPass,
+            "band_pass" => FilterKind::BandPass,
+            "notch" => FilterKind::Notch,
+            _ => return Err(bad("unknown filter kind")),
+        };
+        Ok(Filter {
+            kind,
+            cutoff: self.cutoff,
+            resonance: self.resonance,
+        })
+    }
 }
 
 #[derive(Debug)]
@@ -183,14 +420,82 @@ impl Zone {
         zone.loop_points = self.loop_points.map(|[start, end]| start..end);
         zone.choke_group = self.choke_group;
         if let Some(env) = &self.envelope {
-            zone.envelope = Envelope {
-                attack: Duration::from_millis(env.attack_ms),
-                hold: Duration::from_millis(env.hold_ms),
-                decay: Duration::from_millis(env.decay_ms),
-                sustain: env.sustain,
-                release: Duration::from_millis(env.release_ms),
-            };
+            zone.envelope = env.envelope();
+        }
+        zone.start_offset = self.start_offset.unwrap_or_default();
+        if self.ping_pong {
+            zone.loop_mode = LoopMode::PingPong;
+        }
+        zone.declick = match self.declick {
+            None | Some(DeclickState::Generic) => Declick::Generic,
+            Some(DeclickState::Transient) => Declick::Transient,
+            Some(DeclickState::Smooth) => Declick::Smooth,
+            Some(DeclickState::Off) => Declick::Off,
+        };
+        if let Some(effects) = &self.effects {
+            zone.effects = effects.effects()?;
+        }
+        if let Some(modulation) = &self.modulation {
+            zone.modulation = modulation.modulation()?;
+        }
+        if let Some(filter) = &self.filter {
+            zone.filter = filter.filter()?;
         }
         Ok(zone)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn channel_settings_round_trip_into_sampler_types() {
+        let zone: Zone = serde_json::from_value(serde_json::json!({
+            "asset": "/a.wav", "sha256": "0".repeat(64),
+            "gated": true, "loop_points": [10, 20], "ping_pong": true,
+            "start_offset": 0.25, "declick": "transient",
+            "envelope": {"delay_ms": 5, "attack_ms": 1, "hold_ms": 0, "decay_ms": 10,
+                         "sustain": 0.5, "release_ms": 30, "attack_tension": 0.5},
+            "effects": {"normalize": true, "loop_crossfade_ms": 8, "length": 0.5,
+                        "stretch": {"mode": "stretch", "pitch_cents": -300, "multiplier": 2.0}},
+            "modulation": {"pitch_range_semitones": 24,
+                           "mod_x": {"envelope": {"amount": -0.5, "attack_ms": 0, "hold_ms": 0,
+                                     "decay_ms": 100, "sustain": 0.0, "release_ms": 10}},
+                           "volume_lfo": {"amount": 0.3, "shape": "triangle", "rate_hz": 6}},
+            "filter": {"kind": "low_pass_24", "cutoff": 0.4, "resonance": 0.2}
+        }))
+        .unwrap();
+        let effects = zone.effects.as_ref().unwrap().effects().unwrap();
+        assert!(effects.normalize);
+        assert_eq!(effects.stretch.mode, StretchMode::Stretch);
+        assert_eq!(effects.length, 0.5);
+        let modulation = zone.modulation.as_ref().unwrap().modulation().unwrap();
+        assert!(modulation.mod_x.envelope.enabled);
+        assert_eq!(modulation.mod_x.envelope.amount, -0.5);
+        assert_eq!(modulation.volume_lfo.shape, LfoShape::Triangle);
+        assert!(!modulation.pan.lfo.enabled);
+        let filter = zone.filter.as_ref().unwrap().filter().unwrap();
+        assert_eq!(filter.kind, FilterKind::LowPass24);
+        assert_eq!(
+            zone.envelope.as_ref().unwrap().envelope().delay,
+            Duration::from_millis(5)
+        );
+        // Saved again, it reads back the same.
+        let again: Zone = serde_json::from_str(&serde_json::to_string(&zone).unwrap()).unwrap();
+        assert_eq!(
+            serde_json::to_value(&again).unwrap(),
+            serde_json::to_value(&zone).unwrap()
+        );
+    }
+
+    #[test]
+    fn unknown_settings_are_refused() {
+        let bad_shape = serde_json::json!({"amount": 1.0, "shape": "wobble", "rate_hz": 1.0});
+        let lfo: LfoState = serde_json::from_value(bad_shape).unwrap();
+        assert!(lfo.lfo().is_err());
+        assert!(
+            serde_json::from_value::<EffectsState>(serde_json::json!({"bitcrush": true})).is_err()
+        );
     }
 }

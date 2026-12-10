@@ -1,7 +1,10 @@
 use std::{
     net::Shutdown,
     os::unix::net::UnixStream,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::{
+        Arc, Mutex,
+        mpsc::{self, Receiver, TryRecvError},
+    },
     thread::{self, JoinHandle},
 };
 
@@ -100,11 +103,20 @@ pub struct EventFeed {
     cancel: UnixStream,
     incoming: Option<Receiver<std::io::Result<Event>>>,
     reader: Option<JoinHandle<()>>,
+    meters: Arc<Mutex<Option<Event>>>,
 }
 
 impl EventFeed {
     pub fn connect(client: &SocketClient) -> Result<Self> {
-        let mut stream = client.subscribe()?;
+        let (_, mut stream) = client.subscribe_with(
+            json!({
+                "kinds":["model","transport","history","project","engine","meters"],"metersHz":30
+            }),
+            None,
+            None,
+        )?;
+        let meters = Arc::new(Mutex::new(None));
+        let writer_meters = meters.clone();
         let cancel = stream.cancellation()?;
         let (output, incoming) = mpsc::sync_channel(64);
         let reader = thread::Builder::new()
@@ -112,6 +124,12 @@ impl EventFeed {
             .spawn(move || {
                 loop {
                     let item = match stream.read_event() {
+                        Ok(Some(event)) if event.kind == EventKind::Meters => {
+                            if let Ok(mut slot) = writer_meters.try_lock() {
+                                *slot = Some(event);
+                            }
+                            continue;
+                        }
                         Ok(Some(event)) => Ok(event),
                         Ok(None) => break,
                         Err(err) => Err(err),
@@ -126,6 +144,7 @@ impl EventFeed {
             cancel,
             incoming: Some(incoming),
             reader: Some(reader),
+            meters,
         })
     }
 
@@ -150,11 +169,16 @@ impl EventFeed {
                     self.close();
                     *self = Self::connect(&mixer.client)?;
                     mixer.refresh()?;
+                    mixer.meter_peaks.clear();
                     *bar = mixer.take_transport_snapshot();
                     return Ok(true);
                 }
                 EventKind::Transport => {
                     bar.observe(&event)?;
+                    redraw = true;
+                }
+                EventKind::Engine => {
+                    mixer.engine_status = Some(serde_json::from_value(event.payload)?);
                     redraw = true;
                 }
                 EventKind::History | EventKind::Model => {
@@ -165,6 +189,23 @@ impl EventFeed {
         }
         if model_revision > mixer.revision {
             mixer.refresh()?;
+            redraw = true;
+        }
+        if let Ok(mut slot) = self.meters.try_lock()
+            && let Some(event) = slot.take()
+            && let Some(tracks) = event.payload["tracks"].as_object()
+        {
+            mixer.meter_peaks = tracks
+                .iter()
+                .filter_map(|(id, value)| {
+                    let peak = value["channels"]
+                        .as_array()?
+                        .iter()
+                        .filter_map(|channel| channel["samplePeak"].as_f64())
+                        .reduce(f64::max)?;
+                    Some((id.clone(), peak))
+                })
+                .collect();
             redraw = true;
         }
         Ok(redraw)

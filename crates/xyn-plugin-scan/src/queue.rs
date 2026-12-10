@@ -152,6 +152,15 @@ impl ScanQueue {
                 .is_some_and(|path| self.supervisor.launched(path))
     }
 
+    /// Renew a spent budget once the last child has been reaped.
+    pub fn begin_batch_if_exhausted(&mut self) -> bool {
+        if self.running.is_some() || !self.budget_exhausted() {
+            return false;
+        }
+        self.begin_batch();
+        true
+    }
+
     /// Reset only the batch budget. Quarantine and ready times are retained.
     pub fn begin_batch(&mut self) {
         self.charge_running &= !self.running_launched();
@@ -355,5 +364,44 @@ impl ScanQueue {
             }
             Status::Running | Status::Cancelling => unreachable!("completed scan"),
         }
+    }
+}
+
+#[cfg(test)]
+mod batch_tests {
+    use super::*;
+
+    #[test]
+    fn waiting_scan_enters_a_fresh_budget_after_exhaustion() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("queued.clap");
+        std::fs::write(&path, b"fixture").unwrap();
+        let worker = Supervisor::new(std::env::current_exe().unwrap(), Default::default()).unwrap();
+        let mut queue = ScanQueue::new(
+            worker,
+            Limits {
+                max_jobs: 2,
+                max_attempts: 1,
+                initial_backoff_ms: 1,
+                max_backoff_ms: 1,
+                batch_attempt_budget: 1,
+            },
+        );
+        // Seed the completed first start without depending on a kernel
+        // that supports the scanner's nested namespace sandbox in CI.
+        queue.starts = 1;
+        assert_eq!(queue.submit(path.clone(), [3; 32]), Submit::Accepted);
+        queue.poll(0);
+        assert!(matches!(
+            queue.status(&path),
+            Some(QueueStatus::Waiting { attempts: 0, .. })
+        ));
+        assert!(queue.begin_batch_if_exhausted());
+        queue.poll(1);
+        assert!(matches!(
+            queue.status(&path),
+            Some(QueueStatus::Running { attempts: 1 })
+        ));
+        assert!(!queue.begin_batch_if_exhausted());
     }
 }

@@ -29,6 +29,25 @@ fn master_only() -> Value {
     }})
 }
 
+/// Expected client view for fixtures without registered effect names.
+fn track_readback(mut tracks: Value) -> Value {
+    for track in tracks.as_object_mut().unwrap().values_mut() {
+        let defaults = json!({
+            "pan":0.0,"stereoSeparation":0.0,"phaseInvert":false,"swapLR":false,
+            "fxOff":false,"solo":false,"soloSafe":false,"colour":null,"displayOrder":0,
+            "meterTap":"postFader","input":null
+        });
+        let fields = track.as_object_mut().unwrap();
+        for (field, value) in defaults.as_object().unwrap() {
+            fields.entry(field).or_insert_with(|| value.clone());
+        }
+        for effect in track["effects"].as_object_mut().unwrap().values_mut() {
+            effect["displayName"] = effect["pluginId"].clone();
+        }
+    }
+    tracks
+}
+
 #[derive(Debug, Default)]
 struct MockEngine {
     applied: Rc<RefCell<Vec<Command>>>,
@@ -539,10 +558,15 @@ fn mcp_initializes_lists_and_calls_the_live_unix_service() {
         .unwrap();
     let schema = &track_set["inputSchema"];
     assert_eq!(schema["if"], json!({"required": ["gestureId"]}));
-    assert_eq!(
-        schema["then"],
-        json!({"required": ["gainDb"], "not": {"anyOf":[{"required": ["arm"]},{"required":["muted"]}]}})
-    );
+    assert_eq!(schema["then"]["required"], json!(["gainDb"]));
+    let alternatives = schema["anyOf"].as_array().unwrap();
+    let forbidden = schema["then"]["not"]["anyOf"].as_array().unwrap();
+    for field in ["arm", "muted", "pan", "meterTap"] {
+        let rule = json!({"required":[field]});
+        assert!(alternatives.contains(&rule));
+        assert!(forbidden.contains(&rule));
+    }
+    assert!(!forbidden.contains(&json!({"required":["gainDb"]})));
 }
 
 #[test]
@@ -689,7 +713,7 @@ fn transactions_apply_once_or_fail_with_the_command_index() {
             invoke(&mut session, "get", "project.get", json!({}))
                 .result
                 .unwrap()["tracks"],
-            master_only()
+            track_readback(master_only())
         );
     }
     failed(
@@ -700,6 +724,27 @@ fn transactions_apply_once_or_fail_with_the_command_index() {
         ErrorCode::ResourceLimit,
         0,
     );
+    let input = json!({"command":"track.setInput","args":{"trackId":DRUMS,"input":{"kind":"hardware","channels":[0,1]}}});
+    let refused = session.dispatch(transaction(
+        "engine-with-input",
+        vec![
+            create.clone(),
+            input,
+            effect.clone(),
+            param("engine-busy", 0.5),
+        ],
+    ));
+    assert!(
+        refused
+            .error
+            .as_ref()
+            .unwrap()
+            .message
+            .starts_with("command[3]")
+    );
+    failed(refused, ErrorCode::RtBusy, 0);
+    assert!(observed.borrow().is_empty());
+
     let request = transaction("valid", vec![create, effect, param("dust", 0.5)]);
     applied(session.dispatch(request.clone()), 1);
     applied(session.dispatch(request), 1);
@@ -968,7 +1013,7 @@ fn malformed_transaction_entries_report_their_index_without_applying() {
             invoke(&mut session, "snapshot", "project.get", json!({}))
                 .result
                 .unwrap()["tracks"],
-            master_only()
+            track_readback(master_only())
         );
     }
 }
@@ -1044,7 +1089,7 @@ fn transaction_undo_and_redo_wait_for_engine_restore() {
         assert_eq!(snapshot["undoDepth"], undo_depth);
         assert_eq!(snapshot["redoDepth"], redo_depth);
         assert_eq!(
-            restored.borrow()[restore_count]["tracks"],
+            track_readback(restored.borrow()[restore_count]["tracks"].clone()),
             snapshot["tracks"]
         );
     }
@@ -1093,7 +1138,7 @@ fn project_checkpoint_roundtrips_model_and_clears_history_after_restore() {
         0o600
     );
     let document: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-    assert_eq!(document["schemaVersion"], 12);
+    assert_eq!(document["schemaVersion"], 16);
     assert!(document["project"].get("undoDepth").is_none());
 
     applied(invoke(&mut session, "undo", "project.undo", json!({})), 8);
@@ -1130,7 +1175,7 @@ fn project_checkpoint_roundtrips_model_and_clears_history_after_restore() {
     assert_eq!(reopened["undoDepth"], 0);
     assert_eq!(reopened["redoDepth"], 0);
     assert_eq!(
-        restores.borrow().last().unwrap()["tracks"],
+        track_readback(restores.borrow().last().unwrap()["tracks"].clone()),
         reopened["tracks"]
     );
     fs::remove_file(file).unwrap();
@@ -1356,7 +1401,7 @@ fn schema_v1_project_migrates_to_empty_timeline_and_saves_in_current_schema() {
         1,
     );
     let migrated: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-    assert_eq!(migrated["schemaVersion"], 12);
+    assert_eq!(migrated["schemaVersion"], 16);
     assert_eq!(migrated["project"]["clips"], json!({}));
     fs::remove_file(file).unwrap();
 }
@@ -1781,7 +1826,7 @@ fn transaction_resolves_display_values_against_new_instances_in_the_staged_proje
                 invoke(&mut session, "get", "project.get", json!({}))
                     .result
                     .unwrap()["tracks"],
-                master_only()
+                track_readback(master_only())
             );
         } else {
             applied(response, 1);
@@ -2058,7 +2103,7 @@ fn mixer_schema_two_migration_preserves_ids_and_roundtrips_sends() {
     );
     let document: Value =
         serde_json::from_slice(&fs::read(directory.0.join("v3.json")).unwrap()).unwrap();
-    assert_eq!(document["schemaVersion"], 12);
+    assert_eq!(document["schemaVersion"], 16);
     applied(
         invoke(
             &mut session,
@@ -2077,7 +2122,10 @@ fn mixer_schema_two_migration_preserves_ids_and_roundtrips_sends() {
         .unwrap();
     assert_eq!(document["project"]["sends"][ROUTE_A]["targetBusId"], BASS);
     assert_eq!(reopened["sends"], json!({}));
-    assert_eq!(reopened["tracks"], document["project"]["tracks"]);
+    assert_eq!(
+        reopened["tracks"],
+        track_readback(document["project"]["tracks"].clone())
+    );
 }
 
 #[test]
@@ -2441,9 +2489,7 @@ fn near_limit_legacy_checkpoint_opens_and_model_and_latency_can_be_read() {
         ),
         1,
     );
-    let snapshot = invoke(&mut session, "model", "project.get", json!({}));
-    assert_eq!(snapshot.status, Status::Applied);
-    let snapshot = snapshot.result.unwrap();
+    let snapshot = paged_model(&mut session);
     assert_eq!(snapshot["tracks"].as_object().unwrap().len(), 65);
     assert!(snapshot.get("mixerLatency").is_none());
     let latency = invoke(&mut session, "latency", "mixer.latency", json!({}));
@@ -2974,7 +3020,7 @@ fn save_replaces_schema_four_checkpoint_that_outgrows_the_model_limit() {
         ),
         1,
     );
-    assert_eq!(paged_model(&mut session)["tracks"], master);
+    assert_eq!(paged_model(&mut session)["tracks"], track_readback(master));
 }
 
 fn replay_near_old_snapshot_limit(schema: u64, gains: &[i32]) {
@@ -3495,7 +3541,10 @@ fn migrated_model_at_the_budget_can_shrink_restore_and_save() {
             invoke(&mut session, "reopen", "project.open", json!({"path":path})),
             5,
         );
-        assert_eq!(paged_model(&mut session), expected);
+        let mut model = paged_model(&mut session);
+        assert_eq!(model["projectPath"], path);
+        model["projectPath"] = expected["projectPath"].clone();
+        assert_eq!(model, expected);
     }
 }
 

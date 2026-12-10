@@ -325,7 +325,7 @@ fn scenes_are_saved_and_migrated_separately_from_launch_state() {
     assert_eq!(model["scenes"][SECOND]["name"], "Stop");
     let mut legacy: Value =
         serde_json::from_slice(&std::fs::read(dir.join("session.json")).unwrap()).unwrap();
-    assert_eq!(legacy["schemaVersion"], 12);
+    assert_eq!(legacy["schemaVersion"], 16);
     legacy["schemaVersion"] = 8.into();
     let fields = legacy["project"].as_object_mut().unwrap();
     fields.remove("scenes");

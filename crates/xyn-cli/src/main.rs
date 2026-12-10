@@ -2,18 +2,19 @@ mod repl;
 
 use std::{
     env,
+    ffi::OsString,
     fs::File,
     io::{self, Read},
     path::{Path, PathBuf},
     process::ExitCode,
 };
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use xyn_cli::{Result, SocketClient, fresh_id, socket_path};
 use xyn_protocol::Response;
 use xyn_script::{Bindings, MAX_SOURCE_BYTES, lower};
 
-const USAGE: &str = "Usage: xyn [--socket PATH] [--bindings FILE] [--dry-run] [get | call ROUTE JSON | run FILE | -c SCRIPT | repl]";
+const USAGE: &str = "Usage: xyn [--socket PATH] [--bindings FILE] [--dry-run] [get | ROUTE [JSON] | call ROUTE JSON | clip move|resize|remove CLIP [ARGS] | audio-clip move CLIP SAMPLE [TRACK] | run FILE | -c SCRIPT | repl]";
 
 fn main() -> ExitCode {
     if let Err(error) = run() {
@@ -70,9 +71,19 @@ fn run() -> Result<()> {
             route.into_string().map_err(|_| "route must be UTF-8")?,
             json.into_string().map_err(|_| "arguments must be UTF-8")?,
         ),
+        (Some(group @ ("clip" | "audio-clip")), Some(operation), Some(clip)) => {
+            clip_mode(group, operation, clip, args)?
+        }
         (Some("run"), Some(file), None) => Mode::Run(PathBuf::from(file)),
         (Some("-c"), Some(source), None) => {
             Mode::Inline(source.into_string().map_err(|_| "script must be UTF-8")?)
+        }
+        (Some(route), args_value, None) if xyn_protocol::required_capability(route).is_some() => {
+            let args_value = args_value
+                .map(|value| value.into_string().map_err(|_| "arguments must be UTF-8"))
+                .transpose()?
+                .unwrap_or_else(|| "{}".into());
+            Mode::Call(route.into(), args_value)
         }
         _ => return Err(USAGE.into()),
     };
@@ -113,6 +124,52 @@ enum Mode {
     Call(String, String),
     Run(PathBuf),
     Inline(String),
+}
+
+fn clip_mode(
+    group: &str,
+    operation: OsString,
+    clip: OsString,
+    rest: impl Iterator<Item = OsString>,
+) -> Result<Mode> {
+    let clip = clip.into_string().map_err(|_| "clip ID must be UTF-8")?;
+    let rest = rest
+        .map(|arg| {
+            arg.into_string()
+                .map_err(|_| "clip arguments must be UTF-8")
+        })
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let (route, payload) = match (group, operation.to_str(), rest.as_slice()) {
+        ("clip", Some("move"), [start, rest @ ..]) if rest.len() <= 1 => (
+            "clip.move",
+            json!({"clipId":clip, "startTick":start.parse::<u32>()?, "trackId":rest.first()}),
+        ),
+        ("audio-clip", Some("move"), [start, rest @ ..]) if rest.len() <= 1 => (
+            "audioClip.move",
+            json!({"clipId":clip, "startSample":start.parse::<u64>()?, "trackId":rest.first()}),
+        ),
+        ("clip", Some("remove"), []) => ("clip.remove", json!({"clipId":clip})),
+        ("clip", Some("resize"), options) if matches!(options.len(), 2 | 4) => {
+            let mut payload = json!({"clipId":clip});
+            for [flag, input] in options.as_chunks::<2>().0 {
+                let (key, value) = match flag.as_str() {
+                    "--offset" => ("offsetTicks", json!(input.parse::<u32>()?)),
+                    "--length" if input == "null" => ("lengthTicks", Value::Null),
+                    "--length" => ("lengthTicks", json!(input.parse::<u32>()?)),
+                    _ => {
+                        return Err("clip resize uses --offset TICKS or --length TICKS|null".into());
+                    }
+                };
+                if payload.get(key).is_some() {
+                    return Err("clip resize options can appear only once".into());
+                }
+                payload[key] = value;
+            }
+            ("clip.resize", payload)
+        }
+        _ => return Err(USAGE.into()),
+    };
+    Ok(Mode::Call(route.into(), payload.to_string()))
 }
 
 fn action_help() -> String {
@@ -229,6 +286,15 @@ fn stream_events(client: &Client, args: &str) -> Result<()> {
     if transaction.is_some() {
         return Err("events.subscribe takes no transactionId".into());
     }
+    print_event_stream(client, args, request_id, revision)
+}
+
+fn print_event_stream(
+    client: &Client,
+    args: Value,
+    request_id: Option<String>,
+    revision: Option<u64>,
+) -> Result<()> {
     let (response, mut stream) = client
         .transport
         .subscribe_with(args, request_id, revision)?;
@@ -275,10 +341,19 @@ impl Client {
 
     /// O(source + snapshot + planner edit costs). Send against a fresh revision once.
     fn script(&self, source: &str, label: &str) -> Result<Response> {
-        self.run_script(source, label, false)
+        let request = self.plan_script(source, label, false)?;
+        if request.command == "events.subscribe" {
+            return Err("use xyn -c or xyn run to stream events".into());
+        }
+        self.transport.send(&request)
     }
 
-    fn run_script(&self, source: &str, label: &str, dry_run: bool) -> Result<Response> {
+    fn plan_script(
+        &self,
+        source: &str,
+        label: &str,
+        dry_run: bool,
+    ) -> Result<xyn_protocol::Request> {
         let snapshot = self.query("project.get")?;
         let mut id_error = None;
         let planned = lower(source, &snapshot, &self.bindings, fresh_id()?, || {
@@ -308,12 +383,24 @@ impl Client {
             }
             request.command = "project.preview".into();
         }
-        self.transport.send(&request)
+        Ok(request)
     }
 }
 
 fn print_script(client: &Client, source: &str, label: &str, dry_run: bool) -> Result<()> {
-    let response = client.run_script(source, label, dry_run)?;
+    let request = client.plan_script(source, label, dry_run)?;
+    if request.command == "events.subscribe" {
+        if request.transaction_id.is_some() {
+            return Err("events.subscribe takes no transactionId".into());
+        }
+        return print_event_stream(
+            client,
+            request.args,
+            Some(request.request_id),
+            request.expected_revision,
+        );
+    }
+    let response = client.transport.send(&request)?;
     if !dry_run {
         return print_response(&response);
     }
@@ -381,5 +468,62 @@ mod tests {
                 "}\n",
             )
         );
+    }
+}
+
+#[test]
+fn help_lists_a_cli_command_for_every_native_route() {
+    let text = action_help();
+    let parsed = text
+        .lines()
+        .skip(1)
+        .map(|line| line.split_whitespace().next().unwrap());
+    assert!(parsed.eq(xyn_protocol::ROUTES.iter().copied()));
+}
+
+#[test]
+fn cli_clip_subcommands_preserve_coordinates_and_explicit_implicit_length() {
+    for (group, action, arguments, expected_route, expected) in [
+        (
+            "clip",
+            "move",
+            vec!["960", "Keys"],
+            "clip.move",
+            json!({"clipId":"Pattern clip","startTick":960,"trackId":"Keys"}),
+        ),
+        (
+            "clip",
+            "resize",
+            vec!["--offset", "5", "--length", "null"],
+            "clip.resize",
+            json!({"clipId":"Pattern clip","offsetTicks":5,"lengthTicks":null}),
+        ),
+        (
+            "clip",
+            "remove",
+            vec![],
+            "clip.remove",
+            json!({"clipId":"Pattern clip"}),
+        ),
+        (
+            "audio-clip",
+            "move",
+            vec!["4800"],
+            "audioClip.move",
+            json!({"clipId":"Pattern clip","startSample":4800,"trackId":null}),
+        ),
+    ] {
+        let mode = clip_mode(
+            group,
+            action.into(),
+            "Pattern clip".into(),
+            arguments.into_iter().map(OsString::from),
+        )
+        .unwrap();
+        let Mode::Call(route, args) = mode else {
+            panic!("expected a native route");
+        };
+        assert_eq!(route, expected_route);
+        assert_eq!(serde_json::from_str::<Value>(&args).unwrap(), expected);
     }
 }

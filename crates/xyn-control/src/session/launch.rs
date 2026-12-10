@@ -119,7 +119,7 @@ impl<E: EngineControl> Session<E> {
         if !plan.changes.is_empty() {
             let now = self.session_tick();
             self.launches.check(&plan, now)?;
-            self.engine.launch_session(&plan)?;
+            self.call_engine(|engine| engine.launch_session(&plan))?;
             self.launches.record(&self.project, &plan, now);
             self.revision = next;
             self.publish_transport_with(next, Some(value.clone()));
@@ -185,12 +185,7 @@ impl<E: EngineControl> Session<E> {
         }
         checkpoint::check_history_size(&staged)?;
         let (record, delta) = self.prepare_commands(next, &commands)?;
-        self.engine
-            .apply_transaction(&commands)
-            .map_err(|(index, err)| match index {
-                Some(index) => super::indexed_error(index, err),
-                None => err,
-            })?;
+        self.apply_engine_transaction(&commands, &staged)?;
         self.commit_edit(staged, None, &commands);
         let outcome = self.finish_journal(next, record);
         self.events.publish(next, EventKind::Model, delta, None);

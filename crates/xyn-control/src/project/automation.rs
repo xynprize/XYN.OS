@@ -13,7 +13,7 @@ const MAX_LANES: usize = 256;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Lane {
-    target: AutomationTarget,
+    pub(super) target: AutomationTarget,
     curve: AutomationCurve,
     points: Vec<NormalizedPoint>,
 }

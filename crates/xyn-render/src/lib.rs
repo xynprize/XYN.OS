@@ -94,6 +94,14 @@ pub struct Track {
     pub pan_automation: Vec<Point>,
     pub mute: bool,
     pub solo: bool,
+    /// Strip input stage, applied in this order before the inserts: invert both
+    /// channels, swap left and right, then scale the side signal `(L - R) / 2`
+    /// by `1 - stereo_separation`. Separation is in [-1, 1]: 1 is mono, 0 leaves
+    /// the image as it is, -1 doubles the side. The live engine (patched Maolan)
+    /// applies the same matrix.
+    pub phase_invert: bool,
+    pub swap_lr: bool,
+    pub stereo_separation: f32,
     pub inserts: Vec<Box<dyn Processor>>,
 }
 
@@ -117,6 +125,9 @@ impl Track {
             pan_automation: Vec::new(),
             mute: false,
             solo: false,
+            phase_invert: false,
+            swap_lr: false,
+            stereo_separation: 0.0,
             inserts: Vec::new(),
         }
     }

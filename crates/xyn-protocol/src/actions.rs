@@ -1,8 +1,8 @@
 //! Shared metadata for wire routes and local UI actions.
 
 use crate::{
-    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRANSACTION_COMMANDS,
-    MIN_TEMPO_BPM, required_capability,
+    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRACKS,
+    MAX_TRANSACTION_COMMANDS, MIN_TEMPO_BPM, SUBSCRIBABLE_EVENT_KINDS, required_capability,
 };
 use serde_json::{Value, json};
 
@@ -24,6 +24,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     let label = json!({"type": "string", "minLength": 1, "maxLength": MAX_LABEL_CHARS});
     let tick = json!({"type":"integer","minimum":0,"maximum":u32::MAX});
     let slot = json!({"type": "integer", "minimum": 0, "maximum": 65535});
+    let colour = json!({"type":["string","null"],"pattern":"^#[0-9a-fA-F]{6}$"});
+    let display_order = json!({"type":"integer","minimum":i32::MIN,"maximum":i32::MAX});
     let (description, properties, required) = match route {
         "session.restrict" => (
             "Narrow the current connection scope",
@@ -61,12 +63,72 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             json!({"tick":tick,"numerator":{"type":"integer","minimum":1,"maximum":32},"denominator":{"enum":[1,2,4,8,16,32]}}),
             json!(["tick", "numerator", "denominator"]),
         ),
+        "recall.status" => ("Read Recall capture indicators", json!({}), json!([])),
+        "recall.timeline" => (
+            "Read Recall metadata in a sample-frame range",
+            json!({"sourceIds":{"type":"array","maxItems":32,"items":{"type":"integer","minimum":0}},
+                "startFrame":{"type":"integer","minimum":0},"endFrame":{"type":"integer","minimum":1}}),
+            json!(["sourceIds", "startFrame", "endFrame"]),
+        ),
+        "recall.export" | "recall.send_to_sampler" => (
+            "Export frames from authorized Recall audio",
+            json!({"sourceId":{"type":"integer","minimum":0},"startFrame":{"type":"integer","minimum":0},
+                "endFrame":{"type":"integer","minimum":1},"path":{"type":"string","minLength":1}}),
+            json!(["sourceId", "startFrame", "endFrame", "path"]),
+        ),
+        "trace.graph" => (
+            "Read the stable PipeWire graph",
+            json!({"cursor":{"type":"integer","minimum":0}}),
+            json!([]),
+        ),
+        "patch.destinations" => (
+            "Classify destinations for an output port",
+            json!({"nodeName":{"type":"string"},"objectPath":{"type":"string"},"applicationName":{"type":"string"},
+                "portName":{"type":"string"},"allowDownmix":{"type":"boolean"},
+                "delayFrames":{"type":"integer","minimum":1,"maximum":u32::MAX},"cursor":{"type":"integer","minimum":0}}),
+            json!(["portName"]),
+        ),
+        "plugin.list" => (
+            "List installed plug-ins, Lab builds and scan candidates",
+            json!({"cursor":{"type":"integer","minimum":0}}),
+            json!([]),
+        ),
+        "plugin.scan" => (
+            "Queue a host-approved scan candidate",
+            json!({"candidateId":label}),
+            json!(["candidateId"]),
+        ),
+        "engine.status" => ("Read engine health", json!({}), json!([])),
+        "engine.restart" => (
+            "Restart the engine and restore the project",
+            json!({}),
+            json!([]),
+        ),
+        "render.export" | "render.stems" => (
+            "Start an offline render of the current revision",
+            json!({"path":{"type":"string","minLength":1},"sampleRate":{"enum":[44100,48000,96000]},
+                "range":{"enum":["song","loop"]},"tailUntilSilent":{"type":"boolean"},
+                "bypassPlugins":{"type":"boolean"},"allowClip":{"type":"boolean"},
+                "trackIds":{"type":"array","uniqueItems":true,"maxItems":16,"items":id},
+                "samplerAssets":{"type":"object","additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}),
+            if route == "render.stems" {
+                json!(["path", "trackIds"])
+            } else {
+                json!(["path"])
+            },
+        ),
+        "render.cancel" => (
+            "Cancel an offline render before publication",
+            json!({"jobId":{"type":"integer","minimum":1}}),
+            json!(["jobId"]),
+        ),
         "events.subscribe" => (
             "Subscribe to acknowledged session changes",
             json!({
                 "fromSequence":{"type":"integer","minimum":0},
-                "kinds":{"type":"array","uniqueItems":true,"maxItems":4,
-                         "items":{"enum":["model","transport","history","project"]}}
+                "kinds":{"type":"array","uniqueItems":true,"maxItems":SUBSCRIBABLE_EVENT_KINDS.len(),
+                         "items":{"enum":SUBSCRIBABLE_EVENT_KINDS}},
+                "metersHz":{"type":"integer","minimum":1,"maximum":60}
             }),
             json!([]),
         ),
@@ -276,6 +338,16 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "lengthSamples"
             ]),
         ),
+        "audioClip.move" => (
+            "Move an audio clip in time or to another audio track",
+            json!({"clipId":id,"startSample":{"type":"integer","minimum":0},"trackId":id}),
+            json!(["clipId", "startSample"]),
+        ),
+        "audioClip.remove" => (
+            "Remove an audio clip without deleting its source asset",
+            json!({"clipId":id}),
+            json!(["clipId"]),
+        ),
         "audioClip.trim" => (
             "Set an audio clip's source bounds and optional new start",
             json!({"clipId":id,"offsetSamples":{"type":"integer","minimum":0},
@@ -329,6 +401,23 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                     "denominator":{"enum":[1,2,4,8,16,32]}}}}}),
             json!(["points"]),
         ),
+        "clip.move" => (
+            "Move a pattern clip in time or to another instrument track",
+            json!({"clipId":id,"startTick":tick,"trackId":id}),
+            json!(["clipId", "startTick"]),
+        ),
+        "clip.resize" => (
+            "Trim a pattern clip or restore its implicit length",
+            json!({"clipId":id,"offsetTicks":tick,"lengthTicks":{"anyOf":[
+                {"type":"integer","minimum":1,"maximum":u32::MAX},{"type":"null"}
+            ]}}),
+            json!(["clipId"]),
+        ),
+        "clip.remove" => (
+            "Remove a pattern clip and retain its pattern",
+            json!({"clipId":id}),
+            json!(["clipId"]),
+        ),
         "clip.place" => (
             "Place a pattern clip at a tick or zero-based 4/4 bar",
             json!({"clipId": id, "patternId": id, "trackId": id,
@@ -337,6 +426,19 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "barInMeter": tick,
                 "bar": {"type": "integer", "minimum": 0, "maximum": u32::MAX / (4 * crate::TICKS_PER_BEAT)}}),
             json!(["clipId", "patternId", "trackId"]),
+        ),
+        "instrument.set" => (
+            "Set or clear an instrument track's sampler (null clears)",
+            json!({"trackId": id, "sampler": {"oneOf": [{"type": "null"}, {
+                "type": "object", "additionalProperties": false, "required": ["zones"],
+                "properties": {"zones": {"type": "array", "minItems": 1,
+                    "maxItems": crate::MAX_INSTRUMENT_ZONES, "items": instrument_zone()}}}]}}),
+            json!(["trackId", "sampler"]),
+        ),
+        "instrument.setSample" => (
+            "Play one registered sample on every key of an instrument track",
+            json!({"trackId": id, "asset": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}),
+            json!(["trackId", "asset"]),
         ),
         "transport.play" => ("Start playback", json!({}), json!([])),
         "transport.stop" => ("Stop playback or recording", json!({}), json!([])),
@@ -350,6 +452,11 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             "Set transport tempo in BPM",
             json!({"bpm":{"type":"number","minimum":MIN_TEMPO_BPM,"maximum":MAX_TEMPO_BPM}}),
             json!(["bpm"]),
+        ),
+        "transport.setPlayMode" => (
+            "Play the song (playlist) or loop one pattern on one instrument track, as FL Studio's pattern/song switch",
+            json!({"mode": {"enum": ["song", "pattern"]}, "patternId": id, "trackId": id}),
+            json!(["mode"]),
         ),
         "project.open" => (
             "Open and recover a project from the configured root",
@@ -385,8 +492,9 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             json!(["sourceTrackId", "newTrackId"]),
         ),
         "bus.create" => (
-            "Create a mixer bus",
-            json!({"trackId": id, "name": label}),
+            "Create a mixer bus or return",
+            json!({"trackId": id, "name": label,"kind":{"enum":["bus","return"]},
+                "soloSafe":{"type":"boolean"}}),
             json!(["trackId", "name"]),
         ),
         "send.add" => (
@@ -408,23 +516,52 @@ pub fn action(route: &str) -> Option<Action<'_>> {
         ),
         "track.create" => (
             "Create an audio or instrument track",
-            json!({"trackId": id, "name": label, "kind": {"enum":["audio","instrument"]}}),
+            json!({"trackId":id,"name":label,"kind":{"enum":["audio","instrument"]},
+                "pluginId":label,"colour":colour,"displayOrder":display_order}),
             json!(["trackId", "name"]),
         ),
         "track.set" => (
-            "Set recording arm, mute or track gain",
-            json!({"trackId": id, "arm": {"type": "boolean"}, "muted": {"type":"boolean"}, "gainDb": {"type": "number", "minimum": -144, "maximum": 24}, "gestureId": label}),
+            "Update track mixer controls and display settings",
+            json!({"trackId":id,"arm":{"type":"boolean"},"muted":{"type":"boolean"},
+                "gainDb":{"type":"number","minimum":-144,"maximum":24},"gestureId":label,
+                "solo":{"type":"boolean"},"soloSafe":{"type":"boolean"},
+                "pan":{"type":"number","minimum":-1,"maximum":1},"inputMonitor":{"enum":["off","auto","on"]},
+                "colour":colour,"displayOrder":display_order,
+                "rowHeight":{"type":"integer","minimum":20,"maximum":512},"folded":{"type":"boolean"},
+                "busKind":{"enum":["bus","return"]},"mainOutput":{"anyOf":[id,{"const":"master"}]},
+                "phaseInvert":{"type":"boolean"},"swapLR":{"type":"boolean"},
+                "stereoSeparation":{"type":"number","minimum":-1,"maximum":1},"fxOff":{"type":"boolean"},
+                "meterTap":{"enum":["preFader","postFader"]}}),
             json!(["trackId"]),
+        ),
+        "track.reorder" => (
+            "Reorder every non-master track in one edit",
+            json!({"trackIds":{"type":"array","items":id,"uniqueItems":true,"maxItems":MAX_TRACKS}}),
+            json!(["trackIds"]),
+        ),
+        "track.setInput" => (
+            "Store or clear an audio track's hardware input assignment",
+            json!({"trackId":id,"input":{"oneOf":[{"type":"null"},{
+                "type":"object","additionalProperties":false,"required":["kind","channels"],
+                "properties":{"kind":{"const":"hardware"},"channels":{"type":"array",
+                    "minItems":2,"maxItems":2,"items":slot}}
+            }]}}),
+            json!(["trackId", "input"]),
         ),
         "fx.add" => (
             "Create a track-owned plugin instance",
-            json!({"trackId": id, "instanceId": id, "pluginId": label, "slot": slot}),
+            json!({"trackId": id, "instanceId": id, "pluginId": label, "slot": slot,"mix":{"type":"number","minimum":0,"maximum":1}}),
             json!(["trackId", "instanceId", "pluginId"]),
         ),
         "fx.move" => (
             "Move an effect to a zero-based slot in its track's chain",
             json!({"trackId": id, "instanceId": id, "slot": slot}),
             json!(["trackId", "instanceId", "slot"]),
+        ),
+        "fx.setMix" => (
+            "Set an insert's wet mix",
+            json!({"trackId":id,"instanceId":id,"mix":{"type":"number","minimum":0,"maximum":1}}),
+            json!(["trackId", "instanceId", "mix"]),
         ),
         "fx.bypass" => (
             "Set whether one effect is bypassed",
@@ -476,14 +613,35 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     if route == "clip.place" {
         schema["oneOf"] = json!([{"required": ["startTick"]}, {"required": ["bar"]}, {"required":["barInMeter"]}]);
     }
+    if route == "clip.resize" {
+        schema["anyOf"] = json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}]);
+    }
     if route == "transport.seek" {
         schema["oneOf"] = json!([{"required":["tick"]}, {"required":["markerId"]}]);
     }
     if route == "track.set" {
-        schema["anyOf"] =
-            json!([{"required": ["arm"]}, {"required": ["muted"]}, {"required": ["gainDb"]}]);
+        let editable: Vec<_> = schema["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .filter(|name| {
+                !matches!(
+                    name.as_str(),
+                    "trackId" | "requestId" | "expectedRevision" | "gestureId"
+                )
+            })
+            .map(|name| json!({"required":[name]}))
+            .collect();
         schema["if"] = json!({"required": ["gestureId"]});
-        schema["then"] = json!({"required": ["gainDb"], "not": {"anyOf":[{"required": ["arm"]},{"required": ["muted"]}]}});
+        schema["then"] = json!({"required":["gainDb"],"not":{"anyOf":
+            editable.iter().filter(|field| field["required"][0] != "gainDb").collect::<Vec<_>>() }});
+        schema["anyOf"] = json!(editable);
+    }
+    if route == "transport.setPlayMode" {
+        schema["if"] = json!({"properties":{"mode":{"const":"pattern"}}});
+        schema["then"] = json!({"required":["patternId","trackId"]});
+        schema["else"] =
+            json!({"not":{"anyOf":[{"required":["patternId"]},{"required":["trackId"]}]}});
     }
     if route == "pattern.notesInRange" {
         schema["dependentRequired"] = json!({"cursor":["expectedRevision"]});
@@ -518,6 +676,34 @@ pub fn action(route: &str) -> Option<Action<'_>> {
         arguments: schema,
         scope,
     })
+}
+
+/// The Xyn Sampler plug-in's zone state (`xyn-plugin-wrap`), naming its sound by a registered
+/// hash. Advanced objects (effects, modulation, filter) are checked by the plug-in at load.
+fn instrument_zone() -> Value {
+    let key = json!({"type": "integer", "minimum": 0, "maximum": 127});
+    let range = json!({"type": "array", "items": key, "minItems": 2, "maxItems": 2});
+    let frames = json!({"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2});
+    let ms = json!({"type": "integer", "minimum": 0});
+    let tension = json!({"type": "number"});
+    json!({"type": "object", "additionalProperties": false, "required": ["sha256"], "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "root_key": key, "keys": range, "velocities": range,
+        "gain": {"type": "number", "minimum": 0}, "pan": {"type": "number", "minimum": -1, "maximum": 1},
+        "coarse_semitones": {"type": "integer", "minimum": -48, "maximum": 48},
+        "fine_cents": {"type": "number", "minimum": -100, "maximum": 100},
+        "trim": frames, "loop_points": frames, "reverse": {"type": "boolean"},
+        "gated": {"type": "boolean"},
+        "choke_group": {"type": "integer", "minimum": 0, "maximum": 255},
+        "envelope": {"type": "object", "additionalProperties": false,
+            "required": ["attack_ms", "hold_ms", "decay_ms", "sustain", "release_ms"], "properties": {
+            "delay_ms": ms, "attack_ms": ms, "hold_ms": ms, "decay_ms": ms, "release_ms": ms,
+            "sustain": {"type": "number", "minimum": 0, "maximum": 1},
+            "attack_tension": tension, "decay_tension": tension, "release_tension": tension}},
+        "start_offset": {"type": "number", "minimum": 0, "maximum": 1},
+        "ping_pong": {"type": "boolean"},
+        "declick": {"enum": ["generic", "transient", "smooth", "off"]},
+        "effects": {"type": "object"}, "modulation": {"type": "object"}, "filter": {"type": "object"}}})
 }
 
 fn fade_schema() -> Value {
@@ -587,6 +773,54 @@ pub const TERMINAL_ACTIONS: &[KeyAction] = &[
         keys: &["PageDown"],
     },
     KeyAction {
+        id: "mixer.solo",
+        label: "Solo",
+        help: "Toggle solo on the selected track",
+        keys: &["o"],
+    },
+    KeyAction {
+        id: "mixer.pan.left",
+        label: "Pan left",
+        help: "Pan the selected track left",
+        keys: &["h"],
+    },
+    KeyAction {
+        id: "mixer.pan.right",
+        label: "Pan right",
+        help: "Pan the selected track right",
+        keys: &["l"],
+    },
+    KeyAction {
+        id: "mixer.phase",
+        label: "Phase",
+        help: "Invert both channels of the selected track",
+        keys: &["p"],
+    },
+    KeyAction {
+        id: "mixer.swap",
+        label: "Swap",
+        help: "Swap left and right on the selected track",
+        keys: &["v"],
+    },
+    KeyAction {
+        id: "mixer.separation.down",
+        label: "Widen",
+        help: "Widen the selected track stereo image",
+        keys: &["b"],
+    },
+    KeyAction {
+        id: "mixer.separation.up",
+        label: "Merge",
+        help: "Narrow the selected track stereo image",
+        keys: &["n"],
+    },
+    KeyAction {
+        id: "mixer.fx",
+        label: "FX",
+        help: "Hold or resume the selected track inserts",
+        keys: &["f"],
+    },
+    KeyAction {
         id: "gain.up",
         label: "Gain up",
         help: "Raise the selected track gain by 1 dB",
@@ -621,6 +855,30 @@ pub const TERMINAL_ACTIONS: &[KeyAction] = &[
         label: "Remove",
         help: "Remove an effect from the selected track",
         keys: &["x"],
+    },
+    KeyAction {
+        id: "track.create",
+        label: "New track",
+        help: "Create an audio or instrument track with optional colour and order",
+        keys: &["N"],
+    },
+    KeyAction {
+        id: "track.setInput",
+        label: "Track input",
+        help: "Store or clear hardware channels for the selected audio track",
+        keys: &["I"],
+    },
+    KeyAction {
+        id: "track.reorder.up",
+        label: "Track earlier",
+        help: "Move the selected non-master track earlier",
+        keys: &["K"],
+    },
+    KeyAction {
+        id: "track.reorder.down",
+        label: "Track later",
+        help: "Move the selected non-master track later",
+        keys: &["J"],
     },
     KeyAction {
         id: "project.undo",
@@ -758,5 +1016,131 @@ mod tests {
             assert_eq!(entry.scope, required_capability(route).unwrap());
             assert_eq!(entry.arguments["type"], "object");
         }
+    }
+}
+
+#[cfg(test)]
+mod mixer_schema_tests {
+    use super::*;
+
+    #[test]
+    fn mcp_accepts_all_mixer_only_fields_and_keeps_gestures_gain_only() {
+        let schema = action("track.set").unwrap().arguments;
+        for field in [
+            "pan",
+            "meterTap",
+            "soloSafe",
+            "phaseInvert",
+            "colour",
+            "mainOutput",
+        ] {
+            let required = json!({"required":[field]});
+            assert!(schema["anyOf"].as_array().unwrap().contains(&required));
+            assert!(
+                schema["then"]["not"]["anyOf"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&required)
+            );
+        }
+        assert_eq!(schema["then"]["required"], json!(["gainDb"]));
+    }
+}
+
+#[test]
+fn audio_clip_remove_schema_and_wire_require_only_the_clip_id() {
+    use crate::{Command, tool_request};
+    let action = action("audioClip.remove").unwrap();
+    assert_eq!(action.scope, Capability::Edit);
+    assert_eq!(action.arguments["required"], json!(["clipId"]));
+    assert_eq!(action.arguments["additionalProperties"], false);
+    assert_eq!(action.arguments["properties"]["clipId"]["format"], "uuid");
+    let decode = |args| {
+        Command::decode(&tool_request(
+            "remove".into(),
+            "audioClip.remove".into(),
+            args,
+            None,
+        ))
+    };
+    let id = "00000000-0000-4000-8000-000000000001";
+    assert!(
+        matches!(decode(json!({"clipId":id})), Ok(Command::AudioClipRemove(args)) if args.clip_id == id)
+    );
+    assert!(decode(json!({})).is_err());
+    assert!(decode(json!({"clipId":id,"trackId":id})).is_err());
+}
+
+#[test]
+fn set_play_mode_schema_ties_the_ids_to_pattern_mode() {
+    let schema = action("transport.setPlayMode").unwrap().arguments;
+    assert_eq!(
+        schema["if"],
+        json!({"properties":{"mode":{"const":"pattern"}}})
+    );
+    assert_eq!(schema["then"]["required"], json!(["patternId", "trackId"]));
+    assert_eq!(
+        schema["else"],
+        json!({"not":{"anyOf":[{"required":["patternId"]},{"required":["trackId"]}]}})
+    );
+}
+
+#[test]
+fn clip_edit_schemas_and_wire_distinguish_omitted_and_null_length() {
+    use crate::{Command, tool_request};
+    let id = "00000000-0000-4000-8000-000000000001";
+    let cases = [
+        (
+            "clip.move",
+            json!({"clipId":id,"startTick":0}),
+            json!({"clipId":id,"startTick":-1}),
+        ),
+        (
+            "audioClip.move",
+            json!({"clipId":id,"startSample":0}),
+            json!({"clipId":id,"startSample":-1}),
+        ),
+        (
+            "clip.remove",
+            json!({"clipId":id}),
+            json!({"clipId":id,"trackId":id}),
+        ),
+        (
+            "clip.resize",
+            json!({"clipId":id,"lengthTicks":null}),
+            json!({"clipId":id,"lengthTicks":-1}),
+        ),
+    ];
+    for (route, valid, invalid) in cases {
+        let action = action(route).unwrap();
+        assert_eq!(action.scope, Capability::Edit);
+        assert_eq!(action.arguments["additionalProperties"], false);
+        let decode =
+            |args| Command::decode(&tool_request("fixture".into(), route.into(), args, None));
+        assert!(decode(valid).unwrap().is_reversible());
+        assert!(decode(invalid).is_err());
+    }
+    let schema = action("clip.resize").unwrap().arguments;
+    assert_eq!(
+        schema["properties"]["lengthTicks"]["anyOf"][0]["minimum"],
+        1
+    );
+    assert_eq!(
+        schema["anyOf"],
+        json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}])
+    );
+    for (params, expected) in [
+        (json!({"clipId":id,"offsetTicks":4}), None),
+        (json!({"clipId":id,"lengthTicks":null}), Some(None)),
+    ] {
+        let command = Command::decode(&tool_request(
+            "fixture".into(),
+            "clip.resize".into(),
+            params.clone(),
+            None,
+        ))
+        .unwrap();
+        assert!(matches!(&command, Command::ClipResize(args) if args.length_ticks==expected));
+        assert_eq!(command.to_route().unwrap().args, params);
     }
 }

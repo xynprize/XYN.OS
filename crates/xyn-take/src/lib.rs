@@ -1,6 +1,7 @@
 //! Engine-independent recording. Create, join and drop handles off the audio thread.
 
 mod disk;
+pub mod external;
 mod wave;
 
 use std::{
@@ -16,6 +17,8 @@ use std::{
 
 use rtrb::{Producer, RingBuffer};
 use serde::{Deserialize, Serialize};
+
+pub use external::{ExpectedTake, TakeImport, TakeImportError, WaveEncoding, import_take};
 
 pub const MAX_CHANNELS: usize = 8;
 const MAX_RING_ENTRIES: usize = 1 << 20;

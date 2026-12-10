@@ -4,6 +4,12 @@ use std::{
     time::Duration,
 };
 
+use crate::{
+    effects::{self, SourceEffects},
+    filter::Filter,
+    modulation::{EnvelopeFrames, Modulation, PreparedModulation},
+};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Channels {
     Mono,
@@ -11,7 +17,8 @@ pub enum Channels {
 }
 
 impl Channels {
-    pub(crate) fn count(self) -> usize {
+    /// Samples per frame: 1 or 2.
+    pub fn count(self) -> usize {
         match self {
             Self::Mono => 1,
             Self::Stereo => 2,
@@ -34,23 +41,57 @@ pub enum Interpolation {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Envelope {
+    /// Silence before the attack starts.
+    pub delay: Duration,
     pub attack: Duration,
     pub hold: Duration,
     pub decay: Duration,
     pub sustain: f32,
     pub release: Duration,
+    /// Curve of each segment from -1 to 1; 0 is linear. See `bend`.
+    pub attack_tension: f32,
+    pub decay_tension: f32,
+    pub release_tension: f32,
 }
 
 impl Default for Envelope {
     fn default() -> Self {
         Self {
+            delay: Duration::ZERO,
             attack: Duration::ZERO,
             hold: Duration::ZERO,
             decay: Duration::ZERO,
             sustain: 1.0,
             release: Duration::from_millis(10),
+            attack_tension: 0.0,
+            decay_tension: 0.0,
+            release_tension: 0.0,
         }
     }
+}
+
+/// How note starts and ends are smoothed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Declick {
+    /// The sampler's configured fade at both ends.
+    #[default]
+    Generic,
+    /// No fade-in, so drum attacks stay sharp; the configured fade-out.
+    Transient,
+    /// At least 10 ms at both ends, for pads and sustained sounds.
+    Smooth,
+    /// No fades. Notes may click when they start or are cut.
+    Off,
+}
+
+/// Loop playback direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LoopMode {
+    /// Jump from the loop end back to its start.
+    #[default]
+    Forward,
+    /// Bounce between the loop points.
+    PingPong,
 }
 
 #[derive(Clone, Debug)]
@@ -76,6 +117,15 @@ pub struct SamplerZone {
     /// Matching zones choke older notes on the same MIDI channel.
     pub choke_group: Option<u8>,
     pub envelope: Envelope,
+    /// Where notes start, as a fraction 0..1 of the trimmed region in playback
+    /// order.
+    pub start_offset: f32,
+    pub loop_mode: LoopMode,
+    pub declick: Declick,
+    /// Precomputed effects, baked in when the sampler is prepared.
+    pub effects: SourceEffects,
+    pub modulation: Modulation,
+    pub filter: Filter,
 }
 
 impl SamplerZone {
@@ -100,6 +150,12 @@ impl SamplerZone {
             loop_points: None,
             choke_group: None,
             envelope: Envelope::default(),
+            start_offset: 0.0,
+            loop_mode: LoopMode::Forward,
+            declick: Declick::Generic,
+            effects: SourceEffects::default(),
+            modulation: Modulation::default(),
+            filter: Filter::default(),
         }
     }
 }
@@ -112,10 +168,20 @@ pub(crate) struct PreparedZone {
     pub(crate) envelope: EnvelopeFrames,
     pub(crate) steps: [f64; 128],
     pub(crate) gains: [f64; 2],
+    pub(crate) declick_in: u64,
+    pub(crate) declick_out: u64,
+    pub(crate) start: f64,
+    pub(crate) modulation: PreparedModulation,
+    pub(crate) rate: f64,
 }
 
 impl PreparedZone {
-    pub(crate) fn new(zone: SamplerZone, output_rate: u32) -> Result<Self, &'static str> {
+    pub(crate) fn new(
+        zone: SamplerZone,
+        output_rate: u32,
+        declick: u64,
+    ) -> Result<Self, &'static str> {
+        let zone = effects::render(&zone)?;
         let channels = zone.channels.count();
         if !zone.samples.len().is_multiple_of(channels) || zone.sample_rate == 0 {
             return Err("invalid source layout or sample rate");
@@ -137,6 +203,13 @@ impl PreparedZone {
         if !(0.0..=1.0).contains(&zone.envelope.sustain) {
             return Err("invalid envelope sustain");
         }
+        if !(0.0..1.0).contains(&zone.start_offset) {
+            return Err("start offset must be within 0..1");
+        }
+        if zone.loop_mode == LoopMode::PingPong && zone.loop_points.is_none() {
+            return Err("ping-pong needs loop points");
+        }
+        zone.filter.validate()?;
 
         let frames = i64::try_from(zone.trim.len()).map_err(|_| "source exceeds phase range")?;
         // f64 can represent every frame index up to this bound, including
@@ -177,12 +250,25 @@ impl PreparedZone {
         let gain = f64::from(zone.gain);
         let pan = f64::from(zone.pan);
         let gains = [gain * (1.0 - pan.max(0.0)), gain * (1.0 + pan.min(0.0))];
+        let smooth = duration_frames(Duration::from_millis(10), output_rate).unwrap_or(declick);
+        let (declick_in, declick_out) = match zone.declick {
+            Declick::Generic => (declick, declick),
+            Declick::Transient => (1, declick),
+            Declick::Smooth => (declick.max(smooth), declick.max(smooth)),
+            Declick::Off => (1, 1),
+        };
+        let start = (f64::from(zone.start_offset) * frames as f64).floor();
         Ok(Self {
             frames,
             loop_range,
             envelope: EnvelopeFrames::new(zone.envelope, output_rate)?,
             steps,
             gains,
+            declick_in,
+            declick_out,
+            start,
+            modulation: PreparedModulation::new(zone.modulation, output_rate)?,
+            rate: f64::from(output_rate),
             zone,
         })
     }
@@ -255,46 +341,7 @@ impl PreparedZone {
     }
 }
 
-#[derive(Debug)]
-pub(crate) struct EnvelopeFrames {
-    attack: u64,
-    hold: u64,
-    decay: u64,
-    sustain: f64,
-    pub(crate) release: u64,
-}
-
 pub(crate) fn duration_frames(duration: Duration, sample_rate: u32) -> Option<u64> {
     let frames = duration.as_nanos() * u128::from(sample_rate);
     u64::try_from((frames + 500_000_000) / 1_000_000_000).ok()
-}
-
-impl EnvelopeFrames {
-    fn new(envelope: Envelope, sample_rate: u32) -> Result<Self, &'static str> {
-        let frames = |duration| {
-            duration_frames(duration, sample_rate).ok_or("envelope duration exceeds frame range")
-        };
-        Ok(Self {
-            attack: frames(envelope.attack)?,
-            hold: frames(envelope.hold)?,
-            decay: frames(envelope.decay)?,
-            sustain: f64::from(envelope.sustain),
-            release: frames(envelope.release)?,
-        })
-    }
-
-    pub(crate) fn level(&self, age: u64) -> f64 {
-        if age < self.attack {
-            return age as f64 / self.attack as f64;
-        }
-        let age = age - self.attack;
-        if age < self.hold {
-            return 1.0;
-        }
-        let age = age - self.hold;
-        if age < self.decay {
-            return 1.0 - (1.0 - self.sustain) * age as f64 / self.decay as f64;
-        }
-        self.sustain
-    }
 }

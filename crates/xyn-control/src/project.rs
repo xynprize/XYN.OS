@@ -4,6 +4,10 @@ pub(crate) use bundle::rooted_asset_path;
 mod automation;
 mod markers;
 mod mixer;
+mod mixer_fields;
+use mixer_fields::*;
+use xyn_protocol::MeterTap;
+pub(crate) mod render;
 mod scenes;
 mod timeline;
 pub(crate) use scenes::LaunchedSource;
@@ -14,13 +18,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use xyn_model::GainDb;
 use xyn_protocol::{
-    Command, Error, ErrorCode, FxAdd, FxSetParam, InputPort, OutputPort, PluginInstance,
-    RouteConnect, SendAdd, SourceTrackKind, TrackClone, TrackSet,
+    BusKind, Command, Error, ErrorCode, FxAdd, FxSetParam, InputMonitor, InputPort, MAX_TRACKS,
+    OutputPort, PluginInstance, RouteConnect, SendAdd, SourceTrackKind, TrackClone, TrackInput,
+    TrackSet,
 };
 
 pub(crate) use xyn_protocol::MAX_LABEL_CHARS;
 
-const MAX_TRACKS: usize = 128;
 const MAX_EFFECTS_PER_TRACK: usize = 32;
 const MAX_ROUTES: usize = 512;
 pub(crate) const MAX_PARAMETERS_PER_EFFECT: usize = 128;
@@ -54,6 +58,45 @@ struct Track {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     muted: bool,
     gain_db: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    solo: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    solo_safe: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pan: Option<f32>,
+    #[serde(default, skip_serializing_if = "InputMonitor::is_default")]
+    input_monitor: InputMonitor,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    input: Option<TrackInput>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    colour: Option<String>,
+    #[serde(default, skip_serializing_if = "automatic_order")]
+    display_order: i32,
+    #[serde(default = "default_row_height", skip_serializing_if = "default_height")]
+    row_height: u16,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    folded: bool,
+    #[serde(default, skip_serializing_if = "BusKind::is_default")]
+    bus_kind: BusKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    main_output: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    phase_invert: bool,
+    #[serde(default, rename = "swapLR", skip_serializing_if = "std::ops::Not::not")]
+    swap_lr: bool,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    stereo_separation: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    fx_off: bool,
+    #[serde(default, skip_serializing_if = "MeterTap::is_default")]
+    meter_tap: MeterTap,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    plugin_id: Option<String>,
+    #[serde(skip)]
+    plugin_missing: bool,
+    /// What an instrument track sounds like (Xyn Sampler zones). Absent: silent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sampler: Option<xyn_protocol::SamplerDefinition>,
     effects: BTreeMap<String, Effect>,
     effect_chain: Vec<String>,
 }
@@ -104,6 +147,8 @@ impl From<SourceTrackKind> for TrackKind {
 struct Effect {
     plugin_id: String,
     bypass: bool,
+    #[serde(default = "unity_mix", skip_serializing_if = "is_unity_mix")]
+    mix: f32,
     #[serde(skip)]
     missing: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -158,6 +203,11 @@ fn require_space(count: usize, limit: usize) -> Result<(), Error> {
 }
 
 impl Project {
+    /// O(log tracks). Absent IDs cannot receive meter readings.
+    pub(crate) fn track_meter_tap(&self, id: &str) -> Option<MeterTap> {
+        self.tracks.get(id).map(|track| track.meter_tap)
+    }
+
     /// O(tracks) to find the validated project's single master.
     pub(crate) fn master_track_id(&self) -> &str {
         self.tracks
@@ -178,7 +228,20 @@ impl Project {
     /// O((tracks + routes) log tracks) time and O(tracks + routes) temporary space.
     pub(crate) fn apply(&mut self, command: &Command) -> Result<(), Error> {
         match command {
-            Command::ProjectGet(_)
+            Command::RecallStatus(_)
+            | Command::RecallTimeline(_)
+            | Command::TraceGraph(_)
+            | Command::PatchDestinations(_)
+            | Command::PluginList(_)
+            | Command::RecallExport(_)
+            | Command::RecallSendToSampler(_)
+            | Command::PluginScan(_)
+            | Command::EngineStatus(_)
+            | Command::EngineRestart(_)
+            | Command::RenderExport(_)
+            | Command::RenderStems(_)
+            | Command::RenderCancel(_)
+            | Command::ProjectGet(_)
             | Command::EventsSubscribe(_)
             | Command::SessionRestrict(_)
             | Command::LaunchSlot(_)
@@ -207,12 +270,22 @@ impl Project {
             | Command::TransportStop(_)
             | Command::TransportRecord(_)
             | Command::TransportSeek(_)
-            | Command::TransportSetTempo(_) => {}
+            | Command::TransportSetTempo(_)
+            | Command::TransportSetPlayMode(_) => {}
             Command::TrackCreate(args) => {
-                self.add_track(&args.track_id, &args.name, args.kind.into())?;
+                let kind = args.kind.into();
+                validate_instrument_plugin(kind, args.plugin_id.as_deref())?;
+                self.add_track(&args.track_id, &args.name, kind)?;
+                let track = self.track_mut(&args.track_id)?;
+                track.set_colour(&args.colour)?;
+                track.display_order = args.display_order.unwrap_or_default();
+                track.plugin_id.clone_from(&args.plugin_id);
             }
             Command::BusCreate(args) => {
-                self.add_track(&args.track_id, &args.name, TrackKind::Bus)?
+                self.add_track(&args.track_id, &args.name, TrackKind::Bus)?;
+                let bus = self.track_mut(&args.track_id)?;
+                bus.bus_kind = args.kind;
+                bus.solo_safe = args.solo_safe;
             }
             Command::SendAdd(args) => self.add_send(args)?,
             Command::SendSet(args) => self.set_send(args)?,
@@ -222,6 +295,10 @@ impl Project {
                 }
             }
             Command::TrackClone(args) => self.clone_track(args)?,
+            Command::TrackReorder(args) => self.reorder_tracks(&args.track_ids)?,
+            Command::TrackSetInput(args) => {
+                self.track_mut(&args.track_id)?.set_input(args.input)?
+            }
             Command::TrackRemove(args) => {
                 if self.track_mut(&args.track_id)?.kind == TrackKind::Master {
                     return Err(invalid("the master track cannot be removed"));
@@ -238,6 +315,15 @@ impl Project {
                 {
                     return Err(invalid("disconnect incoming and outgoing routes before removing the track"));
                 }
+                if self
+                    .tracks
+                    .values()
+                    .any(|track| track.main_output.as_deref() == Some(&args.track_id))
+                {
+                    return Err(invalid(
+                        "route tracks away from this main output before removal",
+                    ));
+                }
                 self.remove_session_track(&args.track_id)?;
                 self.tracks.remove(&args.track_id);
                 self.remove_track_lanes(&args.track_id);
@@ -248,14 +334,22 @@ impl Project {
             Command::TrackSet(args) => {
                 if let Some(gesture) = &args.gesture_id {
                     validate_label(gesture)?;
-                    if args.arm.is_some() || args.muted.is_some() {
-                        return Err(invalid("gain gestures cannot change arm or mute state"));
+                    if args.arm.is_some() || args.muted.is_some() || args.has_mixer_fields() {
+                        return Err(invalid("gain gestures can only change gainDb"));
                     }
                 }
-                let track = self.track_mut(&args.track_id)?;
-                if args.arm.is_none() && args.gain_db.is_none() && args.muted.is_none() {
-                    return Err(invalid("supply arm, muted or gainDb"));
+                if args.arm.is_none()
+                    && args.gain_db.is_none()
+                    && args.muted.is_none()
+                    && !args.has_mixer_fields()
+                {
+                    return Err(invalid("supply at least one track field"));
                 }
+                if let Some(output) = &args.main_output {
+                    self.set_main_output(&args.track_id, output)?;
+                }
+                let track = self.track_mut(&args.track_id)?;
+                track.apply_mixer_fields(args)?;
                 if let Some(gain) = args.gain_db {
                     track.gain_db = GainDb::new(gain)
                         .map_err(|err| invalid(&err.to_string()))?
@@ -281,6 +375,7 @@ impl Project {
                 {
                     return Err(invalid("plugin instance ID already exists"));
                 }
+                let mix = check_mix(args.mix.unwrap_or_else(unity_mix))?;
                 let track = self.track_mut(&args.track_id)?;
                 require_space(track.effects.len(), MAX_EFFECTS_PER_TRACK)?;
                 let slot = args.slot.map_or(track.effect_chain.len(), usize::from);
@@ -295,6 +390,7 @@ impl Project {
                         missing: false,
                         state_ref: None,
                         bypass: false,
+                        mix,
                         parameters: BTreeMap::new(),
                     },
                 );
@@ -313,6 +409,13 @@ impl Project {
                 }
                 let instance = chain.remove(previous);
                 chain.insert(slot, instance);
+            }
+            Command::FxSetMix(args) => {
+                self.require_available_plugin(&args.track_id, &args.instance_id)?;
+                let mix = check_mix(args.mix)?;
+                self.track_mut(&args.track_id)?
+                    .effect_mut(&args.instance_id)?
+                    .mix = mix;
             }
             Command::FxBypass(args) => {
                 if !args.bypass {
@@ -386,8 +489,22 @@ impl Project {
             | Command::SlotClear(_) => self.edit_scene(command)?,
             Command::PatternDuplicate(args) => self.duplicate_pattern(args)?,
             Command::ClipPlace(args) => self.place_clip(args)?,
+            Command::InstrumentSet(args) => {
+                self.set_instrument(&args.track_id, args.sampler.clone())?;
+            }
+            Command::InstrumentSetSample(args) => self.set_instrument(
+                &args.track_id,
+                Some(xyn_protocol::SamplerDefinition {
+                    zones: vec![xyn_protocol::InstrumentZone::whole(args.asset.clone())],
+                }),
+            )?,
+            Command::ClipMove(args) => self.move_pattern_clip(args)?,
+            Command::ClipResize(args) => self.resize_pattern_clip(args)?,
+            Command::ClipRemove(args) => self.remove_pattern_clip(&args.clip_id)?,
             Command::AssetRegister(args) => self.register_asset(args)?,
             Command::AudioClipPlace(args) => self.place_audio(args)?,
+            Command::AudioClipMove(args) => self.move_audio_clip(args)?,
+            Command::AudioClipRemove(args) => self.remove_audio(&args.clip_id)?,
             Command::AudioClipTrim(args) => self.trim_audio(args)?,
             Command::AudioClipSplit(args) => self.split_audio(args)?,
             Command::AudioClipFade(args) => self.fade_audio(args)?,
@@ -496,22 +613,36 @@ impl Project {
             return Err(invalid("supply new route IDs only for outgoing routes"));
         }
 
-        let gain = source.gain_db;
-        let muted = source.muted;
+        let settings = TrackSet {
+            arm: None,
+            ..source.mixer_edit(args.new_track_id.clone())
+        };
+        let main = source.main_output.clone();
         let name = args.name.as_ref().unwrap_or(&source.name).clone();
+        let plugin_id = source.plugin_id.clone();
+        let plugin_missing = source.plugin_missing;
+        let sampler = source.sampler.clone();
+        let input = source.input;
         self.add_track(&args.new_track_id, &name, kind)?;
+        let clone = self.track_mut(&args.new_track_id)?;
+        clone.plugin_id = plugin_id;
+        clone.plugin_missing = plugin_missing;
+        clone.sampler = sampler;
+        clone.input = input;
         for (id, effect) in effects {
             self.apply(&Command::FxAdd(xyn_protocol::FxAdd {
                 track_id: args.new_track_id.clone(),
                 instance_id: id.clone(),
                 plugin_id: effect.plugin_id.clone(),
                 slot: None,
+                mix: Some(effect.mix),
             }))?;
             *self.track_mut(&args.new_track_id)?.effect_mut(&id)? = effect;
         }
-        let output = self.track_mut(&args.new_track_id)?;
-        output.gain_db = gain;
-        output.muted = muted;
+        self.apply(&Command::TrackSet(settings))?;
+        if let Some(target) = main {
+            self.set_main_output(&args.new_track_id, &target)?;
+        }
         self.copy_automation(
             &args.source_track_id,
             &args.new_track_id,
@@ -537,15 +668,23 @@ impl Project {
         }
         let mut checked = Self::default();
         checked.tracks.clear();
+        let mut main_outputs = Vec::new();
+        let mut samplers = Vec::new();
         for (track_id, track) in self.tracks {
+            if let Some(sampler) = track.sampler.clone() {
+                samplers.push((track_id.clone(), sampler));
+            }
+            validate_instrument_plugin(track.kind, track.plugin_id.as_deref())?;
             checked.add_track(&track_id, &track.name, track.kind)?;
-            checked.apply(&Command::TrackSet(TrackSet {
-                track_id: track_id.clone(),
-                arm: Some(track.armed),
-                muted: Some(track.muted),
-                gain_db: Some(track.gain_db),
-                gesture_id: None,
-            }))?;
+            checked.apply(&Command::TrackSet(track.mixer_edit(track_id.clone())))?;
+            let restored = checked.track_mut(&track_id)?;
+            restored.plugin_id = track.plugin_id;
+            if track.input.is_some() {
+                restored.set_input(track.input)?;
+            }
+            if let Some(target) = track.main_output {
+                main_outputs.push((track_id.clone(), target));
+            }
             let mut effects = track.effects;
             for instance_id in track.effect_chain {
                 let effect = effects.remove(&instance_id).ok_or_else(|| {
@@ -556,6 +695,7 @@ impl Project {
                     instance_id: instance_id.clone(),
                     plugin_id: effect.plugin_id,
                     slot: None,
+                    mix: Some(effect.mix),
                 }))?;
                 for (parameter_id, value) in effect.parameters {
                     checked.apply(&Command::FxSetParam(FxSetParam {
@@ -573,6 +713,9 @@ impl Project {
             if !effects.is_empty() {
                 return Err(invalid("effect is missing from the checkpoint chain"));
             }
+        }
+        for (track, target) in main_outputs {
+            checked.set_main_output(&track, &target)?;
         }
         for (key, route) in self.routes {
             if key != route.route_id {
@@ -595,6 +738,10 @@ impl Project {
         }
         checked.restore_timeline(self.patterns, self.clips)?;
         checked.restore_audio(self.assets, self.audio_clips)?;
+        // After the assets, which the zones name.
+        for (track_id, sampler) in samplers {
+            checked.set_instrument(&track_id, Some(sampler))?;
+        }
         checked.restore_automation(self.automation_lanes)?;
         checked.restore_scenes(self.scenes, self.scene_order)?;
         Ok(checked)
@@ -662,6 +809,25 @@ impl Track {
             armed: false,
             muted: false,
             gain_db: GainDb::UNITY.db(),
+            solo: false,
+            solo_safe: false,
+            pan: None,
+            input_monitor: InputMonitor::Off,
+            input: None,
+            colour: None,
+            display_order: 0,
+            row_height: DEFAULT_ROW_HEIGHT,
+            folded: false,
+            bus_kind: BusKind::Bus,
+            main_output: None,
+            phase_invert: false,
+            swap_lr: false,
+            stereo_separation: 0.0,
+            fx_off: false,
+            meter_tap: MeterTap::PostFader,
+            plugin_id: None,
+            plugin_missing: false,
+            sampler: None,
             effects: BTreeMap::new(),
             effect_chain: Vec::new(),
         }
@@ -672,6 +838,84 @@ impl Track {
             .get_mut(id)
             .ok_or_else(|| error(ErrorCode::NotFound, "plugin instance not found on track"))
     }
+}
+
+/// The instrument plug-in the sampler definition is for (Xyn Sampler's CLAP ID).
+pub(crate) const XYN_SAMPLER_PLUGIN_ID: &str = "org.xynos.sampler";
+
+impl Project {
+    /// O(zones × log assets). Set, replace (`Some`) or clear (`None`) an instrument track's
+    /// sampler. Refused on other track kinds and on an instrument that names another plug-in.
+    fn set_instrument(
+        &mut self,
+        track_id: &str,
+        sampler: Option<xyn_protocol::SamplerDefinition>,
+    ) -> Result<(), Error> {
+        let track = self
+            .tracks
+            .get(track_id)
+            .ok_or_else(|| error(ErrorCode::NotFound, "track not found"))?;
+        if track.kind != TrackKind::Instrument {
+            return Err(error(
+                ErrorCode::Unsupported,
+                "only instrument tracks have a sampler",
+            ));
+        }
+        if let Some(plugin) = track.plugin_id.as_deref()
+            && plugin != XYN_SAMPLER_PLUGIN_ID
+        {
+            return Err(error(
+                ErrorCode::Unsupported,
+                format!("this instrument track plays {plugin}, not the Xyn Sampler"),
+            ));
+        }
+        if let Some(definition) = &sampler {
+            definition.validate().map_err(invalid)?;
+            for hash in definition.assets() {
+                if !self.assets.contains_key(hash) {
+                    return Err(error(
+                        ErrorCode::NotFound,
+                        format!("sampler asset {hash} is not registered"),
+                    ));
+                }
+            }
+        }
+        self.track_mut(track_id)?.sampler = sampler;
+        Ok(())
+    }
+
+    /// O(log patterns + log tracks). Pattern mode plays a pattern on an instrument track.
+    pub(crate) fn check_pattern_preview(
+        &self,
+        pattern_id: &str,
+        track_id: &str,
+    ) -> Result<(), Error> {
+        if !self.patterns.contains_key(pattern_id) {
+            return Err(error(ErrorCode::NotFound, "pattern not found"));
+        }
+        match self.tracks.get(track_id) {
+            None => Err(error(ErrorCode::NotFound, "track not found")),
+            Some(track) if track.kind != TrackKind::Instrument => Err(invalid(
+                "pattern mode plays a pattern on an instrument track",
+            )),
+            Some(_) => Ok(()),
+        }
+    }
+
+    /// O(log tracks). The saved sampler of an instrument track, if it has one.
+    pub(crate) fn instrument(&self, track_id: &str) -> Option<&xyn_protocol::SamplerDefinition> {
+        self.tracks.get(track_id)?.sampler.as_ref()
+    }
+}
+
+fn validate_instrument_plugin(kind: TrackKind, plugin_id: Option<&str>) -> Result<(), Error> {
+    if let Some(plugin_id) = plugin_id {
+        if kind != TrackKind::Instrument {
+            return Err(invalid("pluginId requires an instrument track"));
+        }
+        validate_label(plugin_id)?;
+    }
+    Ok(())
 }
 
 fn destination_track(port: &InputPort) -> &str {

@@ -46,7 +46,10 @@ bounded fix.
 - **F4 Offline bounce reads the real-time streaming rings.** Those rings silence-fill on underrun, so bounce output
   depends on disk and CPU timing: on an idle host about 1 in 3 first bounces had gaps of 0.5 to 4.8 s, every repeat
   bounce in a session lost at least 256 frames, and under load whole bounces were silent. Patch A (about 70 changed lines)
-  makes offline bounce use random-access clip reads. Known gap: the flag it sets is never cleared after the bounce.
+  makes offline bounce use random-access clip reads. The version offered upstream (1 Dec 2026, `upstream/maolan/`)
+  clears the flag when the render ends and limits it to engine-rate WAV clips, the case measured here: for compressed
+  or foreign-rate clips Maolan's random-access read decodes from the file start on every block and skips resampling
+  (upstream issue H).
 - **F5 Offline bounce touches live track state.** The bounce locks the live tracks and changes their transport position,
   playback state and level. Bouncing while playing is untested and probably unsafe.
 - **F6 Plugin host 0.1.3 can't load common Linux VST3s or find them on NixOS.**
@@ -56,10 +59,10 @@ bounded fix.
   3. The editor's container window isn't synced to the X server before its ID goes to the plugin's own X connection,
      so the plugin's first call fails with `BadWindow` and Xlib kills the host.
   4. The run-loop pump exists but nothing calls it, so editors never paint (black window).
-  5. The scanner only looks in FHS paths (`/usr/lib/vst3`, `~/.vst3`, ...) and skips symlinks, so on NixOS it finds
-     nothing. The spike worked around it with a copied bundle.
-  Patch C fixes 1 to 4 and logs host request errors instead of dropping them. 5 needs a `VST3_PATH`-style search list
-  and symlink following (not done).
+  5. The scanner skips symlinked bundles, so on NixOS it finds nothing. The spike worked around it with a copied
+     bundle. (It does read `VST3_PATH` besides the FHS paths.)
+  Patch C fixes 1 to 4 and logs host request errors instead of dropping them. 5 needs symlink following (not done;
+  upstream issue I).
 - **F7 No VST3 parameter list.** `Vst3Processor::new` starts with an empty parameter list and never fills it, so
   `TrackGetVst3Parameters` returns nothing. Setting by raw ID works (ID 2 moved the level -9.7 dB on Dragonfly Room),
   but there are no names, ranges or defaults for an API or UI.

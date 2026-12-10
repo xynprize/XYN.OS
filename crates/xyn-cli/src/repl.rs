@@ -97,17 +97,18 @@ fn format_latency(value: &serde_json::Value) -> Result<String> {
         .ok_or("invalid latency report")?;
     let samples = |count: &serde_json::Value| count.as_u64().map_or("-".into(), |n| n.to_string());
     let mut text = String::from(
-        "Latency and compensation (samples)\nTrack  Path  Output  Input delay  Master delay\n",
+        "Latency and compensation (samples)\nTrack  Path  Output  Input delay  Master delay  Bus delay\n",
     );
     for (track, data) in tracks {
         writeln!(
             text,
-            "{}  {}  {}  {}  {}",
+            "{}  {}  {}  {}  {}  {}",
             track,
             samples(&data["pathLatencySamples"]),
             samples(&data["outputLatencySamples"]),
             samples(&data["inputDelaySamples"]),
-            samples(&data["masterDelaySamples"])
+            samples(&data["masterDelaySamples"]),
+            samples(&data["mainOutputDelaySamples"])
         )?;
     }
     for (label, field) in [("Route", "routeDelaySamples"), ("Send", "sendDelaySamples")] {
@@ -313,7 +314,7 @@ mod tests {
     fn latency_output_matches_golden_report() {
         let output = format_latency(&json!({
             "tracks": {"kick": {"pathLatencySamples":64, "outputLatencySamples":64,
-                "inputDelaySamples":0, "masterDelaySamples":null}},
+                "inputDelaySamples":0, "masterDelaySamples":null, "mainOutputDelaySamples":24}},
             "routeDelaySamples":{"output":32}, "sendDelaySamples":{"room":16}
         }))
         .unwrap();
@@ -321,8 +322,8 @@ mod tests {
             output,
             concat!(
                 "Latency and compensation (samples)\n",
-                "Track  Path  Output  Input delay  Master delay\n",
-                "kick  64  64  0  -\nRoute output  32\nSend room  16\n"
+                "Track  Path  Output  Input delay  Master delay  Bus delay\n",
+                "kick  64  64  0  -  24\nRoute output  32\nSend room  16\n"
             )
         );
     }

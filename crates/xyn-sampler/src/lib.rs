@@ -1,6 +1,9 @@
 //! Preallocated stereo sampler for real-time and offline engines.
 
 pub mod click;
+mod effects;
+mod filter;
+mod modulation;
 mod slices;
 mod voice;
 mod zone;
@@ -10,8 +13,11 @@ use std::{error::Error, fmt, time::Duration};
 use voice::{Gate, Slot, Voice};
 use zone::{PreparedZone, duration_frames};
 
+pub use effects::{SourceEffects, StretchMode, TimeStretch, precompute, tune_loop};
+pub use filter::{Filter, FilterKind, cutoff_hz};
+pub use modulation::{Lfo, LfoShape, ModEnvelope, ModTarget, Modulation};
 pub use slices::{DEFAULT_SLICE_KEY, slices_to_zones};
-pub use zone::{Channels, Envelope, Interpolation, SamplerZone, TriggerMode};
+pub use zone::{Channels, Declick, Envelope, Interpolation, LoopMode, SamplerZone, TriggerMode};
 
 #[derive(Clone, Copy, Debug)]
 pub struct SamplerConfig {
@@ -112,7 +118,7 @@ impl Sampler {
             .into_iter()
             .enumerate()
             .map(|(index, zone)| {
-                PreparedZone::new(zone, config.sample_rate)
+                PreparedZone::new(zone, config.sample_rate, declick)
                     .map_err(|reason| ConfigError::InvalidZone { index, reason })
             })
             .collect::<Result<_, _>>()?;
@@ -235,7 +241,8 @@ impl Sampler {
                 .min_by_key(|slot| slot.rank())
                 .expect("voice pool is nonempty");
             slot.stop(self.declick);
-            slot.voice = Some(Voice::new(index, channel, key, note, velocity));
+            let start = self.zones[index].start;
+            slot.voice = Some(Voice::new(index, channel, key, note, velocity, start));
         }
     }
 

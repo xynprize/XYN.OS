@@ -1,11 +1,11 @@
-use super::{Project, error, invalid, require_space, validate_id, validate_label};
+use super::{Project, TrackKind, error, invalid, require_space, validate_id, validate_label};
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use xyn_protocol::{
-    ClipPlace, DEFAULT_PATTERN_STEPS, Error, ErrorCode, MAX_PATTERN_STEPS, Note, PatternCopyMode,
-    PatternCreate, PatternDuplicate, PatternSetNotes, PatternSetSteps, TICK_TIME_DENOMINATOR,
-    TICKS_PER_BEAT,
+    ClipMove, ClipPlace, ClipResize, DEFAULT_PATTERN_STEPS, Error, ErrorCode, MAX_PATTERN_STEPS,
+    Note, PatternCopyMode, PatternCreate, PatternDuplicate, PatternSetNotes, PatternSetSteps,
+    TICK_TIME_DENOMINATOR, TICKS_PER_BEAT,
 };
 
 mod notes;
@@ -21,20 +21,20 @@ const MAX_CLIPS: usize = 1024;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Pattern {
     name: String,
-    steps: Vec<u8>,
-    notes: Vec<Note>,
+    pub(super) steps: Vec<u8>,
+    pub(super) notes: Vec<Note>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Clip {
     pub(super) track_id: String,
-    pattern_id: String,
-    start_tick: u32,
+    pub(super) pattern_id: String,
+    pub(super) start_tick: u32,
     #[serde(default, skip_serializing_if = "is_zero")]
-    offset_ticks: u32,
+    pub(super) offset_ticks: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    length_ticks: Option<u32>,
+    pub(super) length_ticks: Option<u32>,
 }
 
 impl Project {
@@ -176,6 +176,74 @@ impl Project {
     pub(super) fn place_clip(&mut self, args: &ClipPlace) -> Result<(), Error> {
         self.insert_pattern_clip(args)?;
         self.validate_clip_ranges(None)
+    }
+
+    pub(super) fn move_pattern_clip(&mut self, args: &ClipMove) -> Result<(), Error> {
+        let mut clip = self.pattern_clip(&args.clip_id)?.clone();
+        if let Some(track_id) = &args.track_id
+            && *track_id != clip.track_id
+        {
+            let track = self
+                .tracks
+                .get(track_id)
+                .ok_or_else(|| error(ErrorCode::NotFound, "track not found"))?;
+            if track.kind != TrackKind::Instrument {
+                return Err(invalid("pattern clips can move only to instrument tracks"));
+            }
+            clip.track_id.clone_from(track_id);
+        }
+        clip.start_tick = args.start_tick;
+        self.replace_pattern_clip(&args.clip_id, clip)
+    }
+
+    pub(super) fn resize_pattern_clip(&mut self, args: &ClipResize) -> Result<(), Error> {
+        let mut clip = self.pattern_clip(&args.clip_id)?.clone();
+        if args.offset_ticks.is_none() && args.length_ticks.is_none() {
+            return Err(invalid("supply offsetTicks or lengthTicks"));
+        }
+        if let Some(offset) = args.offset_ticks {
+            let shift = i64::from(offset) - i64::from(clip.offset_ticks);
+            clip.start_tick = u32::try_from(i64::from(clip.start_tick) + shift)
+                .map_err(|_| invalid("clip start exceeds the timeline"))?;
+            clip.offset_ticks = offset;
+            if args.length_ticks.is_none()
+                && let Some(length) = clip.length_ticks
+            {
+                clip.length_ticks = Some(
+                    u32::try_from(i64::from(length) - shift)
+                        .map_err(|_| invalid("clip trim would remove the whole clip"))?,
+                );
+            }
+        }
+        if let Some(length) = args.length_ticks {
+            clip.length_ticks = length;
+        }
+        self.replace_pattern_clip(&args.clip_id, clip)
+    }
+
+    pub(super) fn remove_pattern_clip(&mut self, id: &str) -> Result<(), Error> {
+        self.clips
+            .remove(id)
+            .map(|_| ())
+            .ok_or_else(|| error(ErrorCode::NotFound, "pattern clip not found"))
+    }
+
+    fn pattern_clip(&self, id: &str) -> Result<&Clip, Error> {
+        self.clips
+            .get(id)
+            .ok_or_else(|| error(ErrorCode::NotFound, "pattern clip not found"))
+    }
+
+    fn replace_pattern_clip(&mut self, id: &str, clip: Clip) -> Result<(), Error> {
+        let previous = self
+            .clips
+            .insert(id.into(), clip)
+            .expect("validated clip ID");
+        if let Err(err) = self.validate_clip_ranges(None) {
+            self.clips.insert(id.into(), previous);
+            return Err(err);
+        }
+        Ok(())
     }
 
     fn insert_pattern_clip(&mut self, args: &ClipPlace) -> Result<(), Error> {

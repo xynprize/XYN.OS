@@ -49,3 +49,39 @@ The disk worker scans samples and events and hashes the final encoded
 bytes. Salvage scans directory entries, the journal and recovered file
 bytes. These operations and device, OS and power-loss validation are
 outside the callback tests.
+
+## Engine-produced takes
+
+Call `xyn_take::import_take(path, &expected)` on the control side after the
+engine closes the file. The armed operation supplies the expected encoding
+(PCM16, PCM24, PCM32 or Float32 in RIFF WAVE), sample rate, channel count and
+exact frames. Import checks RIFF and data extents, frame alignment and PCM
+geometry, then builds or opens the existing hash-keyed waveform cache using
+the same file descriptor. Source files must be regular, within the project
+root, and at most 1 GiB. Relative path components may not traverse symlinks.
+The source remains in place. The returned `TakeImport::commands()` contains
+`asset.register` followed by `audioClip.place`; submit both in a single
+`project.transaction` against an existing track. The timeline's pattern
+`clip.place` route cannot place a WAV asset.
+
+`capture_offset_frames` is a signed correction in the asset's frame units.
+Absent means zero. A positive correction shifts placement later. Corrections
+that underflow or overflow the sample range fail. The Maolan VM spike F1
+observed capture peaks half a period early (128 frames at period 256 and 512
+at period 1024). These measurements are not defaults. The live adapter must
+measure and provide its own correction.
+
+Call `xyn_take::external::salvage(dir)` at startup with no active writer.
+It scans ordinary `.wav` files and writes a synced, no-clobber
+`*.recovered.wav` copy for recognizable RIFF headers with missing size
+fields or data truncated at EOF. It keeps whole frames, repairs RIFF, data
+and fact lengths, checks Float32 PCM for finite samples, and reports
+unrecoverable candidates with the reason. Short or unsupported headers and
+ambiguous trailing bytes remain for manual inspection. A byte-identical
+recovery already present is a no-op. Originals are kept byte for byte.
+This API is separate from the checkpointed Xyn writer's existing
+`xyn_take::salvage`; an RF64 writer staging directory still uses that path.
+
+Import is O(file bytes + decoded samples), with streaming peak buffers.
+Startup salvage is O(directory entries + inspected or copied bytes) with
+fixed-size buffers. Neither runs on the audio thread.

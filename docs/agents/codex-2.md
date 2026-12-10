@@ -321,3 +321,273 @@ Stopped at the end of block E3, before block F.
 - Nix and VM verification and the unit switch are pending with Claude.
   Revert `dcda1eb` to roll back and preserve the project checkpoints and
   journals. Block N is complete. Stopped before Block O.
+
+### Chain 33 done
+
+- Branch `codex/c2-engine-health`, implementation `054831d`.
+- Added engine status and restart, a 10 Hz control-thread poll, immediate
+  error refresh and typed edit refusal. Restart restores the committed
+  snapshot and leaves a failed restore blocked.
+- Formatting, Clippy with warnings denied, locked build and 475 locked
+  workspace tests passed. Six opt-in codec tests and one subprocess entry
+  point are ignored by the top-level suite. The socket test checked idle
+  health events, apply failure, reads and save, restart and restore failure.
+- No package, licence or schema changes. Nix and VM checks are pending
+  with Claude. Revert the implementation to roll back.
+
+### Chain 34 done
+
+- Branch `codex/c2-render-routes`, implementation `a747d7f`.
+- Maps the project snapshot to a render plan and runs the existing
+  `xyn-render` binary off the control thread. Mix and stems publish in a
+  new relative directory. Job events report progress and completion.
+  Cancellation through staging leaves the final path untouched.
+- The current model has no sampler-zone configuration. Callers supply
+  one registered asset per instrument track in `samplerAssets`. The
+  adapter reports unsupported audio behavior by track and requires an
+  explicit plug-in bypass flag.
+- Formatting, Clippy with warnings denied, locked build and 476 locked
+  workspace tests passed, with the same seven ignored entries as prompt
+  33. The live socket smoke test verified deterministic mix bytes, sampler
+  stems, control requests during rendering, typed refusal and cancellation.
+- Added direct uses of the existing `xyn-render`, `xyn-sampler` and
+  `tempfile` 3.27.0 (MIT or Apache-2.0). No new locked versions or
+  schema changes. Nix packaging and VM checks are pending with Claude.
+  Revert the implementation to roll back and retain published exports.
+
+### Chain 35 done
+
+- Branch `codex/c2-mixer-fields`, implementation `bf7073c`.
+- Added the track and bus fields from the track design, including all four
+  strip extras. Main outputs participate in routing cycle validation.
+  Per-insert mix and track-wide FX-off preserve individual bypass flags.
+  The reference mixer shows soloed and solo-safe paths and effective
+  insert latency. Unsupported offline strip features report the track ID.
+- Formatting, Clippy with warnings denied, locked build and 478 locked
+  workspace tests passed, with seven ignored entries. The daemon socket
+  tests cover transactions, model events, undo, redo, save and reopen,
+  schema 12 migration, a routing cycle and soloed and solo-safe buses.
+  The live renderer smoke test also passed on this branch.
+- Project schema 13. No dependency or licence changes. Nix and VM checks
+  are pending with Claude. Revert the implementation and use a schema 12
+  checkpoint with its sidecars to roll back to the previous build.
+
+### Chain 36 done
+
+- Branch `codex/c2-meter-stream`, implementation `9723c20`.
+- Imported Codex 1's MeterBus commit `8fb7720` from
+  `codex/c1-meter-bus`. The daemon drains one consumer on the control
+  thread and shares one replaceable snapshot with opt-in subscribers.
+  Per-client rate and socket readiness limit delivery, outside event
+  replay and the reliable queues. Track and bus taps persist in schema 14.
+- Formatting, Clippy with warnings denied, locked build and 486 locked
+  workspace tests passed, with seven ignored entries. The tests verify
+  10 Hz and 60 Hz clients, bounded latest-value delivery, concurrent
+  project queries, meter-slot contention, schema 13 migration and tap
+  persistence. The built CLI, TUI and render smoke tests passed.
+- Added direct uses of the workspace `xyn-meter` crate (AGPL-3.0-or-later).
+  No external versions or licences changed. Nix packaging, VM and live
+  adapter validation are pending with Claude. Revert the implementation
+  and keep a schema 13 checkpoint and matching sidecars for rollback.
+  Block O is complete. Stopped before Block P.
+
+### Block P review fixes (32b–36a)
+
+Implementation `abba366` on `codex/c2-meter-stream` after merging main.
+Startup can serve a recovered checkpoint with its graph offline. Engine
+restart emits a transport reset and preview observes the health gate.
+Render scratch is private and project-local. MIDI lanes, range limits and
+render request sizes have regression coverage. Mixer tool schemas, bus
+latency and muted-solo stem traversal use the corrected rules. Formatting,
+workspace Clippy and the changed crates' library tests passed.
+
+### Chain 37 done
+
+Implementation `1a97a32` on `codex/c2-library-routes`.
+Added the eight scoped library routes and restore-time plugin inventory.
+The route fixtures verified Recall export and sampler registration, Trace
+and Patch reads, scan queuing, the agent profile and missing descriptors.
+Workspace Clippy with warnings denied passed. Registry discovery and live
+PipeWire adapters remain host work. Existing workspace library packages
+are AGPL-3.0-or-later. No schema or external package changes. Revert the
+implementation to roll back.
+
+### Chain 38 done
+
+Implementation `1b9a514` on `codex/c2-daemon-parity`. Merged main through
+`8867895` and carried the final recovery and schema regressions from
+`codex/c2-meter-stream` through `codex/c2-library-routes`.
+
+The CLI lists and dispatches each native route. XynScript can call one
+route with typed JSON, including a streaming subscription. The terminal
+reads acknowledged mixer values and shows the current engine status and
+meter peaks. The pseudo-terminal fixture held a solo acknowledgment and
+verified that the display updated only after it arrived.
+
+Rust 1.99.1 formatting, workspace Clippy with warnings denied, and locked
+workspace build passed. The final locked workspace suite passed 505 tests
+with zero failures and seven ignored entries. CLI, XynScript, TUI and
+offline-render socket smoke tests passed. No project schema change.
+Revert the parity implementation to remove the new client views and forms.
+
+Maolan's standalone Nix package requires a source-set and lockfile
+refresh. Cargo metadata on a source mirror of the package's file set
+fails at the absent `xyn-meter` manifest. The Maolan lockfile also
+predates the daemon's new workspace dependencies. Claude owns that
+package and live-engine, PipeWire, Nix and VM verification.
+
+Block P and the Codex 2 chain are complete.
+
+## Prompt 39, Block W review fixes
+
+Branch `codex/c2-review-fixes-8` starts at `9b5d34e` from `origin/codex/c2-daemon-parity`, including Claude's Maolan adapter and packaging changes. Implementation and fixtures ran from `D:\XYN.OS\codex-2`.
+
+- A missing remembered checkpoint warns while a healthy engine remains available. `renamed_checkpoint_can_be_opened_after_a_missing_startup_warning` and `a_refused_switch_keeps_a_missing_checkpoint_remembered` cover both attachment outcomes.
+- `socket_client_keeps_startup_warning_when_reassembling_project_pages` guards the warning forwarding already present in the base. `latency_output_matches_golden_report` covers nonzero bus compensation.
+- `waiting_scan_enters_a_fresh_budget_after_exhaustion` checks that a later submission starts when the daemon renews the budget. The test models a spent budget without needing scanner namespaces in CI. `lab_only_builds_are_individually_pageable_and_unavailable_for_restore` covers the separate archive entries and restore inventory.
+- `existing_mute_override_displaces_the_new_output_default` and `explicit_collision_names_both_actions` cover TUI key precedence.
+- `periodic_checkpoint_keeps_long_gain_sessions_writable_and_recovers_the_last_edit` and `failed_automatic_checkpoint_emits_a_project_warning_and_preserves_edits` cover durable autosave, failed checkpoint events and the attached path.
+- Windows `cargo test --locked -p xyn-model -p xyn-protocol` passed 14 tests. The native Windows control build stops in Linux-only `seccompiler`. In the initial Linux run, `engine-maolan` passed and `check` failed. The rerun is pending. No dependency or licence changes. Revert the implementation to roll back, keeping checkpoint and journal backups together.
+
+## Prompt 40, engine context and audio clip removal
+
+Branch codex/c2-engine-context stacks on prompt 39 and preserves Claude's Maolan adapter changes.
+
+- opening_bundle_resolves_audio_against_the_engine_asset_base checks the context in a mock with bundled audio. Claude can resolve restored asset paths against asset_root.
+- installed_registry_lookups_precede_engine_edits_and_restore_missing_placeholders checks known, unknown and quarantined descriptors and placeholder recovery. Claude can recheck the registered hash in resolve_plugin.
+- removing_audio_is_acknowledged_undoable_and_replayed_with_exact_clip_metadata covers removal, model history and the journal. audio_clip_remove_schema_and_wire_require_only_the_clip_id checks schema and decode.
+- Windows model and protocol tests passed all 15. Linux CI is pending. No dependency or licence changes. Revert the implementation to roll back, retaining checkpoint and journal backups together.
+
+## Prompt 41, recording take wiring
+
+Branch codex/c2-take-wiring is based on prompt 40 and merges the two
+published Codex 1 take-import commits from PR #95. The standalone
+Maolan packaging for the new dependency is pending under the Block W
+engine ownership rule.
+
+- stopped_recording_imports_and_undoes_one_asset_and_clip_transaction checks the actual WAV import, event and atomic undo.
+- truncated_recording_warns_and_keeps_the_original_without_placing_a_clip checks the typed warning and unchanged source.
+- two_recorded_tracks_are_placed_with_distinct_clip_ids checks independent take commits and identical asset reuse.
+- startup_salvages_a_torn_take_without_changing_the_original checks daemon startup recovery.
+- Prompt 39 commit 6c887cf passed the GitHub check and engine-maolan jobs in run 46735106012. Prompt 40 commit 488c98a passed all 15 native Windows model and protocol tests and all ten Linux bundle tests. Prompt 41 verification is pending.
+- The shared UUID helper uses the getrandom version already in the workspace. No third-party package or licence changes. Revert the implementation to roll back and keep recording sources and journals.
+
+## Prompt 42c: clip edits on main
+
+Replayed the prompt 43 clip edits from the retired stack onto main at #130.
+Main owns instrument.set and instrument.setSample through #128 and #130.
+The earlier Codex 2 prompt 41a is superseded. Block W results below are historical.
+
+## Block W verification
+
+GitHub check and engine-maolan passed on all five code revisions.
+
+| Prompt | Branch | Verified revision | CI |
+|---|---|---|---|
+| 39 | codex/c2-review-fixes-8 | 6c887cf | [46735106012](https://github.com/ethanrxla/XYN.OS/actions/runs/46735106012) |
+| 40 | codex/c2-engine-context | a4b8800 | [46784963236](https://github.com/ethanrxla/XYN.OS/actions/runs/46784963236) |
+| 41 | codex/c2-take-wiring | cf1960f | [46784980929](https://github.com/ethanrxla/XYN.OS/actions/runs/46784980929) |
+| 41a | codex/c2-instrument-sound | d6dbf15 | [46784998385](https://github.com/ethanrxla/XYN.OS/actions/runs/46784998385) |
+| 43 | codex/c2-clip-edits | d7ddd55 | [46785473985](https://github.com/ethanrxla/XYN.OS/actions/runs/46785473985) |
+
+The verified Windows checkout passed Rust formatting and 17 locked
+model and protocol tests. On Linux, workspace formatting, Clippy with
+warnings denied, the locked workspace test suite (534 passed, 7 ignored),
+and the daemon render fixture passed. The standalone Maolan check
+against ALSA null also passed all 28 tests.
+
+The stack includes Codex 1's take importer from PR #95 and Claude's
+Maolan commits cc36469 and 6f05456. The engine context carries the bundle
+asset base and host project root while preserving the legacy snapshot
+paths. Block W ends at prompt 43.
+
+## Prompt 42b: review fixes on main
+
+- Retry journal cleanup against the published checkpoint, with edits blocked until it succeeds.
+- Reject Tab overrides that would leave the TUI panel action unbound.
+- Include missing instrument descriptors in project audit without an effect instance ID.
+- Block project replacement during pending capture and drain finished takes on every successful Stop.
+  Main already preserves Maolan capture on Play. The daemon test also covers an adapter that acknowledges Playing during pending capture.
+- Match the event filter to the nine kinds in the shared action registry.
+- Fix the fact-boundary recovery in Codex 1's xyn-take crate because it affects import.
+- Maolan audioClip.remove remains part of prompt 44.
+
+## Prompt 43a: window fields
+
+- Project reads materialize neutral mixer fields and resolve effect names from
+  manifests, registry descriptors, and descriptor IDs.
+- Track creation accepts colour and order. Reorder validates a complete
+  non-master permutation. Audio input assignments are stored in schema 16.
+- CLI and MCP use the native action registry. XynScript and the TUI use the
+  same edit routes. The adapter continues to use its current capture input.
+- Schema 13 and 15 projects read neutral defaults and save under schema 16.
+  No new dependencies. Revert the window-fields commit to roll back code.
+  Use a pre-schema-16 checkpoint when reverting to an older build.
+
+## Block W4 verification
+
+- Main through d8b7585 (#129) is merged into the clip branch and carried forward.
+- 42c is done on codex/c2-clip-edits-main at a7a613e. Draft PR #132 targets main.
+  The clip replay retains main's instrument routes from #128 and #130.
+  Linux targeted tests passed 201 tests.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799897033.
+  To roll back the replay, revert the four clip replay commits in reverse order.
+- 42b is done on codex/c2-review-fixes-9 at 07d0fd3. Linux targeted tests passed
+  216 tests, with one ignored subprocess entry point.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896858.
+  Revert 847ebdd and 99c1e01 in that order to roll back the code.
+- 43a is done on codex/c2-window-fields at tested code head 8a8269c. Linux
+  workspace formatting and Clippy passed. The local workspace test run passed
+  510 tests with 7 ignored, excluding the plug-in scanner and lab packages.
+  Standalone Maolan passed 62 tests, including the three ALSA null-device tests.
+  Windows model and protocol passed 20 tests using the existing toolchain and cache.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896795/attempts/2. The workspace job passed on rerun.
+  The optimized local test run also passed 510 tests with 7 ignored.
+  Revert 39a29b1 and be00e08 in that order to roll back the window fields.
+
+No new dependencies or licences. The live use of per-track input assignments
+and Maolan clip edits are assigned to prompt 44. VM runs were disabled.
+The two later branches were pushed for stacking. Windows GitHub authentication
+was unavailable for opening their drafts. Stopped at the end of block W4.
+
+## Prompt 44 live strip
+
+- Pan now matches the export, including the approximately 3.01 dB centre attenuation.
+  Phase, swap, width and solo replay through history, open and engine recovery.
+  FX off is held for live insert support. Master gain and mute use the hardware output.
+- Main already implements audio clip removal, input monitoring and basic bundle context.
+  Kept those paths. Added clip moves and verified WAV aliases for portable bundles.
+- A failed Stop can leave completed takes queued. A restart keeps them tagged to the
+  recording project, which stays attached until a successful Stop collects them.
+- Upstream meter gap: Maolan's Client::meter_snapshot returns output peaks only.
+  It exposes neither both taps nor RMS, true peak and clip counts off the audio thread.
+  MeterBus remains unavailable on this adapter. The existing control-side meter protocol stays usable.
+- The Maolan Cargo workspace now directly uses the already-locked xyn-render and
+  tempfile 3.27.0 dependencies. tempfile is MIT OR Apache-2.0. The Maolan Nix
+  source list already includes xyn-render. No change to the Maolan vendor pin.
+- PR #138 review fixes keep the Maolan recording tap active when solo mutes an
+  armed track and reuse stable private WAV aliases when Maolan caches a stream.
+  The small recording-tap patch is listed in the vendored Maolan patch notes.
+
+### Block X verification
+
+- Prompt 44 is on codex/c2-live-strip at tested commit 392e11a. Draft PR #138
+  is stacked into codex/c2-window-fields. The branch includes main f5a962d and
+  the pattern thread through ce5df72.
+- On Linux, the engine workspace passed cargo fmt --check, cargo clippy
+  --locked --offline --all-targets -- -D warnings and cargo test --locked
+  --offline. 72 tests passed, including three sessions on ALSA null.
+- The vendored maolan-engine track suite passed 81 tests, including a muted
+  recording with nonzero raw input, monitor enabled, and overlapping clips.
+  The recording tap retained its preallocated buffer and the output was silent.
+- Workspace fmt and Clippy passed. The xyn-control and xyn-daemon test run
+  passed 177 tests, with one ignored subprocess entry point.
+- Workspace, Maolan and shell CI passed at https://github.com/ethanrxla/XYN.OS/actions/runs/46840726335.
+- Audio and control-preview VM tests passed on 7e92e1f. The DAOS smoke step exited 1 at https://github.com/ethanrxla/XYN.OS/actions/runs/46838989147/job/143318848269. The engine, control and VM test sources match the tested PR head. The Cloud network blocks the detailed GitHub job log, so the failing assertion is unverified.
+
+The audio tap fix is recorded in the Maolan vendor patch ledger with upstream
+submission pending. MIDI take handling belongs to the pattern thread.
+
+Roll back the prompt 44 code commits in reverse order. The project schema is
+16. Bundle WAV aliases are temporary. Recorded WAVs remain project data.
+Block X code is pushed. DAOS diagnosis is pending access to the job log.

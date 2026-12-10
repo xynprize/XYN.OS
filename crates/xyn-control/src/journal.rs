@@ -178,6 +178,12 @@ impl Journal {
         self.write_failed = true;
     }
 
+    /// A fresh checkpoint's journal is writable once the previous bytes are durably gone.
+    pub fn resume_after_checkpoint_cleanup(&mut self) {
+        debug_assert_eq!(self.records, 0);
+        self.write_failed = false;
+    }
+
     /// O(edit bytes) plus one bounded checksum and serialization. Run before engine apply.
     pub fn prepare(&self, revision: u64, edit: Edit<&Project>) -> Result<Vec<u8>, Error> {
         self.check_recovery_complete()?;
