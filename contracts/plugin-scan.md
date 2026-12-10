@@ -30,7 +30,7 @@ its own worker. These operations belong off the audio callback.
   (`Output::Stdout` or `Stderr`), `BadManifest`, `SandboxSetup`,
   `SandboxStage { stage }`,
   `Changed`, `Exec`, `StagingLimit`, `StagingInvalid`, `StagingIo`,
-  `StartChild` or `ProcessIo`. The child prints exactly one
+  `StagingDestinationIo`, `StartChild` or `ProcessIo`. The child prints exactly one
   JSON `Manifest` with `vendor`, `name`, `Format` (`Vst3`, `Clap`,
   `Lv2`), `uid`, `version`, `parameters` and optional `ports`. Each `Parameter` has a unique
   `id` and finite values with `min <= default <= max`. Parsing and collection
@@ -213,9 +213,10 @@ default traversal limits. An LV2 bundle is a directory containing a regular
 against the installation's depth and entry limits.
 
 The discovery report lists healthy candidates and ordered exclusions.
-An LV2 bundle missing a regular manifest or containing a symlink or special
-file, a VST3 bundle with invalid module info, and artifacts exceeding scan
-size limits are omitted independently. Directory I/O and exhaustion of the
+Independent exclusions cover incomplete or unsupported LV2 bundles, VST3
+bundles with invalid module info or a missing Linux module, unreadable
+artifacts, artifacts that change during inspection, and size limits.
+I/O errors while opening or walking search roots and exhaustion of the
 shared depth or entry limits refuse the run.
 
 The scan registry lives at `$XDG_DATA_HOME/xyn/plugins.json`, or
@@ -240,8 +241,9 @@ unless a launcher is supplied. Pass explicit read/execute library paths
 for a scanner's Nix closure. `--help` exits 0. A complete scan exits 0.
 A scan with exclusions or per-artifact scan failures exits 1 and publishes
 only the successful entries. The helper reports discovery exclusions on
-stderr. Configuration, traversal, launcher or publication failures exit 2.
-On a traversal failure or launcher refusal, the previous registry stays in place.
+stderr. Configuration, traversal, staging destination, launcher, and
+publication failures exit 2. A refusal before registry replacement preserves
+the previous registry.
 
 VM checks for Claude
 

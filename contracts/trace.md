@@ -272,11 +272,13 @@ changes between the observation and command.
 
 `xyn-trace --once` prints the first complete live graph and exits.
 `xyn-trace --follow` prints one JSON line for each complete monitor batch
-and marks the last graph stale on interruption. When the stdout reader
-closes, follow mode exits and reaps its monitor, including on an idle graph.
+and marks the last graph stale on interruption. On Linux, follow mode exits
+and reaps its monitor when the stdout reader closes, including while the
+graph is idle. Other platforms detect a closed reader on the next write.
 Each line includes `source`, `stale` and `graph`. The graph carries stable
 node and port keys with links. Ambiguous node groups include ordered
-observations with the member node, ports and connections. Ambiguous link
+observations with the member node, ports and connections. The `output` and
+`input` fields of each connection follow signal direction. Ambiguous link
 groups include the ordered state and canonical `output_member` and
 `input_member` indices. The diagnostic dump helper provides sanitized reports.
 `--help` exits 0. An invalid invocation or unavailable initial graph exits 2.
