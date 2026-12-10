@@ -969,6 +969,7 @@ fn state_reserves_space_for_quarantine_ahead_of_large_good_manifests() {
         format: Format::Vst3,
         uid: "fixture.big".into(),
         version: "1".into(),
+        ports: Vec::new(),
         parameters: (0..400)
             .map(|i| Parameter {
                 id: i.to_string(),

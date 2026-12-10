@@ -9,6 +9,7 @@
 //! apply independently to stdout and stderr. Quarantine is in-memory and keyed by path.
 
 pub mod discovery;
+pub mod load;
 pub mod paths;
 pub mod queue;
 pub mod registry;
@@ -43,6 +44,9 @@ use rustix::{
 use serde::{Deserialize, Serialize};
 
 pub const MAX_OUTPUT_BYTES: usize = 1024 * 1024;
+const MAX_MANIFEST_TEXT_BYTES: usize = 4096;
+const MAX_MANIFEST_PORTS: usize = 256;
+const MAX_PORT_CHANNELS: u32 = 256;
 const POLL_INTERVAL: Duration = Duration::from_millis(5);
 
 #[derive(Debug, Clone, Copy)]
@@ -79,6 +83,31 @@ pub struct Manifest {
     pub uid: String,
     pub version: String,
     pub parameters: Vec<Parameter>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ports: Vec<ManifestPort>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManifestPort {
+    pub id: String,
+    pub name: String,
+    pub direction: PortDirection,
+    pub kind: PortKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PortDirection {
+    Input,
+    Output,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", tag = "type", deny_unknown_fields)]
+pub enum PortKind {
+    Audio { channels: u32 },
+    Note,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -817,8 +846,11 @@ fn decode_manifest(bytes: &[u8]) -> Result<Manifest, Failure> {
 }
 
 fn valid_manifest(manifest: &Manifest) -> bool {
-    let valid_text =
-        |s: &str| !s.trim().is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control);
+    let valid_text = |s: &str| {
+        !s.trim().is_empty()
+            && s.len() <= MAX_MANIFEST_TEXT_BYTES
+            && !s.chars().any(char::is_control)
+    };
     let strings = [
         &manifest.vendor,
         &manifest.name,
@@ -826,6 +858,7 @@ fn valid_manifest(manifest: &Manifest) -> bool {
         &manifest.version,
     ];
     let mut ids = HashSet::new();
+    let mut port_ids = HashSet::new();
     !(strings.into_iter().any(|s| !valid_text(s))
         || manifest.parameters.iter().any(|p| {
             !valid_text(&p.id)
@@ -836,6 +869,13 @@ fn valid_manifest(manifest: &Manifest) -> bool {
                 || !p.default.is_finite()
                 || p.min > p.default
                 || p.default > p.max
+        })
+        || manifest.ports.len() > MAX_MANIFEST_PORTS
+        || manifest.ports.iter().any(|port| {
+            !valid_text(&port.id)
+                || !valid_text(&port.name)
+                || !port_ids.insert((port.direction, std::mem::discriminant(&port.kind), &port.id))
+                || matches!(port.kind, PortKind::Audio { channels } if !(1..=MAX_PORT_CHANNELS).contains(&channels))
         }))
 }
 

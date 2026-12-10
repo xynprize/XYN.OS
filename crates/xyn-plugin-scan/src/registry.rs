@@ -185,6 +185,7 @@ mod tests {
                     uid: "org.xyn.fixture".into(),
                     version: "1".into(),
                     parameters: Vec::new(),
+                    ports: Vec::new(),
                 },
             }],
         };
