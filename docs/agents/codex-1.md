@@ -495,3 +495,31 @@ shell verification remain pending.
   The nine-test Click branch also passed strict focused Clippy
   including the callback benchmark target. Nix and live VM checks remain
   pending. Block L stops here.
+
+### Block L draft PR handoff (2026-12-10)
+
+| Prompt | Draft PR | Implementation | Review base |
+| --- | --- | --- | --- |
+| 47a | [#147](https://github.com/xynprize/XYN.OS/pull/147) | `fb4e90f` | `codex/c1-wiring-contracts` (#108) |
+| 39 | [#117](https://github.com/xynprize/XYN.OS/pull/117) | `7f58e38` | `codex/c1-input-piano` (#116) |
+| 40 | [#148](https://github.com/xynprize/XYN.OS/pull/148) | `8cb3a62` | `codex/c1-input-keymaps` (#117) |
+| 40a | [#149](https://github.com/xynprize/XYN.OS/pull/149) | `562e611` | `codex/c1-input-macros` (#148) |
+
+- The existing implementation branches carry 9 focused Click tests and
+  26, 34 and 37 focused input tests respectively, as recorded in the
+  original macOS handoffs. The prompt 39 Linux CI log independently shows
+  26 `xyn-input` tests passing and `scripts/check` exiting successfully.
+  [Prompt 39 CI](https://github.com/xynprize/XYN.OS/actions/runs/46680389831)
+- WSL returned `Wsl/Service/E_UNEXPECTED` before launching the local
+  Cargo or Nix checks. The draft PRs run `scripts/check` in Linux CI.
+  VM, live keyboard and Maolan monitor routing checks remain pending.
+  [Click CI](https://github.com/xynprize/XYN.OS/pull/147/checks),
+  [macro CI](https://github.com/xynprize/XYN.OS/pull/148/checks),
+  [input fixes CI](https://github.com/xynprize/XYN.OS/pull/149/checks)
+- For the Click regression test names and CLAP host behavior, see the
+  [prompt 47a notes](https://github.com/xynprize/XYN.OS/blob/9961fb546fd1a226f6b169a65a02d1081a3f6214/docs/agents/codex-1.md#prompt-47a-done).
+  The existing merges from main contribute inherited files to the Click
+  and keymap PR diffs. Review the implementation commits for the lane changes.
+- Prompt 41 (#143) branches from prompt 40. Integrating the input stack
+  requires including prompt 40a's fixes alongside prompt 41 and 42.
+  The Maolan owner still needs to keep the Click path out of real-time exports.
