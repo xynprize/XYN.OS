@@ -381,7 +381,7 @@ mod click {
     }
 
     #[test]
-    fn host_pre_roll_uses_count_in_and_offline_render_is_silent() {
+    fn count_in_ends_at_host_record_boundary_and_offline_render_is_silent() {
         let entry = entry();
         let mut plugin = instance(&entry);
         assert_eq!(save(&mut plugin), [1, 1]);
@@ -394,17 +394,28 @@ mod click {
             Pckn::match_all(),
             2.0,
         ));
-        let mut first = transport(0, -3.0, 120.0);
+        events.push(&ParamValueEvent::new(
+            0,
+            ClapId::new(1),
+            Pckn::match_all(),
+            5.0,
+        ));
+        let mut first = transport(0, 2.0, 120.0);
         first.flags.insert(TransportFlags::IS_WITHIN_PRE_ROLL);
         first.bar_start = first.song_pos_beats;
-        first.bar_number = -3;
+        first.bar_number = 2;
         first.time_signature_numerator = 1;
-        let mut record = transport(72_000, 0.0, 120.0);
+        let mut record = transport(72_000, 5.0, 120.0);
+        record.bar_number = 5;
+        record.bar_start = record.song_pos_beats;
         record.flags.insert(TransportFlags::IS_RECORDING);
         record.time_signature_numerator = 1;
         events.push(&record);
         let samples = render(&mut plugin, 72_001, &[(72_001, first)], &events);
-        assert_eq!(onsets(&samples), [(0, 0.5), (24_000, 0.5), (72_000, 0.5)]);
+        assert_eq!(
+            onsets(&samples),
+            [(24_000, 0.5), (48_000, 0.5), (72_000, 0.5)]
+        );
 
         let mut fresh = instance(&entry);
         assert!(load(&mut fresh, &save(&mut plugin)));
@@ -422,5 +433,82 @@ mod click {
             &EventBuffer::new(),
         );
         assert!(samples.iter().all(|&sample| sample == 0.0));
+    }
+
+    #[test]
+    fn generic_preroll_keeps_clicking_and_truncates_stepped_count_in() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let mut first = transport(0, 9.0, 120.0);
+        first.flags.insert(TransportFlags::IS_WITHIN_PRE_ROLL);
+        first.bar_start = first.song_pos_beats;
+        first.bar_number = 9;
+        first.time_signature_numerator = 1;
+        let mut events = EventBuffer::new();
+        events.push(&ParamValueEvent::new(
+            0,
+            ClapId::new(0),
+            Pckn::match_all(),
+            1.75,
+        ));
+        let samples = render(&mut plugin, 48_001, &[(48_001, first)], &events);
+        assert_eq!(onsets(&samples), [(0, 0.5), (24_000, 0.5), (48_000, 0.5)]);
+        assert_eq!(save(&mut plugin), [1, 1]);
+        let mut events = EventBuffer::new();
+        events.push(&ParamValueEvent::new(
+            0,
+            ClapId::new(0),
+            Pckn::match_all(),
+            0.75,
+        ));
+        let samples = render(&mut plugin, 128, &[(128, first)], &events);
+        assert!(onsets(&samples).is_empty());
+    }
+
+    #[test]
+    fn small_tempo_ramp_correction_keeps_boundary_beats_and_tone() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let mut ramp = transport(0, 1.0 - 127.5 / 24_000.0, 120.0);
+        ramp.tempo_inc = 0.000_001;
+        let corrected = transport(0, 1.0 + 1.0 / 24_000.0, 120.000_128);
+        let tail = transport(0, 1.0 + 9.5 / 24_000.0, 120.000_128);
+        let samples = render(
+            &mut plugin,
+            160,
+            &[(128, ramp), (136, corrected), (160, tail)],
+            &EventBuffer::new(),
+        );
+        assert_eq!(onsets(&samples), [(128, 0.25)]);
+        assert_ne!(samples[136], 0.0);
+    }
+
+    #[test]
+    fn realtime_export_fixture_routes_monitor_port_away_from_programme() {
+        use clack_extensions::audio_ports::{AudioPortInfoBuffer, PluginAudioPorts};
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let handle = plugin.plugin_handle();
+        let ports = handle.get_extension::<PluginAudioPorts>().unwrap();
+        let mut info = AudioPortInfoBuffer::new();
+        let is_monitor = ports.get(&handle, 0, false, &mut info).unwrap().name == b"Monitor out";
+        let samples = render(
+            &mut plugin,
+            128,
+            &[(128, transport(0, 0.0, 120.0))],
+            &EventBuffer::new(),
+        );
+        assert_eq!(samples[0], 0.5, "render mode is realtime");
+        let mut programme = [0.125; 128];
+        let mut monitor = programme;
+        for (&click, destination) in samples.iter().zip(if is_monitor {
+            &mut monitor
+        } else {
+            &mut programme
+        }) {
+            *destination += click;
+        }
+        assert_eq!(monitor[0], 0.625);
+        assert_eq!(programme, [0.125; 128]);
     }
 }

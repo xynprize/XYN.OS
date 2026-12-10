@@ -1,0 +1,27 @@
+# The XynOS shell: the desktop window of the DAOS, in Iced (chosen in the D06 spike, spikes/shell-toolkit/SPIKE.md).
+# A separate workspace, so that the toolkit's dependency tree never enters the main Cargo.lock, which Codex Cloud
+# builds without Nix or display libraries. Packaged by default.nix.
+[workspace]
+resolver = "3"
+members = ["core", "app", "editor-probe"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[workspace.dependencies]
+xyn-shell-core = { path = "core" }
+xyn-control = { path = "../crates/xyn-control" }
+xyn-protocol = { path = "../crates/xyn-protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

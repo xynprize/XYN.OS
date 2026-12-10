@@ -139,15 +139,15 @@ impl PluginAudioPortsImpl for Main<'_> {
     }
 
     fn get(&self, index: u32, is_input: bool, writer: &mut AudioPortInfoWriter) {
-        stereo_output(index, is_input, writer);
+        stereo_output(index, is_input, b"Stereo out", writer);
     }
 }
 
-fn stereo_output(index: u32, is_input: bool, writer: &mut AudioPortInfoWriter) {
+fn stereo_output(index: u32, is_input: bool, name: &[u8], writer: &mut AudioPortInfoWriter) {
     if !is_input && index == 0 {
         writer.set(&AudioPortInfo {
             id: ClapId::new(0),
-            name: b"Stereo out",
+            name,
             channel_count: 2,
             flags: AudioPortFlags::IS_MAIN,
             port_type: Some(AudioPortType::STEREO),

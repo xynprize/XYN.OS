@@ -1,0 +1,19 @@
+[package]
+name = "xyn-shell-core"
+description = "XynOS shell: the mixer's state, the design's tokens and sprites, and its link to the control service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+xyn-control.workspace = true
+xyn-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Decodes the design's sprite sheets once, so that every frame starts from the same pixels.
+png = "0.18"
+
+[lints]
+workspace = true

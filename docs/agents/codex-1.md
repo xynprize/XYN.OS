@@ -454,3 +454,22 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   the final branch from the stack. To roll back the CLAP instrument,
   also drop `codex/c1-click-plugin`. Both are additive to the render
   parity review fixes.
+
+### Prompt 47a done
+
+- `codex/c1-click-fixes` implementation `fb4e90f` from
+  `origin/codex/c1-wiring-contracts`, with main merged. This branch
+  stays off the input stack.
+- `realtime_export_fixture_routes_monitor_port_away_from_programme`
+  verifies the monitor port hint and independent buses in the test host.
+  CLAP has no monitor flag. Maolan must keep the click out of its export
+  graph, including in realtime mode. The offline mute remains.
+- `count_in_ends_at_host_record_boundary_and_offline_render_is_silent`
+  verifies the N bars before the supplied record bar. A generic CLAP host
+  without a scheduled bar uses its supplied pre-roll.
+- `small_tempo_ramp_correction_keeps_boundary_beats_and_tone` covers
+  phase corrections, and the existing seek/stop test covers jumps.
+  `generic_preroll_keeps_clicking_and_truncates_stepped_count_in`
+  checks the fallback and truncation, including 0.75 bars muting pre-roll.
+- Nine focused tests passed on arm64 macOS. `scripts/check` requires Nix,
+  which is absent on this host. Live Maolan routing remains pending.

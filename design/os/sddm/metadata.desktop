@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=XynOS
+Description=XynOS login: the logo from the boot clip, with the login box under it
+Author=XynOS
+License=XynOS mark: licence not yet decided (design/brand/README.md)
+Type=sddm-theme
+Version=0.1
+Website=https://github.com/ethanrxla/XYN.OS
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=xyn
+Theme-API=2.0
+QtVersion=6

@@ -1,0 +1,22 @@
+[package]
+name = "xyn-shell"
+description = "XynOS shell: the DAOS window, in Iced, on the control service xynd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+xyn-shell-core.workspace = true
+# Pinned exactly; the crates.io checksum in Cargo.lock is the source pin.
+iced = { version = "=0.14.0", default-features = false, features = ["tiny-skia", "thread-pool", "x11", "wayland", "canvas", "image-without-codecs"] }
+
+[dev-dependencies]
+iced_test = "=0.14.0"
+xyn-control.workspace = true
+xyn-protocol.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

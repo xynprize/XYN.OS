@@ -4,14 +4,18 @@ name: ci
 # The VM audio test is manual (workflow_dispatch) because it is the expensive job.
 on:
   pull_request:
-    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "scripts/**", "tests/**", ".github/workflows/**"]
+    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", ".github/workflows/**"]
   push:
     branches: [main]
-    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "scripts/**", "tests/**", ".github/workflows/**"]
+    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", ".github/workflows/**"]
   workflow_dispatch:
     inputs:
       vm_test:
-        description: "Also run the audio-smoke and control-preview VM tests"
+        description: "Also run the VM tests (audio-smoke, control-preview, daos-smoke)"
+        type: boolean
+        default: false
+      look_test:
+        description: "Also run the look test (boot splash, login, desktop, shell window), with screenshots"
         type: boolean
         default: false
 
@@ -41,11 +45,40 @@ jobs:
       - name: Evaluate, Nix lint, Rust fmt/clippy/test, fixtures
         run: scripts/check
 
+  # The Maolan adapter is its own Cargo workspace (it needs ALSA and JACK headers), so it builds
+  # beside the main gate rather than inside scripts/check.
+  engine-maolan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Maolan adapter build, tests on the ALSA null device, clippy, fmt
+        run: |
+          nix build --no-link -L \
+            .#checks.x86_64-linux.engine-maolan \
+            .#checks.x86_64-linux.engine-maolan-clippy \
+            .#checks.x86_64-linux.engine-maolan-fmt
+
+  shell-look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Shell build and tests (Iced, headless), clippy, fmt; the look cut from the boot clip
+        run: |
+          nix build --no-link -L \
+            .#checks.x86_64-linux.shell \
+            .#checks.x86_64-linux.shell-clippy \
+            .#checks.x86_64-linux.shell-fmt \
+            .#checks.x86_64-linux.look
+
   vm-test:
     if: github.event_name == 'workflow_dispatch' && inputs.vm_test
-    needs: check
+    needs: [check, engine-maolan]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - name: Enable KVM
@@ -53,6 +86,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The guests install the Xyn workspace, so this job builds and tests it too, and the plug-in
+      # scanner's sandboxed tests need unprivileged user namespaces (see the check job).
+      - name: Allow unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+          unshare --user --map-root-user --pid --fork true && echo "userns+pidns: ok"
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
@@ -60,3 +99,54 @@ jobs:
         run: nix build --no-link -L .#checks.x86_64-linux.audio-smoke
       - name: Control preview test
         run: nix build --no-link -L .#checks.x86_64-linux.control-preview
+      - name: DAOS smoke test (a tone through the Control API, Maolan and PipeWire)
+        run: nix build --no-link -L .#checks.x86_64-linux.daos-smoke
+
+  look-vm:
+    if: github.event_name == 'workflow_dispatch' && inputs.look_test
+    needs: [shell-look]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Allow unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+          unshare --user --map-root-user --pid --fork true && echo "userns+pidns: ok"
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
+      # The test's driver is run directly rather than built as a check, so that its screenshots are kept even
+      # when a step fails.
+      - name: Look test (boot splash, login screen, Plasma in Xyn Dark, the shell window)
+        run: |
+          nix build -L .#checks.x86_64-linux.look-vm.driver -o look-driver
+          mkdir -p look-vm
+          look-driver/bin/nixos-test-driver -o look-vm
+      # The same screenshots, smaller and in the log, for readers who cannot download artifacts. Each picture is
+      # one "look-vm-shot NAME" line followed by its base64 JPEG in lines of 8000 characters, then "look-vm-end".
+      - name: Print the look test's screenshots
+        if: always()
+        run: |
+          shopt -s nullglob
+          shots=(look-vm/login.png look-vm/desktop.png look-vm/shell-track.png)
+          for n in 00 03 06 09 12 15 18 21 24 27 30 33 36 39; do shots+=("look-vm/boot-$n.png"); done
+          for shot in "${shots[@]}"; do
+            [ -f "$shot" ] || continue
+            nix shell --inputs-from . nixpkgs#imagemagick -c magick "$shot" -resize 960x -quality 72 "${shot%.png}.jpg"
+            echo "look-vm-shot $(basename "${shot%.png}")"
+            base64 -w 8000 "${shot%.png}.jpg"
+            echo "look-vm-end"
+          done
+      - name: Keep the look test's screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-vm-screenshots
+          path: look-vm/*.png
+          if-no-files-found: ignore

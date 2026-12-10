@@ -9,6 +9,20 @@ fn flood(mut stream: impl Write) {
     }
 }
 
+
+// A crash fixture must not wait for the host's core-dump handler: on NixOS that
+// is systemd-coredump, which can take seconds on a loaded VM and trip the
+// caller's timeout before the signal is seen. A non-dumpable process skips it.
+fn abort_without_core_dump() -> ! {
+    unsafe extern "C" {
+        fn prctl(option: i32, ...) -> i32;
+    }
+    const PR_SET_DUMPABLE: i32 = 4;
+    // SAFETY: PR_SET_DUMPABLE takes one integer argument and touches no memory.
+    unsafe { prctl(PR_SET_DUMPABLE, 0u64) };
+    process::abort()
+}
+
 fn main() {
     let path = PathBuf::from(env::args_os().nth(1).expect("fixture path"));
     if path == std::path::Path::new("--sandbox-fixture-noop") {
@@ -80,7 +94,7 @@ fn main() {
             let inherited = fs::read_link(format!("/proc/self/fd/{fd}")).is_ok();
             report_probes(&[("descriptor_inherited", inherited)]);
         }
-        "crash" => process::abort(),
+        "crash" => abort_without_core_dump(),
         "bad-exit" => process::exit(17),
         "exit-126" => process::exit(126),
         "exit-127" => process::exit(127),
