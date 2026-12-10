@@ -117,6 +117,7 @@ fn discovery_keeps_healthy_artifacts_beside_invalid_ones() {
     fs::create_dir_all(vst3.join("x86_64-linux")).unwrap();
     fs::write(vst3.join("x86_64-linux/invalid.so"), b"module").unwrap();
     fs::write(vst3.join("moduleinfo.json"), b"not JSON").unwrap();
+    fs::create_dir_all(root.join("empty.vst3/Contents/x86_64-linux")).unwrap();
 
     let report = discover_installation(
         &installation(root),
@@ -137,6 +138,7 @@ fn discovery_keeps_healthy_artifacts_beside_invalid_ones() {
             ))
             .collect::<Vec<_>>(),
         [
+            ("empty.vst3", ExclusionReason::IncompleteBundle),
             ("invalid.vst3", ExclusionReason::InvalidModuleInfo),
             ("missing.lv2", ExclusionReason::IncompleteBundle),
             ("oversized.clap", ExclusionReason::TooLarge),
