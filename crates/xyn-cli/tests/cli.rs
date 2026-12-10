@@ -386,6 +386,46 @@ fn call_events_subscribe_checks_the_expected_revision() {
 }
 
 #[test]
+fn a_background_snapshot_leaves_the_startup_warning_available_to_the_cli() {
+    let dir = Scratch(
+        std::env::temp_dir().join(format!("xyn-cli-startup-warning-{}", std::process::id())),
+    );
+    let listener = LocalListener::bind(&dir.0).unwrap();
+    let socket = listener.path().to_owned();
+    let store = RootedProjectStore::new(&dir.0).unwrap();
+    let server = thread::spawn(move || {
+        let mut session = Session::new(MockEngine).with_project_store(store);
+        session
+            .recover_attached_project("Missing.json", false)
+            .unwrap();
+        for _ in 0..2 {
+            serve_client(listener.accept().unwrap(), &mut session).unwrap();
+        }
+    });
+
+    let background = xyn_cli::SocketClient::new(socket.clone())
+        .query("project.get")
+        .unwrap()
+        .result
+        .unwrap();
+    let warning = background["journalWarning"].as_str().unwrap();
+    assert!(warning.starts_with("project startup recovery:"));
+
+    let output = Command::new(env!("CARGO_BIN_EXE_xyn"))
+        .arg("--socket")
+        .arg(socket)
+        .arg("get")
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8(output.stderr.clone()).unwrap(),
+        format!("xyn: warning: {}\n", warning.escape_debug())
+    );
+    assert_eq!(success(output).result.unwrap()["journalWarning"], warning);
+    server.join().unwrap();
+}
+
+#[test]
 fn cli_prints_startup_warning_after_reassembling_project_pages() {
     use std::io::Read;
     let dir = Scratch(std::env::temp_dir().join(format!("xyn-cli-warning-{}", std::process::id())));

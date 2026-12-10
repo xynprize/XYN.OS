@@ -1,6 +1,7 @@
 mod repl;
 
 use std::{
+    cell::RefCell,
     env,
     ffi::OsString,
     fs::File,
@@ -103,13 +104,14 @@ fn run() -> Result<()> {
     let client = Client {
         transport: SocketClient::new(socket),
         bindings,
+        last_journal_warning: RefCell::default(),
     };
 
     match mode {
         Mode::Repl => repl::run(&client),
-        Mode::Get => print_response(&client.query("project.get")?),
+        Mode::Get => client.print_response(&client.query("project.get")?),
         Mode::Call(route, args) if route == "events.subscribe" => stream_events(&client, &args),
-        Mode::Call(route, args) => print_response(&call_action(&client, &route, &args)?),
+        Mode::Call(route, args) => client.print_response(&call_action(&client, &route, &args)?),
         Mode::Run(path) => {
             let source = read_text(&path, MAX_SOURCE_BYTES)?;
             print_script(&client, &source, &path.display().to_string(), dry_run)
@@ -332,6 +334,7 @@ fn read_text(path: &Path, limit: usize) -> Result<String> {
 struct Client {
     transport: SocketClient,
     bindings: Bindings,
+    last_journal_warning: RefCell<Option<String>>,
 }
 
 impl Client {
@@ -388,8 +391,31 @@ impl Client {
 
     fn project_snapshot(&self) -> Result<Response> {
         let response = self.query("project.get")?;
-        print_journal_warning(&response);
+        self.print_journal_warning(&response);
         Ok(response)
+    }
+
+    fn print_response(&self, response: &Response) -> Result<()> {
+        self.print_journal_warning(response);
+        let mut stdout = io::stdout().lock();
+        serde_json::to_writer_pretty(&mut stdout, response)?;
+        use io::Write;
+        writeln!(stdout)?;
+        Ok(())
+    }
+
+    fn print_journal_warning(&self, response: &Response) {
+        if let Some(warning) = response
+            .result
+            .as_ref()
+            .and_then(|result| result["journalWarning"].as_str())
+        {
+            let mut last = self.last_journal_warning.borrow_mut();
+            if last.as_deref() != Some(warning) {
+                eprintln!("xyn: warning: {}", warning.escape_debug());
+                *last = Some(warning.into());
+            }
+        }
     }
 }
 
@@ -408,7 +434,7 @@ fn print_script(client: &Client, source: &str, label: &str, dry_run: bool) -> Re
     }
     let response = client.transport.send(&request)?;
     if !dry_run {
-        return print_response(&response);
+        return client.print_response(&response);
     }
     let result = response.result.as_ref().ok_or("missing preview result")?;
     print!("{}", format_preview(result)?);
@@ -431,25 +457,6 @@ fn format_preview(result: &Value) -> Result<String> {
             "Would fail at revision {revision} ({})\n{diff}\n",
             error
         ))
-    }
-}
-
-fn print_response(response: &Response) -> Result<()> {
-    print_journal_warning(response);
-    let mut stdout = io::stdout().lock();
-    serde_json::to_writer_pretty(&mut stdout, response)?;
-    use io::Write;
-    writeln!(stdout)?;
-    Ok(())
-}
-
-fn print_journal_warning(response: &Response) {
-    if let Some(warning) = response
-        .result
-        .as_ref()
-        .and_then(|result| result["journalWarning"].as_str())
-    {
-        eprintln!("xyn: warning: {}", warning.escape_debug());
     }
 }
 

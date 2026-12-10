@@ -765,7 +765,7 @@ impl<E: EngineControl> Session<E> {
                 snapshot_page(&encoded, args.cursor.unwrap_or_default())?
             };
             if args.cursor.is_none()
-                && let Some(warning) = self.startup_warning.take()
+                && let Some(warning) = self.startup_warning.as_deref()
             {
                 payload["journalWarning"] = warning.into();
             }
@@ -881,6 +881,7 @@ impl<E: EngineControl> Session<E> {
             self.project = project;
             self.project_generation = next;
             self.active_file = None;
+            self.startup_warning = None;
             self.bundle_origin = None;
             self.history = History::default();
             self.revision = next;
@@ -1158,11 +1159,19 @@ impl<E: EngineControl> Session<E> {
                 if let Some(err) = offline {
                     session.warn_startup(&err, true);
                 }
-                if startup && let Some(reason) = &session.startup_warning {
-                    warning = Some(warning.map_or_else(
-                        || reason.clone(),
-                        |previous| format!("{previous}; {reason}"),
-                    ));
+                if startup {
+                    if let Some(reason) = &session.startup_warning {
+                        warning = Some(warning.map_or_else(
+                            || reason.clone(),
+                            |previous| format!("{previous}; {reason}"),
+                        ));
+                    }
+                    session.startup_warning = warning.as_deref().map(|warning| {
+                        warning[..warning.floor_char_boundary(MAX_ERROR_MESSAGE_BYTES / 2)]
+                            .to_owned()
+                    });
+                } else {
+                    session.startup_warning = None;
                 }
 
                 if count == 0 && warning.is_none() && !active.read_only {

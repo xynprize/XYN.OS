@@ -161,6 +161,8 @@ impl EventFeed {
     pub fn update(&mut self, mixer: &mut Mixer, bar: &mut TransportBar) -> Result<bool> {
         let mut redraw = false;
         let mut model_revision = mixer.revision;
+        let mut take_notice = None;
+        let mut take_warnings = Vec::new();
         for _ in 0..64 {
             let Some(event) = self.next_event()? else {
                 break;
@@ -187,23 +189,27 @@ impl EventFeed {
                 }
                 EventKind::RecordTake => {
                     if let Some(samples) = event.payload["lengthSamples"].as_u64() {
-                        let track = event.payload["trackId"]
-                            .as_str()
-                            .and_then(|id| mixer.tracks.get(id));
-                        let name = track.map_or("track", |track| track.name.as_str());
-                        mixer.recording_notice =
-                            Some(format!("Take added to {name} ({samples} samples)"));
-                        redraw = true;
+                        let name = recording_track(mixer, &event.payload);
+                        take_notice = Some(format!("Take added to {name} ({samples} samples)"));
                     }
                 }
                 EventKind::RecordWarning => {
                     if let Some(reason) = event.payload["reason"].as_str() {
-                        mixer.recording_notice = Some(format!("Take import failed: {reason}"));
-                        redraw = true;
+                        let name = recording_track(mixer, &event.payload);
+                        take_warnings.push(format!("Take warning for {name}: {reason}"));
                     }
                 }
                 _ => {}
             }
+        }
+        let notice = if take_warnings.is_empty() {
+            take_notice
+        } else {
+            Some(take_warnings.join(" | "))
+        };
+        if let Some(notice) = notice {
+            mixer.recording_notice = Some(notice);
+            redraw = true;
         }
         if model_revision > mixer.revision {
             mixer.refresh()?;
@@ -238,6 +244,11 @@ impl EventFeed {
     }
 }
 
+fn recording_track<'a>(mixer: &'a Mixer, payload: &'a Value) -> &'a str {
+    let id = payload["trackId"].as_str().unwrap_or("track");
+    mixer.tracks.get(id).map_or(id, |track| track.name.as_str())
+}
+
 impl Drop for EventFeed {
     fn drop(&mut self) {
         self.close();
@@ -251,7 +262,7 @@ mod tests {
     #[test]
     fn recording_events_supply_status_notices() {
         let (cancel, _peer) = UnixStream::pair().unwrap();
-        let (send, incoming) = mpsc::sync_channel(2);
+        let (send, incoming) = mpsc::sync_channel(3);
         let mut feed = EventFeed {
             cancel,
             incoming: Some(incoming),
@@ -270,20 +281,7 @@ mod tests {
             revision: 5,
         };
         let mut bar = TransportBar::default();
-        for (sequence, kind, payload, expected) in [
-            (
-                1,
-                EventKind::RecordTake,
-                json!({"trackId":"unknown","lengthSamples":1024}),
-                "Take added to track (1024 samples)",
-            ),
-            (
-                2,
-                EventKind::RecordWarning,
-                json!({"reason":"could not read take"}),
-                "Take import failed: could not read take",
-            ),
-        ] {
+        let push = |sequence, kind, payload| {
             send.send(Ok(Event {
                 sequence,
                 revision: 5,
@@ -291,9 +289,36 @@ mod tests {
                 payload,
             }))
             .unwrap();
-            assert!(feed.update(&mut mixer, &mut bar).unwrap());
-            assert_eq!(mixer.take_recording_notice().as_deref(), Some(expected));
-            assert!(mixer.take_recording_notice().is_none());
+        };
+        let take = json!({"trackId":"Drums","lengthSamples":1024});
+        push(1, EventKind::RecordTake, take.clone());
+        assert!(feed.update(&mut mixer, &mut bar).unwrap());
+        assert_eq!(
+            mixer.take_recording_notice().as_deref(),
+            Some("Take added to Drums (1024 samples)")
+        );
+        for (sequence, kind, payload) in [
+            (
+                2,
+                EventKind::RecordWarning,
+                json!({"trackId":"Bass","reason":"could not read take"}),
+            ),
+            (3, EventKind::RecordTake, take),
+            (
+                4,
+                EventKind::RecordWarning,
+                json!({"trackId":"Drums","reason":"edit applied but journal write failed"}),
+            ),
+        ] {
+            push(sequence, kind, payload);
         }
+        assert!(feed.update(&mut mixer, &mut bar).unwrap());
+        assert_eq!(
+            mixer.take_recording_notice().as_deref(),
+            Some(
+                "Take warning for Bass: could not read take | Take warning for Drums: edit applied but journal write failed"
+            )
+        );
+        assert!(mixer.take_recording_notice().is_none());
     }
 }

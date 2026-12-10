@@ -671,6 +671,45 @@ mod tests {
     }
 
     #[test]
+    fn scan_routes_report_an_exhausted_budget_and_keep_candidates_waiting() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut libraries = LibraryServices::default();
+        let supervisor =
+            xyn_plugin_scan::Supervisor::new("/bin/false".into(), Default::default()).unwrap();
+        let queue = ScanQueue::new(
+            supervisor,
+            xyn_plugin_scan::queue::Limits {
+                max_jobs: 1,
+                max_attempts: 1,
+                initial_backoff_ms: 10,
+                max_backoff_ms: 100,
+                batch_attempt_budget: 0,
+            },
+        );
+        libraries.set_scanner(
+            queue,
+            BTreeMap::from([(
+                "approved".into(),
+                Candidate {
+                    path: directory.path().join("approved.clap"),
+                    bundle: None,
+                    hash: [3; 32],
+                    format: xyn_plugin_scan::Format::Clap,
+                    moduleinfo: None,
+                },
+            )]),
+        );
+
+        let queued = libraries.plugin_scan("approved").unwrap();
+        assert_eq!(queued["status"], "queued");
+        assert_eq!(queued["scanBudgetExhausted"], true);
+        libraries.poll();
+        let listed = libraries.plugin_list(0);
+        assert_eq!(listed["scanBudgetExhausted"], true);
+        assert_eq!(listed["entries"][0]["scanStatus"], "waiting");
+    }
+
+    #[test]
     fn lab_only_builds_are_individually_pageable_and_unavailable_for_restore() {
         use xyn_plugin_lab::{Format, Limits, Metadata, Registration, Registry};
         let directory = tempfile::tempdir().unwrap();

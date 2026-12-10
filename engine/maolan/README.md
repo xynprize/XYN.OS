@@ -21,18 +21,18 @@ cd engine/maolan && nix develop ../.. -c cargo test  # iterate locally
 
 | Area | First slice |
 |---|---|
-| Tracks | `track.create` (audio), `track.remove`; stereo tracks routed to the device's first two outputs |
+| Tracks | `track.create` (audio and instrument), `track.remove`. Stereo tracks use the device's first two outputs. Instrument tracks play through Xyn Sampler configured with `instrument.set` or `instrument.setSample`. |
 | Mixer | `track.set` gain, mute, pan, phase, swap, stereo separation, solo, arm and input monitor. The master track's gain and mute act on Maolan's hardware output. |
 | Recording | `transport.record` records every armed track from the device's input; the stop hands each take to the session, which places it as a clip with undo (below) |
 | Audio | `asset.register`, `audioClip.place`, `audioClip.move`, `audioClip.remove`, `audioClip.trim`, `audioClip.split`, for WAV sources |
-| Transport | play, stop (reports the stopped position), seek (ticks to samples through the tempo map), tempo |
+| Transport | Play, stop (reports the stopped position), seek (ticks to samples through the tempo map), tempo, Song/Pattern switching, and loop regions. |
+| Patterns | `clip.place` schedules notes on a supported instrument track. Pattern mode previews a selected pattern and instrument track. |
 | Project | `restore_project` for open, new, undo, redo and snapshots; transactions are validated whole, then applied, and rolled back if the engine refuses part-way |
-| No sound to make | markers, scene names and order, tempo and meter edits, pattern contents, clearing loop, automation or slots |
+| Stored controls | Markers, scene names and order, meter edits and empty slots. |
 
-Everything else is refused with `Unsupported` (the message names the Maolan adapter), before the
-engine is touched: instrument tracks, buses, sends, custom routing, plug-in inserts, automation,
-loop playback, pattern clips on the timeline, session slots with content, clip fades, MIDI
-recording, and a project that contains any of these. A track field the adapter does not know is refused too,
+Maolan returns `UNSUPPORTED` for unsupported instruments, buses, sends, custom routing,
+plug-in inserts, automation, session slots with content, clip fades, MIDI recording, and live
+`clip.move`, `clip.resize` and `clip.remove`. A track field the adapter does not know is refused too,
 unless it is empty, so a new mixer control is mapped on purpose rather than silently dropped.
 
 What instrument tracks need is installed already: `xyn.apps.engineService` ships Maolan's plug-in

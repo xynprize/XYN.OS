@@ -25,7 +25,8 @@ Run `xyn --help` for native routes. `xyn service.paths` reads the project
 and sample import directories. `xyn plugin.scan '{"candidateId":"fixture"}'`
 submits a host-approved candidate, and `xyn plugin.list` shows scan progress
 and whether the current batch budget is spent. Waiting work resumes on the
-next batch. Use `xyn -c 'call("service.paths", "{}")'` from XynScript.
+next batch when the host has configured a scanner. Use
+`xyn -c 'call("service.paths", "{}")'` from XynScript.
 `xyn events.subscribe '{"kinds":["record.take","record.warning"]}'` streams
 take imports. See the [Control API](../../contracts/control-api.md#maolan-live-strip)
 for live playback support and Maolan's refusal messages.

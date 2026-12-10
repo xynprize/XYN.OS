@@ -1044,7 +1044,10 @@ When it is `true`, waiting candidates resume automatically on the next
 batch. Use `plugin.list` to read the current `scanStatus` and budget state
 without resubmitting. Without a configured supervisor, `plugin.scan`
 returns `UNSUPPORTED` with `Plugin scanner is not configured`. No audio
-engine operation is required for either route.
+engine operation is required for either route. The standard `xynd` and
+`xynd-maolan` startup currently loads the installed plug-in registry. The
+host still needs to provide the supervisor and approved candidate inventory
+for live scan submission and progress.
 
 `plugin.list` pages through `installed` descriptions, individual `labBuild`
 records and `scanCandidate` entries. A Lab record includes `hash`, `format`,
@@ -1100,7 +1103,9 @@ methods. Other mixer methods still resolve a track alias, for example
 XynScript programs continue to use transactions.
 The CLI prints a `journalWarning` to stderr, including one received while
 reading a snapshot for script planning or REPL completion. A printed JSON
-response keeps the field on stdout.
+response keeps the field on stdout. Startup recovery warnings remain in
+snapshots across clients until a successful project open, new project or
+snapshot restore.
 
 The terminal mixer reads the initial engine status from `project.get`
 and follows subsequent engine and transport events. Its help includes
@@ -1112,7 +1117,8 @@ The TUI subscribes to `record.take` and `record.warning` and reports take
 imports in the status line. Open the mixer route prompt with `:` to call
 `service.paths`, `plugin.scan {"candidateId":"…"}`, `plugin.list`, and
 other native routes and read their JSON results. The mixer manages its own
-event subscription. MCP clients use the same command and event schemas,
+event subscription and sets the envelope transaction ID for
+`project.preview` and `project.transaction`. MCP clients use the same command and event schemas,
 including `xyn_service_paths` and `xyn_plugin_scan`.
 
 #### Recorded takes

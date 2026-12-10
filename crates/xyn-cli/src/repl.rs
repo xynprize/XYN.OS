@@ -12,7 +12,7 @@ use rustyline::{
 use xyn_protocol::Response;
 use xyn_script::{TokenKind, lex};
 
-use crate::{Client, Result, print_response, print_script};
+use crate::{Client, Result, print_script};
 
 const COMMANDS: &[&str] = &[
     ":get", ":latency", ":preview", ":undo", ":redo", ":quit", ":call", ":help",
@@ -71,7 +71,7 @@ pub(super) fn run(client: &Client) -> Result<()> {
                 .ok_or_else(|| "usage: :call ROUTE JSON".into())
                 .and_then(|(route, args)| crate::call_action(client, route, args));
             match result {
-                Ok(response) => print_response(&response)?,
+                Ok(response) => client.print_response(&response)?,
                 Err(error) => eprintln!("xyn: {error}"),
             }
             continue;
@@ -83,7 +83,7 @@ pub(super) fn run(client: &Client) -> Result<()> {
             _ => client.script(&line, "<repl>"),
         };
         match result {
-            Ok(response) => print_response(&response)?,
+            Ok(response) => client.print_response(&response)?,
             Err(error) => eprintln!("xyn: {error}"),
         }
     }
@@ -332,6 +332,7 @@ mod tests {
     fn completes_live_tracks_aliases_manifest_parameter_ids_and_typed_units() {
         let client = Client {
             transport: xyn_cli::SocketClient::new(PathBuf::new()),
+            last_journal_warning: Default::default(),
             bindings: serde_json::from_value(json!({"plugins": {
                 "egg": {
                     "pluginId": "fixture:prism-eq",

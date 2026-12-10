@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use xyn_cli::{Result, SocketClient, fresh_id};
 use xyn_model::GainDb;
-use xyn_protocol::{Capability, EngineHealth, EngineStatus, required_capability};
+use xyn_protocol::{Capability, EngineHealth, EngineStatus, required_capability, tool_request};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -163,6 +163,12 @@ impl Mixer {
             }
             "project.get" if args.as_object().is_some_and(|args| args.is_empty()) => {
                 self.client.query(route)
+            }
+            "project.transaction" | "project.preview" => {
+                let id = fresh_id()?;
+                let mut request = tool_request(id.clone(), route.into(), args, Some(self.revision));
+                request.transaction_id = Some(id);
+                self.client.send(&request)
             }
             _ => self.client.command(route, args, Some(self.revision)),
         };

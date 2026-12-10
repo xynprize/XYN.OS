@@ -189,6 +189,9 @@ fn run() -> Result<()> {
                 status.clear();
                 continue;
             }
+            if ui.editor.panel != Panel::Mixer && action_id == Some("route.call") {
+                continue;
+            }
             if ui.editor.panel != Panel::Mixer
                 && let Some(result) = editor_input(&mut ui.editor, &mut mixer, action_id)
             {

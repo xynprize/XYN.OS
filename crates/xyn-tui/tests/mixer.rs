@@ -29,6 +29,11 @@ impl EngineControl for Mock {
     fn apply(&mut self, _: &Command) -> Result<(), Error> {
         Ok(())
     }
+
+    fn apply_transaction(&mut self, _: &[Command]) -> Result<(), (Option<usize>, Error)> {
+        Ok(())
+    }
+
     fn restore_project(&mut self, _: &Value) -> Result<(), Error> {
         Ok(())
     }
@@ -87,6 +92,22 @@ fn mixer_socket_actions_match_the_same_native_edits() {
             .to_string()
             .contains("Plugin scanner is not configured")
     );
+    let edits = json!({"commands":[
+        {"command":"track.set","args":{"trackId":TRACK,"gainDb":-3}},
+        {"command":"track.set","args":{"trackId":TRACK,"muted":true}}
+    ]});
+    let before = state();
+    let preview = mixer
+        .call_route("project.preview", edits.clone())
+        .unwrap()
+        .unwrap();
+    assert_eq!(preview["wouldApply"], true, "{preview}");
+    assert_eq!(state(), before);
+    mixer.call_route("project.transaction", edits).unwrap();
+    assert_eq!(state()["tracks"][TRACK]["gainDb"], -3.0);
+    assert!(mixer.tracks[TRACK].muted);
+    mixer.apply(Action::Undo).unwrap();
+    assert_eq!(state()["tracks"], before["tracks"]);
     mixer.select(1);
     assert!(!mixer.tracks[TRACK].muted);
 
