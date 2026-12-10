@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS rendered sprites</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1000px; padding: 20px 24px; background: var(--xyn-color-bg-chassis); }
+h1 { font: 600 20px var(--xyn-font-family-label); margin-bottom: 2px; }
+h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .03em; color: var(--xyn-color-text-secondary); margin: 18px 0 8px; }
+.cols { display: flex; gap: 40px; align-items: flex-start; }
+img { display: block; }
+</style></head><body>
+<h1>Rendered sprites, shown at three times their size in the interface</h1>
+<div class="label" style="color:var(--xyn-color-text-secondary)">Every file below is the direct output of a script in design/blender, with colours and sizes read from the tokens.</div>
+<div class="cols"><div>
+<h2>steps@3x.png — step buttons: off, lit, soft for the slate group, then the bronze group</h2><img src="../assets/skin/steps@3x.png" alt="Step button sprites">
+<h2>buttons@3x.png — transport button: up, down, playing, recording</h2><img src="../assets/skin/buttons@3x.png" alt="Transport button sprites">
+<h2>leds@3x.png — light: off, on, solo, record</h2><img src="../assets/skin/leds@3x.png" alt="Light sprites">
+<h2>strip_keys@3x.png — small key: up, down, on, armed, off at 14, then the same five at 16</h2><img src="../assets/skin/strip_keys@3x.png" alt="Small key sprites">
+<h2>eq_handles@3x.png — EQ handle: the three band colours, then a band switched off</h2><img src="../assets/skin/eq_handles@3x.png" alt="EQ handle sprites">
+<div class="cols" style="gap:48px"><div><h2>fader_cap@3x.png</h2><img src="../assets/skin/fader_cap@3x.png" alt="Fader cap sprite"></div>
+<div><h2>knob_body@3x.png — pointer and arc are drawn by the interface</h2><img src="../assets/skin/knob_body@3x.png" alt="Knob body sprite"></div></div>
+</div><div><h2>keys@3x.png — one octave, tiles vertically</h2><img src="../assets/skin/keys@3x.png" alt="Piano key sprites" style="border:1px solid var(--xyn-color-border-strong)"></div></div>
+</body></html>

@@ -58,7 +58,7 @@ come from the phase files; the rest are gaps this review found.
 
 ### A. Audio engine and plugins (December)
 
-- [ ] Engine decision: ADR 004 accepted with real evidence, due 15 Dec (D07). Leaning Maolan with patches.
+- [x] Engine decision: ADR 004 accepted by the founder on 30 Nov 2026 (D07): Maolan 0.4.29, patched upstream-first. The `daos-smoke` VM test plays a project through it.
 - [ ] Engine runs as a per-user systemd service that starts with the session and survives the GUI
       crashing (D08).
 - [ ] Plugin scanner in its own process, plugin registry, pluginval (D09).

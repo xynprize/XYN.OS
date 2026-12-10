@@ -83,6 +83,54 @@ The guest logs in to Plasma automatically as `developer` (console password `xyn`
 | Your audio | `pw-play /media/sf_audio/<file>.wav` | plays cleanly |
 | Patchbay | open **qpwgraph** | the graph shows the playing stream |
 
+### Xyn programs and the engine
+
+Test guests install the Xyn programs and start `xynd`, the control service with the Maolan audio
+engine (ADR 004), as a user service. It plays projects through PipeWire, keeps the project
+journal, and reopens the last saved project when it starts. Projects are saved in
+`~/XynOS/Projects`. Recording, instruments and plug-ins are refused until they are wired
+(`engine/maolan/README.md`); audio sources must be 48 kHz WAV files.
+
+| Check | Command | Pass if |
+|---|---|---|
+| Service up | `systemctl --user status xynd` | `active (running)` |
+| Engine log | `journalctl --user -u xynd -b` | `maolan-engine 0.4.29 ready`, no `realtime priority not enabled` |
+| CLI | `xyn call project.get` | prints a project at revision 0 or later |
+| Mixer and editors | `xyn-tui` | opens; `?` shows the keys, `q` quits |
+| REPL | `xyn` | opens a prompt; `:help` lists the routes |
+
+To hear the engine, make a 3 second tone in the projects folder, put it on a new track and play:
+
+```sh
+cd ~/XynOS/Projects && sox -n -r 48000 -b 16 tone.wav synth 3 sine 440 vol 0.3
+T=$(cat /proc/sys/kernel/random/uuid) C=$(cat /proc/sys/kernel/random/uuid)
+S=$(sha256sum tone.wav | cut -d' ' -f1) N=$(soxi -s tone.wav)
+xyn call track.create "{\"trackId\":\"$T\",\"name\":\"Tone\"}"
+xyn call asset.register "{\"sha256\":\"$S\",\"path\":\"tone.wav\",\"sampleRate\":48000,\"frames\":$N}"
+xyn call audioClip.place "{\"clipId\":\"$C\",\"trackId\":\"$T\",\"assetSha256\":\"$S\",\"startSample\":0,\"offsetSamples\":0,\"lengthSamples\":$N}"
+xyn call transport.play '{}'
+```
+
+You should hear the tone for 3 seconds. `xyn call transport.stop '{}'` stops, and
+`xyn call track.set "{\"trackId\":\"$T\",\"gainDb\":-12}"` makes the next play quieter.
+If the service will not start after you moved or deleted a file a saved project uses, move it
+back, or run `rm ~/XynOS/Projects/.xyn-daemon/active.json` and `systemctl --user restart xynd`
+to start with an empty project.
+
+### Updating an imported VM in place
+
+An imported `XynOS` VM can update itself from the repository without a new OVA. Take a
+VirtualBox snapshot first, then in the guest:
+
+```sh
+sudo nixos-rebuild boot --flake github:ethanrxla/XYN.OS/<commit>#xyn-vbox
+```
+
+and restart. The previous build stays in the boot menu. Images built before git was added to the
+base system lack `git`, which the flake's musnix input needs; on those, run the same command
+inside `nix shell nixpkgs#git --command ...` once. From the same build on, the `vbox` PAM service
+lets `VBoxManage guestcontrol XynOS run --username developer ...` run commands in the guest.
+
 ## 5. Report back
 
 Paste into the thread, or into `docs/status.md` on a branch:

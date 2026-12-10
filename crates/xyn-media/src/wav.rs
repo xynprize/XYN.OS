@@ -12,6 +12,13 @@ pub enum WavEncoding {
 }
 
 impl WavEncoding {
+    fn header_bytes(self) -> usize {
+        match self {
+            Self::Float32 => 58,
+            _ => 44,
+        }
+    }
+
     fn bytes(self) -> u32 {
         match self {
             Self::Int16 => 2,
@@ -62,11 +69,12 @@ pub struct WavStream<'a> {
 
 impl WavStream<'_> {
     fn reserve_frames(&mut self, frames: u64) -> Result<(), Error> {
+        let riff_header = self.options.encoding.header_bytes() as u64 - 8;
         let align = u64::from(self.options.encoding.bytes()) * self.options.channels as u64;
         let bytes = frames
             .checked_mul(align)
             .and_then(|bytes| bytes.checked_add(u64::from(self.data_bytes)))
-            .filter(|&bytes| bytes <= u64::from(u32::MAX) - 37)
+            .filter(|&bytes| bytes < u64::from(u32::MAX) - riff_header)
             .ok_or(Error::ResourceLimit("WAV RIFF size limit"))?;
         self.data_bytes = bytes as u32;
         self.report.frames += frames;
@@ -90,14 +98,20 @@ impl WavStream<'_> {
                 encoding => {
                     let bytes = encoding.bytes() as usize;
                     let scale = f64::from(1_u32 << (bytes * 8 - 1));
-                    let dither = if self.options.dither {
-                        uniform(&mut self.rng) - uniform(&mut self.rng)
+                    let pcm = if sample < -1.0 {
+                        -scale
+                    } else if sample > 1.0 {
+                        scale - 1.0
                     } else {
-                        0.0
-                    };
-                    let pcm = (f64::from(sample.clamp(-1.0, 1.0)) * scale + dither)
-                        .round()
-                        .clamp(-scale, scale - 1.0) as i32;
+                        let dither = if self.options.dither {
+                            uniform(&mut self.rng) - uniform(&mut self.rng)
+                        } else {
+                            0.0
+                        };
+                        (f64::from(sample) * scale + dither)
+                            .round()
+                            .clamp(-scale, scale - 1.0)
+                    } as i32;
                     self.writer.write_all(&pcm.to_le_bytes()[..bytes])?;
                 }
             }
@@ -117,16 +131,15 @@ impl WavStream<'_> {
         }
         self.writer.seek(SeekFrom::Start(0))?;
         let align = self.options.channels as u16 * self.options.encoding.bytes() as u16;
-        let tag = if self.options.encoding == WavEncoding::Float32 {
-            3_u16
-        } else {
-            1
-        };
+        let float = self.options.encoding == WavEncoding::Float32;
+        let riff_header = self.options.encoding.header_bytes() as u32 - 8;
+        let tag = if float { 3_u16 } else { 1 };
         self.writer.write_all(b"RIFF")?;
         self.writer
-            .write_all(&(36 + self.data_bytes + (self.data_bytes & 1)).to_le_bytes())?;
+            .write_all(&(riff_header + self.data_bytes + (self.data_bytes & 1)).to_le_bytes())?;
         self.writer.write_all(b"WAVEfmt ")?;
-        self.writer.write_all(&16_u32.to_le_bytes())?;
+        self.writer
+            .write_all(&(if float { 18_u32 } else { 16_u32 }).to_le_bytes())?;
         self.writer.write_all(&tag.to_le_bytes())?;
         self.writer
             .write_all(&(self.options.channels as u16).to_le_bytes())?;
@@ -137,6 +150,13 @@ impl WavStream<'_> {
         self.writer.write_all(&align.to_le_bytes())?;
         self.writer
             .write_all(&(self.options.encoding.bytes() as u16 * 8).to_le_bytes())?;
+        if float {
+            self.writer.write_all(&0_u16.to_le_bytes())?;
+            self.writer.write_all(b"fact")?;
+            self.writer.write_all(&4_u32.to_le_bytes())?;
+            self.writer
+                .write_all(&(self.report.frames as u32).to_le_bytes())?;
+        }
         self.writer.write_all(b"data")?;
         self.writer.write_all(&self.data_bytes.to_le_bytes())?;
         self.writer.flush()?;
@@ -182,7 +202,9 @@ pub fn export_wav(
         rng: 0,
         data_bytes: 0,
     };
-    writer.writer.write_all(&[0; 44])?;
+    writer
+        .writer
+        .write_all(&[0; 58][..options.encoding.header_bytes()])?;
     produce(&mut writer)?;
     let report = writer.finish()?;
     temp.as_file().sync_all()?;

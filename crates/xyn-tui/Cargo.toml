@@ -1,0 +1,23 @@
+[package]
+name = "xyn-tui"
+description = "Keyboard mixer for the XynOS control service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+crossterm = { version = "0.29", default-features = false, features = ["events"] }
+serde.workspace = true
+serde_json.workspace = true
+unicode-width = "0.2"
+xyn-cli = { path = "../xyn-cli" }
+xyn-model = { path = "../xyn-model" }
+xyn-protocol = { path = "../xyn-protocol" }
+
+[dev-dependencies]
+xyn-control = { path = "../xyn-control" }
+
+[lints]
+workspace = true

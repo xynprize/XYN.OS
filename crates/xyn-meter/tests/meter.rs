@@ -173,3 +173,23 @@ fn rejected_blocks_do_not_advance_meter_and_readers_share_latest_snapshot() {
         assert_eq!(final_reading.channels[0].clip_count, 2000);
     });
 }
+
+#[test]
+fn finish_reads_loudness_after_a_partial_final_interval() {
+    let mut cfg = config(48_000, 1);
+    cfg.max_block_frames = 4800;
+    let (mut meter, reader) = Meter::new(cfg).unwrap();
+    for _ in 0..30 {
+        meter.process(&[0.0; 4800]).unwrap();
+    }
+    let signal: Vec<_> = (0..2400)
+        .map(|i| (i as f32 * std::f32::consts::TAU / 48.0).sin() * 0.125)
+        .collect();
+    meter.process(&signal).unwrap();
+    let live = reader.try_read().unwrap();
+    assert_eq!(live.short_term_lufs, f64::NEG_INFINITY);
+    let final_reading = meter.finish();
+    assert!(final_reading.momentary_lufs.is_finite());
+    assert!(final_reading.short_term_lufs.is_finite());
+    assert_eq!(final_reading.integrated_lufs, live.integrated_lufs);
+}

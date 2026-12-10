@@ -1,12 +1,18 @@
-use std::fs::{self, File, Metadata};
+use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::sync::{
+    Arc, OnceLock,
+    atomic::{AtomicU64, Ordering},
+};
 
 use crate::audio;
-use crate::{AssetHash, AudioFormat, AudioInfo, AudioSpec, Error, MAX_CHANNELS, hash_reader};
+use crate::{
+    AssetHash, AudioFormat, AudioInfo, AudioSpec, Error, MAX_CHANNELS, ensure_unchanged,
+    hash_reader,
+};
 
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 const MAGIC: &[u8; 4] = b"XYNW";
 const HEADER_BYTES: usize = 64;
 const PEAK_BYTES: usize = 8;
@@ -112,9 +118,24 @@ pub fn open_waveform(
     source: impl AsRef<Path>,
     cache_dir: impl AsRef<Path>,
 ) -> Result<Waveform, Error> {
-    let cache_dir = cache_dir.as_ref();
-    let mut source = File::open(source)?;
+    open_waveform_file(File::open(source)?, cache_dir)
+}
+
+/// Build or open a waveform using an already opened asset descriptor.
+/// Same complexity as `open_waveform`; the descriptor is rewound.
+pub fn open_waveform_file(source: File, cache_dir: impl AsRef<Path>) -> Result<Waveform, Error> {
+    open_with(source, cache_dir.as_ref(), |file, builder| {
+        audio::decode(file, |spec, samples| builder.push(spec.channels, samples))
+    })
+}
+
+fn open_with(
+    mut source: File,
+    cache_dir: &Path,
+    decode: impl FnOnce(File, &mut PeakBuilder<BufWriter<&mut File>>) -> Result<AudioInfo, Error>,
+) -> Result<Waveform, Error> {
     let original = source.metadata()?;
+    source.rewind()?;
     let hash = hash_reader(&mut source)?;
     ensure_unchanged(&source, &original)?;
 
@@ -122,6 +143,7 @@ pub fn open_waveform(
     match File::open(&path) {
         Ok(mut file) => match read_header(&mut file, hash) {
             Ok(info) => {
+                ensure_unchanged(&source, &original)?;
                 return Ok(Waveform {
                     file,
                     hash,
@@ -140,9 +162,7 @@ pub fn open_waveform(
     let mut temp = tempfile::NamedTempFile::new_in(cache_dir)?;
     source.rewind()?;
     let mut builder = PeakBuilder::new(BufWriter::new(temp.as_file_mut()))?;
-    let info = audio::decode(source.try_clone()?, |spec, samples| {
-        builder.push(spec.channels, samples)
-    })?;
+    let info = decode(source.try_clone()?, &mut builder)?;
     builder.finish(info, hash)?;
     ensure_unchanged(&source, &original)?;
     temp.as_file().sync_all()?;
@@ -155,19 +175,6 @@ pub fn open_waveform(
         info,
         path,
     })
-}
-
-fn ensure_unchanged(file: &File, before: &Metadata) -> Result<(), Error> {
-    let after = file.metadata()?;
-    if before.len() != after.len()
-        || before.mtime() != after.mtime()
-        || before.mtime_nsec() != after.mtime_nsec()
-        || before.ctime() != after.ctime()
-        || before.ctime_nsec() != after.ctime_nsec()
-    {
-        return Err(Error::SourceChanged);
-    }
-    Ok(())
 }
 
 // Points are written in order of the frame completing each window. Ties
@@ -194,23 +201,26 @@ fn record_index(frames: u64, zoom: Zoom, point: u64) -> u64 {
     }
 }
 
-struct PeakBuilder<W> {
-    output: W,
+#[derive(Debug)]
+struct Accumulator {
     frames: u64,
     peaks: [[Peak; MAX_CHANNELS]; Zoom::ALL.len()],
 }
 
-impl<W: Write + Seek> PeakBuilder<W> {
-    fn new(mut output: W) -> io::Result<Self> {
-        output.write_all(&[0; HEADER_BYTES])?;
-        Ok(Self {
-            output,
+impl Accumulator {
+    fn new() -> Self {
+        Self {
             frames: 0,
             peaks: [[Peak::EMPTY; MAX_CHANNELS]; Zoom::ALL.len()],
-        })
+        }
     }
 
-    fn push(&mut self, channels: usize, samples: &[f32]) -> io::Result<()> {
+    fn push(
+        &mut self,
+        channels: usize,
+        samples: &[f32],
+        mut emit: impl FnMut(Zoom, &[Peak]) -> io::Result<()>,
+    ) -> io::Result<()> {
         for frame in samples.chunks_exact(channels) {
             self.frames += 1;
             for zoom in Zoom::ALL {
@@ -219,35 +229,267 @@ impl<W: Write + Seek> PeakBuilder<W> {
                     peak.include(value);
                 }
                 if self.frames.is_multiple_of(zoom.frames()) {
-                    write_point(&mut self.output, peaks)?;
+                    emit(zoom, peaks)?;
+                    peaks.fill(Peak::EMPTY);
                 }
             }
         }
         Ok(())
     }
 
-    fn finish(mut self, info: AudioInfo, hash: AssetHash) -> io::Result<()> {
+    fn partials(
+        &self,
+        channels: usize,
+        mut emit: impl FnMut(&[Peak]) -> io::Result<()>,
+    ) -> io::Result<()> {
         for zoom in Zoom::ALL {
             if !self.frames.is_multiple_of(zoom.frames()) {
-                write_point(
-                    &mut self.output,
-                    &mut self.peaks[zoom as usize][..info.spec.channels],
-                )?;
+                emit(&self.peaks[zoom as usize][..channels])?;
             }
         }
+        Ok(())
+    }
+}
+
+struct PeakBuilder<W> {
+    output: W,
+    accumulator: Accumulator,
+}
+
+impl<W: Write + Seek> PeakBuilder<W> {
+    fn new(mut output: W) -> io::Result<Self> {
+        output.write_all(&[0; HEADER_BYTES])?;
+        Ok(Self {
+            output,
+            accumulator: Accumulator::new(),
+        })
+    }
+
+    fn push(&mut self, channels: usize, samples: &[f32]) -> io::Result<()> {
+        self.accumulator.push(channels, samples, |_, peaks| {
+            write_point(&mut self.output, peaks)
+        })
+    }
+
+    fn finish(mut self, info: AudioInfo, hash: AssetHash) -> io::Result<()> {
+        self.accumulator.partials(info.spec.channels, |peaks| {
+            write_point(&mut self.output, peaks)
+        })?;
         self.output.seek(SeekFrom::Start(0))?;
         self.output.write_all(&encode_header(info, hash))?;
         self.output.flush()
     }
 }
 
-fn write_point(output: &mut impl Write, peaks: &mut [Peak]) -> io::Result<()> {
+fn write_point(output: &mut impl Write, peaks: &[Peak]) -> io::Result<()> {
     for peak in peaks {
         output.write_all(&peak.min.to_le_bytes())?;
         output.write_all(&peak.max.to_le_bytes())?;
-        *peak = Peak::EMPTY;
     }
     Ok(())
+}
+
+#[derive(Debug)]
+struct Level {
+    // Pages hold 1, 2, 4, ... pairs at direct-computable indices.
+    pages: [OnceLock<Box<[AtomicU64]>>; usize::BITS as usize],
+}
+
+impl Default for Level {
+    fn default() -> Self {
+        Self {
+            pages: std::array::from_fn(|_| OnceLock::new()),
+        }
+    }
+}
+
+impl Level {
+    fn cell(&self, index: usize, create: bool) -> &AtomicU64 {
+        let page = (index + 1).ilog2();
+        let size = 1 << page;
+        let offset = index + 1 - size;
+        let slot = &self.pages[page as usize];
+        let cells = if create {
+            slot.get_or_init(|| (0..size).map(|_| AtomicU64::new(0)).collect())
+        } else {
+            slot.get().expect("published waveform page")
+        };
+        &cells[offset]
+    }
+
+    fn store(&self, index: usize, peak: Peak) {
+        let bits = u64::from(peak.min.to_bits()) | (u64::from(peak.max.to_bits()) << 32);
+        self.cell(index, true).store(bits, Ordering::Relaxed);
+    }
+
+    fn get(&self, index: usize) -> Peak {
+        let bits = self.cell(index, false).load(Ordering::Relaxed);
+        Peak {
+            min: f32::from_bits(bits as u32),
+            max: f32::from_bits((bits >> 32) as u32),
+        }
+    }
+}
+
+#[derive(Debug, Default)]
+struct LivePeaks {
+    levels: [Level; Zoom::ALL.len()],
+    frames: AtomicU64,
+}
+
+/// A live reader can be cloned and polled independently of the recording writer.
+#[derive(Debug, Clone)]
+pub struct LiveWaveformReader {
+    shared: Arc<LivePeaks>,
+    spec: AudioSpec,
+}
+
+impl LiveWaveformReader {
+    /// O(1) snapshot of a prefix shared by all zoom levels. Only complete
+    /// windows are exposed, and the prefix remains readable after recording.
+    pub fn snapshot(&self) -> LiveWaveformSnapshot<'_> {
+        LiveWaveformSnapshot {
+            reader: self,
+            info: AudioInfo {
+                spec: self.spec,
+                frames: self.shared.frames.load(Ordering::Acquire),
+            },
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct LiveWaveformSnapshot<'a> {
+    reader: &'a LiveWaveformReader,
+    info: AudioInfo,
+}
+
+impl LiveWaveformSnapshot<'_> {
+    pub fn info(&self) -> AudioInfo {
+        self.info
+    }
+
+    pub fn point_count(&self, zoom: Zoom) -> u64 {
+        self.info.frames / zoom.frames()
+    }
+
+    /// Read a complete point in O(channels) time with no writer synchronization.
+    pub fn read_point(&self, zoom: Zoom, point: u64, peaks: &mut [Peak]) -> io::Result<()> {
+        let channels = self.info.spec.channels;
+        if point >= self.point_count(zoom) || peaks.len() != channels {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid live waveform point",
+            ));
+        }
+        let level = &self.reader.shared.levels[zoom as usize];
+        for (channel, peak) in peaks.iter_mut().enumerate() {
+            *peak = level.get(point as usize * channels + channel);
+        }
+        Ok(())
+    }
+}
+
+/// Single-writer peak builder for decoded interleaved PCM. Push and persist
+/// belong on a worker thread. Only min/max pairs are retained, with geometric
+/// allocation below twice the number of pairs and fixed per-level metadata.
+#[derive(Debug)]
+pub struct LiveWaveform {
+    reader: LiveWaveformReader,
+    accumulator: Accumulator,
+    next_point: [usize; Zoom::ALL.len()],
+}
+
+impl LiveWaveform {
+    pub fn new(spec: AudioSpec) -> io::Result<Self> {
+        if !(1..=MAX_CHANNELS).contains(&spec.channels)
+            || spec.sample_rate == 0
+            || spec.bit_depth.is_some_and(|bits| !(1..=64).contains(&bits))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid live audio spec",
+            ));
+        }
+        Ok(Self {
+            reader: LiveWaveformReader {
+                shared: Arc::default(),
+                spec,
+            },
+            accumulator: Accumulator::new(),
+            next_point: [0; Zoom::ALL.len()],
+        })
+    }
+
+    pub fn reader(&self) -> LiveWaveformReader {
+        self.reader.clone()
+    }
+
+    /// Append O(frames × channels) work, amortized. An invalid block leaves
+    /// the prefix unchanged. Readers never hold a lock needed by this writer.
+    pub fn push(&mut self, samples: &[f32]) -> io::Result<()> {
+        let channels = self.reader.spec.channels;
+        if !samples.len().is_multiple_of(channels)
+            || samples.iter().any(|sample| !sample.is_finite())
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid live audio samples",
+            ));
+        }
+        self.accumulator.push(channels, samples, |zoom, peaks| {
+            let index = &mut self.next_point[zoom as usize];
+            let level = &self.reader.shared.levels[zoom as usize];
+            for &peak in peaks {
+                level.store(*index, peak);
+                *index += 1;
+            }
+            Ok(())
+        })?;
+        self.reader
+            .shared
+            .frames
+            .store(self.accumulator.frames, Ordering::Release);
+        Ok(())
+    }
+
+    /// Persist a standard cache without decoding the original audio.
+    /// Cost is O(completed points × channels).
+    pub fn persist(self, cache_dir: &Path, hash: AssetHash) -> Result<PathBuf, Error> {
+        let snapshot = self.reader.snapshot();
+        let frames = snapshot.info.frames;
+        if frames == 0 {
+            return Err(Error::Empty);
+        }
+        fs::create_dir_all(cache_dir)?;
+        let mut temp = tempfile::NamedTempFile::new_in(cache_dir)?;
+        let channels = snapshot.info.spec.channels;
+        let mut peaks = [Peak::EMPTY; MAX_CHANNELS];
+        {
+            let mut output = BufWriter::new(temp.as_file_mut());
+            output.write_all(&encode_header(snapshot.info, hash))?;
+            for end in (Zoom::Frames256.frames()..=frames).step_by(256) {
+                for zoom in Zoom::ALL {
+                    if end.is_multiple_of(zoom.frames()) {
+                        snapshot.read_point(
+                            zoom,
+                            end / zoom.frames() - 1,
+                            &mut peaks[..channels],
+                        )?;
+                        write_point(&mut output, &peaks[..channels])?;
+                    }
+                }
+            }
+            self.accumulator
+                .partials(channels, |peaks| write_point(&mut output, peaks))?;
+            output.flush()?;
+        }
+        temp.as_file().sync_all()?;
+        let path = cache_dir.join(format!("{hash}.xynwave"));
+        temp.persist(&path).map_err(|error| error.error)?;
+        File::open(cache_dir)?.sync_all()?;
+        Ok(path)
+    }
 }
 
 fn encode_header(info: AudioInfo, hash: AssetHash) -> [u8; HEADER_BYTES] {
@@ -303,4 +545,111 @@ fn read_header(file: &mut File, hash: AssetHash) -> Result<AudioInfo, Error> {
         },
         frames,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{WavEncoding, WavOptions, export_wav};
+    use std::{cell::Cell, thread};
+
+    fn spec() -> AudioSpec {
+        AudioSpec {
+            format: AudioFormat::Wav,
+            sample_rate: 48_000,
+            channels: 2,
+            bit_depth: Some(32),
+        }
+    }
+
+    #[test]
+    fn live_cache_is_byte_identical_and_has_no_decode_on_open() {
+        let root = tempfile::tempdir().unwrap();
+        let samples: Vec<_> = (0..10_018)
+            .map(|i| ((i % 145) as f32 - 72.0) / 128.0)
+            .collect();
+        let source = root.path().join("source.wav");
+        export_wav(
+            &source,
+            WavOptions::new(48_000, 2, WavEncoding::Float32),
+            |wav| wav.write(&samples),
+        )
+        .unwrap();
+        let mut live = LiveWaveform::new(spec()).unwrap();
+        for chunk in samples.chunks(266) {
+            live.push(chunk).unwrap();
+        }
+        let fresh = root.path().join("fresh");
+        let cached = root.path().join("cached");
+        let calls = Cell::new(0);
+        let decode = |file, builder: &mut PeakBuilder<BufWriter<&mut File>>| {
+            calls.set(calls.get() + 1);
+            audio::decode(file, |spec, samples| builder.push(spec.channels, samples))
+        };
+        let reference = open_with(File::open(&source).unwrap(), &fresh, decode).unwrap();
+        let path = live.persist(&cached, reference.hash()).unwrap();
+        let hit = open_with(File::open(&source).unwrap(), &cached, decode).unwrap();
+        assert_eq!(calls.get(), 1);
+        assert_eq!(hit.info(), reference.info());
+        assert_eq!(hit.path(), path);
+        assert_eq!(fs::read(reference.path()).unwrap(), fs::read(path).unwrap());
+    }
+
+    #[test]
+    fn concurrent_readers_hold_an_immutable_prefix_of_every_zoom() {
+        let mut live = LiveWaveform::new(spec()).unwrap();
+        let reader = live.reader();
+        thread::scope(|scope| {
+            let writer = scope.spawn(|| {
+                for i in 0..96 {
+                    live.push(&[i as f32; 256 * 2]).unwrap();
+                    thread::yield_now();
+                }
+            });
+            let first = reader.snapshot();
+            let mut seen: [Vec<[Peak; 2]>; 3] = Default::default();
+            loop {
+                let snapshot = reader.snapshot();
+                for (zoom, seen) in Zoom::ALL.into_iter().zip(&mut seen) {
+                    let count = snapshot.point_count(zoom);
+                    assert!(count >= seen.len() as u64);
+                    for point in 0..count {
+                        let mut peaks = [Peak::default(); 2];
+                        snapshot.read_point(zoom, point, &mut peaks).unwrap();
+                        let blocks = (zoom.frames() / 256) as f32;
+                        assert_eq!(
+                            peaks,
+                            [Peak {
+                                min: point as f32 * blocks,
+                                max: (point + 1) as f32 * blocks - 1.0
+                            }; 2]
+                        );
+                        if let Some(prior) = seen.get(point as usize) {
+                            assert_eq!(*prior, peaks);
+                        } else {
+                            seen.push(peaks);
+                        }
+                    }
+                }
+                if snapshot.info().frames == 96 * 256 {
+                    break;
+                }
+                thread::yield_now();
+            }
+            assert!(first.info().frames <= reader.snapshot().info().frames);
+            writer.join().unwrap();
+            let final_snapshot = reader.snapshot();
+            for zoom in Zoom::ALL {
+                let level = &reader.shared.levels[zoom as usize];
+                let allocated: usize = level
+                    .pages
+                    .iter()
+                    .filter_map(OnceLock::get)
+                    .map(|page| page.len())
+                    .sum();
+                let used = final_snapshot.point_count(zoom) as usize * spec().channels;
+                assert!((used..used * 2).contains(&allocated));
+            }
+        });
+    }
 }

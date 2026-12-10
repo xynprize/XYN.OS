@@ -9,9 +9,11 @@ license.workspace = true
 
 [dependencies]
 rtrb = "0.3"
+sha2 = "0.10"
 
 [dev-dependencies]
 allocation-counter = "0.8.1"
+proptest = { version = "1", default-features = false, features = ["std"] }
 
 [lints]
 workspace = true

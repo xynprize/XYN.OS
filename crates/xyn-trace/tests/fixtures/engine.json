@@ -1,0 +1,9 @@
+[
+  {"id":40,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"engine","application.name":"Engine fixture"}}},
+  {"id":41,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"engine.plugin","application.name":"Engine fixture"}}},
+  {"id":42,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":40,"port.name":"send","media.type":"Audio"}}},
+  {"id":43,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":41,"port.name":"plugin-in","media.type":"Audio"}}},
+  {"id":44,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":41,"port.name":"plugin-out","media.type":"Audio"}}},
+  {"id":45,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":40,"port.name":"return","media.type":"Audio"}}},
+  {"id":46,"type":"PipeWire:Interface:Link","info":{"output-port-id":42,"input-port-id":43,"state":"active"}}
+]

@@ -124,3 +124,48 @@ fn simulated_failure_never_publishes_a_partial_file() {
     assert_eq!(fs::read(&path).unwrap(), b"existing");
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
 }
+
+#[test]
+fn float_header_contains_extension_and_total_frame_fact() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("float.wav");
+    let mut opts = WavOptions::new(48_000, 2, WavEncoding::Float32);
+    opts.tail_frames = 5;
+    export_wav(&path, opts, |writer| writer.write(&[0.5; 6])).unwrap();
+    let bytes = fs::read(path).unwrap();
+    let u32_at = |i| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
+    assert_eq!(u32_at(4) as usize, bytes.len() - 8);
+    assert_eq!(u32_at(16), 18);
+    assert_eq!(&bytes[36..42], b"\x00\x00fact");
+    assert_eq!(u32_at(42), 4);
+    assert_eq!(u32_at(46), 8);
+    assert_eq!(&bytes[50..54], b"data");
+    assert_eq!(u32_at(54), 64);
+}
+
+#[test]
+fn default_dither_preserves_saturation_for_both_signs() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("clips.wav");
+    for (encoding, step) in [
+        (WavEncoding::Int16, 1.0 / 32768.0),
+        (WavEncoding::Int24, 1.0 / 8388608.0),
+    ] {
+        let report = export_wav(&path, WavOptions::new(48_000, 2, encoding), |writer| {
+            writer.write(&[-1.5, 1.5].repeat(256))
+        })
+        .unwrap();
+        assert_eq!(report.clipped_samples, 512);
+        decode_file(&path, |_, samples| {
+            assert!(
+                samples
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .all(|pair| *pair == [-1.0, 1.0 - step])
+            );
+            Ok(())
+        })
+        .unwrap();
+    }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "xyn-midi-sched"
+description = "Sample-timestamped MIDI scheduler for the XynOS audio thread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+allocation-counter = "0.8"
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "processing"
+harness = false

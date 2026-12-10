@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::TICKS_PER_BEAT;
+use crate::{Quantum, TICKS_PER_BEAT};
 
 pub const MAX_TEMPO_POINTS: usize = 128;
 pub const MIN_SAMPLE_RATE: u32 = 8_000;
@@ -25,6 +25,23 @@ pub struct AudioClipPlace {
     pub start_sample: u64,
     pub offset_samples: u64,
     pub length_samples: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fades: Option<AudioFades>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AudioClipMove {
+    pub clip_id: String,
+    pub start_sample: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AudioClipRemove {
+    pub clip_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -57,6 +74,16 @@ pub enum FadeCurve {
 pub struct Fade {
     pub length_samples: u64,
     pub curve: FadeCurve,
+}
+
+/// Envelope anchored to absolute source sample indices.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AudioFades {
+    pub start_sample: u64,
+    pub end_sample: u64,
+    pub fade_in: Option<Fade>,
+    pub fade_out: Option<Fade>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -174,6 +201,38 @@ pub struct TempoMapSet {
     pub points: TempoMap,
 }
 
+impl TempoMap {
+    /// O(tempo points). A meter change starts a new beat and bar even when the
+    /// prior meter would place the next boundary later.
+    pub fn session_boundary(&self, tick: u32, quantum: Quantum) -> Option<u32> {
+        if quantum == Quantum::None {
+            return Some(tick);
+        }
+        let points = &self.0;
+        let mut meter = points[0];
+        let mut next_change = None;
+        for point in points.iter().skip(1) {
+            if (point.numerator, point.denominator) == (meter.numerator, meter.denominator) {
+                continue;
+            }
+            if point.tick > tick {
+                next_change = Some(point.tick);
+                break;
+            }
+            meter = *point;
+        }
+        let beat = TICKS_PER_BEAT * 4 / u32::from(meter.denominator);
+        let width = if quantum == Quantum::Bar {
+            beat * u32::from(meter.numerator)
+        } else {
+            beat
+        };
+        let elapsed = u64::from(tick - meter.tick);
+        let end = u64::from(meter.tick) + elapsed.div_ceil(u64::from(width)) * u64::from(width);
+        u32::try_from(next_change.map_or(end, |next| end.min(u64::from(next)))).ok()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,5 +271,57 @@ mod tests {
                 assert_eq!(map.sample_to_tick(sample, rate), Some(tick));
             }
         }
+    }
+}
+
+macro_rules! timeline_args {
+    ($($name:ident { $($field:ident: $ty:ty),* }),+ $(,)?) => {$(
+        #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+        #[serde(rename_all = "camelCase", deny_unknown_fields)]
+        pub struct $name { $(pub $field: $ty,)* }
+    )+};
+}
+
+timeline_args! {
+    LoopRegion { start_tick: u32, end_tick: u32, enabled: bool },
+    Marker { marker_id: String, tick: u32, name: String },
+    MarkerMove { marker_id: String, tick: u32 },
+    MarkerRename { marker_id: String, name: String },
+    MarkerRemove { marker_id: String },
+    MeterEdit { tick: u32, numerator: u8, denominator: u8 },
+}
+
+pub const MAX_MARKERS: usize = 1024;
+
+impl TempoMap {
+    /// O(tempo points). Change the meter on one existing tempo point.
+    pub fn with_meter(&self, edit: &MeterEdit) -> Result<Self, &'static str> {
+        let mut points = self.0.clone();
+        let index = points
+            .binary_search_by_key(&edit.tick, |point| point.tick)
+            .map_err(|_| "no tempo point at that tick")?;
+        points[index].numerator = edit.numerator;
+        points[index].denominator = edit.denominator;
+        Self::try_from(points)
+    }
+
+    /// O(tempo points). A meter change starts a new bar, including after a partial bar.
+    pub fn bar_tick(&self, mut bar: u32) -> Option<u32> {
+        let mut meter = self.0[0];
+        let width = |point: TempoPoint| {
+            TICKS_PER_BEAT * 4 * u32::from(point.numerator) / u32::from(point.denominator)
+        };
+        for &point in &self.0[1..] {
+            if (point.numerator, point.denominator) == (meter.numerator, meter.denominator) {
+                continue;
+            }
+            let bars = (point.tick - meter.tick).div_ceil(width(meter));
+            if bar < bars {
+                break;
+            }
+            bar -= bars;
+            meter = point;
+        }
+        meter.tick.checked_add(bar.checked_mul(width(meter))?)
     }
 }

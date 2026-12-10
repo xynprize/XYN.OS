@@ -1,0 +1,11 @@
+[
+  {"id":1,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"player","object.path":"fixture/player-a","client.id":9,"audio.rate":96000},"params":{"EnumFormat":[{"rate":192000}],"Format":[{"rate":48000}]}}},
+  {"id":2,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"player","object.path":"fixture/player-b","client.id":99}}},
+  {"id":3,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"sink"}}},
+  {"id":4,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":1,"port.name":"out","media.type":"Audio","audio.rate":96000},"params":{"Format":[{"rate":48000}]}}},
+  {"id":5,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":2,"port.name":"out","media.type":"Audio"}}},
+  {"id":6,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":3,"port.name":"in","media.type":"Audio"}}},
+  {"id":7,"type":"PipeWire:Interface:Link","info":{"output-port-id":4,"input-port-id":6,"state":"active"}},
+  {"id":8,"type":"PipeWire:Interface:Link","info":{"output-port-id":5,"input-port-id":6,"state":"active"}},
+  {"id":9,"type":"PipeWire:Interface:Client","info":{"props":{"application.name":"Fixture player"}}}
+]

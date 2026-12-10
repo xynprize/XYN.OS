@@ -1,0 +1,17 @@
+[package]
+name = "xyn-plugin-lab"
+description = "Immutable plugin builds and isolated test sessions for XynOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+rustix = { version = "1.1.4", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+xyn-plugin-scan = { path = "../xyn-plugin-scan" }
+
+[lints]
+workspace = true

@@ -1,0 +1,9 @@
+{
+  "Name": "Synthetic Lab fixture",
+  "Version": "1.2.3",
+  "Factory Info": { "Vendor": "Fixture Audio" },
+  "Classes": [
+    { "CID": "00112233445566778899aabbccddeeff", "Category": "Audio Module Class" }
+  ],
+  "Dependencies": ["fixture-runtime"]
+}

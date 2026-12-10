@@ -1,0 +1,5 @@
+{"type":"info","count":1},
+{"type":"clock","cycle":12,"duration":128,"rate":"1/48000","next_nsec":5000},
+{"type":"driver","id":20,"name":"Driver","status":"finished","signal":3000,"awake":3100,"finish":4800},
+{"type":"follower","id":21,"name":"Playback Node","status":"triggered","signal":3200,"awake":1000,"finish":1500},
+{"type":"follower","id":22,"name":"Idle","status":"awake","signal":3400,"awake":3500,"finish":3600},

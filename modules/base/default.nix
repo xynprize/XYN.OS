@@ -29,6 +29,9 @@ in
       require-sigs = true;
       trusted-users = [ "root" ];
     };
+    # `nixos-rebuild --flake` fetches the musnix input over git (`git+https`), so every host
+    # needs git to update itself from the repository.
+    programs.git.enable = true;
 
     time.timeZone = lib.mkDefault "UTC";
     i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";

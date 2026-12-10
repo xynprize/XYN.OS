@@ -43,6 +43,7 @@ fn shapes(source: &str) -> Vec<String> {
                 format!("{:?} {} {}", op, shape(target), shape(value))
             }
             StatementKind::Expr(expr) => shape(expr),
+            StatementKind::Notes { .. } => panic!("unexpected note statement in this fixture"),
             StatementKind::Quick {
                 command,
                 receiver,

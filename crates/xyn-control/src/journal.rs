@@ -9,11 +9,11 @@ use xyn_protocol::{
 use crate::{
     checkpoint,
     project::{Project, error},
-    storage::{MAX_CHECKPOINT_BYTES, MAX_JOURNAL_BYTES, ProjectFileAccess},
+    storage::{MAX_CHECKPOINT_FILE_BYTES, MAX_JOURNAL_BYTES, ProjectFileAccess},
 };
 
 const MAX_RECORDS: usize = 4096;
-const MAX_RECORD_BYTES: usize = MAX_CHECKPOINT_BYTES + 1024;
+const MAX_RECORD_BYTES: usize = MAX_CHECKPOINT_FILE_BYTES + 1024;
 // Check a joined pair of maximum-size records without hashing arbitrary tails.
 const MAX_CHECKSUM_FRAME_BYTES: usize = 2 * MAX_RECORD_BYTES;
 
@@ -40,6 +40,8 @@ struct Record<P> {
     checkpoint: CheckpointId,
     previous_revision: u64,
     revision: u64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    asset_paths_from_root: bool,
     edit: Edit<P>,
 }
 
@@ -73,6 +75,7 @@ pub(crate) struct Journal {
     records: usize,
     prefix_checksum: u32,
     write_failed: bool,
+    recovery_incomplete: bool,
 }
 
 pub(crate) struct Recovery {
@@ -136,6 +139,7 @@ impl Journal {
             records: 0,
             prefix_checksum: 0,
             write_failed: false,
+            recovery_incomplete: false,
         }
     }
 
@@ -160,12 +164,29 @@ impl Journal {
         })
     }
 
+    pub fn check_recovery_complete(&self) -> Result<(), Error> {
+        if self.recovery_incomplete {
+            return Err(error(
+                ErrorCode::IoError,
+                "journal recovery is incomplete; save a copy at a new path",
+            ));
+        }
+        Ok(())
+    }
+
     pub fn mark_write_failed(&mut self) {
         self.write_failed = true;
     }
 
+    /// A fresh checkpoint's journal is writable once the previous bytes are durably gone.
+    pub fn resume_after_checkpoint_cleanup(&mut self) {
+        debug_assert_eq!(self.records, 0);
+        self.write_failed = false;
+    }
+
     /// O(edit bytes) plus one bounded checksum and serialization. Run before engine apply.
     pub fn prepare(&self, revision: u64, edit: Edit<&Project>) -> Result<Vec<u8>, Error> {
+        self.check_recovery_complete()?;
         if self.write_failed {
             return Err(error(
                 ErrorCode::IoError,
@@ -175,10 +196,13 @@ impl Journal {
         if self.records == MAX_RECORDS {
             return Err(journal_full());
         }
+        let asset_paths_from_root = matches!(&edit, Edit::Commands { commands }
+            if commands.iter().any(|entry| entry.command == "asset.register"));
         let json = serde_json::to_vec(&Record {
             checkpoint: self.checkpoint,
             previous_revision: self.revision,
             revision,
+            asset_paths_from_root,
             edit,
         })
         .map_err(|err| error(ErrorCode::IoError, err.to_string()))?;
@@ -253,7 +277,7 @@ impl Journal {
                     ));
                     trim_tail = !failure.preserve;
                     if failure.preserve {
-                        self.mark_write_failed();
+                        self.recovery_incomplete = true;
                     }
                     break;
                 }
@@ -279,7 +303,9 @@ impl Journal {
             return Err("revision chain is broken".into());
         }
         let staged = match record.edit {
-            Edit::Commands { commands } => replay_edits(project, commands),
+            Edit::Commands { commands } => {
+                replay_edits(project, commands, record.asset_paths_from_root)
+            }
             Edit::Undo {
                 project,
                 schema_version,
@@ -366,7 +392,11 @@ fn decode_line(line: &[u8]) -> Result<Record<Value>, ReplayFailure> {
     })
 }
 
-fn replay_edits(project: &Project, commands: Vec<TransactionCommand>) -> Result<Project, Error> {
+fn replay_edits(
+    project: &Project,
+    commands: Vec<TransactionCommand>,
+    root_relative: bool,
+) -> Result<Project, Error> {
     if commands.is_empty() || commands.len() > MAX_TRANSACTION_COMMANDS {
         return Err(error(
             ErrorCode::InvalidArgument,
@@ -384,6 +414,9 @@ fn replay_edits(project: &Project, commands: Vec<TransactionCommand>) -> Result<
             ));
         }
         staged.apply(&command)?;
+        if !root_relative && let Command::AssetRegister(args) = command {
+            staged.restore_legacy_asset_scope(&args.sha256);
+        }
     }
     Ok(staged)
 }

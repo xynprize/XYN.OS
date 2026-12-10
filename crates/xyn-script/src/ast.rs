@@ -24,6 +24,11 @@ pub enum StatementKind<'a> {
         value: Expr<'a>,
     },
     Expr(Expr<'a>),
+    Notes {
+        pattern: Expr<'a>,
+        operation: &'a str,
+        args: Vec<Argument<'a>>,
+    },
     Quick {
         command: &'a str,
         receiver: Option<&'a str>,

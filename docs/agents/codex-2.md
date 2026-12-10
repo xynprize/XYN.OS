@@ -90,3 +90,504 @@ Chain: `docs/agents/prompts/codex-2/` (start at `00-README.md`). Add a done entr
 - Open still checks the migrated model before journal recovery and engine restore. Audio clips `09ad094` covers replacing a valid schema 4 checkpoint whose migration exceeds the open budget. The destination check continues to protect unrelated files. Both save-at-limit regressions and the schema 4 replacement regression failed on the previous code and now pass.
 - Rust 1.99.1 fmt, Clippy with warnings denied, locked build and locked workspace tests passed on mixer `8e3779d` (64), journal (89), audio clips (95), automation `34d0741` (100) and hardening `af7e98a` (113). No dependency or licence changes.
 - Pending: Claude runs `scripts/check`. Roll back through Git reverts and keep checkpoint and journal backups together. Earlier readers reject checkpoint files larger than 2 MiB. Stopped before block C.
+
+### Chain 20 done
+
+- Branch `codex/c2-cli-parity`, implementation `9636143`. Added bus and send forms, registered sample placement and clip edits, automation statements, targeted REPL completion and `:latency`. The reserved master alias now returns a positioned error.
+- Rust 1.99.1 fmt, Clippy with warnings denied, locked build and all 85 locked tests passed. Mock service tests cover the new transaction, undo, completion and the latency report. No dependencies or licence changes. Pending: Claude runs `scripts/check` and opens the stacked draft PR. Revert the implementation to roll back.
+
+- Integrated with hardening through 16g. Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 115 locked workspace tests passed, including the mock arrangement transaction, completion and the latency golden test.
+
+### Chain 21 done
+
+- Branch `codex/c2-tui`, implementation `6141a39`. The keyboard mixer uses the same socket client as `xyn` for track selection, gain, mute, arm, insert and remove, undo and redo. Schema 7 persists mute state and opens schema 6 with tracks unmuted.
+- Rust 1.99.1 fmt, Clippy with warnings denied, locked build and 86 locked tests passed. The socket integration test matched direct API state and exercised stale-revision recovery and schema migration. The Linux pseudo-terminal smoke test verified terminal restoration after quit, Ctrl-C, resize followed by exit and connection failure.
+- Added Crossterm 0.29.0 (MIT). Checked the 14 newly locked package manifests, including Crossterm. Each has an MIT option. Reused the existing Unicode Width package. No Xyn-owned licence changes.
+- Pending: Claude runs `scripts/check` and opens the stacked draft PRs. Native audio was unverified. Roll back by reverting the implementation and retaining a schema 6 checkpoint backup and its sidecars. Block C complete.
+
+- Merged the verified CLI stack into the existing TUI branch at `7de6f02`. The shared socket client keeps the larger paged snapshot budget, and track cloning copies both mute and automation state.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 116 locked workspace tests passed on the integrated branch. The socket test matched TUI edits with direct API state. The Linux pseudo-terminal test restored the terminal after quit, Ctrl-C, a resize followed by quit, and connection failure. Rechecked the locked Crossterm dependencies. Block C complete.
+
+### Chain 22 done
+
+- Branch `codex/c2-events`, implementation `5888e88`. Added the native event stream, retained replay, bounded per-subscriber delivery and MCP notifications. Project open ends existing streams with the project boundary and a resync marker.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 153 locked workspace tests passed. One existing ffmpeg fixture test was ignored by the default suite. Native and MCP tests cover ordering, replay, limits, coalescing, stalled-reader isolation and terminal stream boundaries.
+- Reused rtrb and enabled the existing rustix event feature. No new dependency or licence changes from the prompt. Pending: Claude runs `scripts/check` and opens the stacked draft PR. Revert the implementation to roll back.
+
+### Chain 23 done
+
+- Branch `codex/c2-agent-scopes`, implementation `c630d2d`. Added connection capabilities, scoped MCP discovery and dispatch, and reversible transaction preview through the native API, MCP, CLI and REPL. Preview diff entries are bounded to 128 and include the total change count.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 158 locked workspace tests passed. The separately invoked ffmpeg fixture test passed too. Checked all four scope permissions on native and MCP, 24 generated transaction sequences, stale and over-budget preview, and the CLI golden output.
+- The optional TUI pseudo-terminal smoke test timed out waiting for resize redraw. The same timeout also occurred at the starting TUI head. Block D leaves terminal handling for the later TUI work.
+- No dependency or licence changes. Pending: Claude runs `scripts/check` and opens the stacked draft PR. Revert the implementation to roll back. Stopped at the end of block D.
+
+### Chain 24 done
+
+- Fixed indexed mixer automation and bus-only name resolution on `codex/c2-cli-parity` at `6583714`. Fixed insert paging, clamped no-op gains, status clipping and resize event initialization on `codex/c2-tui` at `6836f95`. Merged forward through events at `36efcf0` and scopes at `157e6a7`.
+- All five review tests reproduced before their fixes and pass afterward. Formatting, Clippy with warnings denied and locked build/tests passed on CLI parity (117), TUI (120), events (157) and scopes (162). The Linux pseudo-terminal test passed. One ffmpeg codec test is opt-in on the two branches containing the full workspace.
+- No dependency or licence changes. Pending: Claude runs `scripts/check`. Roll back with Git reverts on the feature branches.
+
+### Chain 25 done
+
+- Branch `codex/c2-note-edits`, implementation `933063b`. Added stable note UUIDs, reversible batch edits, linked and independent copies, revision-checked range pages, and XynScript note commands. Schema 8 migrates schema 7 notes deterministically.
+- Formatting, Clippy with warnings denied, locked build and 167 locked workspace tests passed. One ffmpeg fixture test is opt-in. No dependency or licence changes. Pending: Claude runs `scripts/check`. Revert the implementation and keep a schema 7 checkpoint with its sidecars to roll back.
+
+### Chain 26 done
+
+- Branch `codex/c2-scenes`, implementation `005b7f8`. Added durable ordered scenes and slots, acknowledged launch intent, stop and arrangement overrides, and arrangement capture. Schema 9 opens schema 8 with empty session collections. Launch plans use the mock engine.
+- Formatting, Clippy with warnings denied, locked build and 170 locked workspace tests passed, including 200 generated launch sequences. One ffmpeg fixture test is opt-in. No dependency or licence changes. Pending: Claude runs `scripts/check`. Revert the implementation and keep a schema 8 checkpoint with its sidecars to roll back.
+
+### Chain 27 done
+
+- Branch `codex/c2-bundle`, implementation `6e395d2`. Added portable bundle save-as, revision-tagged environment metadata, private journal and writer lock, named snapshots, missing-plugin placeholders and paged asset audit. Schema 10 preserves opaque plugin state references and opens older bare checkpoints. Save-as leaves the working project open. Audit locates moved assets among regular siblings.
+- Formatting, Clippy with warnings denied, locked build and 173 locked workspace tests passed. The separate ffmpeg fixture test passed. The Linux pseudo-terminal smoke test passed three times. No dependency or licence changes. Pending: Claude runs `scripts/check`. Roll back by reverting the implementation and retaining a schema 9 checkpoint with its sidecars. Stopped at the end of block E.
+
+### Chain 27a done
+
+All 22 numbered findings reproduced and are covered by mock-engine or MCP
+regressions. The checkpoint and journal fixtures hit the exact 2 MiB limits
+of schemas 7 and 8 before migration. An incomplete journal stays intact when
+an in-place save is refused.
+
+| Item | Branch | Commit | Fix |
+| --- | --- | --- | --- |
+| 1 | `codex/c2-events` | `794a404` | Report a native event read failure to the MCP client |
+| 2 | `codex/c2-events` | `d97f00e` | Replace the MCP filter when all native subscription slots are occupied |
+| 3 | `codex/c2-events` | `672e3a3` | Put a deadline on MCP stdout writes so EOF can end the bridge |
+| 4 | `codex/c2-events` | `51c352f` | Keep overflow resync ordered with the project-open boundary |
+| 5 | `codex/c2-agent-scopes` | `2ddb2a5` | Check journal capacity during transaction preview |
+| 6 | `codex/c2-agent-scopes` | `704085e` | Return a typed forecast for a missing commands array |
+| 7 | `codex/c2-agent-scopes` | `bd11478` | Limit scope negotiation to eight frames and one connection deadline |
+| 8 | `codex/c2-agent-scopes` | `d82168d` | Cap aggregate preview asset hashing at 16 MiB |
+| 9 | `codex/c2-note-edits` | `a4aa437` | Allow fixed-width note IDs and guard a partially recovered journal |
+| 10 | `codex/c2-note-edits` | `69cfbd9` | Use unique default names for independent pattern copies |
+| 11 | `codex/c2-note-edits` | `2225a8a` | Declare the conditional note query and duplication fields in MCP |
+| 12 | `codex/c2-note-edits` | `84c0366` | Parse member calls on a track named notes |
+| 13 | `codex/c2-scenes` | `0900dad` | Reserve space for the fixed scene fields in the checkpoint budget |
+| 14 | `codex/c2-scenes` | `c2386b2` | Discard launch state for removed tracks through edits and undo/redo |
+| 15 | `codex/c2-scenes` | `0d5f0df` | Capture the audio source and trim bounds acknowledged at launch |
+| 16 | `codex/c2-scenes` | `d7e2e8c` | Round audio capture inward where patterns meet at fractional samples |
+| 17 | `codex/c2-scenes` | `867615f` | Preserve source fade anchors through capture and journal replay |
+| 18 | `codex/c2-bundle` | `7c2c6e1` | Require the active bundle writer before an in-place save |
+| 19 | `codex/c2-bundle` | `385a71b` | Open regular .xyn files as bare checkpoints and refuse symlink aliases |
+| 20 | `codex/c2-bundle` | `7795f55` | Register root-relative assets inside an open bundle and replay their scope |
+| 21 | `codex/c2-bundle` | `4cd644d` | Preserve original XynScript sample selectors across bundle exports |
+| 22 | `codex/c2-bundle` | `290987a` | Cap audit hashing at 16 MiB per page and report unverified assets |
+
+Rust 1.99.1 passed `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`,
+`cargo test --workspace --locked --offline` and
+`cargo build --workspace --locked --offline` on events (161 tests),
+agent scopes (170), note edits (178), scenes (186) and bundle (194).
+Each run skipped the opt-in ffmpeg fixture, which passed separately on
+bundle. The Linux pseudo-terminal check passed for quit, Ctrl-C, resize and
+connection failure. No dependency or licence changes.
+
+Schema 11 preserves legacy bundle asset scope. A legacy bundle whose
+original selector was already discarded can still be addressed by the stored
+path or SHA-256. Roll back with Git reverts on the affected branches and
+retain pre-migration checkpoints with their journals and asset directories.
+Older builds require a schema 10 or earlier backup for the bundle changes.
+Pending: Claude runs `scripts/check` and reviews the stack. Native playback
+and VM behavior remain unverified. Stopped at the end of block E2.
+
+### Chain 27b done
+
+- Item 0, `codex/c2-note-edits` at `31953fb`. Moved the legacy budget fixture
+  into `crates/xyn-control/tests/fixtures/` and updated the scene include in
+  the forward merge `3055e83`. The original journal test failed to compile
+  from an export of the exact `rust.nix` source fileset. The schema 7 journal
+  test passed in that fileset on note edits, scenes and bundle. The schema 8
+  checkpoint test passed on both branches that use it. The fixture audit
+  found no remaining Rust reads of repository fixtures outside `crates/`
+  across the 25 local and remote-tracking Codex 2 refs.
+- Item 1, `codex/c2-events` at `814b627`. A failed notification write wakes
+  the stdio reader and closes request admission. The subprocess regression
+  reproduced a later undo reaching the mock native listener before the fix.
+  It now verifies idle stdin wakes and no late edit reaches the listener.
+- Item 2, `codex/c2-events` at `2d4dfaf`. A rejected replacement keeps the
+  original subscription. A replacement at capacity releases the old slot
+  and retries. If the retry fails, the tool returns the native error code
+  or `IO_ERROR` with a message that the old feed was closed. Both the
+  rejection regression and the 16-subscriber replacement test pass.
+- Item 3, `codex/c2-scenes` at `0e079cb`. Capture computes its source offset
+  from the time elapsed since launch. The 44.1 kHz fixture reproduced an
+  offset of 151 where 150 was expected. The fixed test covers full clips,
+  one-sample clips and a later capture start. Arrangement rounding remains
+  inward at both ends.
+
+Rust 1.99.1 passed `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`,
+`cargo test --workspace --locked --offline` and
+`cargo build --workspace --locked --offline` on events (162 tests),
+agent scopes (171), note edits (179), scenes (188) and bundle (196).
+Each workspace run skipped one opt-in ffmpeg fixture. The ffmpeg fixture
+and Linux pseudo-terminal restoration check passed separately on bundle.
+No dependency, licence or schema changes.
+
+Nix is unavailable here. Claude's `scripts/check` and VM verification
+remain pending. Roll back the behavior fixes with Git reverts and keep
+the fixture under `crates/` for the Nix source fileset.
+Stopped at the end of block E3, before block F.
+
+### Chain 28 done
+
+- `codex/c2-actions` centralizes route and keyboard metadata in `xyn-protocol`.
+  CLI and REPL help share route descriptions. The REPL completes `:call`
+  routes, MCP publishes the same schemas, and the mixer uses registry keys
+  and user overrides. Tests cover every route, help and completion output,
+  and conflicting key bindings.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 199
+  locked workspace tests passed. One codec fixture is opt-in. No dependency
+  or licence changes. Claude runs `scripts/check`. Roll back with a Git revert.
+
+### Chain 29 done
+
+- `codex/c2-markers` adds reversible loop and marker edits, marker seek,
+  meter edits and meter-aware placement. Schema 12 opens schema 11 and
+  earlier without timeline annotations. The transport stream reports
+  committed loop and next-marker metadata with acknowledged transport state.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and 203
+  locked workspace tests passed, including schema migration, marker order,
+  seek, undo and redo, transport events, CLI and XynScript forms, and
+  placement across 7/8 and 4/4. One codec fixture is opt-in.
+- No dependency or licence changes. Claude runs `scripts/check`.
+  Roll back with a Git revert and keep a schema 11 checkpoint with its sidecars.
+
+### Chain 30 done
+
+- `codex/c2-tui` fix `d004f1c` keeps the selection marker and track name
+  visible in narrow mixer panes. The regression failed on the old renderer.
+  Merged the fix through events, scopes, note edits, scenes, bundle, actions
+  and markers before cutting `codex/c2-tui-editors`.
+- The step grid and note list edit the project through revision-checked
+  commands. Selection follows stable pattern and note IDs. The transport
+  bar follows engine acknowledgments and committed loop and marker events.
+  A resync reopens the event feed and reads the paged snapshot again.
+- The socket test covers step toggling, velocity and length edits, selecting
+  and editing notes, a paused mock acknowledgment, and resync after project
+  replacement. The Linux pseudo-terminal test exercised the panels, resize,
+  quit, Ctrl-C, startup failure and active connection loss.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked builds and
+  workspace tests passed on TUI (151), events (163), scopes (172), note
+  edits (180), scenes (189), bundle (197), actions (200), markers (204)
+  and TUI editors (205). The workspace suite skipped one opt-in codec test.
+- No dependency or licence changes. Nix and VM checks remain pending with
+  Claude's `scripts/check`. Roll back through Git reverts. Preserve schema 12
+  backups and use a schema 11 checkpoint with its sidecars on the older build.
+- Block F and the Codex 2 chain are complete.
+
+### Chain 31 done
+
+- Branch `codex/c2-daemon`, implementation `48bfb92`. Added the engine-neutral
+  `xyn-daemon::run` library and silent `xynd` binary. A dedicated acceptor
+  and bounded client readers share the native framing and capability
+  handshake. One control thread owns the session, uses a 16-entry request
+  queue and returns `BUSY` on overload.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and
+  469 locked workspace tests passed, with six opt-in codec tests ignored.
+  Tested two editing clients with an event subscriber, a stalled frame,
+  overload while an engine edit waits, and the built CLI and TUI against
+  the same real `xynd` socket.
+- The new crate uses existing workspace packages. No external dependency
+  or licence changes. Claude runs `scripts/check` and switches the systemd
+  unit. Revert the implementation to roll back.
+
+### Chain 32 done
+
+- Branch `codex/c2-daemon-lifecycle`, implementation `dcda1eb`, stacked on
+  `codex/c2-daemon`. `xynd` takes the daemon writer and listener locks,
+  replays the attached project's journal before binding, and reclaims a
+  stale socket after a nonblocking liveness probe. The daemon keeps the
+  existing project journals and records the restart selection in its
+  private state directory.
+- SIGTERM and SIGINT stop acceptance while the current request finishes.
+  The daemon checkpoints an attached writable project at the same revision
+  and closes event feeds with `shutdown`. `NOTIFY_SOCKET` supports READY,
+  control-thread WATCHDOG, and STOPPING. The Control API contract documents
+  the startup checks, recovery behavior and exit codes.
+- Rust 1.99.1 formatting, Clippy with warnings denied, locked build and
+  474 locked workspace tests passed. Six opt-in codec tests and one
+  subprocess fixture are ignored by the top-level suite. Lifecycle tests
+  exercised the subprocess fixture for SIGKILL during an unacknowledged
+  transaction and SIGTERM with an edit in flight. They also verified
+  same-revision reopen, terminal events, ordered service notifications,
+  SIGINT, writer exclusion and live and stale socket handling. The built
+  CLI and TUI both connected to `xynd`.
+- Added direct uses of already-locked `signal-hook` 0.3.18 (Apache-2.0 or
+  MIT), `rustix` 1.1.6 (Apache-2.0 with LLVM exception, Apache-2.0 or MIT),
+  and workspace `serde` (Apache-2.0 or MIT). No new package versions or
+  project schema changes.
+- Nix and VM verification and the unit switch are pending with Claude.
+  Revert `dcda1eb` to roll back and preserve the project checkpoints and
+  journals. Block N is complete. Stopped before Block O.
+
+### Chain 33 done
+
+- Branch `codex/c2-engine-health`, implementation `054831d`.
+- Added engine status and restart, a 10 Hz control-thread poll, immediate
+  error refresh and typed edit refusal. Restart restores the committed
+  snapshot and leaves a failed restore blocked.
+- Formatting, Clippy with warnings denied, locked build and 475 locked
+  workspace tests passed. Six opt-in codec tests and one subprocess entry
+  point are ignored by the top-level suite. The socket test checked idle
+  health events, apply failure, reads and save, restart and restore failure.
+- No package, licence or schema changes. Nix and VM checks are pending
+  with Claude. Revert the implementation to roll back.
+
+### Chain 34 done
+
+- Branch `codex/c2-render-routes`, implementation `a747d7f`.
+- Maps the project snapshot to a render plan and runs the existing
+  `xyn-render` binary off the control thread. Mix and stems publish in a
+  new relative directory. Job events report progress and completion.
+  Cancellation through staging leaves the final path untouched.
+- The current model has no sampler-zone configuration. Callers supply
+  one registered asset per instrument track in `samplerAssets`. The
+  adapter reports unsupported audio behavior by track and requires an
+  explicit plug-in bypass flag.
+- Formatting, Clippy with warnings denied, locked build and 476 locked
+  workspace tests passed, with the same seven ignored entries as prompt
+  33. The live socket smoke test verified deterministic mix bytes, sampler
+  stems, control requests during rendering, typed refusal and cancellation.
+- Added direct uses of the existing `xyn-render`, `xyn-sampler` and
+  `tempfile` 3.27.0 (MIT or Apache-2.0). No new locked versions or
+  schema changes. Nix packaging and VM checks are pending with Claude.
+  Revert the implementation to roll back and retain published exports.
+
+### Chain 35 done
+
+- Branch `codex/c2-mixer-fields`, implementation `bf7073c`.
+- Added the track and bus fields from the track design, including all four
+  strip extras. Main outputs participate in routing cycle validation.
+  Per-insert mix and track-wide FX-off preserve individual bypass flags.
+  The reference mixer shows soloed and solo-safe paths and effective
+  insert latency. Unsupported offline strip features report the track ID.
+- Formatting, Clippy with warnings denied, locked build and 478 locked
+  workspace tests passed, with seven ignored entries. The daemon socket
+  tests cover transactions, model events, undo, redo, save and reopen,
+  schema 12 migration, a routing cycle and soloed and solo-safe buses.
+  The live renderer smoke test also passed on this branch.
+- Project schema 13. No dependency or licence changes. Nix and VM checks
+  are pending with Claude. Revert the implementation and use a schema 12
+  checkpoint with its sidecars to roll back to the previous build.
+
+### Chain 36 done
+
+- Branch `codex/c2-meter-stream`, implementation `9723c20`.
+- Imported Codex 1's MeterBus commit `8fb7720` from
+  `codex/c1-meter-bus`. The daemon drains one consumer on the control
+  thread and shares one replaceable snapshot with opt-in subscribers.
+  Per-client rate and socket readiness limit delivery, outside event
+  replay and the reliable queues. Track and bus taps persist in schema 14.
+- Formatting, Clippy with warnings denied, locked build and 486 locked
+  workspace tests passed, with seven ignored entries. The tests verify
+  10 Hz and 60 Hz clients, bounded latest-value delivery, concurrent
+  project queries, meter-slot contention, schema 13 migration and tap
+  persistence. The built CLI, TUI and render smoke tests passed.
+- Added direct uses of the workspace `xyn-meter` crate (AGPL-3.0-or-later).
+  No external versions or licences changed. Nix packaging, VM and live
+  adapter validation are pending with Claude. Revert the implementation
+  and keep a schema 13 checkpoint and matching sidecars for rollback.
+  Block O is complete. Stopped before Block P.
+
+### Block P review fixes (32b–36a)
+
+Implementation `abba366` on `codex/c2-meter-stream` after merging main.
+Startup can serve a recovered checkpoint with its graph offline. Engine
+restart emits a transport reset and preview observes the health gate.
+Render scratch is private and project-local. MIDI lanes, range limits and
+render request sizes have regression coverage. Mixer tool schemas, bus
+latency and muted-solo stem traversal use the corrected rules. Formatting,
+workspace Clippy and the changed crates' library tests passed.
+
+### Chain 37 done
+
+Implementation `1a97a32` on `codex/c2-library-routes`.
+Added the eight scoped library routes and restore-time plugin inventory.
+The route fixtures verified Recall export and sampler registration, Trace
+and Patch reads, scan queuing, the agent profile and missing descriptors.
+Workspace Clippy with warnings denied passed. Registry discovery and live
+PipeWire adapters remain host work. Existing workspace library packages
+are AGPL-3.0-or-later. No schema or external package changes. Revert the
+implementation to roll back.
+
+### Chain 38 done
+
+Implementation `1b9a514` on `codex/c2-daemon-parity`. Merged main through
+`8867895` and carried the final recovery and schema regressions from
+`codex/c2-meter-stream` through `codex/c2-library-routes`.
+
+The CLI lists and dispatches each native route. XynScript can call one
+route with typed JSON, including a streaming subscription. The terminal
+reads acknowledged mixer values and shows the current engine status and
+meter peaks. The pseudo-terminal fixture held a solo acknowledgment and
+verified that the display updated only after it arrived.
+
+Rust 1.99.1 formatting, workspace Clippy with warnings denied, and locked
+workspace build passed. The final locked workspace suite passed 505 tests
+with zero failures and seven ignored entries. CLI, XynScript, TUI and
+offline-render socket smoke tests passed. No project schema change.
+Revert the parity implementation to remove the new client views and forms.
+
+Maolan's standalone Nix package requires a source-set and lockfile
+refresh. Cargo metadata on a source mirror of the package's file set
+fails at the absent `xyn-meter` manifest. The Maolan lockfile also
+predates the daemon's new workspace dependencies. Claude owns that
+package and live-engine, PipeWire, Nix and VM verification.
+
+Block P and the Codex 2 chain are complete.
+
+## Prompt 39, Block W review fixes
+
+Branch `codex/c2-review-fixes-8` starts at `9b5d34e` from `origin/codex/c2-daemon-parity`, including Claude's Maolan adapter and packaging changes. Implementation and fixtures ran from `D:\XYN.OS\codex-2`.
+
+- A missing remembered checkpoint warns while a healthy engine remains available. `renamed_checkpoint_can_be_opened_after_a_missing_startup_warning` and `a_refused_switch_keeps_a_missing_checkpoint_remembered` cover both attachment outcomes.
+- `socket_client_keeps_startup_warning_when_reassembling_project_pages` guards the warning forwarding already present in the base. `latency_output_matches_golden_report` covers nonzero bus compensation.
+- `waiting_scan_enters_a_fresh_budget_after_exhaustion` checks that a later submission starts when the daemon renews the budget. The test models a spent budget without needing scanner namespaces in CI. `lab_only_builds_are_individually_pageable_and_unavailable_for_restore` covers the separate archive entries and restore inventory.
+- `existing_mute_override_displaces_the_new_output_default` and `explicit_collision_names_both_actions` cover TUI key precedence.
+- `periodic_checkpoint_keeps_long_gain_sessions_writable_and_recovers_the_last_edit` and `failed_automatic_checkpoint_emits_a_project_warning_and_preserves_edits` cover durable autosave, failed checkpoint events and the attached path.
+- Windows `cargo test --locked -p xyn-model -p xyn-protocol` passed 14 tests. The native Windows control build stops in Linux-only `seccompiler`. In the initial Linux run, `engine-maolan` passed and `check` failed. The rerun is pending. No dependency or licence changes. Revert the implementation to roll back, keeping checkpoint and journal backups together.
+
+## Prompt 40, engine context and audio clip removal
+
+Branch codex/c2-engine-context stacks on prompt 39 and preserves Claude's Maolan adapter changes.
+
+- opening_bundle_resolves_audio_against_the_engine_asset_base checks the context in a mock with bundled audio. Claude can resolve restored asset paths against asset_root.
+- installed_registry_lookups_precede_engine_edits_and_restore_missing_placeholders checks known, unknown and quarantined descriptors and placeholder recovery. Claude can recheck the registered hash in resolve_plugin.
+- removing_audio_is_acknowledged_undoable_and_replayed_with_exact_clip_metadata covers removal, model history and the journal. audio_clip_remove_schema_and_wire_require_only_the_clip_id checks schema and decode.
+- Windows model and protocol tests passed all 15. Linux CI is pending. No dependency or licence changes. Revert the implementation to roll back, retaining checkpoint and journal backups together.
+
+## Prompt 41, recording take wiring
+
+Branch codex/c2-take-wiring is based on prompt 40 and merges the two
+published Codex 1 take-import commits from PR #95. The standalone
+Maolan packaging for the new dependency is pending under the Block W
+engine ownership rule.
+
+- stopped_recording_imports_and_undoes_one_asset_and_clip_transaction checks the actual WAV import, event and atomic undo.
+- truncated_recording_warns_and_keeps_the_original_without_placing_a_clip checks the typed warning and unchanged source.
+- two_recorded_tracks_are_placed_with_distinct_clip_ids checks independent take commits and identical asset reuse.
+- startup_salvages_a_torn_take_without_changing_the_original checks daemon startup recovery.
+- Prompt 39 commit 6c887cf passed the GitHub check and engine-maolan jobs in run 46735106012. Prompt 40 commit 488c98a passed all 15 native Windows model and protocol tests and all ten Linux bundle tests. Prompt 41 verification is pending.
+- The shared UUID helper uses the getrandom version already in the workspace. No third-party package or licence changes. Revert the implementation to roll back and keep recording sources and journals.
+
+## Prompt 42c: clip edits on main
+
+Replayed the prompt 43 clip edits from the retired stack onto main at #130.
+Main owns instrument.set and instrument.setSample through #128 and #130.
+The earlier Codex 2 prompt 41a is superseded. Block W results below are historical.
+
+## Block W verification
+
+GitHub check and engine-maolan passed on all five code revisions.
+
+| Prompt | Branch | Verified revision | CI |
+|---|---|---|---|
+| 39 | codex/c2-review-fixes-8 | 6c887cf | [46735106012](https://github.com/ethanrxla/XYN.OS/actions/runs/46735106012) |
+| 40 | codex/c2-engine-context | a4b8800 | [46784963236](https://github.com/ethanrxla/XYN.OS/actions/runs/46784963236) |
+| 41 | codex/c2-take-wiring | cf1960f | [46784980929](https://github.com/ethanrxla/XYN.OS/actions/runs/46784980929) |
+| 41a | codex/c2-instrument-sound | d6dbf15 | [46784998385](https://github.com/ethanrxla/XYN.OS/actions/runs/46784998385) |
+| 43 | codex/c2-clip-edits | d7ddd55 | [46785473985](https://github.com/ethanrxla/XYN.OS/actions/runs/46785473985) |
+
+The verified Windows checkout passed Rust formatting and 17 locked
+model and protocol tests. On Linux, workspace formatting, Clippy with
+warnings denied, the locked workspace test suite (534 passed, 7 ignored),
+and the daemon render fixture passed. The standalone Maolan check
+against ALSA null also passed all 28 tests.
+
+The stack includes Codex 1's take importer from PR #95 and Claude's
+Maolan commits cc36469 and 6f05456. The engine context carries the bundle
+asset base and host project root while preserving the legacy snapshot
+paths. Block W ends at prompt 43.
+
+## Prompt 42b: review fixes on main
+
+- Retry journal cleanup against the published checkpoint, with edits blocked until it succeeds.
+- Reject Tab overrides that would leave the TUI panel action unbound.
+- Include missing instrument descriptors in project audit without an effect instance ID.
+- Block project replacement during pending capture and drain finished takes on every successful Stop.
+  Main already preserves Maolan capture on Play. The daemon test also covers an adapter that acknowledges Playing during pending capture.
+- Match the event filter to the nine kinds in the shared action registry.
+- Fix the fact-boundary recovery in Codex 1's xyn-take crate because it affects import.
+- Maolan audioClip.remove remains part of prompt 44.
+
+## Prompt 43a: window fields
+
+- Project reads materialize neutral mixer fields and resolve effect names from
+  manifests, registry descriptors, and descriptor IDs.
+- Track creation accepts colour and order. Reorder validates a complete
+  non-master permutation. Audio input assignments are stored in schema 16.
+- CLI and MCP use the native action registry. XynScript and the TUI use the
+  same edit routes. The adapter continues to use its current capture input.
+- Schema 13 and 15 projects read neutral defaults and save under schema 16.
+  No new dependencies. Revert the window-fields commit to roll back code.
+  Use a pre-schema-16 checkpoint when reverting to an older build.
+
+## Block W4 verification
+
+- Main through d8b7585 (#129) is merged into the clip branch and carried forward.
+- 42c is done on codex/c2-clip-edits-main at a7a613e. Draft PR #132 targets main.
+  The clip replay retains main's instrument routes from #128 and #130.
+  Linux targeted tests passed 201 tests.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799897033.
+  To roll back the replay, revert the four clip replay commits in reverse order.
+- 42b is done on codex/c2-review-fixes-9 at 07d0fd3. Linux targeted tests passed
+  216 tests, with one ignored subprocess entry point.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896858.
+  Revert 847ebdd and 99c1e01 in that order to roll back the code.
+- 43a is done on codex/c2-window-fields at tested code head 8a8269c. Linux
+  workspace formatting and Clippy passed. The local workspace test run passed
+  510 tests with 7 ignored, excluding the plug-in scanner and lab packages.
+  Standalone Maolan passed 62 tests, including the three ALSA null-device tests.
+  Windows model and protocol passed 20 tests using the existing toolchain and cache.
+  Workspace, Maolan and shell checks passed in https://github.com/ethanrxla/XYN.OS/actions/runs/46799896795/attempts/2. The workspace job passed on rerun.
+  The optimized local test run also passed 510 tests with 7 ignored.
+  Revert 39a29b1 and be00e08 in that order to roll back the window fields.
+
+No new dependencies or licences. The live use of per-track input assignments
+and Maolan clip edits are assigned to prompt 44. VM runs were disabled.
+The two later branches were pushed for stacking. Windows GitHub authentication
+was unavailable for opening their drafts. Stopped at the end of block W4.
+
+## Prompt 44 live strip
+
+- Pan now matches the export, including the approximately 3.01 dB centre attenuation.
+  Phase, swap, width and solo replay through history, open and engine recovery.
+  FX off is held for live insert support. Master gain and mute use the hardware output.
+- Main already implements audio clip removal, input monitoring and basic bundle context.
+  Kept those paths. Added clip moves and verified WAV aliases for portable bundles.
+- A failed Stop can leave completed takes queued. A restart keeps them tagged to the
+  recording project, which stays attached until a successful Stop collects them.
+- Upstream meter gap: Maolan's Client::meter_snapshot returns output peaks only.
+  It exposes neither both taps nor RMS, true peak and clip counts off the audio thread.
+  MeterBus remains unavailable on this adapter. The existing control-side meter protocol stays usable.
+- The Maolan Cargo workspace now directly uses the already-locked xyn-render and
+  tempfile 3.27.0 dependencies. tempfile is MIT OR Apache-2.0. The Maolan Nix
+  source list already includes xyn-render. No change to the Maolan vendor pin.
+- PR #138 review fixes keep the Maolan recording tap active when solo mutes an
+  armed track and reuse stable private WAV aliases when Maolan caches a stream.
+  The small recording-tap patch is listed in the vendored Maolan patch notes.
+
+### Block X verification
+
+- Prompt 44 is on codex/c2-live-strip at tested commit 392e11a. Draft PR #138
+  is stacked into codex/c2-window-fields. The branch includes main f5a962d and
+  the pattern thread through ce5df72.
+- On Linux, the engine workspace passed cargo fmt --check, cargo clippy
+  --locked --offline --all-targets -- -D warnings and cargo test --locked
+  --offline. 72 tests passed, including three sessions on ALSA null.
+- The vendored maolan-engine track suite passed 81 tests, including a muted
+  recording with nonzero raw input, monitor enabled, and overlapping clips.
+  The recording tap retained its preallocated buffer and the output was silent.
+- Workspace fmt and Clippy passed. The xyn-control and xyn-daemon test run
+  passed 177 tests, with one ignored subprocess entry point.
+- Workspace, Maolan and shell CI passed at https://github.com/ethanrxla/XYN.OS/actions/runs/46840726335.
+- Audio and control-preview VM tests passed on 7e92e1f. The DAOS smoke step exited 1 at https://github.com/ethanrxla/XYN.OS/actions/runs/46838989147/job/143318848269. The engine, control and VM test sources match the tested PR head. The Cloud network blocks the detailed GitHub job log, so the failing assertion is unverified.
+
+The audio tap fix is recorded in the Maolan vendor patch ledger with upstream
+submission pending. MIDI take handling belongs to the pattern thread.
+
+Roll back the prompt 44 code commits in reverse order. The project schema is
+16. Bundle WAV aliases are temporary. Recorded WAVs remain project data.
+Block X code is pushed. DAOS diagnosis is pending access to the job log.

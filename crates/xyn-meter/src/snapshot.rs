@@ -18,7 +18,7 @@ impl MeterReader {
 }
 
 #[derive(Debug, Default)]
-struct ChannelSnapshot {
+pub(super) struct ChannelSnapshot {
     peak: AtomicU64,
     rms: AtomicU64,
     clips: AtomicU64,
@@ -26,14 +26,14 @@ struct ChannelSnapshot {
 }
 
 impl ChannelSnapshot {
-    fn store(&self, reading: ChannelReading) {
+    pub(super) fn store(&self, reading: ChannelReading) {
         self.peak.store(reading.sample_peak.to_bits(), SeqCst);
         self.rms.store(reading.rms.to_bits(), SeqCst);
         self.clips.store(reading.clip_count, SeqCst);
         self.true_peak.store(reading.true_peak.to_bits(), SeqCst);
     }
 
-    fn load(&self) -> ChannelReading {
+    pub(super) fn load(&self) -> ChannelReading {
         ChannelReading {
             sample_peak: f64::from_bits(self.peak.load(SeqCst)),
             rms: f64::from_bits(self.rms.load(SeqCst)),

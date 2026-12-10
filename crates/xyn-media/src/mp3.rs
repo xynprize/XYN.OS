@@ -6,7 +6,7 @@ use crate::Error;
 // Symphonia's MP3 reader treats EOF inside a final frame as clean EOF.
 // Check frame extents independently without buffering audio or changing the
 // decoder file position. Complete untagged frames have no declared total.
-pub(super) fn check_extent(file: &File) -> Result<(), Error> {
+pub(super) fn check_extent(file: &File) -> Result<(u64, Option<u64>), Error> {
     let mut end = file.metadata()?.len();
     let mut tag = [0; 3];
     if end >= 128 {
@@ -28,6 +28,27 @@ pub(super) fn check_extent(file: &File) -> Result<(), Error> {
         }
     }
 
+    // An appended v2.4 tag must have matching header and footer.
+    if end >= 10 {
+        let mut footer = [0; 10];
+        file.read_exact_at(&mut footer, end - 10)?;
+        if &footer[..3] == b"3DI" {
+            if footer[3] != 4 || footer[5] & 0x10 == 0 {
+                return Err(Error::Corrupt("invalid ID3v2.4 footer"));
+            }
+            let body = id3_body_size(&footer[6..])?;
+            let start = end
+                .checked_sub(body + 20)
+                .ok_or(Error::Truncated("incomplete appended ID3 tag"))?;
+            let mut header = [0; 10];
+            file.read_exact_at(&mut header, start)?;
+            if &header[..3] != b"ID3" || header[3..] != footer[3..] {
+                return Err(Error::Corrupt("ID3v2.4 header and footer differ"));
+            }
+            end = start;
+        }
+    }
+
     let mut position = 0;
     while end.saturating_sub(position) >= 3 {
         file.read_exact_at(&mut tag, position)?;
@@ -39,13 +60,7 @@ pub(super) fn check_extent(file: &File) -> Result<(), Error> {
         }
         let mut header = [0; 7];
         file.read_exact_at(&mut header, position + 3)?;
-        let mut size = 0_u64;
-        for &byte in &header[3..] {
-            if byte & 0x80 != 0 {
-                return Err(Error::Corrupt("invalid ID3 tag size"));
-            }
-            size = (size << 7) | u64::from(byte);
-        }
+        let size = id3_body_size(&header[3..])?;
         let footer_bytes = if header[0] == 4 && header[2] & 0x10 != 0 {
             10
         } else {
@@ -57,18 +72,29 @@ pub(super) fn check_extent(file: &File) -> Result<(), Error> {
         }
     }
 
+    let mut declared_count = None;
+    let first = position;
     while position < end {
         if end - position < 4 {
             return Err(Error::Truncated("incomplete MP3 frame header"));
         }
         let mut header = [0; 4];
         file.read_exact_at(&mut header, position)?;
+        let frame_start = position;
         position += frame_bytes(u32::from_be_bytes(header))?;
         if position > end {
             return Err(Error::Truncated("incomplete MP3 frame"));
         }
+        if frame_start == first {
+            // The signature and version agree with the demuxer's first-frame
+            // metadata recognizers. Bound reads to the validated frame.
+            let mut prefix = [0; 62];
+            let len = (position - frame_start).min(prefix.len() as u64) as usize;
+            file.read_exact_at(&mut prefix[..len], frame_start)?;
+            declared_count = tagged_sample_count(&prefix[..len], header, position - frame_start);
+        }
     }
-    Ok(())
+    Ok((end, declared_count))
 }
 
 // MPEG audio Layer III frames use 144 × bitrate / sample_rate for MPEG-1
@@ -104,4 +130,52 @@ fn frame_bytes(header: u32) -> Result<u64, Error> {
         / divider;
     let padding = u64::from((header >> 9) & 1);
     Ok(factor * bitrate / rate + padding)
+}
+
+// Return the declared PCM frame count before encoder delay/padding.
+fn tagged_sample_count(frame: &[u8], header: [u8; 4], frame_len: u64) -> Option<u64> {
+    let mono = header[3] >> 6 == 3;
+    let mpeg1 = (header[1] >> 3) & 3 == 3;
+    let side_info = match (mpeg1, mono) {
+        (true, false) => 32,
+        (true, true) | (false, false) => 17,
+        (false, true) => 9,
+    };
+    let side_start = if header[1] & 1 == 0 { 6 } else { 4 };
+    let xing = 4 + side_info;
+    let zero_side = |end| {
+        frame
+            .get(side_start..end)
+            .is_some_and(|side| side.iter().all(|&byte| byte == 0))
+    };
+    let count = if let Some(tag) = frame.get(xing..xing + 12)
+        && matches!(&tag[..4], b"Xing" | b"Info")
+        && zero_side(xing)
+    {
+        let flags = tag[7];
+        let needed = xing as u64
+            + 12
+            + 4 * u64::from((flags & 10).count_ones())
+            + if flags & 4 != 0 { 100 } else { 0 };
+        if flags & 1 == 0 || needed > frame_len {
+            return None;
+        }
+        u32::from_be_bytes(tag[8..12].try_into().expect("four count bytes"))
+    } else if frame.len() >= 62 && &frame[36..42] == b"VBRI\x00\x01" && zero_side(36) {
+        u32::from_be_bytes(frame[50..54].try_into().expect("four count bytes"))
+    } else {
+        return None;
+    };
+    (count != 0).then_some(u64::from(count) * if mpeg1 { 1152 } else { 576 })
+}
+
+fn id3_body_size(bytes: &[u8]) -> Result<u64, Error> {
+    let mut size = 0;
+    for &byte in bytes {
+        if byte & 0x80 != 0 {
+            return Err(Error::Corrupt("invalid ID3 tag size"));
+        }
+        size = (size << 7) | u64::from(byte);
+    }
+    Ok(size)
 }

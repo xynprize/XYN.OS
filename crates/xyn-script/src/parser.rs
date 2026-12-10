@@ -182,6 +182,29 @@ impl<'a> Parser<'a> {
 
     fn statement(&mut self) -> Result<Statement<'a>, ParseError> {
         let start = self.current().span.start;
+        if self.current().kind == T::Identifier("notes")
+            && matches!(
+                self.tokens[self.cursor + 1].kind,
+                T::Identifier(_) | T::String(_)
+            )
+        {
+            self.bump();
+            let pattern = self.expr(0, 0, false, false)?;
+            let operation = self.identifier()?;
+            self.expect(P::LeftParen, "expected '(' after note operation")?;
+            let args = self.arguments(P::RightParen, 0, false, false)?;
+            let end = self
+                .expect(P::RightParen, "expected ')' after note arguments")?
+                .end;
+            return Ok(Statement {
+                kind: StatementKind::Notes {
+                    pattern,
+                    operation,
+                    args,
+                },
+                span: Span { start, end },
+            });
+        }
         if let Some((command, receiver)) = self.quick_head() {
             self.bump();
             if receiver.is_some() {
@@ -245,7 +268,7 @@ impl<'a> Parser<'a> {
             return None;
         };
         let next = &self.tokens[self.cursor + 1].kind;
-        if let T::Identifier(command @ ("vol" | "add" | "rm")) = next
+        if let T::Identifier(command @ ("vol" | "add" | "rm" | "send")) = next
             && first.strip_prefix("ch").is_some_and(|digits| {
                 !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit())
             })
@@ -253,7 +276,8 @@ impl<'a> Parser<'a> {
             return Some((command, Some(first)));
         }
         match (first, next) {
-            ("bpm", T::Number(_))
+            ("bus", T::String(_))
+            | ("bpm", T::Number(_))
             | ("recall", T::UnitNumber(_, _) | T::Number(_))
             | ("help", T::Identifier(_)) => Some((first, None)),
             _ => None,

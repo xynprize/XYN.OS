@@ -21,6 +21,10 @@ struct MockEngine {
 }
 
 impl EngineControl for MockEngine {
+    fn has_plugin_descriptor(&self, _: &str) -> bool {
+        true
+    }
+
     fn apply(&mut self, _: &Command) -> Result<(), Error> {
         self.edits.set(self.edits.get() + 1);
         Ok(())
@@ -632,4 +636,162 @@ fn native_client_rejects_a_response_one_item_over_its_limit() {
         format!("JSON container exceeds {limit} items")
     );
     handle.join().unwrap();
+}
+
+fn stall_mcp_stdout(
+    path: &Path,
+    listener: &std::os::unix::net::UnixListener,
+    session: &mut Session<MockEngine>,
+) -> (
+    std::process::Child,
+    std::process::ChildStdin,
+    BufReader<UnixStream>,
+    UnixStream,
+) {
+    use std::os::fd::OwnedFd;
+    use std::process::{Command as Process, Stdio};
+    use std::time::Duration;
+
+    let (output, stdout) = UnixStream::pair().unwrap();
+    output
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    let probe = stdout.try_clone().unwrap();
+    let mut child = Process::new(env!("CARGO_BIN_EXE_xyn-control-mcp"))
+        .arg(path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::from(OwnedFd::from(stdout)))
+        .spawn()
+        .unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let mut output = BufReader::new(output);
+    for message in [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{}}}),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"xyn_events_subscribe"}}),
+    ] {
+        writeln!(input, "{message}").unwrap();
+    }
+    unix::serve_client(listener.accept().unwrap().0, session).unwrap();
+    for id in [1, 2] {
+        let mut line = String::new();
+        std::io::BufRead::read_line(&mut output, &mut line).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["id"], id);
+    }
+    for index in 1..=16 {
+        assert_eq!(
+            session
+                .dispatch(request(
+                    format!("seed-{index}"),
+                    "track.create",
+                    json!({"trackId":id(index),"name":"Seed"})
+                ))
+                .status,
+            Status::Applied
+        );
+    }
+    for change in 0..256 {
+        let commands: Vec<_> = (1..=16).map(|index| json!({
+            "command":"track.set","args":{"trackId":id(index),"gainDb":-f64::from(change % 30)}
+        })).collect();
+        let mut batch = request(
+            format!("batch-{change}"),
+            "project.transaction",
+            json!({"commands":commands}),
+        );
+        batch.transaction_id = Some(format!("t-{change}"));
+        assert_eq!(session.dispatch(batch).status, Status::Applied);
+    }
+    use rustix::event::{PollFd, PollFlags, Timespec, poll};
+    assert_eq!(
+        poll(
+            &mut [PollFd::new(&probe, PollFlags::OUT)],
+            Some(&Timespec {
+                tv_sec: 0,
+                tv_nsec: 0
+            })
+        )
+        .unwrap(),
+        0
+    );
+    (child, input, output, probe)
+}
+
+fn wait_for_mcp_exit(mut child: std::process::Child) -> bool {
+    use std::time::{Duration, Instant};
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        if child.try_wait().unwrap().is_some() {
+            return true;
+        }
+        if Instant::now() >= deadline {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn mcp_exits_with_a_stalled_stdout_reader() {
+    let dir = InputFiles::new();
+    let path = dir.0.join("mcp.sock");
+    let listener = std::os::unix::net::UnixListener::bind(&path).unwrap();
+    let mut session = Session::new(MockEngine::default());
+    let (child, input, _output, _probe) = stall_mcp_stdout(&path, &listener, &mut session);
+    drop(input);
+    assert!(
+        wait_for_mcp_exit(child),
+        "bridge hung waiting for the notification writer"
+    );
+}
+
+#[test]
+fn mcp_notification_timeout_stops_dispatch_with_stdin_open() {
+    use rustix::fs::{OFlags, fcntl_getfl};
+    use std::time::{Duration, Instant};
+
+    let dir = InputFiles::new();
+    let path = dir.0.join("mcp.sock");
+    let listener = std::os::unix::net::UnixListener::bind(&path).unwrap();
+    let mut session = Session::new(MockEngine::default());
+    let (mut child, mut input, _output, probe) = stall_mcp_stdout(&path, &listener, &mut session);
+
+    // The notification writer restores the descriptor flags when the write
+    // deadline expires. Leave both stdin and the stalled stdout reader open.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while fcntl_getfl(&probe).unwrap().contains(OFlags::NONBLOCK) {
+        assert!(
+            Instant::now() < deadline,
+            "notification write did not time out"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let idle_deadline = Instant::now() + Duration::from_secs(1);
+    let woke_idle_input = loop {
+        if child.try_wait().unwrap().is_some() {
+            break true;
+        }
+        if Instant::now() >= idle_deadline {
+            break false;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    let late =
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"xyn_project_undo"}});
+    if let Err(err) = writeln!(input, "{late}") {
+        assert_eq!(err.kind(), std::io::ErrorKind::BrokenPipe);
+    }
+    let exited = wait_for_mcp_exit(child);
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock,
+        "a later edit reached the native service after stdout failed"
+    );
+    assert!(
+        woke_idle_input && exited,
+        "stdout failure did not wake idle stdin"
+    );
 }

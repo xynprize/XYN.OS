@@ -1,0 +1,7 @@
+[
+  {"id":20,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"browser.stream","application.name":"Browser fixture","media.class":"Stream/Output/Audio","ignored":{"version":4}}}},
+  {"id":21,"type":"PipeWire:Interface:Port","info":{"props":{"node.id":20,"port.direction":"out","port.name":"audio-out","media.type":"Audio"}}},
+  {"id":22,"type":"PipeWire:Interface:Port","info":{"props":{"node.id":20,"port.direction":"in","port.name":"monitor-in","media.type":"Audio"}}},
+  {"id":23,"type":"PipeWire:Interface:Port","info":{"props":{"node.id":20,"port.direction":"out","port.name":"opaque"}}},
+  {"id":24,"type":"PipeWire:Interface:Client","info":{"props":{"unrelated":true}}}
+]

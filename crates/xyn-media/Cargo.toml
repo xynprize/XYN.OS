@@ -9,12 +9,22 @@ license.workspace = true
 
 [dependencies]
 rubato = { version = "=0.16.2", default-features = false }
+rustfft = "6.4"
 sha2 = "0.10"
 symphonia = { version = "=0.6.1", default-features = false, features = ["aiff", "flac", "id3v2", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 tempfile = "3"
 
 [dev-dependencies]
+criterion = { version = "0.8", default-features = false }
 allocation-counter = "0.8"
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "processing"
+harness = false
+
+[[bench]]
+name = "chain4"
+harness = false

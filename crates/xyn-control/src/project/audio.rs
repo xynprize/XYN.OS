@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use xyn_protocol::{
-    AssetRegister, AudioClipFade, AudioClipPlace, AudioClipSplit, AudioClipTrim, Error, ErrorCode,
-    Fade, MAX_SAMPLE_RATE, MIN_SAMPLE_RATE,
+    AssetRegister, AudioClipFade, AudioClipMove, AudioClipPlace, AudioClipSplit, AudioClipTrim,
+    AudioFades, Error, ErrorCode, MAX_SAMPLE_RATE, MIN_SAMPLE_RATE,
 };
 
 use super::{Project, TrackKind, error, invalid, require_space, validate_id};
@@ -15,7 +15,11 @@ const MAX_AUDIO_CLIPS: usize = 1024;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Asset {
-    path: String,
+    pub(super) path: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(super) root_relative: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) original_path: Option<String>,
     pub(super) sample_rate: u32,
     frames: u64,
 }
@@ -26,18 +30,9 @@ pub(super) struct AudioClip {
     pub(super) track_id: String,
     pub(super) asset_sha256: String,
     pub(super) start_sample: u64,
-    offset_samples: u64,
+    pub(super) offset_samples: u64,
     pub(super) length_samples: u64,
-    fades: Option<Fades>,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Fades {
-    start_sample: u64,
-    end_sample: u64,
-    fade_in: Option<Fade>,
-    fade_out: Option<Fade>,
+    pub(super) fades: Option<AudioFades>,
 }
 
 impl Project {
@@ -48,36 +43,42 @@ impl Project {
 
     /// O(path bytes + log assets). The session verifies the content outside model replay.
     pub(super) fn register_asset(&mut self, args: &AssetRegister) -> Result<(), Error> {
-        if args.sha256.len() != 64
-            || !args
-                .sha256
-                .bytes()
-                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-        {
-            return Err(invalid("expected a 64-digit lowercase SHA-256"));
-        }
-        validate_path(&args.path)
-            .map_err(|err| error(ErrorCode::PermissionDenied, err.to_string()))?;
-        if args.path.len() > 4096
-            || !(MIN_SAMPLE_RATE..=MAX_SAMPLE_RATE).contains(&args.sample_rate)
-            || args.frames == 0
-        {
-            return Err(invalid(
-                "invalid asset path length, sample rate or frame count",
-            ));
-        }
-        if self.assets.contains_key(&args.sha256) {
-            return Err(invalid("asset hash already registered"));
-        }
-        require_space(self.assets.len(), MAX_ASSETS)?;
-        self.assets.insert(
+        self.insert_asset(
             args.sha256.clone(),
             Asset {
                 path: args.path.clone(),
+                root_relative: true,
+                original_path: None,
                 sample_rate: args.sample_rate,
                 frames: args.frames,
             },
-        );
+        )
+    }
+
+    /// Restore pre-scope journal entries using the active project's original namespace.
+    pub(crate) fn restore_legacy_asset_scope(&mut self, sha256: &str) {
+        self.assets
+            .get_mut(sha256)
+            .expect("replayed asset")
+            .root_relative = false;
+    }
+
+    fn insert_asset(&mut self, sha256: String, asset: Asset) -> Result<(), Error> {
+        if !crate::storage::valid_hash(&sha256) {
+            return Err(invalid("expected a 64-digit lowercase SHA-256"));
+        }
+        for path in std::iter::once(asset.path.as_str()).chain(asset.original_path.as_deref()) {
+            validate_path(path)
+                .map_err(|err| error(ErrorCode::PermissionDenied, err.to_string()))?;
+        }
+        if !(MIN_SAMPLE_RATE..=MAX_SAMPLE_RATE).contains(&asset.sample_rate) || asset.frames == 0 {
+            return Err(invalid("invalid asset sample rate or frame count"));
+        }
+        if self.assets.contains_key(&sha256) {
+            return Err(invalid("asset hash already registered"));
+        }
+        require_space(self.assets.len(), MAX_ASSETS)?;
+        self.assets.insert(sha256, asset);
         Ok(())
     }
 
@@ -93,7 +94,7 @@ impl Project {
                 start_sample: args.start_sample,
                 offset_samples: args.offset_samples,
                 length_samples: args.length_samples,
-                fades: None,
+                fades: args.fades,
             },
         )?;
         self.validate_clip_ranges(None)
@@ -113,6 +114,7 @@ impl Project {
 
     /// O(log clips). The two halves exactly partition both source and timeline ranges.
     pub(super) fn split_audio(&mut self, args: &AudioClipSplit) -> Result<(), Error> {
+        self.require_unused_session_clip(&args.clip_id)?;
         self.check_fresh_clip(&args.left_clip_id)?;
         self.check_fresh_clip(&args.right_clip_id)?;
         require_space(self.audio_clips.len(), MAX_AUDIO_CLIPS)?;
@@ -147,7 +149,7 @@ impl Project {
         clip.fades = if args.fade_in.is_none() && args.fade_out.is_none() {
             None
         } else {
-            Some(Fades {
+            Some(AudioFades {
                 start_sample: clip.offset_samples,
                 end_sample: clip.offset_samples + clip.length_samples,
                 fade_in: args.fade_in,
@@ -155,6 +157,28 @@ impl Project {
             })
         };
         self.insert_audio(&args.clip_id, clip)
+    }
+
+    pub(super) fn move_audio_clip(&mut self, args: &AudioClipMove) -> Result<(), Error> {
+        let previous = self.audio_clip(&args.clip_id)?.clone();
+        let mut clip = previous.clone();
+        clip.start_sample = args.start_sample;
+        if let Some(track_id) = &args.track_id {
+            clip.track_id.clone_from(track_id);
+        }
+        self.insert_audio(&args.clip_id, clip)?;
+        if let Err(err) = self.validate_clip_ranges(None) {
+            self.audio_clips.insert(args.clip_id.clone(), previous);
+            return Err(err);
+        }
+        Ok(())
+    }
+
+    pub(super) fn remove_audio(&mut self, id: &str) -> Result<(), Error> {
+        self.audio_clip(id)?;
+        self.require_unused_session_clip(id)?;
+        self.audio_clips.remove(id);
+        Ok(())
     }
 
     fn audio_clip(&self, id: &str) -> Result<&AudioClip, Error> {
@@ -221,12 +245,7 @@ impl Project {
         clips: BTreeMap<String, AudioClip>,
     ) -> Result<(), Error> {
         for (sha256, asset) in assets {
-            self.register_asset(&AssetRegister {
-                sha256,
-                path: asset.path,
-                sample_rate: asset.sample_rate,
-                frames: asset.frames,
-            })?;
+            self.insert_asset(sha256, asset)?;
         }
         for (id, clip) in clips {
             self.check_fresh_clip(&id)?;

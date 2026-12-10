@@ -22,6 +22,11 @@ pub(super) struct TruePeak {
 }
 
 impl TruePeak {
+    /// Keep the interpolation history and start a new peak measurement.
+    pub(super) fn begin_block(&mut self) {
+        self.peak = 0.0;
+    }
+
     /// O(1) four-phase FIR work per sample using a fixed delay line.
     pub(super) fn push(&mut self, sample: f64) {
         self.delay.copy_within(..11, 1);

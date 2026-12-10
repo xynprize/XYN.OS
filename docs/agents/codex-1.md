@@ -177,3 +177,211 @@ The mock p95 was below the 50 ms guideline in all three runs.
 - Imports SMF types 0 and 1 and exports type 1. Per-track notes, tempos and meters use 960 PPQ. Endpoint rounding is nearest with ties up. Overlaps pair FIFO per channel and pitch. Export rejects nested same-key intervals that cannot round-trip under FIFO. The strict Midly parser and file, track and event limits cover invalid and excessive running status.
 - Rust 1.99.1 passed formatting, Clippy with warnings denied, locked workspace build, and 37 locked workspace tests. The separate compressed FFmpeg fixture passed. Midly 0.5.3 carries the Unlicense.
 - Pending: Claude runs scripts/check and opens the stacked draft PR for architect review. Roll back by reverting the implementation commit. Chain 2 ends here.
+
+### Chain 21 done
+
+- Branch `codex/c1-render`, cut from main and fast-forwarded to `78e39f4` before the implementation commit `6ed380a`. Added `crates/xyn-render` and its workspace lockfile entry. The crate borrows shared decoded PCM through `Arc` and has no runtime dependencies. The already-locked allocation-counter dev dependency offers MIT-compatible terms.
+- The T08 reference renders exactly the configured frame count, with fixture samples below full scale and bit-identical output at block sizes 1, 64, 1000 and 8192. The T10 fixture routes an impulse through delays of 0, 64 and 1000 samples. It has zero samples of alignment error and sums to exactly 0.875 in each channel. The renderer includes compensation latency in its configured duration. Automation uses program frames, sends tap the post-insert signal, and default buses pass both channels at unity.
+- Rust 1.99.1 on x86-64 Codex Cloud passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo build --workspace --locked` and `cargo test --workspace --locked` (156 passed, zero failed, one FFmpeg fixture ignored by default). The run with `--include-ignored` passed all 157 tests. `cargo test -p xyn-render --locked --release` passed all 13 generated renderer fixtures, including zero measured allocations or frees during block processing.
+- Pending: Claude runs scripts/check and opens the draft PR for architect review. Live engine, hardware and integrated WAV delivery await their own verification. Roll back by reverting `6ed380a`. Block D ends here.
+
+#### Audio and streaming review
+
+Reproduced the eight prompt 20 findings on the merged block A/B code. Block E owns their fixes.
+
+- A generated untagged VBR MP3 with one second of 48 kHz noise followed by nine seconds of silence contained 418 MPEG frames (481,536 PCM frames). Both import and waveform cache returned 147,456 PCM frames. The fixture used FFmpeg libmp3lame quality 0 with `-write_xing 0`, and ffprobe counted the packets. A synthetic VBRI stream declared 49,536 PCM frames and accepted a copy with the last MPEG frame removed (48,384 PCM frames). Appending a matching ID3v2.4 header/footer caused the frame-extent scan to reject playable audio.
+- Float WAV output had a 16-byte format chunk and omitted the fact chunk. At both 16 and 24 bits, default dither lifted 27 of 256 input samples of −1.5 one code above the integer minimum.
+- After three seconds of silence and 50 ms of tone at 48 kHz, meter finish reported negative infinity for both momentary and short-term loudness.
+- A MIDI loop with a last note ending at tick 2880 and an end-of-track at tick 3840 round-tripped with the end moved to tick 2880. Short tempo and meter payloads were silently accepted.
+
+### Chain 20 done
+
+- Branch `codex/c1-media-fixes`, based on main at `78e39f4`. Eight separate implementation commits from `c762f07` through `1e5efe2` fix MP3 import and waveform length, float WAV framing and clip saturation, final meter windows, and MIDI track duration and metadata validation.
+- Every regression failed before its fix and passed afterward. Rust 1.99.1 passed formatting, Clippy with warnings denied, and 149 locked workspace tests. Four FFmpeg-generated cases ran separately and passed. No new dependencies.
+- Pending: Claude runs scripts/check and opens the draft PR for architect review.
+
+### Chain 22 done
+
+- Branch `codex/c1-render-export`, stacked on chain 20 with chain 21 merged at `82ae984`. Implementation `a24011c` adds the versioned render plan CLI and verified-descriptor import. The CLI verifies hashes on the opened source, confines source resolution to the plan directory, and streams WAV and pre-quantization meter results. The WAV is atomically published after the report. A clipping rejection publishes the report and keeps the WAV staged for cleanup.
+- Output-rate choices are 44.1, 48 and 96 kHz, matching xyn-meter. Rate changes stage float PCM as input to xyn-media's resampler. All dependencies were already locked in the workspace.
+- Rust 1.99.1 formatting, Clippy with warnings denied and 167 locked workspace tests passed, including five new generated CLI fixtures. All four separate FFmpeg tests passed. Pending: Claude runs scripts/check and opens the stacked draft PR for architect review.
+
+### Chain 23 done
+
+- Branch `codex/c1-midi-sched`, stacked on chain 22. Implementation `f79be84` adds the independent xyn-midi-sched crate. Exact 960 PPQ conversion retains rational time across tempo/meter segments. Blocks use the caller's buffer, preserve same-sample note-off ordering, and release held notes and hold pedals at transport discontinuities. Insufficient mandatory buffer space allows retry at the same clock position. The new runtime has no third-party dependencies.
+- Generation, block-size invariance, roughly 24-hour drift, looping, transport releases, overflows, and zero heap allocation/free passed in all eight optimized scheduler tests. The renderer publication follow-up `ad22b1b` passed six CLI fixture tests and is included via `9194628`.
+- Rust 1.99.1 passed workspace formatting, Clippy with warnings denied, and the locked build and test suite (176 passed, zero failed, four FFmpeg cases skipped by default). All four separate FFmpeg cases passed. Pending: Claude runs scripts/check and opens the stacked draft PR for architect review. Roll back the scheduler by reverting `f79be84`. Block E ends here.
+
+### Chain 23a done
+
+- PR #38 on `codex/c1-media-fixes`: `67ab812` invalidates old short waveform caches, and `c3c8fc6` keeps trailing tags outside the MP3 decoder's byte range.
+- PR #40 on `codex/c1-render-export`: `9248dce` protects plan and source paths, `22bd290` streams PCM directly into the resampler, and `8f43e9e` defaults the master ID.
+- PR #41 on `codex/c1-midi-sched`: `760caaa` clears active keys and pairing on CC 123, `e607f8b` preserves same-sample controller ordering, and `9f3cfcd` credits pending note releases during admission.
+- All eight regressions failed before their fixes and passed afterward. Formatting, Clippy with warnings denied, and locked workspace tests passed on all three branches (149 media, 171 render export, 182 MIDI scheduler). All six separate FFmpeg cases and eleven release-mode scheduler tests passed. No new dependencies. Pending: Claude runs scripts/check. Block E2 ends here.
+
+### Chain 24 done
+
+- Branch `codex/c1-test-signals`, implementation `f358c4b`. Added nine generated fixture types, xyn-signal, versioned CC0-1.0 manifests and reproducible SHA-256 verification. Audio uses float WAV with peak-level scaling. MIDI uses ticks, tempo, channel and velocity.
+- Rust 1.99.1 formatting and Clippy passed. The locked workspace suite passed 181 tests and skipped four FFmpeg cases by default. All five fixture tests passed in release, including nine golden hashes and a fitted pink-noise slope within −3.0 ± 0.9 dB/octave. Pure-Rust libm uses the already locked MIT-compatible version.
+- Pending: Claude runs scripts/check and opens the stacked draft PR.
+
+### Chain 25 done
+
+- Branch `codex/c1-benches`, implementation `21f01c0`. Added four Criterion harnesses using the locked test dependency. The media harness shares the production Rubato kernel setup. Rust 1.99.1 passed formatting, Clippy, 181 locked workspace tests, and `cargo bench --workspace --locked --no-run`. Pending: Claude runs scripts/check and opens the stacked draft PR.
+
+**Cloud-only benchmark run.** Codex Cloud Linux 6.18.57, x86-64 Intel
+Xeon Platinum 8573C, five visible logical CPUs, Rust 1.99.1 optimized,
+Criterion 0.8.2. Per crate, ran
+`cargo bench -p <crate> --locked --bench processing -- --warm-up-time 0.2 --measurement-time 0.5 --sample-size 10 --noplot`.
+Values are Criterion point estimates in microseconds per block and
+provide cloud comparisons only.
+
+| Workload (48 kHz input) | 64 frames | 256 frames | 1,024 frames |
+|---|---:|---:|---:|
+| Stereo meter | 7.3816 | 26.647 | 168.46 |
+| Stereo resampler to 44.1 kHz | 3.4838 | 12.929 | 51.946 |
+| Renderer, one track | 1.8432 | 7.3613 | 31.469 |
+| Renderer, 16 tracks | 17.505 | 82.079 | 339.84 |
+| Renderer, 64 tracks | 70.226 | 316.29 | 1235.9 |
+| MIDI scheduler | 0.076671 | 0.15411 | 0.21734 |
+
+Meter includes periodic loudness updates. Resampling times only the
+preallocated planar filter. Renderer tracks use an in-memory source,
+gain inserts and delay on alternate tracks, with plan preparation outside
+the timing. MIDI schedules a one-beat loop at 120 BPM with one note every
+100 samples, alongside its note-off. These runs exclude hardware and
+engine integration.
+
+### Chain 26 done
+
+- Branch `codex/c1-contracts`, implementation `1c97f8d`. Documented six built contracts under contracts/ and checked public declarations against the source. Recorded limits, errors, defaults, complexity, thread boundaries, unverified engine and device behavior, and architect integration questions.
+- Rust 1.99.1 formatting and Clippy passed. Locked workspace tests passed 181 with zero failures, and four separate FFmpeg cases also passed. Pending: Claude runs scripts/check and opens the stacked draft PR for architect review. Block F ends here.
+
+### Chain 27 done
+
+- PR #40 on `codex/c1-render-export`, `88b93fe`. A rejected render writes a distinct sidecar and preserves the last good WAV and report. Successful exports remove the rejected sidecar under the publication lock.
+- PR #41 on `codex/c1-midi-sched`, `9056bad` and `2e3c0a5`. CC 123 before a wrap uses only its controller slot, and cleared prior notes count once toward start admission. `d2f2157` limits the prior-note scan to the first span.
+- PR #51 on `codex/c1-test-signals`, `cae0c15` and `27aab5f`. The CLI protects the recipe and can regenerate from its own sidecar. Crate-local float round-trip parsing preserves high-precision recipe values.
+- All five items reproduced before their fixes and passed afterward. The five-branch stack merges forward through `codex/c1-benches` and `codex/c1-contracts`. The contracts reflect the shipped publication, streaming, scheduler and recipe behavior.
+- Rust 1.99.1 passed formatting, Clippy with warnings denied, 194 locked workspace tests, six separate FFmpeg tests 21 release-mode scheduler and fixture tests, and the workspace benchmark build. Pending: Claude runs scripts/check. Block G ends here.
+
+### Chain 27b done
+
+- PR #40 on `codex/c1-render-export`, `b65ed73`. A bounded marker check under the publication lock limits rejection report replacement and cleanup to verified `xyn-render.rejected` reports. Files without the marker, including earlier unmarked reports, are preserved. Four CLI tests cover clipping conflicts, successful renders that preserve a large unrelated file, replacement and cleanup of marked reports, and symlinks.
+- PR #51 on `codex/c1-test-signals`, `0b63f6b`. The CLI reads the opened input handle and checks path collisions for regular files and inputs with canonical paths. A CLI test verifies fixture generation and regeneration from `/dev/stdin`.
+- All five new tests reproduced the regressions before their fixes. The fixes were merged forward through `codex/c1-midi-sched`, `codex/c1-test-signals`, `codex/c1-benches` and `codex/c1-contracts`. The render and test-signal contracts record the updated CLI behavior.
+- Rust 1.99.1 passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, and `cargo test --workspace --locked` with 199 passing and six FFmpeg cases ignored. All six passed under `cargo test -p xyn-media --locked -- --ignored`. No dependencies or licenses changed. Pending: Claude runs `scripts/check`. Block G2 ends here.
+
+### Chain 28 done
+
+- DAW-03, branch `codex/c1-take`, implementation `5641535`. Cut from contracts at `3c700e0`. Main at `78e39f4` was already an ancestor. Added the take crate, README and Cargo.lock entry. The SPSC callback drops whole overflowing blocks and reports gaps on the writer timeline. The worker writes float32 or PCM24, checkpoints every two seconds by default, upgrades large takes to RF64 and publishes with an embedded JSON discontinuity chunk.
+- The worker locks staging files while live and never overwrites a published name. Salvage repairs the actual PCM extent after a simulated crash, preserves committed float bits and leaves malformed stages for inspection. The sync guarantee excludes frames still queued and time lost to stalled or failed I/O. Verified five-frame float32 and PCM24 RIFF files independently with `xyn-media::decode_file` and FFprobe. The large-file test uses a sparse RF64 extent and checks the 64-bit header fields.
+- Rust 1.99.1 formatting, Clippy with warnings denied and 206 locked workspace tests passed. Seven tests were added for this crate. Six existing FFmpeg tests were ignored by the default run. All dependencies were already pinned and offer MIT licensing. Pending for Claude: `scripts/check`, the stacked draft PR and architect review. Registration and engine/device verification remain with their owners. To roll back, drop this branch from the integration stack and keep any take files already recorded.
+
+### Chain 29 done
+
+- DAW-01, branch `codex/c1-sampler`, implementation `5dd1077`. Stacked on prompt 28 at `9fa8901`. Added the sampler crate, README and Cargo.lock entry. The processor renders shared mono or stereo PCM with a preallocated voice pool, sample-accurate MIDI, independent trim and reverse, gated loops, AHDSR, sustain, choke, and declicked replacement. Cubic Hermite is the default and linear is available. Gated loops continue through release. The oldest released voice is stolen first, followed by the oldest started voice.
+- Thirteen sampler tests passed. The allocation counter saw zero allocations or deallocations across note, sustain, choke and steal events. A generated 440 Hz tone played an octave up fell within 0.05 Hz of 880 Hz. The tests also verified bit-exact unity reversal on zero-padded trimmed PCM, output equality across block partitions up to 8,192 frames, and an adjacent-sample step at most 0.032 for the generated ±1 steal sequence with a 64-frame ramp.
+- Rust 1.99.1 formatting and workspace Clippy with warnings denied passed. The locked workspace suite passed 219 tests with six FFmpeg tests ignored, and all six passed when run separately. All 20 take-writer and sampler tests passed in release mode. There are no sampler runtime dependencies. The allocation counter was already pinned and offers MIT. Pending for Claude: `scripts/check`, the stacked draft PR and architect review. Engine and device integration remain pending. Roll back by dropping this branch from the integration stack. Block H ends here.
+
+### Chain 30 done
+
+- Branch `codex/c1-live-waveform`, implementation `46c34ab`. The take worker publishes a stable prefix of complete waveform points at three zoom levels and writes the normal hash-keyed cache at finish. A cache failure leaves the take available. Float32 and PCM24 cache bytes match a fresh decode. The cache hit made zero decoder calls.
+- Formatting, workspace Clippy with warnings denied and 222 locked workspace tests passed with six FFmpeg cases ignored. Pending: Claude runs `scripts/check` and opens the stacked draft PR.
+
+### Chain 31 done
+
+- Branch `codex/c1-slices`, implementation `1c02f30`. Added first-differenced Hann spectral flux, adaptive detection, zero-crossing snap, beat grid and shared gated zones starting at MIDI note 24. Opposite-polarity generated click positions were within one frame and sustained test tones had no onsets. Real-drum tuning remains pending.
+- Added rustfft 6.4.1 and three transitive crates offering MIT or Apache-2.0. Formatting, workspace Clippy with warnings denied and 226 locked workspace tests passed with six FFmpeg cases ignored. Pending: Claude runs `scripts/check` and opens the stacked draft PR.
+
+### Chain 32 done
+
+- Branch `codex/c1-render-sampler`, implementation `6b09b96`. Offline sampler tracks share the renderer routing, fades, automation and PDC. MIDI uses the existing 960 PPQ tempo map and precomputed frames. Four generated kicks began on frames 0, 6000, 12000 and 21600 with a mid-plan tempo change. Output bytes matched across tested block sizes from 1 to 8192. A 37-frame instrument insert compensated the parallel audio path. An old schema-v1 plan produced identical WAV and report bytes against the previous binary.
+- Formatting, workspace Clippy with warnings denied and 229 locked workspace tests passed with six FFmpeg cases ignored. Pending: Claude runs `scripts/check` and opens the stacked draft PR.
+
+### Chain 33 done
+
+- Branch `codex/c1-render-stems`, implementation `0151a5d`. Added half-open loop ranges at the plan rate, a master-peak threshold/hold/cap tail, and per-output tail length. Range renders process from frame zero and preserve the matched full-render float samples at the plan rate. The generated decaying tone stopped on the expected hold frame across block sizes and honored the cap.
+- The mix and selected post-fader track/bus WAVs and reports publish together as one atomic directory. The test stems aligned with the mix at frame 20 and summed within 1e-6 with linear master inserts, gain and pan. Complete independent direct post-fader master inputs form the additive partition. A safe path encoding names other selected taps. Replacement checks bounded ownership reports and WAV hashes. Unmarked legacy output and unrelated files are preserved. Collision, altered-WAV and stem clipping tests preserved every file of the prior bundle. Ordinary WAV/report pairs retain locked WAV-last publication.
+- Rust 1.99.1 formatting, workspace Clippy with warnings denied and 236 locked workspace tests passed. All six FFmpeg tests passed separately. No new dependencies in prompts 32 or 33. Pending: Claude runs `scripts/check`, opens the stacked draft PRs, and hands off for architect review. Engine, VM and real-drum verification remain pending. To roll back, drop the affected branch from the integration stack and retain exported files. Block I ends here.
+
+### Chain 34 done
+
+- Branch `codex/c1-click`, implementation `60cb07f`. Prepared bar tempo and meter changes with the existing 960 PPQ tempo map, accented generated click tones and a one-shot block-relative record boundary. Count-in before bar zero extends the initial tempo and meter. The click has its own monitor buffer and is excluded from default bounces.
+- Five tests cover exact frame positions, count-in length, bit-identical block partitions, setup errors and zero process allocations. Formatting, workspace Clippy with warnings denied and 241 locked workspace tests passed with six FFmpeg cases ignored. Pending: Claude runs `scripts/check` and opens the stacked draft PR. Engine and device routing are pending.
+
+### Chain 35 done
+
+- Branch `codex/c1-benches-2`, implementation `5ce4e96`. Added four Criterion harnesses covering sampler interpolation and voice count, take drain and checkpoint throughput, live peak accumulation, onset detection and sampler-track render. Criterion remains a locked dev dependency.
+- Formatting, workspace Clippy with warnings denied, 241 locked workspace tests and the optimized workspace benchmark build passed. Six FFmpeg cases were ignored in the default run. Pending: Claude runs `scripts/check` and opens the stacked draft PR.
+
+**Codex Cloud benchmark run.** Linux 6.18.57 x86_64, Intel Xeon
+Platinum 8573C, five visible logical CPUs, four-CPU cgroup quota,
+Rust 1.99.1 optimized and Criterion 0.8.2. Ran each of the four
+chain4 harnesses sequentially with
+`cargo bench --locked -p <crate> --bench chain4 -- --warm-up-time 0.3 --measurement-time 0.75 --sample-size 10 --noplot`.
+All inputs were generated at 48 kHz. Values are Criterion point
+estimates on this Cloud machine. Native device latency and deadline
+behavior require separate measurement.
+
+| Sampler steady state (µs/block) | 64 frames | 256 frames | 1,024 frames |
+|---|---:|---:|---:|
+| Hermite / 1 voice | 1.773 | 9.784 | 59.152 |
+| Hermite / 8 voices | 14.013 | 52.187 | 208.110 |
+| Hermite / 32 voices | 44.199 | 197.800 | 739.630 |
+| Linear / 1 voice | 1.123 | 6.710 | 19.719 |
+| Linear / 8 voices | 7.956 | 30.488 | 120.800 |
+| Linear / 32 voices | 28.130 | 115.960 | 495.650 |
+
+The sampler uses sustained gated loops at fractional pitch. Setup
+and the initial MIDI events are outside the timed blocks.
+
+| One second of PCM (ms per job) | 64-frame blocks | 256-frame blocks | 1,024-frame blocks |
+|---|---:|---:|---:|
+| Take writer, final sync | 3.879 | 3.861 | 3.999 |
+| Take writer, 20 ms checkpoints | 26.626 | 31.209 | 32.673 |
+| Live stereo peak build | 0.398 | 0.414 | 0.703 |
+| Sampler render, 1 instrument track | 7.184 | 7.797 | 5.836 |
+| Sampler render, 16 instrument tracks | 102.820 | 103.980 | 105.370 |
+
+Take timing includes callback submissions, worker drain, checkpoint
+and final sync, WAV hashing and publication on the Cloud overlay
+filesystem. Temp directory creation and writer startup are outside
+the timed interval. At 256 frames, throughput was 94.84 MiB/s with
+final sync and 11.73 MiB/s with checkpoints every 20 ms of drained PCM. Peaks include live
+page allocation and exclude disk-cache publication. Each instrument
+renders four held voices with gain inserts and alternating track
+delay. Renderer preparation, file export and metering are outside
+this measurement.
+
+Mono onset detection processed one minute (2,880,000 frames) in 201.120 ms
+with the default window, hop and threshold settings, including FFT setup.
+
+### Chain 36 done
+
+- Branch `codex/c1-contracts-4`, implementation `567edea`, stacked on `codex/c1-benches-2` at `4d28398`. Added recording, sampler and click contracts, updated the renderer contract and media README, and linked the behaviors to named regression tests. Added seven targeted tests for start-time validation, cache failure, fractional interpolation, tail defaults, instrument routing and monitor-only bounce behavior. Existing tests additionally cover waveform page capacity, event backpressure, literal stem IDs and invalid instrument MIDI. No production behavior or dependencies changed in prompt 36.
+- Rust 1.99.1 formatting, workspace Clippy with warnings denied and 248 locked workspace tests passed. All six separate FFmpeg tests passed. Verified every named test in the new contract sections against the source. Pending: Claude runs `scripts/check`, opens the stacked draft PRs and hands off for architect review. Device behavior, native timing, real-drum tuning and power-loss validation remain pending. To roll back this prompt, drop its documentation/evidence branch from the stack. Block J and Chain 4 end here.
+
+### Chain 43 format decision
+
+The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP scanner (src/scan.rs), CLAP runtime dispatch (src/cli.rs and src/host.rs), and Linux CLAP search paths (src/paths.rs). It also includes a Unix LV2 dependency and LV2 scan/run paths. CLAP is the first choice in prompt 43. Clack plugin, host and extensions 0.2.0 use MIT OR Apache-2.0. Use Clack without depending on the Maolan adapter.
+
+### Chain 43 done
+
+- Branch `codex/c1-plugin-boundary`, implementation `0a190ef` from `origin/main` at `7b962f8`. Stable CLAP ID `org.xynos.sampler`. Versioned zone map and hash-verified asset references load on the control thread. An active load requests host reactivation.
+- ABI audit: one Clack export macro in `src/ffi.rs:26` (240 lines in the module), zero handwritten production unsafe blocks. Two commented test loader calls in `src/ffi/tests.rs:191` and `:204` (206 lines in the test module). Crate-level unsafe denial is relaxed only for `ffi`. Clack and clap-sys are pinned in Cargo.lock.
+- Rust 1.99.1 on arm64 macOS: cargo fmt and strict Clippy for xyn-plugin-wrap, xyn-sampler and xyn-render passed. Locked tests for those crates passed 72/72. Clack loaded the built shared library, matched xyn-render at 1e-6, restored state in a fresh instance, and the linked ABI callback measured zero allocations or deallocations.
+- Linux and live Maolan loading are pending. Full workspace tests and Clippy on macOS stop in existing Linux-only landlock and seccompiler dependencies. Nix scripts/check and VM validation are pending.
+
+### Chain 44 done
+
+- Branch `codex/c1-meter-bus`, implementation `8fb7720`, stacked on prompt 43 at `1bf5f84`. MeterBus publishes stereo or mono block peak, RMS and streaming 4× true peak. A track removal clears FIR history and gives the adapter a sequence barrier for slot reuse. No new dependencies.
+- Rust 1.99.1 on arm64 macOS: fmt and strict Clippy for xyn-meter, xyn-plugin-wrap, xyn-sampler and xyn-render passed. Locked tests passed 83/83. Four MeterBus tests cover block metrics, invalid inputs, sequence barriers, no torn frames across 32,768 publications, and progress with a stalled consumer and zero producer allocations and deallocations.
+- Criterion group `cloud-only/meter-bus-stereo-48000` ran locally as a benchmark smoke check. Local arm64 macOS estimates were 10.161 µs at 64 frames, 19.957 µs at 128, and 159.35 µs at 1024. Cloud timing remains pending. Full-workspace Mac Clippy/tests stopped in existing Linux-only landlock and seccompiler. Nix and VM checks remain pending.
+- Block Q stops after 44.
+
+### Chain 45 done
+
+- Branch `codex/c1-take-import`, implementation `0194d00` from `f8157cc`. RIFF PCM/Float32 take import checks armed metadata, hashes and builds the existing waveform cache, and returns `asset.register` and `audioClip.place` in transaction order. `clip.place` is the pattern-only route in the current protocol. No route or engine trait change.
+- Engine WAV salvage repairs only copies with identifiable whole frames, verifies existing recovery files for idempotence, and reports ambiguous headers. The signed capture placement correction defaults to zero. The Maolan F1 VM observation and adapter responsibility are in the take contract.
+- macOS Rust 1.99.1 fmt and strict Clippy for xyn-take/xyn-media passed. Locked focused tests passed 35/35 (6 existing ignored), using canonical `TMPDIR=/private/tmp` for an existing path comparison. The three new fixtures include an applied mock-session transaction. Workspace Clippy/tests fail in existing Linux-only landlock/seccompiler dependencies on macOS. Nix and live Maolan validation remain pending.

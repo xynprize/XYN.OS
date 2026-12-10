@@ -182,6 +182,7 @@ fn caps_even_valid_running_status_and_rejects_unrepresentable_export() {
         Err(Error::UnrepresentableOverlap)
     ));
     let supported = Track {
+        end_tick: Some(110),
         notes: vec![
             note,
             Note {
@@ -196,4 +197,50 @@ fn caps_even_valid_running_status_and_rejects_unrepresentable_export() {
         read(&write(std::slice::from_ref(&supported)).unwrap()).unwrap(),
         [supported]
     );
+}
+
+#[test]
+fn end_of_track_preserves_trailing_rest_and_silent_tracks() {
+    let music = [
+        0, 0x90, 60, 100, 0x96, 0x40, 0x80, 60, 0, 0x87, 0x40, 0xff, 0x2f, 0,
+    ];
+    let silence = [0x9e, 0x00, 0xff, 0x2f, 0];
+    let encoded = write(&read(&fixture(1, 960, &[&music, &silence])).unwrap()).unwrap();
+    assert!(encoded.windows(5).any(|bytes| bytes == &music[9..]));
+    assert!(encoded.ends_with(&silence));
+}
+
+#[test]
+fn rejects_invalid_explicit_track_end() {
+    let note = Note {
+        start: 0,
+        length: 5,
+        channel: 0,
+        pitch: 60,
+        velocity: 100,
+    };
+    let early = Track {
+        notes: vec![note],
+        end_tick: Some(4),
+        ..Track::default()
+    };
+    assert!(matches!(write(&[early]), Err(Error::Malformed(_))));
+    let late = Track {
+        end_tick: Some(1 << 28),
+        ..Track::default()
+    };
+    assert!(matches!(write(&[late]), Err(Error::Limit(_))));
+}
+
+#[test]
+fn truncated_tempo_and_meter_payloads_are_malformed() {
+    for track in [
+        &[0, 0xff, 0x51, 2, 1, 2, 0, 0xff, 0x2f, 0][..],
+        &[0, 0xff, 0x58, 3, 4, 2, 24, 0, 0xff, 0x2f, 0][..],
+    ] {
+        assert!(matches!(
+            read(&fixture(0, 960, &[track])),
+            Err(Error::Malformed(_))
+        ));
+    }
 }

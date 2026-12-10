@@ -28,3 +28,34 @@ AGPL-3.0-or-later. Versions and registry checksums are in Cargo.lock.
 [itu]: https://www.itu.int/rec/R-REC-BS.1770-4-201510-I/en
 [ebu]: https://tech.ebu.ch/publications/tech3341
 [crate]: https://crates.io/crates/ebur128/0.1.11
+
+## Track meter bus
+
+`MeterBus::prepare(max_tracks, channels, sample_rate)` allocates a fixed slot
+array and returns one `MeterProducer` and one `MeterConsumer`. The audio
+adapter pushes planar mono or stereo blocks through `producer.push(slot,
+&[left, right])`. Each frame carries per-channel linear sample peak, block
+RMS, block clip count and 4× FIR true peak. The true peak delay line persists
+between blocks, so an interpolated peak is attributed to the block that
+computes it. Producer work is O(frames × channels). It never waits for a
+reader and uses no allocation, locks or syscalls after preparation.
+
+The control thread reads `consumer.latest(slot)` or drains changed slots with
+`consumer.drain_changed()`. A read that overlaps publication uses the last
+complete value, when available. Intermediate updates coalesce by slot and
+each published value has a slot-local sequence. `latest` is O(1) and does not
+advance the drain cursor. A drain is O(max_tracks) with at most one update per
+slot. Source and destination own their handles and drop them off the audio
+thread.
+
+The adapter owns a map from stable track IDs to slot indexes. It installs that
+mapping at the same audio boundary as the graph change. When a track is
+removed, the producer calls `clear(slot)`. This publishes a tombstone and
+clears the FIR history before any reuse. The adapter carries the returned
+clear sequence in its control-side acknowledgement. Before assigning a
+reading to the new track ID, discard cached or drained readings at or before
+that sequence. A drain may coalesce a tombstone with a later frame.
+
+The Criterion group `cloud-only/meter-bus-stereo-48000` measures one stereo
+push at 64, 128 and 1024 frames. Run with
+`cargo bench -p xyn-meter --locked --bench processing -- 'cloud-only/meter-bus'`.

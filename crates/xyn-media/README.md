@@ -52,3 +52,37 @@ or 32-bit float WAV. Integer export defaults to reproducible TPDF dither.
 Set `dither` to false to disable it. The optional tail appends exact digital
 silence. The report counts input samples beyond full scale. Integer output
 saturates those samples and float output preserves them.
+
+### Live waveforms
+
+`LiveWaveform::new(AudioSpec)` accepts decoded interleaved PCM through
+`push` on a worker thread. A `LiveWaveformReader` snapshot captures
+the same immutable prefix across the 256, 1,024 and 4,096-frame levels.
+Only complete windows are visible while recording. Reading a point
+costs O(channels). Each level retains one packed min/max pair per
+channel and point. Geometric pages reserve less than twice used
+capacity, plus fixed page metadata. Test:
+`concurrent_readers_hold_an_immutable_prefix_of_every_zoom`.
+
+`persist(cache_dir, hash)` includes the last partial window in each
+level and writes the normal SHA-256-keyed cache. `open_waveform`
+checks the source hash and reuses a valid cache with zero decoder
+calls. Tests: `live_cache_is_byte_identical_and_has_no_decode_on_open`
+and `take_waveform_matches_a_fresh_decode_in_both_recording_formats`.
+
+### Onsets and slice boundaries
+
+`detect_onsets(samples, channels, settings)` uses rustfft,
+Hann-windowed spectral flux of first differences, a trailing adaptive
+threshold and a minimum gap. It returns detected frame positions and
+strengths. The defaults at 48 kHz are a 1,024-frame window, a
+128-frame hop and a 45 ms minimum gap. The first full window primes
+the detector. The generated opposite-polarity clicks were found
+within one frame. Sustained generated tones had zero onsets. Tests:
+`finds_every_generated_click_even_in_opposite_polarity_channels` and
+`sustained_tones_have_no_onsets`. Tuning on real drums remains pending.
+
+`grid_starts` provides a constant-tempo fallback. `snap_slices`
+moves starts back to preceding zero or sign crossings within the
+selected lookback where available and returns contiguous ranges.
+Test: `grid_and_zero_snap_produce_contiguous_nonempty_slices`.

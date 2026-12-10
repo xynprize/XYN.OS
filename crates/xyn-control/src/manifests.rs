@@ -12,7 +12,10 @@ use xyn_protocol::{
 use crate::project::{MAX_LABEL_CHARS, MAX_PARAMETERS_PER_EFFECT, Project, error, validate_label};
 
 #[derive(Debug, Default)]
-pub(crate) struct Manifests(BTreeMap<String, PluginManifest>);
+pub(crate) struct Manifests {
+    manifests: BTreeMap<String, PluginManifest>,
+    hashes: BTreeMap<String, String>,
+}
 
 impl Manifests {
     /// O(versions + parameters + inputs log inputs) validation plus catalog insertion.
@@ -43,7 +46,7 @@ impl Manifests {
                 "installed plugin version is not compatible with manifest",
             ));
         }
-        if self.0.contains_key(&manifest.plugin_id) {
+        if self.manifests.contains_key(&manifest.plugin_id) {
             return Err(invalid(
                 "a manifest is already registered for this plugin ID",
             ));
@@ -69,8 +72,42 @@ impl Manifests {
                 ));
             }
         }
-        self.0.insert(manifest.plugin_id.clone(), manifest);
+        self.manifests.insert(manifest.plugin_id.clone(), manifest);
         Ok(())
+    }
+
+    pub(crate) fn register_build(
+        &mut self,
+        manifest: PluginManifest,
+        version: &str,
+        hash: &str,
+    ) -> Result<(), Error> {
+        if !crate::storage::valid_hash(hash) {
+            return Err(invalid("expected a lowercase SHA-256 build hash"));
+        }
+        let id = manifest.plugin_id.clone();
+        self.register(manifest, version)?;
+        self.hashes.insert(id, hash.into());
+        Ok(())
+    }
+
+    pub(crate) fn display_name(&self, id: &str) -> Option<&str> {
+        self.manifests
+            .get(id)
+            .map(|manifest| manifest.display_name.as_str())
+    }
+
+    pub(crate) fn has_descriptor(&self, id: &str) -> bool {
+        self.manifests.contains_key(id)
+    }
+
+    pub(crate) fn build_info(&self, id: &str) -> (Option<u32>, Option<&str>) {
+        (
+            self.manifests
+                .get(id)
+                .map(|manifest| manifest.schema_version),
+            self.hashes.get(id).map(String::as_str),
+        )
     }
 
     /// O(log tracks + log effects + log manifests + log parameters + value length).
@@ -151,8 +188,9 @@ impl Manifests {
         parameter_id: &str,
         display: &str,
     ) -> Result<f32, Error> {
+        project.require_available_plugin(track_id, instance_id)?;
         let plugin_id = project.plugin_id(track_id, instance_id)?;
-        let manifest = self.0.get(plugin_id).ok_or_else(|| {
+        let manifest = self.manifests.get(plugin_id).ok_or_else(|| {
             error(
                 ErrorCode::Unsupported,
                 "plugin has no compatible manifest; use fx.setParam",

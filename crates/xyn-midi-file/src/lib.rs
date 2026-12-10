@@ -42,6 +42,8 @@ pub struct Track {
     pub notes: Vec<Note>,
     pub tempos: Vec<Tempo>,
     pub meters: Vec<Meter>,
+    /// Explicit end in 960 PPQ ticks. None derives the end from the last event.
+    pub end_tick: Option<u64>,
 }
 
 #[derive(Debug)]
@@ -206,11 +208,15 @@ pub fn read(bytes: &[u8]) -> Result<Vec<Track>, Error> {
                         thirty_seconds_per_quarter,
                     });
                 }
+                TrackEventKind::Meta(MetaMessage::Unknown(0x51 | 0x58, _)) => {
+                    return Err(Error::Malformed("short tempo or meter payload"));
+                }
                 TrackEventKind::Meta(MetaMessage::EndOfTrack) => {
                     for mut note in pending.into_values().flatten() {
                         note.length = tick - note.start;
                         track.notes.push(note);
                     }
+                    track.end_tick = Some(tick);
                     ended = true;
                     break;
                 }
@@ -325,8 +331,16 @@ fn encode_track(track: &Track) -> Result<midly::Track<'static>, Error> {
         });
         current = tick;
     }
+    let delta = track
+        .end_tick
+        .unwrap_or(current)
+        .checked_sub(current)
+        .ok_or(Error::Malformed("track end precedes an event"))?;
+    if delta > MAX_DELTA {
+        return Err(Error::Limit("delta exceeds four-byte VLQ"));
+    }
     encoded.push(TrackEvent {
-        delta: u28::new(0),
+        delta: u28::new(delta as u32),
         kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
     });
     Ok(encoded)

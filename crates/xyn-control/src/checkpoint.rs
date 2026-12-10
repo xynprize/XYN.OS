@@ -10,7 +10,7 @@ use crate::{
     storage::{MAX_CHECKPOINT_BYTES, MAX_CHECKPOINT_FILE_BYTES},
 };
 
-pub(crate) const SCHEMA_VERSION: u32 = 6;
+pub(crate) const SCHEMA_VERSION: u32 = 16;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -132,6 +132,87 @@ pub(crate) fn decode_project(mut value: Value, version: u32) -> Result<Project, 
             ));
         }
     }
+    if version < 8
+        && let Some(patterns) = value.get_mut("patterns").and_then(Value::as_object_mut)
+    {
+        for (pattern_id, pattern) in patterns {
+            if let Some(notes) = pattern.get_mut("notes").and_then(Value::as_array_mut) {
+                for (index, note) in notes.iter_mut().enumerate() {
+                    let fields = note.as_object_mut().ok_or_else(|| {
+                        error(ErrorCode::LoadFailed, "legacy note must be an object")
+                    })?;
+                    if fields
+                        .insert(
+                            "noteId".into(),
+                            crate::project::generated_note_id(pattern_id, index).into(),
+                        )
+                        .is_some()
+                    {
+                        return Err(error(
+                            ErrorCode::LoadFailed,
+                            "legacy note already has an ID",
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    if version < 9 {
+        let fields = value
+            .as_object_mut()
+            .ok_or_else(|| error(ErrorCode::LoadFailed, "project must be an object"))?;
+        if fields
+            .insert("scenes".into(), serde_json::json!({}))
+            .is_some()
+            || fields
+                .insert("sceneOrder".into(), serde_json::json!([]))
+                .is_some()
+        {
+            return Err(error(
+                ErrorCode::LoadFailed,
+                "legacy project contains session fields",
+            ));
+        }
+    }
+    if version < 11
+        && let Some(assets) = value.get("assets").and_then(Value::as_object)
+        && assets
+            .values()
+            .any(|asset| asset.get("rootRelative").is_some() || asset.get("originalPath").is_some())
+    {
+        return Err(error(
+            ErrorCode::LoadFailed,
+            "legacy project contains scoped asset fields",
+        ));
+    }
+    if version < 12 && (value.get("loop").is_some() || value.get("markers").is_some()) {
+        return Err(error(
+            ErrorCode::LoadFailed,
+            "legacy project contains loop or markers",
+        ));
+    }
+    if version < 16
+        && value
+            .get("tracks")
+            .and_then(Value::as_object)
+            .is_some_and(|tracks| tracks.values().any(|track| track.get("input").is_some()))
+    {
+        return Err(error(
+            ErrorCode::LoadFailed,
+            "legacy project contains a hardware input assignment",
+        ));
+    }
+    if version < 15
+        && value
+            .get("tracks")
+            .and_then(Value::as_object)
+            .is_some_and(|tracks| tracks.values().any(|track| track.get("sampler").is_some()))
+    {
+        return Err(error(
+            ErrorCode::LoadFailed,
+            "legacy project contains an instrument sampler",
+        ));
+    }
     let project: Project = serde_json::from_value(value).map_err(load_error)?;
     project
         .validate_checkpoint()
@@ -200,7 +281,7 @@ pub(crate) fn check_open_model_size(project: &Project) -> Result<(), Error> {
 pub(crate) fn check_history_size(project: &Project) -> Result<(), Error> {
     let model =
         serde_json::to_vec(project).map_err(|err| error(ErrorCode::IoError, err.to_string()))?;
-    if model.len() > MAX_CHECKPOINT_BYTES {
+    if model.len() - project.note_id_storage_bytes() > MAX_CHECKPOINT_BYTES {
         return Err(error(
             ErrorCode::ResourceLimit,
             "project model exceeds size limit",

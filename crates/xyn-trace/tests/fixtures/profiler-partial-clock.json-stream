@@ -1,0 +1,3 @@
+{"type":"info","count":1},
+{"type":"clock","cycle":18,"rate":"1/48000"},
+{"type":"driver","id":20,"name":"Driver","status":"finished","signal":3000,"awake":3100,"finish":4800,"latency":"64/48000"},
