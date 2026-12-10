@@ -1,8 +1,10 @@
 # XynOS keyboard input
 
-Off, Studio, Piano and Typing are keyboard layers inside the single XynOS
-Music environment. The shell supplies window and text-widget focus and
-renders each `ModeChanged` event. Only the focused window can consume keys.
+`xyn-input` maps physical keys to actions and queues timestamped Piano notes
+for the audio callback. Off, Studio, Piano and Typing are keyboard layers
+inside the XynOS Music environment. The shell supplies window and text-widget
+focus and renders each `ModeChanged` event. Only the focused window can
+consume keys.
 
 `Keymap::defaults()` uses Ctrl+T to switch Studio and Piano, and
 Ctrl+Shift+T to switch Off or resume the last layer. Supply different
@@ -35,9 +37,11 @@ twice. On 64-bit Linux, `EvdevSource` opens a selected keyboard
 read-only and nonblocking. Use `readiness_fd` to wait for readiness
 on the input side. Apply focus changes before polling the source.
 The descriptor closes outside focused Piano, including when a text
-field takes focus. Leaving Piano releases held pitches before the
-mode-change result is returned. A permission failure leaves Studio
-available.
+field takes focus. While closed, the input layer reads no raw events.
+Keep raw key codes out of logs, persisted data and IPC, and send only
+timed notes from the reader path to audio. Leaving Piano releases held
+pitches before the mode-change result is returned. A permission failure
+leaves Studio available.
 
 Timestamps originate in the kernel's event record. The pinned
 `rustix` version has no safe wrapper for `EVIOCSCLOCKID`, so the reader
@@ -76,14 +80,16 @@ to save, and F5 through F9 to Arrange, Channel Rack, Piano Roll, Plugin
 Picker, and Mixer. The plain shortcuts apply in Studio. Typing keeps
 letters and space available to the focused widget.
 
-Use the same sections in a user TOML to override physical chords.
+Pass the user's TOML as the optional `user` file to `load_keymap`.
 `[studio]` applies in Studio, `[piano]` selects notes and piano adjustments,
 `[chords]` applies modifier chords across layers, and `[toggles]` binds
-the mode controls. For example:
+the mode controls. This override removes the default T binding and adds
+F11 as a transport shortcut in Studio.
 
 ```toml
 [studio]
 T = "none"
+F11 = "view:transport.toggle" # source: my keymap
 
 [chords]
 "Ctrl+S" = "view:project.save" # source: my keymap
@@ -98,8 +104,9 @@ and [Avid Pro Tools Shortcuts Guide](https://resources.avid.com/SupportFiles/PT/
 
 ## Script bindings and recorded macros
 
-A binding such as `F11 = "script:edit"` or `F12 = "macro:edit"`
-resolves to a name in the active keymap. Resolve that name before
+A binding such as `F12 = "script:edit"` or `Ctrl+F12 = "macro:edit"`
+under `[studio]` resolves to a name in the active keymap. Quote chord
+keys such as `"Ctrl+F12"` in TOML. Resolve that name before
 handing it to a worker, especially if the map can change. The worker
 passes it to `ScriptDirectory::run` with a `ScriptHost` that supplies
 an applied project snapshot, scripting bindings, and fresh request
@@ -125,3 +132,31 @@ Save the verified `.xyn` file, then bind it in the user's TOML.
 Each file is published atomically on its own. A failed TOML bind
 leaves a verified script that can still be bound later. Saving over
 an existing script requires an explicit overwrite flag.
+
+## Replay and benchmarks
+
+```sh
+cargo run --locked -p xyn-input --example replay -- crates/xyn-input/tests/fixtures/replay.events
+cargo bench --locked -p xyn-input --bench keyboard
+```
+
+The replay prints mode changes and framed notes from synthetic input. The
+Criterion harness times a resolved Studio press/release pair, the audio drain
+at 64 and 1,024 frames with 0, 8 and 128 queued note events, and parsing and
+building each preset against the same fixture catalog as the keymap tests.
+The drain benchmark uses synthetic note-on/off pairs at 48 kHz and refills
+the queues outside the timed interval. These measurements cover crate
+operations. Device input, scheduling and audio output require separate
+latency measurements.
+
+## Integration remaining
+
+- The shell reports focus, renders the mode indicator and supplies the view
+  action catalog.
+- The daemon wires the proposed routes and events, dispatches registry actions
+  and supplies the script host and macro recorder lifecycle.
+- The OS owner selects permissions for the authorized evdev keyboard.
+- The audio adapter translates `FramedNote` into timed sampler events and
+  supplies audio block timestamps on the input clock's monotonic epoch.
+
+See the [input contract](../../contracts/input.md).
