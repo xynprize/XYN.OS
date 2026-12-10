@@ -30,7 +30,8 @@ its own worker. These operations belong off the audio callback.
   (`Output::Stdout` or `Stderr`), `BadManifest`, `SandboxSetup`,
   `SandboxStage { stage }`,
   `Changed`, `Exec`, `StagingLimit`, `StagingInvalid`, `StagingIo`,
-  `StagingDestinationIo`, `StartChild` or `ProcessIo`. The child prints exactly one
+  `StagingDestinationIo`,
+  `StartChild` or `ProcessIo`. The child prints exactly one
   JSON `Manifest` with `vendor`, `name`, `Format` (`Vst3`, `Clap`,
   `Lv2`), `uid`, `version`, `parameters` and optional `ports`. Each `Parameter` has a unique
   `id` and finite values with `min <= default <= max`. Parsing and collection
@@ -239,11 +240,12 @@ discovers installed plug-ins, dispatches verified staged scans and
 publishes the registry. It locates `xyn-scan-sandbox` beside the helper
 unless a launcher is supplied. Pass explicit read/execute library paths
 for a scanner's Nix closure. `--help` exits 0. A complete scan exits 0.
-A scan with exclusions or per-artifact scan failures exits 1 and publishes
-only the successful entries. The helper reports discovery exclusions on
-stderr. Configuration, traversal, staging destination, launcher, and
-publication failures exit 2. A refusal before registry replacement preserves
-the previous registry.
+A partial scan exits 1 and publishes only the successful entries. A missing
+VST3 Linux module, an unreadable artifact or an artifact that changes during
+inspection is reported as an exclusion. An error opening or walking a
+search root or exhausting the traversal budget refuses the scan.
+Configuration, staging-destination, launcher and publication refusals also
+exit 2 and leave the previous registry in place.
 
 VM checks for Claude
 
