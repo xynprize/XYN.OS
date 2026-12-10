@@ -867,6 +867,7 @@ fn top(pen: &mut Pen, d: &Design, facts: &Facts, held: &Sources) {
     pen.spot(429.5, 29.5, 28.0, 28.0, Press::Stop);
     pen.hint(398.5, 29.5, 28.0, 28.0, Button::Play);
     pen.hint(429.5, 29.5, 28.0, 28.0, Button::Stop);
+    pen.hint(460.5, 29.5, 28.0, 28.0, Button::Record);
     pen.hint(498.5, 27.5, 135.7, 32.0, Button::Tempo);
     pen.hint(683.0, 27.5, 140.0, 32.0, Button::Position);
     pen.spot(460.5, 29.5, 28.0, 28.0, Press::Record);

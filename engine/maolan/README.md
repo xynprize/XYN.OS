@@ -31,8 +31,8 @@ cd engine/maolan && nix develop ../.. -c cargo test  # iterate locally
 
 Everything else is refused with `Unsupported` (the message names the Maolan adapter), before the
 engine is touched: instrument tracks, buses, sends, custom routing, plug-in inserts, automation,
-loop playback, pattern clips on the timeline, session slots with content, clip fades, MIDI
-recording, and a project that contains any of these. A track field the adapter does not know is refused too,
+loop playback, pattern clips on the timeline, session slots with content, clip fades, and a
+project that contains any of these. A track field the adapter does not know is refused too,
 unless it is empty, so a new mixer control is mapped on purpose rather than silently dropped.
 
 What instrument tracks need is installed already: `xyn.apps.engineService` ships Maolan's plug-in
@@ -74,7 +74,18 @@ again, moves the file to `takes/` under the project store root (never over anoth
 it to the session through `EngineControl::recording_finished`. The session checks the file with
 `xyn-take`, builds its waveform, and commits `asset.register` and `audioClip.place` as one
 transaction, so one undo removes the take; the file stays. Record-enable goes off at the stop, so
-the next play only plays. A take Maolan fails to write is logged and lost, and so is one whose
+the next play only plays.
+
+MIDI takes: each open MIDI input (chosen under Settings, MIDI) is routed to every armed instrument
+track, so the track's instrument plays it and a recording keeps it; disarming stops routing. Maolan
+writes each armed instrument track's notes as a MIDI file at the stop; the adapter takes that clip
+out again, reads the notes (`xyn-midi-file`), deletes the file and hands them to the session
+through `EngineControl::midi_recording_finished`, which places them as a pattern clip on the track
+with undo (`contracts/control-api.md`, Recorded takes). Recording with only instrument tracks armed
+needs a MIDI input, not the microphone, and opens none. Audio the engine writes for an
+instrument track (it has no audio input) is discarded.
+
+A take Maolan fails to write is logged and lost, and so is one whose
 stop the engine never answers (the reply says so). While recording, an edit or a project change
 that would remove or disarm a recording track is refused (`BUSY`, stop first), and takes are
 handed over under the canonical store path, as the session compares them with it.
@@ -151,8 +162,8 @@ runs at `SCHED_FIFO` with its memory locked; `daos-smoke` checks both.
 - **Recording.** Maolan holds a take in memory until the stop, so a crash loses it (`xyn-take`'s
   streaming writer would not; it needs a Maolan patch). The stop waits for the write (up to two
   minutes), longer than a socket client's 3 s; the stop still completes. Loop recording and punch
-  ranges are not mapped. MIDI takes need instrument tracks with MIDI inputs (prompt 45). Alignment
-  is Maolan's own latency compensation; the F1 offset from the spike is still to be measured in
+  ranges are not mapped. A MIDI take keeps its notes as played, unquantized, and only notes
+  (no sustain pedal, pitch bend or controllers). Alignment is Maolan's own latency compensation; the F1 offset from the spike is still to be measured in
   the VM with a loopback.
 - **A project that cannot be restored stops the service.** If the last attached project refers
   to a source that has gone (moved, deleted, replaced), recovery fails and the daemon exits 1, so

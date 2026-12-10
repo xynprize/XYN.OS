@@ -894,6 +894,7 @@ impl Shell {
         match target {
             action::TRANSPORT_TOGGLE => Some(Message::Toggle),
             action::UNDO => Some(Message::Undo),
+            action::RECORD => Some(Message::Record),
             action::ARRANGE => Some(Message::Show(Window::Playlist)),
             action::CHANNEL_RACK => Some(Message::Show(Window::ChannelRack)),
             action::PIANO_ROLL => Some(Message::Show(Window::PianoRoll)),

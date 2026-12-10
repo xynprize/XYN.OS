@@ -167,6 +167,9 @@ impl fmt::Display for Chord {
 pub const XYNOS: &[(&str, &str)] = &[
     ("Space", "view:transport.toggle"),
     ("Ctrl+Z", "route:project.undo"),
+    // FL Studio's record key. The XynOS preset on PR #117 gives R to the typing keyboard's piano; when that
+    // keyboard reaches the shell, the preset's own record chord takes over here.
+    ("R", "route:transport.record"),
     ("F5", "view:arrange"),
     ("F6", "view:channel-rack"),
     ("F7", "view:piano-roll"),

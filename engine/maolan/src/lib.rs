@@ -23,7 +23,8 @@ mod tests;
 
 pub use adapter::Adapter;
 pub use backend::{
-    Backend, BackendError, DeviceConfig, DeviceInfo, RecordedTake, RecordingStop, SILENT_INPUT,
+    Backend, BackendError, DeviceConfig, DeviceInfo, RecordedMidi, RecordedTake, RecordingStop,
+    SILENT_INPUT,
 };
 pub use maolan::{MAOLAN_VERSION, MaolanBackend, MidiInput};
 

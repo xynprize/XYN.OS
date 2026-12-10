@@ -5,7 +5,7 @@ mod meters;
 pub use meters::MeterTrack;
 mod plugins;
 mod recording;
-pub use recording::{FinishedTake, WaveEncoding};
+pub use recording::{FinishedMidiTake, FinishedTake, RecordedNote, WaveEncoding};
 mod render;
 
 use std::collections::VecDeque;
@@ -162,6 +162,12 @@ pub trait EngineControl {
     /// Return closed files from the recording that just stopped. Hand off
     /// trusted frame counts and capture geometry from the recording operation.
     fn recording_finished(&mut self) -> Vec<FinishedTake> {
+        Vec::new()
+    }
+
+    /// Return the MIDI takes from the recording that just stopped: the notes played on each
+    /// armed instrument track. The session turns each into a pattern placed where it started.
+    fn midi_recording_finished(&mut self) -> Vec<FinishedMidiTake> {
         Vec::new()
     }
 
@@ -899,6 +905,14 @@ impl<E: EngineControl> Session<E> {
                 track_id,
             } = mode
             {
+                // A pattern loop would record every pass over the last: the engine keeps
+                // only one take per track.
+                if self.recording() {
+                    return Err(error(
+                        ErrorCode::Busy,
+                        "pattern mode cannot start while recording; stop recording first",
+                    ));
+                }
                 self.project.check_pattern_preview(pattern_id, track_id)?;
             }
             let payload = bundle::engine_payload(&self.project)?;
@@ -925,6 +939,12 @@ impl<E: EngineControl> Session<E> {
         if let Some(action) = transport {
             if action == TransportCommand::Record {
                 self.require_writer()?;
+                if matches!(self.play_mode, xyn_protocol::PlayMode::Pattern { .. }) {
+                    return Err(error(
+                        ErrorCode::Unsupported,
+                        "recording works in song mode only; switch to song mode first",
+                    ));
+                }
                 if !self.project.has_armed_track() {
                     return Err(error(
                         ErrorCode::InvalidArgument,
@@ -1036,6 +1056,11 @@ impl<E: EngineControl> Session<E> {
             self.publish_transport(next);
         }
         Ok(outcome)
+    }
+
+    fn recording(&self) -> bool {
+        self.transport
+            .is_some_and(|state| state.mode == TransportMode::Recording)
     }
 
     /// Pattern mode plays its pattern on its instrument track. When an edit, undo, restore or

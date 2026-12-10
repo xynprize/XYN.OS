@@ -77,9 +77,14 @@ pub fn line<'a>(hint: Option<Line>, status: String) -> Element<'a, Message> {
         .into()
 }
 
-/// A key press as the keymap writes chords. Keys the keymap has no name for give none.
+/// A key press as the keymap writes chords. Keys the keymap has no name for give none, and so
+/// does a press with Super (the logo key) held: the keymap has no Super chords, and Super+R must
+/// not do what R does.
 pub fn chord(key: &keyboard::Key, modifiers: keyboard::Modifiers) -> Option<Chord> {
     use keyboard::key::Named;
+    if modifiers.logo() {
+        return None;
+    }
     let key = match key.as_ref() {
         keyboard::Key::Character(letter) => {
             let mut chars = letter.chars();
@@ -127,4 +132,18 @@ pub fn chord(key: &keyboard::Key, modifiers: keyboard::Modifiers) -> Option<Chor
         shift: modifiers.shift(),
         alt: modifiers.alt(),
     })
+}
+
+#[cfg(test)]
+mod chord_tests {
+    use iced::keyboard::{self, Modifiers};
+
+    use super::chord;
+
+    #[test]
+    fn super_chords_do_nothing() {
+        let r = keyboard::Key::Character("r".into());
+        assert!(chord(&r, Modifiers::empty()).is_some());
+        assert_eq!(chord(&r, Modifiers::LOGO), None);
+    }
 }
