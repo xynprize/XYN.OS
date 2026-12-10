@@ -711,10 +711,11 @@ locked Clippy with warnings denied, and locked tests (508 passed, zero
 failed, seven ignored). For the fixture follow-up `e89f575`, Windows
 workspace fmt passed. WSL could not start the Linux test command
 (`Wsl/Service/E_UNEXPECTED`). Draft PR #140 runs the Nix `scripts/check`
-gate. Trace uses the `event` feature of its existing rustix dependency
-(MIT or Apache-2.0). No dependency version or license changed. Revert
-`e89f575` to roll back the fixture follow-up. Architect review and VM
-checks are pending.
+gate. Revert `e89f575` to roll back the fixture follow-up. VM checks
+remain pending. Trace uses the
+`event` feature of its existing rustix dependency (MIT or Apache-2.0).
+No dependency version or license changed. Roll back by reverting
+`34af777` and merging the revert forward. Architect review is pending.
 
 ## Prompt 33 — done (Block Y)
 
