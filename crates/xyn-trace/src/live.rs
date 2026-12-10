@@ -266,14 +266,8 @@ impl Monitor {
         let count = match pipe.read(&mut bytes) {
             Ok(0) => return Err(Error::Exited),
             Ok(count) => count,
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
-                ) =>
-            {
-                return Ok(false);
-            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(false),
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => return Ok(true),
             Err(error) => return Err(io_error(error)),
         };
         self.replay.push_with(&bytes[..count], |next, diff| {
