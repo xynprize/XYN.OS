@@ -26,9 +26,8 @@
   virtualisation.vmware.guest.enable = lib.mkDefault true;
 
   xyn.desktop.autoLogin = true;
-  # Test guest: run the silent preview control service so `xyn` and `xyn-tui` have something to
-  # talk to until the engine adapter and daemon exist.
-  xyn.apps.previewService = true;
+  # Test guest: run `xynd` with the Maolan engine, so `xyn` and `xyn-tui` edit a project you hear.
+  xyn.apps.engineService = true;
   # Disposable guest: let `passwd` changes survive reboot and activation (base default is immutable).
   users.mutableUsers = true;
 

@@ -7,9 +7,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(target_os = "linux")]
+use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use serde_json::{Value, json};
 use xyn_trace::{
-    Graph, NodeKey, PortKey,
+    Direction, Graph, Node, NodeKey, Port, PortKey,
     live::{Monitor, Snapshot},
 };
 
@@ -21,38 +23,53 @@ fn node_key(key: &NodeKey) -> Value {
 fn port_key(key: &PortKey) -> Value {
     json!({"node":node_key(&key.node),"direction":format!("{:?}",key.direction),"name":key.name})
 }
-fn graph_value(graph: &Graph) -> Value {
-    let nodes: Vec<_> = graph.nodes().iter().map(|(key, node)| json!({
+fn node_value(key: &NodeKey, node: &Node) -> Value {
+    json!({
         "key":node_key(key),"description":node.description,"media_name":node.media_name,
         "media_class":node.media_class,"sample_rate":node.sample_rate,"owner":node.owner.as_deref(),
         "source_kind":format!("{:?}",node.source_kind),"recall_capture":node.recall_capture
-    })).collect();
+    })
+}
+fn port_value(key: &PortKey, port: &Port) -> Value {
+    json!({
+        "key":port_key(key),"media":format!("{:?}",port.media),"channel":port.channel,
+        "sample_rate":port.sample_rate,"channels":port.channels,"positions":port.positions
+    })
+}
+// O(nodes + ports + links + ambiguous observations), in graph key/member order.
+fn graph_value(graph: &Graph) -> Value {
+    let nodes: Vec<_> = graph
+        .nodes()
+        .iter()
+        .map(|(key, node)| node_value(key, node))
+        .collect();
     let ports: Vec<_> = graph
         .ports()
         .iter()
-        .map(|(key, port)| {
-            json!({
-                "key":port_key(key),"media":format!("{:?}",port.media),"channel":port.channel,
-                "sample_rate":port.sample_rate,"channels":port.channels,"positions":port.positions
-            })
-        })
+        .map(|(key, port)| port_value(key, port))
         .collect();
-    let links: Vec<_> = graph
-        .links()
-        .iter()
-        .map(|(key, link)| {
-            json!({
-                "output":port_key(&key.output),"input":port_key(&key.input),"state":link.state
-            })
-        })
-        .collect();
-    let ambiguous_nodes: Vec<_> = graph
-        .ambiguous_nodes()
-        .iter()
-        .map(|(key, members)| json!({"key":node_key(key),"members":members.len()}))
-        .collect();
+    let links: Vec<_> = graph.links().iter().map(|(key, link)| {
+        json!({"output":port_key(&key.output),"input":port_key(&key.input),"state":link.state})
+    }).collect();
+    let ambiguous_nodes: Vec<_> = graph.ambiguous_nodes().iter().map(|(key, members)| {
+        let observations: Vec<_> = members.iter().map(|member| {
+            let ports: Vec<_> = member.ports.iter().map(|(key, port)| port_value(key, port)).collect();
+            let connections: Vec<_> = member.connections.iter().map(|(own, peer, state)| {
+                let (output, input) = match own.direction {
+                    Direction::Output => (own, peer),
+                    Direction::Input => (peer, own),
+                };
+                json!({"output":port_key(output),"input":port_key(input),"state":state})
+            }).collect();
+            json!({"node":node_value(key, &member.node),"ports":ports,"connections":connections})
+        }).collect();
+        json!({"key":node_key(key),"members":members.len(),"observations":observations})
+    }).collect();
     let ambiguous_links: Vec<_> = graph.ambiguous_links().iter().map(|(key, members)| {
-        json!({"output":port_key(&key.output),"input":port_key(&key.input),"members":members.len()})
+        let observations: Vec<_> = members.iter().map(|member| {
+            json!({"state":member.link.state,"output_member":member.output_member,"input_member":member.input_member})
+        }).collect();
+        json!({"output":port_key(&key.output),"input":port_key(&key.input),"members":members.len(),"observations":observations})
     }).collect();
     json!({"nodes":nodes,"ports":ports,"links":links,"ambiguous_nodes":ambiguous_nodes,"ambiguous_links":ambiguous_links})
 }
@@ -100,6 +117,28 @@ fn run(follow: bool) -> Result<(), String> {
         }
         if monitor.snapshot().is_none() && start.elapsed() >= Duration::from_secs(5) {
             return Err("timed out awaiting the initial PipeWire graph".into());
+        }
+        #[cfg(target_os = "linux")]
+        if follow {
+            // Linux reports a pipe with no readers as ERR even with no events requested.
+            // Waiting for write readiness would return immediately on an idle pipe.
+            let mut stdout = [PollFd::new(&output, PollFlags::empty())];
+            let interval = Timespec {
+                tv_sec: 0,
+                tv_nsec: 5_000_000,
+            };
+            match poll(&mut stdout, Some(&interval)) {
+                Ok(_)
+                    if stdout[0]
+                        .revents()
+                        .intersects(PollFlags::ERR | PollFlags::HUP) =>
+                {
+                    return Ok(());
+                }
+                Ok(_) | Err(rustix::io::Errno::INTR) => {}
+                Err(error) => return Err(format!("poll stdout: {error}")),
+            }
+            continue;
         }
         thread::sleep(Duration::from_millis(5));
     }

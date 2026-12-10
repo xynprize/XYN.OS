@@ -1,0 +1,305 @@
+/* Shared styling for the static previews. Every colour and size comes from ../tokens/xyn.tokens.css.
+   A page with <body class="skin"> draws step buttons, lights, fader caps, knob bodies and transport buttons from
+   the Blender sprites in ../assets/skin. Without the class the same parts are drawn as vectors (the fallback). */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; src: url(fonts/BarlowSemiCondensed-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; src: url(fonts/BarlowSemiCondensed-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; src: url(fonts/BarlowSemiCondensed-700.woff2) format("woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--xyn-color-bg-base); color: var(--xyn-color-text-primary); font: var(--xyn-font-weight-regular) var(--xyn-font-size-body)/var(--xyn-font-line-height-body) var(--xyn-font-family-ui); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--xyn-font-family-mono); font-variant-numeric: tabular-nums; }
+.lbl { font-family: var(--xyn-font-family-label); font-size: var(--xyn-font-size-label); font-weight: 600; letter-spacing: .01em; }
+.label { font-size: var(--xyn-font-size-small); color: var(--xyn-color-text-secondary); }
+.micro { font-size: var(--xyn-font-size-micro); color: var(--xyn-color-text-muted); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.grow { flex: 1; }
+.ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Windows. Docked panels are dark; tool windows (channel rack, mixer) add class "hw" for the lighter grey body. */
+.win { background: var(--xyn-color-bg-panel); border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-panel); overflow: hidden; display: flex; flex-direction: column; }
+.win.hw { background: var(--xyn-color-bg-chassis); }
+.win.float { position: absolute; box-shadow: var(--xyn-shadow-floating); z-index: 10; }
+.bar { height: 28px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light); font: 600 13px var(--xyn-font-family-label); letter-spacing: .01em; color: var(--xyn-color-text-primary); white-space: nowrap; }
+.bar .dim { color: var(--xyn-color-text-secondary); font-weight: 500; }
+.bar .hint { font: 400 11px var(--xyn-font-family-ui); letter-spacing: 0; color: var(--xyn-color-text-secondary); }
+.bar .hot { color: var(--xyn-color-accent-base); }
+
+/* Tool palette */
+.tools { display: inline-flex; gap: 1px; padding: 1px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 5px; box-shadow: inset 0 1px 2px #00000080; }
+.tool { width: var(--xyn-size-tool); height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 3px; color: var(--xyn-color-text-secondary); }
+.tool.on { background: var(--xyn-color-accent-base); color: var(--xyn-color-text-on-accent); box-shadow: inset 0 1px 0 #ffffff66, inset 0 -2px 0 #00000033; }
+.tool.lit { color: var(--xyn-color-accent-base); }
+
+/* Segmented switch: a sunk tray of keys, the chosen ones raised and amber. "small" is the size used in a window title bar. */
+.seg { display: inline-flex; background: var(--xyn-color-bg-well); border-radius: 4px; padding: 1px; font: 700 11px var(--xyn-font-family-label); letter-spacing: .06em; }
+.seg span { padding: 0 7px; height: 24px; display: flex; align-items: center; border-radius: 3px; color: var(--xyn-color-text-muted); }
+.seg span.on { background: var(--xyn-color-accent-base); color: var(--xyn-color-text-on-accent); box-shadow: inset 0 1px 0 #ffffff66, inset 0 -2px 0 #00000033; }
+.seg.small { border: 1px solid var(--xyn-color-border-strong); font-size: 10px; } .seg.small span { height: 18px; padding: 0 6px; }
+
+/* Buttons, fields, dropdowns. A button is raised: light top edge, dark lip. A field is sunk. */
+.btn { height: var(--xyn-size-control-default); min-width: var(--xyn-size-control-default); padding: 0 8px 1px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: var(--xyn-color-bg-control); border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-control); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 calc(-1 * var(--xyn-size-bevel-lip)) 0 var(--xyn-color-bevel-dark); color: var(--xyn-color-text-primary); font: 600 12px var(--xyn-font-family-label); letter-spacing: .01em; white-space: nowrap; }
+.btn.sq { padding: 0; width: var(--xyn-size-control-default); }
+.btn.compact { height: var(--xyn-size-mixer-strip-key-wide); min-width: var(--xyn-size-mixer-strip-key-wide); width: var(--xyn-size-mixer-strip-key-wide); padding: 0; font-size: 9px; border-radius: 3px; box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 -1px 0 var(--xyn-color-bevel-dark); }
+.btn.primary { background: var(--xyn-color-accent-base); color: var(--xyn-color-text-on-accent); box-shadow: inset 0 1px 0 #ffffff66, inset 0 -2px 0 #00000033; }
+.btn.hover { background: var(--xyn-color-bg-hover); }
+.btn.pressed { transform: translateY(var(--xyn-size-bevel-press)); background: var(--xyn-color-bg-raised); box-shadow: inset 0 2px 3px #00000080; }
+.btn.focus { outline: 2px solid var(--xyn-color-border-focus); outline-offset: 1px; }
+.btn.disabled { color: var(--xyn-color-text-muted); background: var(--xyn-color-bg-raised); box-shadow: none; }
+.btn.rec { color: color-mix(in srgb, var(--xyn-color-state-record) 60%, #000); }
+.btn.rec.on { background: var(--xyn-color-state-record); color: var(--xyn-color-text-on-accent); }
+/* A toggle key (invert phase, swap left and right) fills amber while it changes the sound. */
+.btn.tog { color: var(--xyn-color-text-secondary); }
+.btn.tog.on { background: var(--xyn-color-accent-base); color: var(--xyn-color-text-on-accent); box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #00000033; }
+/* The effects key is the light for a whole chain: its letters are lit while the track's plug-ins run. Switched off it
+   is a dark socket with the letters struck through, and every plug-in of the track is drawn held (.held below). */
+.btn.fxk { color: var(--xyn-color-state-play); font-weight: 700; letter-spacing: 0; }
+.btn.fxk.off { background: var(--xyn-color-bg-well); box-shadow: inset 0 1px 2px #00000080; color: var(--xyn-color-text-muted); text-decoration: line-through; }
+.field, .dd { height: 20px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-control); box-shadow: inset 0 1px 2px #00000080; font: 500 11px var(--xyn-font-family-ui); letter-spacing: 0; color: var(--xyn-color-text-primary); white-space: nowrap; }
+.dd::after { content: "▾"; color: var(--xyn-color-text-muted); font-size: 9px; margin-left: auto; }
+
+/* Knob, light, colour chip */
+.knob { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; flex: none; }
+.knob svg { display: block; }
+.led { width: var(--xyn-size-led); height: var(--xyn-size-led); flex: none; position: relative; border-radius: 50%; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); }
+.led.on { background: var(--xyn-color-state-play); box-shadow: 0 0 4px var(--xyn-color-state-play); }
+.led.solo { background: var(--xyn-color-state-solo); box-shadow: 0 0 4px var(--xyn-color-state-solo); }
+.led.solo::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--xyn-color-state-solo); }
+.skin .led { background: none; border: 0; box-shadow: none; }
+.skin .led::before { content: ""; position: absolute; inset: -3px; background: url(../assets/skin/leds@3x.png) 0 0 / 400% 100% no-repeat; }
+.skin .led.on::before { background-position-x: 33.333%; filter: drop-shadow(0 0 2px var(--xyn-color-state-play)); }
+.skin .led.solo::before { background-position-x: 66.667%; filter: drop-shadow(0 0 2px var(--xyn-color-state-solo)); }
+/* Held: the track's effects are all switched off. A plug-in keeps its own light, dim and without its glow, so the
+   chain still shows which plug-ins come back and which stay bypassed. */
+.held .led.on { background: color-mix(in srgb, var(--xyn-color-state-play) 40%, var(--xyn-color-bg-well)); box-shadow: none; }
+.skin .held .led.on { background: none; }
+.skin .held .led.on::before { filter: brightness(.55) saturate(.8); }
+.chip { width: 3px; align-self: stretch; flex: none; border-radius: 2px; }
+
+/* Step buttons: a rounded cap with a slot near the top that lights with the step. */
+.steps { display: flex; gap: var(--xyn-size-step-gap); }
+.steps .g { display: flex; gap: var(--xyn-size-step-gap); }
+.steps .g + .g { margin-left: calc(var(--xyn-size-step-group-gap) - var(--xyn-size-step-gap)); }
+.step { width: var(--xyn-size-step-width); height: var(--xyn-size-step-height); flex: none; position: relative; border-radius: var(--xyn-radius-step); background: var(--xyn-color-step-off-a); border: 1px solid var(--xyn-color-border-strong); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 calc(-1 * var(--xyn-size-bevel-lip)) 0 var(--xyn-color-bevel-dark); }
+.step::after { content: ""; position: absolute; left: 3px; right: 3px; top: 3px; height: 2px; border-radius: 1px; background: var(--xyn-color-step-slot); }
+.step.b { background: var(--xyn-color-step-off-b); }
+.step.on { background: var(--xyn-color-step-on-a); }
+.step.b.on { background: var(--xyn-color-step-on-b); }
+.step.on::after { background: var(--xyn-color-step-slot-lit); }
+.step.soft { background: var(--xyn-color-step-soft-a); }
+.step.b.soft { background: var(--xyn-color-step-soft-b); }
+.skin .step { background: none; border: 0; box-shadow: none; --cell: 0; }
+.skin .step::after { display: none; }
+.skin .step::before { content: ""; position: absolute; inset: -3px; background: url(../assets/skin/steps@3x.png) calc(var(--cell) * 20%) 0 / 600% 100% no-repeat; }
+.skin .step.on { --cell: 1; } .skin .step.soft { --cell: 2; }
+.skin .step.b { --cell: 3; } .skin .step.b.on { --cell: 4; } .skin .step.b.soft { --cell: 5; }
+
+/* Channel rack row: light, pan, level, mixer track, channel button, select slot, steps. */
+.ch { height: var(--xyn-size-rack-row); display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+.ch .num { width: 26px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 4px; box-shadow: inset 0 1px 2px #00000080; font: 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.ch .name { width: var(--xyn-size-channel-button-width); height: var(--xyn-size-channel-button-height); flex: none; display: flex; align-items: center; justify-content: center; padding: 0 6px 1px; background: linear-gradient(to bottom, #ffffff24, #ffffff00 50%, #00000024), var(--c, var(--xyn-color-bg-control)); border: 1px solid var(--xyn-color-border-strong); border-radius: 4px; box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 calc(-1 * var(--xyn-size-bevel-lip)) 0 var(--xyn-color-bevel-dark); text-shadow: 0 1px 0 #00000080; overflow: hidden; white-space: nowrap; }
+.ch .pick { width: 5px; height: 18px; flex: none; border-radius: 2px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); }
+.ch.sel .name { box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 calc(-1 * var(--xyn-size-bevel-lip)) 0 var(--xyn-color-bevel-dark), 0 0 0 1px var(--xyn-color-select-base); }
+.ch.sel .pick { background: var(--xyn-color-select-base); }
+.ch.off .name { color: var(--xyn-color-text-muted); filter: saturate(.3) brightness(.85); }
+.ch .roll { height: var(--xyn-size-step-height); flex: none; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 4px; box-shadow: inset 0 1px 2px #00000080; overflow: hidden; }
+.slider { width: 54px; height: 4px; flex: none; position: relative; border-radius: 2px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); }
+.slider i { position: absolute; top: -5px; width: 8px; height: 12px; margin-left: -4px; border-radius: 2px; background: var(--xyn-color-bg-hover); border: 1px solid var(--xyn-color-border-strong); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light); }
+.slider u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--xyn-color-accent-base); }
+
+/* Meters and faders */
+.meter { width: var(--xyn-size-meter-bar); background: var(--xyn-color-bg-well); position: relative; border-radius: 1px; overflow: hidden; }
+.meter i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, var(--xyn-color-meter-low) 0 var(--lo), var(--xyn-color-meter-mid) var(--lo) var(--hi), var(--xyn-color-meter-high) var(--hi) 100%); }
+.meter b { position: absolute; left: 0; right: 0; height: 1px; background: var(--xyn-color-text-primary); }
+.fader { width: var(--xyn-size-fader-cap-width); position: relative; flex: none; }
+.fader::before { content: ""; position: absolute; left: calc(50% - 2px); top: 0; bottom: 0; width: var(--xyn-size-fader-slot); border-radius: 2px; background: var(--xyn-color-bg-well); box-shadow: 0 0 0 1px var(--xyn-color-border-strong); }
+.fader u { position: absolute; left: calc(50% - 1px); bottom: 0; width: 2px; background: var(--xyn-color-accent-base); }
+.fader s { position: absolute; left: 0; width: var(--xyn-size-fader-cap-width); height: var(--xyn-size-fader-cap-height); margin-top: calc(var(--xyn-size-fader-cap-height) / -2); border-radius: 3px; background: linear-gradient(color-mix(in srgb, var(--xyn-color-cap-metal) 55%, #fff) 0 2px, var(--xyn-color-cap-metal) 2px calc(100% - 3px), color-mix(in srgb, var(--xyn-color-cap-metal) 60%, #000) calc(100% - 3px)); border: 1px solid var(--xyn-color-border-strong); box-shadow: 0 2px 3px #00000080; }
+.fader s::after { content: ""; position: absolute; left: 2px; right: 2px; top: calc(50% - 1px); height: 2px; border-radius: 1px; background: var(--xyn-color-cap-index); }
+.skin .fader s { left: -5px; width: calc(var(--xyn-size-fader-cap-width) + 10px); height: calc(var(--xyn-size-fader-cap-height) + 10px); margin-top: calc(var(--xyn-size-fader-cap-height) / -2 - 5px); border: 0; border-radius: 0; box-shadow: none; background: url(../assets/skin/fader_cap@3x.png) 0 0 / 100% 100% no-repeat; }
+.skin .fader s::after { display: none; }
+
+/* Transport buttons: play, stop, record. */
+.tbtn { width: var(--xyn-size-transport-button); height: var(--xyn-size-transport-button); flex: none; position: relative; display: flex; align-items: center; justify-content: center; background: var(--xyn-color-cap-base); border: 1px solid var(--xyn-color-border-strong); border-radius: 5px; box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 calc(-1 * var(--xyn-size-bevel-lip)) 0 var(--xyn-color-bevel-dark); color: var(--xyn-color-text-primary); --cell: 0; }
+.tbtn .ico { position: relative; }
+.tbtn.playing { background: var(--xyn-color-state-play); color: var(--xyn-color-text-on-accent); --cell: 2; }
+.tbtn.recording { background: var(--xyn-color-state-record); color: var(--xyn-color-text-on-accent); --cell: 3; }
+.tbtn.down { background: var(--xyn-color-cap-pressed); box-shadow: inset 0 2px 3px #00000080; --cell: 1; }
+.skin .tbtn { background: none; border: 0; box-shadow: none; }
+.skin .tbtn::before { content: ""; position: absolute; inset: -3px; background: url(../assets/skin/buttons@3x.png) calc(var(--cell) * 33.333%) 0 / 400% 100% no-repeat; }
+
+/* Mixer strips: grey like the rest of the tool window, with the fader and meters in a dark sunk slot.
+   Every strip is the same stack of rows, so a row reads straight across the mixer: band, number, colour, name,
+   light, pan, separation, phase and swap, fader and meters, level, arm and effects, receive. A row or a key a strip
+   has no use for is left empty.
+   A strip's first pixel is its bevel and its last one its border. The face between them is an even number of pixels
+   wide (34, or 82 on a wide strip), so a part centred on it starts on a whole pixel; check.js fails if one does not. */
+.mx { display: flex; }
+.strips { display: flex; }
+.strip { width: var(--xyn-size-mixer-strip-slim); flex: none; background: var(--xyn-color-bg-chassis); border-right: 1px solid var(--xyn-color-border-strong); box-shadow: inset 1px 0 0 var(--xyn-color-bevel-light); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 0 4px 1px; }
+/* The band, the number, the colour and the wide strip's name plate run over the bevel, edge to edge. */
+.strip .grp, .strip .hd, .strip .cap, .strip.wide .nm { width: calc(100% + 1px); margin-left: -1px; }
+.strip.sel { background: var(--xyn-color-bg-hover); box-shadow: inset 0 0 0 1px var(--xyn-color-select-base); }
+/* Folder bracket: a band in the bus colour over the bus and over every strip that feeds it. */
+.strip .grp { height: var(--xyn-size-mixer-strip-band); flex: none; margin-bottom: -4px; background: var(--xyn-color-bg-raised); }
+/* The number row along the top of the mixer. The selected strip's number is on violet. */
+.strip .hd { height: var(--xyn-size-mixer-strip-number); flex: none; margin-bottom: -4px; display: flex; align-items: center; justify-content: center; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); font: 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.strip.sel .hd { background: var(--xyn-color-select-base); color: var(--xyn-color-text-on-accent); font-weight: 600; }
+.strip .cap { height: 4px; flex: none; }
+.strip .plate { height: 48px; flex: none; writing-mode: vertical-rl; transform: rotate(180deg); font: 600 12px var(--xyn-font-family-label); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-align: right; }
+.strip.off .plate { color: var(--xyn-color-text-muted); }
+.strip .zone { display: flex; justify-content: center; gap: 3px; width: calc(100% - 2px); height: calc(var(--xyn-size-fader-travel) + 30px); flex: none; padding: 14px 0; background: var(--xyn-color-bg-panel); border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; box-shadow: inset 0 1px 3px #00000099, 0 1px 0 var(--xyn-color-bevel-light); }
+.strip .zone .meter + .meter { margin-left: -2px; }
+.strip .val { height: 10px; flex: none; font: 9px/10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+/* Strip keys, two to a row and 14 square: invert phase and swap above the fader, arm and effects below it. Their two
+   columns end where the fader slot ends. A strip that cannot be armed keeps the arm key's place empty (.nokey). */
+.strip .keyrow { width: calc(100% - 2px); height: var(--xyn-size-mixer-strip-key); flex: none; display: flex; justify-content: space-between; }
+.strip .keyrow .btn, .strip .nokey { width: var(--xyn-size-mixer-strip-key); min-width: var(--xyn-size-mixer-strip-key); height: var(--xyn-size-mixer-strip-key); flex: none; }
+/* A sunk label on the scale strip: which point of the strip every meter reads. */
+.strip .out { min-width: 26px; height: 14px; flex: none; padding: 0 3px; display: flex; align-items: center; justify-content: center; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; box-shadow: inset 0 1px 2px #00000080; font: 9px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+/* Receive: on a bus, a return and the master. A sunk socket until the selected track plays into the strip,
+   then a raised amber key; a send also has its level knob beside it. */
+.strip .rcv { height: 16px; flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.rcv .key { width: var(--xyn-size-mixer-strip-key); height: var(--xyn-size-mixer-strip-key); flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; background: var(--xyn-color-bg-well); box-shadow: inset 0 1px 2px #00000080; color: var(--xyn-color-text-muted); }
+.rcv .key.on { background: var(--xyn-color-accent-base); box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #00000033; color: var(--xyn-color-text-on-accent); }
+/* The gap between the docks: master on the left, tracks in the middle, returns on the right. */
+.dockgap { width: var(--xyn-size-mixer-dock-gap); flex: none; background: var(--xyn-color-bg-base); border-right: 1px solid var(--xyn-color-border-strong); }
+.strip.add { background: var(--xyn-color-bg-raised); box-shadow: none; }
+.strip.add .btn { margin-top: 88px; color: var(--xyn-color-text-secondary); }
+/* Selected meter: the scale every meter in the row shares, and two wider bars for the selected strip. */
+.strip.scale { background: var(--xyn-color-bg-raised); box-shadow: none; }
+.strip.scale .plate { color: var(--xyn-color-text-secondary); }
+.strip.scale .micro, .prow.title .micro { color: var(--xyn-color-text-secondary); }
+.strip.scale .tap { height: 74px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
+.strip.scale .tap .out { width: 30px; }
+.strip.scale .zone { gap: 2px; }
+.strip.scale .zone .meter { width: 6px; margin-left: 0; }
+.strip.scale .zone .meter + .meter { margin-left: -1px; }
+.ticks { width: 11px; height: var(--xyn-size-fader-travel); flex: none; position: relative; margin-right: 2px; font: 8px/1 var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.ticks i { position: absolute; right: 0; transform: translateY(-50%); font-style: normal; }
+.ticks i::after { content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 2px; height: 1px; background: var(--xyn-color-text-muted); }
+/* Wide strip, the console view: inserts and sends on the strip, one to a line, and the name on a plate at the foot. */
+.strip.wide { width: var(--xyn-size-mixer-strip-wide); }
+.strip.wide .chain { width: calc(100% - 7px); margin-right: 1px; flex: none; display: grid; grid-auto-rows: var(--xyn-size-track-slot); gap: 2px; }
+.strip.wide .chain.ins { height: calc(4 * var(--xyn-size-track-slot) + 6px); }
+.strip.wide .chain.snd { height: calc(2 * var(--xyn-size-track-slot) + 2px); }
+/* Two rows hold what a slim strip stacks: the light, pan and separation, then arm and effects at the left and phase
+   and swap at the right. They are as wide as the slots above them, and the keys are 16 square. */
+.strip.wide .knobrow { width: calc(100% - 7px); margin-right: 1px; height: 24px; flex: none; display: flex; align-items: center; }
+.strip.wide .knobrow .cell { width: 16px; flex: none; display: flex; justify-content: center; }
+.strip.wide .knobrow .pan { margin: 0 9px 0 10px; }
+.strip.wide .keyrow { width: calc(100% - 7px); margin-right: 1px; height: 16px; justify-content: flex-start; gap: 2px; }
+.strip.wide .keyrow .btn, .strip.wide .nokey { width: var(--xyn-size-mixer-strip-key-wide); min-width: var(--xyn-size-mixer-strip-key-wide); height: var(--xyn-size-mixer-strip-key-wide); }
+.strip.wide .zone { width: 40px; }
+.strip.wide .iof { width: calc(100% - 7px); margin-right: 1px; flex: none; }
+.strip.wide .nm { height: 18px; flex: none; margin-bottom: -4px; text-align: center; font: 600 12px/17px var(--xyn-font-family-label); color: var(--xyn-color-text-on-accent); white-space: nowrap; overflow: hidden; }
+.strip.wide.off .nm { filter: saturate(.3) brightness(.85); }
+/* The selected track's panel, beside the strips: input, inserts, sends, EQ, output, latency. */
+.panel { width: var(--xyn-size-mixer-panel); flex: none; display: flex; flex-direction: column; background: var(--xyn-color-bg-panel); }
+.prow { height: 22px; flex: none; display: flex; align-items: center; gap: 6px; padding: 1px 6px 0; border-bottom: 1px solid var(--xyn-color-border-subtle); font-size: 11px; white-space: nowrap; }
+.prow.title { background: var(--xyn-color-bg-raised); border-bottom-color: var(--xyn-color-border-strong); }
+.prow.title .chip { height: 12px; align-self: center; }
+.prow .chip { height: 10px; align-self: center; }
+.prow .k { width: 22px; flex: none; }
+.prow .dd { height: 18px; min-width: 0; }
+.prow .ix { width: 14px; flex: none; text-align: right; font: 9px var(--xyn-font-family-mono); color: var(--xyn-color-text-muted); }
+.prow .nm { min-width: 0; overflow: hidden; }
+.prow .mono { font-size: 10px; color: var(--xyn-color-text-secondary); }
+.prow.byp .nm { color: var(--xyn-color-text-muted); }
+.prow.held .nm { color: var(--xyn-color-text-muted); text-decoration: line-through; }
+.prow.add { color: var(--xyn-color-text-muted); }
+.prow.add .slot { width: 16px; flex: none; }
+.prow.last { border-bottom: 0; }
+.phead { height: 15px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: var(--xyn-color-bg-base); border-bottom: 1px solid var(--xyn-color-border-subtle); }
+.peq { flex: 1; min-height: 56px; position: relative; margin: 6px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; box-shadow: inset 0 1px 3px #00000099; overflow: hidden; }
+.peq svg { display: block; width: 100%; height: 100%; }
+/* A band's handle on the curve, in the band's colour. Rendered, it is a bead from ../assets/skin/eq_handles@3x.png. */
+.peq i { position: absolute; width: var(--xyn-size-eq-handle); height: var(--xyn-size-eq-handle); margin: calc(var(--xyn-size-eq-handle) / -2) 0 0 calc(var(--xyn-size-eq-handle) / -2); border-radius: 50%; background: var(--xyn-color-accent-base); --at: 0; }
+.peq i.select { background: var(--xyn-color-select-base); --at: 1; } .peq i.info { background: var(--xyn-color-state-info); --at: 2; } .peq i.off { background: var(--xyn-color-text-muted); --at: 3; }
+.skin .peq i, .skin .peq i.select, .skin .peq i.info, .skin .peq i.off { background: none; }
+.skin .peq i::before { content: ""; position: absolute; inset: -3px; background: url(../assets/skin/eq_handles@3x.png) calc(var(--at) * 33.333%) 0 / 400% 100% no-repeat; }
+.peq + .prow { border-top: 1px solid var(--xyn-color-border-subtle); padding-top: 0; }
+/* The stereo line: invert phase, swap left and right, then how far apart the two sides are and the knob that sets it. */
+.prow.st > .micro { width: 42px; flex: none; }
+
+/* Playlist track header: the track's mixer strip laid along its row. A tag in the track colour, then the
+   INSERTS, SENDS and I/O columns. Everything in a column is one slot high (track-slot), so rows of any height line up. */
+.trk { height: var(--xyn-size-track-row-small); display: flex; position: relative; border-bottom: 1px solid var(--xyn-color-border-strong); background: var(--xyn-color-bg-panel); }
+.trk.mini { height: var(--xyn-size-track-row-mini); } .trk.medium { height: var(--xyn-size-track-row-medium); } .trk.large { height: var(--xyn-size-track-row-large); }
+.trk .tag { width: var(--xyn-size-track-header-tag); flex: none; position: relative; overflow: hidden; background: linear-gradient(to bottom, #ffffff1f, #ffffff00 26px), var(--c, var(--xyn-color-bg-raised)); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light); border-right: 1px solid var(--xyn-color-border-strong); }
+.trk .r1, .trk .r2 { position: absolute; left: 6px; right: 15px; display: flex; align-items: center; }
+.trk .r1 { top: 2px; height: 16px; gap: 5px; }
+.trk .r2 { top: 19px; height: 14px; gap: 6px; padding-left: 8px; }
+.trk.mini .r1 { top: 1px; }
+.trk.child .r1, .trk.child .r2 { left: 16px; }
+.trk .num { width: 24px; height: 14px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; box-shadow: inset 0 1px 2px #00000080; font: 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-primary); }
+.trk .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #00000080; }
+.trk .fold { width: 7px; flex: none; margin-right: -2px; font-size: 8px; line-height: 1; }
+/* Folder bracket: hangs from the bus row and runs down its children, in the bus colour. */
+.trk .band { position: absolute; left: 6px; top: 0; bottom: 0; width: 3px; background: var(--g); }
+.trk.bus .band { top: 21px; border-radius: 2px 2px 0 0; }
+.trk.last .band { bottom: 6px; border-radius: 0 0 2px 2px; }
+.trk .lvl { position: absolute; right: 5px; top: 4px; bottom: 4px; display: flex; gap: 1px; }
+/* The meter fills the tag. trackHead in preview.js gives it that height in pixels, because a meter's colours are
+   laid over its scale from the foot in pixels (--lo and --hi): given as a share of the bar instead, a quiet meter
+   ends in amber. check.js fails if the meter does not fill the tag or the colours are not where the scale puts them. */
+.trk .lvl .meter { width: 3px; }
+.trk.mini .lvl { top: 3px; bottom: 3px; }
+/* Arm and monitor in a row's tag are the strip's own keys, 14 square, so they fit the 14 px line under the name. */
+.trk .btn.compact { width: var(--xyn-size-mixer-strip-key); min-width: var(--xyn-size-mixer-strip-key); height: var(--xyn-size-mixer-strip-key); }
+.trk .mon { color: var(--xyn-color-text-secondary); }
+.trk .mon.on { background: var(--xyn-color-accent-base); color: var(--xyn-color-text-on-accent); }
+.trk.off .tag { filter: saturate(.3) brightness(.85); } .trk.off .nm { color: var(--xyn-color-text-muted); text-shadow: none; }
+.trk.sel::after { content: ""; position: absolute; inset: 0 0 -1px; border: 1px solid var(--xyn-color-select-base); pointer-events: none; z-index: 1; }
+.trk.sel { background: color-mix(in srgb, var(--xyn-color-select-fill) 45%, var(--xyn-color-bg-panel)); }
+.trk .col { flex: none; display: grid; align-content: start; grid-auto-rows: var(--xyn-size-track-slot); gap: 2px; padding: 1px 3px 0; border-right: 1px solid var(--xyn-color-border-subtle); }
+.trk.medium .col, .trk.large .col { padding-top: 2px; }
+.trk .col:last-child { border-right: 0; }
+/* Two slots across, 76 and 75 wide: whole pixels, and never narrower than a slot on a wide mixer strip (75). */
+.trk .ins { width: var(--xyn-size-track-header-inserts); grid-template-columns: calc(var(--xyn-size-track-header-inserts) / 2 - 4px) 1fr; }
+.trk .snd { width: var(--xyn-size-track-header-sends); }
+.trk .io { width: var(--xyn-size-track-header-io); }
+.trk.mini .ins, .trk.mini .snd { display: flex; }
+
+/* Insert slot: a raised key with a light and a name. The next free slot is a sunk socket with a plus. */
+.slot, .send, .iof { height: var(--xyn-size-track-slot); min-width: 0; display: flex; align-items: center; border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; font: 600 11px/1 var(--xyn-font-family-label); letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
+.slot, .send { gap: 3px; padding: 0 2px 1px 3px; background: var(--xyn-color-bg-control); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light), inset 0 -1px 0 var(--xyn-color-bevel-dark); color: var(--xyn-color-text-primary); }
+/* The pixel under the name centres the letters. The light and the send's colour mark get one above them instead, so
+   that they sit on whole pixels in the middle of the key. */
+.slot:not(.dot) .led, .send:not(.dot) i { margin-top: 1px; }
+/* A name that does not fit fades out at the right instead of being cut mid-letter. */
+.slot b, .send b { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 6px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 6px), transparent); }
+.slot.dot { width: 16px; flex: none; padding: 0; justify-content: center; }
+.slot.byp { color: var(--xyn-color-text-muted); }
+/* Held by the track's effects key: the name is struck through; a slot that is only a light gets the line across it. */
+.slot.held { color: var(--xyn-color-text-muted); position: relative; }
+.slot.held b { text-decoration: line-through; }
+.slot.dot.held::after { content: ""; position: absolute; left: 2px; right: 2px; top: calc(50% - 1px); height: 1px; background: var(--xyn-color-text-secondary); }
+.slot.pend { background: var(--xyn-color-accent-dim); color: var(--xyn-color-text-secondary); }
+.slot .wait, .slot .bang { font-style: normal; flex: none; }
+.slot .bang { width: 10px; text-align: center; font-weight: 700; color: var(--xyn-color-state-error); }
+.slot.err { border-color: var(--xyn-color-state-error); }
+.slot.sel { border-color: var(--xyn-color-select-base); box-shadow: inset 0 0 0 1px var(--xyn-color-select-base); }
+.slot.add, .slot.more, .slot.drop { justify-content: center; padding: 0 0 1px; background: var(--xyn-color-bg-well); box-shadow: inset 0 1px 2px #00000080; color: var(--xyn-color-text-muted); font-size: 12px; }
+.slot.more { font-size: 10px; color: var(--xyn-color-text-secondary); }
+.slot.add.txt { font-size: 10px; font-weight: 500; }
+.slot.drop { border: 1px dashed var(--xyn-color-select-base); background: var(--xyn-color-select-fill); color: var(--xyn-color-text-primary); box-shadow: none; font-size: 10px; }
+.trk.mini .slot.add { width: 16px; flex: none; }
+/* Send: the return's colour, its name, the level in dB. */
+.send i { width: 3px; height: 10px; flex: none; border-radius: 1px; background: var(--c); }
+.send u { flex: none; text-decoration: none; font: 9px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.send em { flex: none; font: 600 8px var(--xyn-font-family-label); font-style: normal; text-transform: uppercase; color: var(--xyn-color-accent-base); }
+.send.dot { width: 16px; flex: none; padding: 0; justify-content: center; }
+.send.dot i { margin-left: 1px; }
+/* I/O field: sunk, like every display. */
+.iof { padding: 0 3px 0 4px; background: var(--xyn-color-bg-well); box-shadow: inset 0 1px 2px #00000080; font: 500 10px/1 var(--xyn-font-family-ui); letter-spacing: 0; color: var(--xyn-color-text-secondary); }
+.iof::after { content: "▾"; margin-left: auto; padding-left: 2px; font-size: 8px; color: var(--xyn-color-text-muted); }
+
+/* Rendered small keys (../assets/skin/strip_keys@3x.png): arm, monitor, effects, phase, swap and receive. Ten cells
+   of 22 square: up, down, on, armed and off at 14, then the same five at 16. A key of 16 has 3 px of its cell on
+   every side and a key of 14 has 4. The mark on a key is drawn over the sprite. */
+.skin .btn.compact, .skin .btn.compact.on, .skin .btn.compact.off, .skin .btn.compact.pressed, .skin .rcv .key, .skin .rcv .key.on { position: relative; z-index: 0; background: none; border: 0; box-shadow: none; transform: none; }
+.skin .btn.compact, .skin .rcv .key { --at: 0; --row: 5; --out: -3px; }
+.skin .btn.compact::before, .skin .rcv .key::before { content: ""; position: absolute; z-index: -1; inset: var(--out); background: url(../assets/skin/strip_keys@3x.png) calc((var(--row) + var(--at)) * 11.1111%) 0 / 1000% 100% no-repeat; }
+.skin .strip:not(.wide) .keyrow .btn.compact, .skin .trk .btn.compact, .skin .rcv .key { --row: 0; --out: -4px; }
+.skin .btn.compact.pressed { --at: 1; }
+.skin .btn.compact.tog.on, .skin .btn.compact.mon.on, .skin .rcv .key.on { --at: 2; }
+.skin .btn.compact.rec.on { --at: 3; }
+.skin .btn.compact.fxk.off, .skin .rcv .key:not(.on) { --at: 4; }

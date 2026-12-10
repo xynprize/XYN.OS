@@ -1,0 +1,47 @@
+[package]
+name = "xyn-engine-maolan"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "XynOS engine adapter: drives maolan-engine behind xyn_control::EngineControl (ADR 004)"
+
+# Own workspace and Cargo.lock, so Maolan's dependency tree (and its ALSA/JACK build inputs) never
+# enters the main workspace that Codex Cloud builds without Nix or audio headers.
+[workspace]
+
+[lib]
+name = "xyn_engine_maolan"
+
+[[bin]]
+name = "xynd-maolan"
+path = "src/bin/xynd-maolan.rs"
+
+[dependencies]
+# Pinned exactly; the crates.io checksum in Cargo.lock is the reproducible source pin (ADR 004).
+maolan-engine = { version = "=0.4.29", features = ["audio", "midi", "plugins"] }
+xyn-control = { path = "../../crates/xyn-control" }
+xyn-daemon = { path = "../../crates/xyn-daemon" }
+xyn-protocol = { path = "../../crates/xyn-protocol" }
+xyn-model = { path = "../../crates/xyn-model" }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sha2 = "0.10"
+# Already in Maolan's tree (same locked versions): a non-blocking open for source files, and a
+# playback-rate probe with the ALSA bindings Maolan itself uses.
+libc = "0.2"
+alsa = "0.12"
+
+[dev-dependencies]
+hound = "3.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

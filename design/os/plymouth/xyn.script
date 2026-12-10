@@ -1,0 +1,80 @@
+// XynOS boot splash: the boot clip's print, rise and loop (design/boot/sequence.json), played while the machine boots.
+// Frames p0 .. p@last@ are 960 x 540; p0 .. p@loop@-1 play once, then p@loop@ .. p@last@ repeat until Plymouth quits.
+// The frame is chosen from the time Plymouth reports with the boot's progress, not by counting refreshes: a refresh
+// that takes long (a slow machine decoding a picture) would otherwise slow the whole clip down.
+
+Window.SetBackgroundTopColor(0.067, 0.090, 0.114);
+Window.SetBackgroundBottomColor(0.067, 0.090, 0.114);
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+scale = Math.Min(screen_width / 960, screen_height / 540);
+width = Math.Int(960 * scale);
+height = Math.Int(540 * scale);
+
+picture = Sprite();
+picture.SetX(Window.GetX() + Math.Int((screen_width - width) / 2));
+picture.SetY(Window.GetY() + Math.Int((screen_height - height) / 2));
+
+loop_start = @loop@;
+loop_length = @last@ + 1 - @loop@;
+start = -1;
+seconds = -1;
+shown = -1;
+
+fun progress_callback(duration, progress) {
+    if (global.start < 0)
+        global.start = duration;
+    global.seconds = duration - global.start;
+}
+
+fun refresh_callback() {
+    if (global.seconds < 0)
+        return;
+    frame = Math.Int(global.seconds * 24);
+    if (frame >= loop_start)
+        frame = loop_start + (frame - loop_start) % loop_length;
+    if (frame != global.shown) {
+        // Loaded one at a time: all of them at once would take about 450 MB once decoded.
+        picture.SetImage(Image("p" + frame + ".png").Scale(width, height));
+        global.shown = frame;
+    }
+}
+
+Plymouth.SetBootProgressFunction(progress_callback);
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// A question from the boot (a disk password): a line under the picture, and a dot for each character typed.
+question = Sprite();
+question.SetY(Window.GetY() + screen_height * 0.95);
+
+fun show_question(text) {
+    image = Image.Text(text, 0.91, 0.93, 0.95);
+    question.SetImage(image);
+    question.SetX(Window.GetX() + (screen_width - image.GetWidth()) / 2);
+    question.SetOpacity(1);
+}
+
+fun display_password_callback(prompt, bullets) {
+    dots = "";
+    for (index = 0; index < bullets; index = index + 1)
+        dots = dots + "*";
+    show_question(prompt + "  " + dots);
+}
+
+fun display_question_callback(prompt, entry) {
+    show_question(prompt + "  " + entry);
+}
+
+fun display_normal_callback() {
+    question.SetOpacity(0);
+}
+
+fun message_callback(text) {
+    show_question(text);
+}
+
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetMessageFunction(message_callback);

@@ -47,6 +47,7 @@
         audio = ./modules/audio;
         desktop = ./modules/desktop;
         security = ./modules/security;
+        look = ./modules/look;
       };
 
       nixosConfigurations = {
@@ -63,6 +64,13 @@
       packages.${system} = {
         fixtures = pkgs.callPackage ./tests/fixtures { };
         xyn-workspace = rust.workspace;
+        # Engine adapter and `xynd-maolan` (ADR 004). Own workspace and Cargo.lock; builds and tests
+        # against the real engine on ALSA's null device.
+        xyn-engine-maolan = pkgs.callPackage ./engine/maolan { };
+        # The DAOS's own window, in Iced, on `xynd` (shell/). Own workspace and Cargo.lock.
+        xyn-shell = pkgs.callPackage ./shell { };
+        # Boot splash, login screen, Plasma look and colours, cut from the boot clip (design/os).
+        xyn-look = pkgs.callPackage ./design/os { };
         # D04 spike (not a check: it records verdicts instead of failing, and boots a VM).
         maolan-spike = pkgs.callPackage ./spikes/maolan { };
         maolan-spike-vm = import ./tests/nixos/maolan-spike.nix {
@@ -101,6 +109,13 @@
         rust-fmt = rust.fmt;
         rust-clippy = rust.clippy;
         rust-test = rust.workspace;
+        engine-maolan = self.packages.${system}.xyn-engine-maolan;
+        engine-maolan-clippy = self.packages.${system}.xyn-engine-maolan.clippy;
+        engine-maolan-fmt = self.packages.${system}.xyn-engine-maolan.fmt;
+        shell = self.packages.${system}.xyn-shell;
+        shell-clippy = self.packages.${system}.xyn-shell.clippy;
+        shell-fmt = self.packages.${system}.xyn-shell.fmt;
+        look = self.packages.${system}.xyn-look;
         # Boots a headless XynOS guest and checks the PipeWire/JACK audio path (D02). Needs KVM to be fast.
         audio-smoke = import ./tests/nixos/audio-smoke.nix {
           inherit pkgs sharedModules;
@@ -109,6 +124,18 @@
         # Boots a headless guest and drives the silent preview control service with `xyn`.
         control-preview = import ./tests/nixos/control-preview.nix {
           inherit pkgs sharedModules;
+        };
+        # First end-to-end proof (wiring plan C4): `xyn` -> the `xynd` user service -> Maolan ->
+        # PipeWire, one tone recorded back, then quieter, muted, trimmed and after a restart.
+        # Needs KVM to be fast.
+        # The XynOS look on a booted guest: boot splash, login screen, Plasma in Xyn Dark and the shell window,
+        # with screenshots of each in the result. Needs KVM.
+        look-vm = import ./tests/nixos/look.nix {
+          inherit pkgs sharedModules;
+        };
+        daos-smoke = import ./tests/nixos/daos-smoke.nix {
+          inherit pkgs sharedModules;
+          fixtures = self.packages.${system}.fixtures;
         };
       };
 

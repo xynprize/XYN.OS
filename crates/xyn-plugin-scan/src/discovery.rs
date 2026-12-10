@@ -55,6 +55,24 @@ pub struct DiscoveryReport {
     pub candidates: Vec<Candidate>,
     /// Canonical bundle paths omitted because a size limit was exceeded.
     pub oversized_bundles: Vec<PathBuf>,
+    /// Candidates omitted independently of the rest of the installation.
+    pub exclusions: Vec<Exclusion>,
+}
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Exclusion {
+    pub path: PathBuf,
+    pub reason: ExclusionReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ExclusionReason {
+    TooLarge,
+    InvalidModuleInfo,
+    UnsafeBundleEntry,
+    IncompleteBundle,
+    UnreadableArtifact,
+    Changed,
 }
 
 #[derive(Debug)]
@@ -64,6 +82,7 @@ pub enum Error {
     TooLarge(PathBuf),
     InvalidModuleInfo(PathBuf),
     Io { path: PathBuf, error: io::Error },
+    StagingDestinationIo(io::Error),
     UnsafeEntry(PathBuf),
     Changed(PathBuf),
     IncompleteBundle(PathBuf),
@@ -75,6 +94,9 @@ struct Walker {
     found: Vec<Candidate>,
     bundles: HashMap<PathBuf, Option<BundleContents>>,
     store: Option<PathBuf>,
+    exclude_invalid: bool,
+    exclusions: Vec<Exclusion>,
+    oversized_bundles: BTreeSet<PathBuf>,
 }
 
 fn io_error(path: &Path, error: impl Into<io::Error>) -> Error {
@@ -110,7 +132,9 @@ pub fn discover_with_report(roots: &[PathBuf], limits: Limits) -> Result<Discove
 
 /// Discover in root precedence order. Follow links to canonical plug-in
 /// files or directories under the configured Nix store. Bundle contents
-/// still use descriptor-relative no-follow inspection. O(visited entries
+/// still use descriptor-relative no-follow inspection. Invalid artifacts are
+/// reported individually. Directory traversal and its depth/entry limits
+/// remain run-wide. O(visited entries
 /// + bytes hashed + results log results), within the same discovery limits.
 pub fn discover_installation(
     paths: &crate::paths::SearchPaths,
@@ -131,6 +155,9 @@ fn discover_roots(
         found: Vec::new(),
         bundles: HashMap::new(),
         store: store.map(Path::to_owned),
+        exclude_invalid: ordered,
+        exclusions: Vec::new(),
+        oversized_bundles: BTreeSet::new(),
     };
     for root in roots {
         let fd = if ordered {
@@ -144,10 +171,12 @@ fn discover_roots(
             std::fs::canonicalize(root).map_err(|error| io_error(root, error))?
         };
         let start = walker.found.len();
-        if canonical.extension() == Some(OsStr::new("vst3")) {
+        if canonical.extension() == Some(OsStr::new("vst3")) && ordered {
+            walker.vst3(canonical, 0)?;
+        } else if canonical.extension() == Some(OsStr::new("vst3")) {
             walker.walk(fd, &canonical, 0, Some((&canonical, 0)))?;
         } else if canonical.extension() == Some(OsStr::new("lv2")) {
-            walker.lv2(canonical)?;
+            walker.lv2(canonical, 0)?;
         } else {
             walker.walk(fd, &canonical, 0, None)?;
         }
@@ -160,44 +189,127 @@ fn discover_roots(
     }
     let mut seen = BTreeSet::new();
     walker.found.retain(|item| seen.insert(item.path.clone()));
-    let mut oversized_bundles: Vec<_> = walker
-        .bundles
-        .into_iter()
-        .filter_map(|(path, contents)| contents.is_none().then_some(path))
-        .collect();
-    oversized_bundles.sort_unstable();
+    walker.exclusions.sort_unstable();
+    walker.exclusions.dedup();
     Ok(DiscoveryReport {
         candidates: walker.found,
-        oversized_bundles,
+        oversized_bundles: walker.oversized_bundles.into_iter().collect(),
+        exclusions: walker.exclusions,
     })
 }
 
+fn visit(entries: &mut usize, limit: usize) -> Result<(), Error> {
+    *entries = entries
+        .checked_add(1)
+        .filter(|&count| count <= limit)
+        .ok_or(Error::Entries)?;
+    Ok(())
+}
+
 impl Walker {
-    fn lv2(&mut self, path: PathBuf) -> Result<(), Error> {
+    fn exclude(&mut self, path: &Path, error: Error, bundle: bool) -> Result<(), Error> {
+        let reason = match error {
+            Error::TooLarge(_) if bundle || self.exclude_invalid => ExclusionReason::TooLarge,
+            Error::InvalidModuleInfo(_) if self.exclude_invalid => {
+                ExclusionReason::InvalidModuleInfo
+            }
+            Error::UnsafeEntry(_) if bundle && self.exclude_invalid => {
+                ExclusionReason::UnsafeBundleEntry
+            }
+            Error::IncompleteBundle(_) if bundle && self.exclude_invalid => {
+                ExclusionReason::IncompleteBundle
+            }
+            Error::Io { ref error, .. }
+                if self.exclude_invalid
+                    && (matches!(
+                        error.kind(),
+                        io::ErrorKind::PermissionDenied
+                            | io::ErrorKind::NotFound
+                            | io::ErrorKind::NotADirectory
+                            | io::ErrorKind::InvalidData
+                    ) || error.raw_os_error() == Some(libc::ELOOP)) =>
+            {
+                ExclusionReason::UnreadableArtifact
+            }
+            Error::Changed(_) if self.exclude_invalid => ExclusionReason::Changed,
+            error => return Err(error),
+        };
+        if bundle && reason == ExclusionReason::TooLarge {
+            self.oversized_bundles.insert(path.to_owned());
+        }
+        self.exclusions.push(Exclusion {
+            path: path.to_owned(),
+            reason,
+        });
+        Ok(())
+    }
+
+    fn remember_bundle(
+        &mut self,
+        path: PathBuf,
+        contents: Result<BundleContents, Error>,
+    ) -> Result<(), Error> {
+        let contents = match contents {
+            Ok(contents) => Some(contents),
+            Err(error) => {
+                self.exclude(&path, error, true)?;
+                None
+            }
+        };
+        self.bundles.insert(path, contents);
+        Ok(())
+    }
+
+    fn lv2(&mut self, path: PathBuf, depth: usize) -> Result<(), Error> {
         if self.bundles.contains_key(&path) {
             return Ok(());
         }
-        let contents = match inspect(
+        let contents = inspect(
             &path,
             self.limits,
             None,
             false,
             Some(MAX_SCANNABLE_BUNDLE_BYTES),
-        ) {
-            Ok(contents) => Some(contents),
-            Err(Error::TooLarge(_)) => None,
-            Err(error) => return Err(error),
-        };
-        if let Some(contents) = &contents {
+            &mut self.entries,
+            depth,
+        );
+        self.remember_bundle(path.clone(), contents)?;
+        if let Some(contents) = &self.bundles[&path] {
             self.found.push(Candidate {
                 bundle: Some(path.clone()),
-                path: path.clone(),
+                path,
                 format: Format::Lv2,
                 hash: contents.hash,
                 moduleinfo: None,
             });
         }
-        self.bundles.insert(path, contents);
+        Ok(())
+    }
+
+    fn vst3(&mut self, path: PathBuf, depth: usize) -> Result<(), Error> {
+        if self.bundles.contains_key(&path) {
+            return Ok(());
+        }
+        let contents = inspect(
+            &path,
+            self.limits,
+            None,
+            true,
+            Some(MAX_SCANNABLE_BUNDLE_BYTES),
+            &mut self.entries,
+            depth,
+        );
+        self.remember_bundle(path.clone(), contents)?;
+        if let Some(contents) = &self.bundles[&path] {
+            self.found
+                .extend(contents.linux_modules.iter().map(|module| Candidate {
+                    path: path.join(module),
+                    bundle: Some(path.clone()),
+                    format: Format::Vst3,
+                    hash: contents.hash,
+                    moduleinfo: contents.moduleinfo.clone(),
+                }));
+        }
         Ok(())
     }
 
@@ -219,13 +331,15 @@ impl Walker {
     }
 
     fn clap(&mut self, fd: impl AsFd, name: &OsStr, path: PathBuf) -> Result<(), Error> {
-        let module = read_regular(fd, name, &path)?;
-        let (hash, _) = hash_file(module, &path, self.limits.max_file_bytes, None, |_| {})?;
+        let hash = match clap_hash(fd, name, &path, self.limits.max_file_bytes) {
+            Ok(hash) => hash,
+            Err(error) => return self.exclude(&path, error, false),
+        };
         self.found.push(Candidate {
             path,
             bundle: None,
             format: Format::Clap,
-            hash: Sha256::digest(hash).into(),
+            hash,
             moduleinfo: None,
         });
         Ok(())
@@ -256,10 +370,7 @@ impl Walker {
                 continue;
             }
             let path = directory.join(OsStr::from_bytes(name.to_bytes()));
-            self.entries = self.entries.checked_add(1).ok_or(Error::Entries)?;
-            if self.entries > self.limits.max_entries {
-                return Err(Error::Entries);
-            }
+            visit(&mut self.entries, self.limits.max_entries)?;
             let kind = entry.file_type();
             let kind = if kind == FileType::Unknown {
                 use rustix::fs::{AtFlags, statat};
@@ -267,8 +378,15 @@ impl Walker {
                     stream.fd().map_err(|e| io_error(&path, e))?,
                     name,
                     AtFlags::SYMLINK_NOFOLLOW,
-                )
-                .map_err(|e| io_error(&path, e))?;
+                );
+                let stat = match stat {
+                    Ok(stat) => stat,
+                    Err(error) if self.exclude_invalid && is_artifact(&path) => {
+                        self.exclude(&path, io_error(&path, error), false)?;
+                        continue;
+                    }
+                    Err(error) => return Err(io_error(&path, error)),
+                };
                 FileType::from_raw_mode(stat.st_mode)
             } else {
                 kind
@@ -278,16 +396,32 @@ impl Walker {
                 if bundle.is_some() {
                     continue;
                 }
-                let Some(real) = self.store_target(&path)? else {
+                let Some(real) = (match self.store_target(&path) {
+                    Ok(real) => real,
+                    Err(error) if is_artifact(&path) => {
+                        self.exclude(&path, error, false)?;
+                        continue;
+                    }
+                    Err(error) => return Err(error),
+                }) else {
                     continue;
                 };
                 if entry_depth > self.limits.max_depth {
                     return Err(Error::Depth(path));
                 }
-                let metadata = std::fs::symlink_metadata(&real).map_err(|e| io_error(&real, e))?;
+                let metadata = match std::fs::symlink_metadata(&real) {
+                    Ok(metadata) => metadata,
+                    Err(error) if is_artifact(&real) => {
+                        self.exclude(&real, io_error(&real, error), false)?;
+                        continue;
+                    }
+                    Err(error) => return Err(io_error(&real, error)),
+                };
                 if metadata.is_dir() && !stack.iter().any(|entry| entry.0 == real) {
                     if real.extension() == Some(OsStr::new("lv2")) {
-                        self.lv2(real)?;
+                        self.lv2(real, entry_depth)?;
+                    } else if self.exclude_invalid && real.extension() == Some(OsStr::new("vst3")) {
+                        self.vst3(real, entry_depth)?;
                     } else {
                         let directory = open_directory(&real).map_err(|e| io_error(&real, e))?;
                         let bundle = (real.extension() == Some(OsStr::new("vst3")))
@@ -296,8 +430,13 @@ impl Walker {
                         stack.push((real, entry_depth, bundle, child));
                     }
                 } else if metadata.is_file() && real.extension() == Some(OsStr::new("clap")) {
-                    let directory = open_directory(real.parent().expect("absolute target"))
-                        .map_err(|e| io_error(&real, e))?;
+                    let directory = match open_directory(real.parent().expect("absolute target")) {
+                        Ok(directory) => directory,
+                        Err(error) => {
+                            self.exclude(&real, io_error(&real, error), false)?;
+                            continue;
+                        }
+                    };
                     let name = real.file_name().expect("file target").to_owned();
                     self.clap(directory, &name, real)?;
                 }
@@ -308,7 +447,11 @@ impl Walker {
             }
             if kind == FileType::Directory {
                 if bundle.is_none() && path.extension() == Some(OsStr::new("lv2")) {
-                    self.lv2(path)?;
+                    self.lv2(path, entry_depth)?;
+                    continue;
+                }
+                if self.exclude_invalid && path.extension() == Some(OsStr::new("vst3")) {
+                    self.vst3(path, entry_depth)?;
                     continue;
                 }
                 let next_bundle = if path.extension() == Some(OsStr::new("vst3")) {
@@ -330,54 +473,54 @@ impl Walker {
             if kind != FileType::RegularFile {
                 continue;
             }
-            let format = if bundle.is_some()
-                && path.extension() == Some(OsStr::new("so"))
-                && directory.file_name() == Some(OsStr::new("x86_64-linux"))
-                && directory.parent().and_then(Path::file_name) == Some(OsStr::new("Contents"))
-                && bundle.as_ref().is_some_and(|(_, d)| entry_depth == *d + 3)
-            {
-                Format::Vst3
-            } else if path.extension() == Some(OsStr::new("clap")) && bundle.is_none() {
-                Format::Clap
-            } else {
+            let fd = stream.fd().map_err(|e| io_error(&path, e))?;
+            let Some((root, depth)) = bundle else {
+                if path.extension() == Some(OsStr::new("clap")) {
+                    self.clap(fd, OsStr::from_bytes(name.to_bytes()), path)?;
+                }
                 continue;
             };
-            let (hash, moduleinfo) = if let Some((root, _)) = bundle {
-                if !self.bundles.contains_key(root) {
-                    let contents = match inspect(
-                        root,
-                        self.limits,
-                        None,
-                        true,
-                        Some(MAX_SCANNABLE_BUNDLE_BYTES),
-                    ) {
-                        Ok(contents) => Some(contents),
-                        Err(Error::TooLarge(_)) => None,
-                        Err(error) => return Err(error),
-                    };
-                    self.bundles.insert(root.clone(), contents);
-                }
-                let Some(contents) = &self.bundles[root] else {
-                    continue;
-                };
-                (contents.hash, contents.moduleinfo.clone())
-            } else {
-                let fd = stream.fd().map_err(|e| io_error(&path, e))?;
-                let module = read_regular(fd, name, &path)?;
-                let (hash, _) = hash_file(module, &path, self.limits.max_file_bytes, None, |_| {})?;
-                let combined = Sha256::digest(hash).into();
-                (combined, None)
+            if path.extension() != Some(OsStr::new("so"))
+                || directory.file_name() != Some(OsStr::new("x86_64-linux"))
+                || directory.parent().and_then(Path::file_name) != Some(OsStr::new("Contents"))
+                || entry_depth != *depth + 3
+            {
+                continue;
+            }
+            if !self.bundles.contains_key(root) {
+                // VST3's entries also pass through this walk. Inspection needs its
+                // own bounded counter to avoid charging them twice.
+                let contents = inspect(
+                    root,
+                    self.limits,
+                    None,
+                    true,
+                    Some(MAX_SCANNABLE_BUNDLE_BYTES),
+                    &mut 0,
+                    0,
+                );
+                self.remember_bundle(root.clone(), contents)?;
+            }
+            let Some(contents) = &self.bundles[root] else {
+                continue;
             };
             self.found.push(Candidate {
                 path,
-                bundle: bundle.as_ref().map(|(path, _)| path.clone()),
-                format,
-                hash,
-                moduleinfo,
+                bundle: Some(root.clone()),
+                format: Format::Vst3,
+                hash: contents.hash,
+                moduleinfo: contents.moduleinfo.clone(),
             });
         }
         Ok(())
     }
+}
+
+fn is_artifact(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(OsStr::to_str),
+        Some("clap" | "lv2" | "vst3")
+    )
 }
 
 /// Open an absolute directory component by component without following symlinks.
@@ -430,7 +573,7 @@ fn hash_file(
         observe(&buffer[..read]);
         if let Some(copy) = copy.as_mut() {
             copy.write_all(&buffer[..read])
-                .map_err(|e| io_error(path, e))?;
+                .map_err(Error::StagingDestinationIo)?;
         }
     }
     let last = file.metadata().map_err(|e| io_error(path, e))?;
@@ -440,11 +583,18 @@ fn hash_file(
     Ok((digest.finalize().into(), size))
 }
 
+fn clap_hash(dir: impl AsFd, name: &OsStr, path: &Path, limit: u64) -> Result<ContentHash, Error> {
+    let module = read_regular(dir, name, path)?;
+    let (digest, _) = hash_file(module, path, limit, None, |_| {})?;
+    Ok(Sha256::digest(digest).into())
+}
+
 #[derive(Debug)]
 pub struct BundleContents {
     pub hash: ContentHash,
     pub total_bytes: u64,
     pub moduleinfo: Option<Value>,
+    linux_modules: Vec<PathBuf>,
 }
 
 /// Inspect a complete Linux VST3 tree without loading it. O(bytes + entries log entries).
@@ -453,7 +603,7 @@ pub struct BundleContents {
 /// The caller's depth, entry and per-file limits apply. This inspection does
 /// not make a staging copy or impose the scanner's aggregate byte limit.
 pub fn inspect_vst3(path: &Path, limits: Limits) -> Result<BundleContents, Error> {
-    inspect(path, limits, None, false, None)
+    inspect(path, limits, None, false, None, &mut 0, 0)
 }
 
 // A private staging copy is populated from the same bytes read for hashing.
@@ -463,20 +613,21 @@ fn inspect(
     stage: Option<&Path>,
     skip_symlinks: bool,
     bundle_byte_limit: Option<u64>,
+    entries: &mut usize,
+    bundle_depth: usize,
 ) -> Result<BundleContents, Error> {
     let root = open_directory(path).map_err(|e| io_error(path, e))?;
     let mut stack = vec![(
         PathBuf::new(),
-        0,
+        bundle_depth,
         Dir::new(root).map_err(|e| io_error(path, e))?,
     )];
     let mut tree = Vec::new();
-    let mut entries = 0;
     let mut total_bytes = 0u64;
     let mut standard_info = None;
     let mut legacy_info = None;
     let is_lv2 = path.extension() == Some(OsStr::new("lv2"));
-    let mut linux_module = false;
+    let mut linux_modules = Vec::new();
     let mut lv2_manifest = false;
     while let Some((parent, depth, dir)) = stack.last_mut() {
         let Some(entry) = dir.next() else {
@@ -488,10 +639,7 @@ fn inspect(
         if matches!(name.to_bytes(), b"." | b"..") {
             continue;
         }
-        entries += 1;
-        if entries > limits.max_entries {
-            return Err(Error::Entries);
-        }
+        visit(entries, limits.max_entries)?;
         let relative = parent.join(OsStr::from_bytes(name.to_bytes()));
         let full = path.join(&relative);
         let depth = *depth + 1;
@@ -506,7 +654,8 @@ fn inspect(
             FileType::Symlink if skip_symlinks => continue,
             FileType::Directory => {
                 if let Some(stage) = stage {
-                    std::fs::create_dir(stage.join(&relative)).map_err(|e| io_error(&full, e))?;
+                    std::fs::create_dir(stage.join(&relative))
+                        .map_err(Error::StagingDestinationIo)?;
                 }
                 let child =
                     openat(fd, name, DIR_FLAGS, Mode::empty()).map_err(|e| io_error(&full, e))?;
@@ -529,10 +678,9 @@ fn inspect(
                     result => result?,
                 };
                 let mut copy = stage
-                    .map(|stage| {
-                        File::create_new(stage.join(&relative)).map_err(|e| io_error(&full, e))
-                    })
-                    .transpose()?;
+                    .map(|stage| File::create_new(stage.join(&relative)))
+                    .transpose()
+                    .map_err(Error::StagingDestinationIo)?;
                 let limit = bundle_byte_limit.map_or(limits.max_file_bytes, |limit| {
                     limits.max_file_bytes.min(limit.saturating_sub(total_bytes))
                 });
@@ -564,14 +712,21 @@ fn inspect(
                     .checked_add(size)
                     .ok_or_else(|| Error::TooLarge(path.to_owned()))?;
                 // A candidate must contain a module directly inside Contents/x86_64-linux.
-                linux_module |= relative.parent() == Some(Path::new("Contents/x86_64-linux"))
-                    && relative.extension() == Some(OsStr::new("so"));
+                if relative.parent() == Some(Path::new("Contents/x86_64-linux"))
+                    && relative.extension() == Some(OsStr::new("so"))
+                {
+                    linux_modules.push(relative.clone());
+                }
                 tree.push((relative, Some((digest, size))));
             }
             _ => return Err(Error::UnsafeEntry(full)),
         }
     }
-    if if is_lv2 { !lv2_manifest } else { !linux_module } {
+    if if is_lv2 {
+        !lv2_manifest
+    } else {
+        linux_modules.is_empty()
+    } {
         return Err(Error::IncompleteBundle(path.to_owned()));
     }
     let moduleinfo = standard_info
@@ -606,6 +761,7 @@ fn inspect(
         hash: digest.finalize().into(),
         total_bytes,
         moduleinfo,
+        linux_modules,
     })
 }
 
@@ -646,12 +802,6 @@ pub(crate) fn stage(
     destination: &Path,
     limits: Limits,
 ) -> Result<(PathBuf, ContentHash), Error> {
-    let parent = path
-        .parent()
-        .ok_or_else(|| Error::UnsafeEntry(path.into()))?;
-    let name = path
-        .file_name()
-        .ok_or_else(|| Error::UnsafeEntry(path.into()))?;
     if let Some(bundle) = path
         .ancestors()
         .find(|p| matches!(p.extension().and_then(OsStr::to_str), Some("vst3" | "lv2")))
@@ -661,13 +811,15 @@ pub(crate) fn stage(
                 .file_name()
                 .ok_or_else(|| Error::UnsafeEntry(path.into()))?,
         );
-        std::fs::create_dir(&staged).map_err(|e| io_error(path, e))?;
+        std::fs::create_dir(&staged).map_err(Error::StagingDestinationIo)?;
         let contents = inspect(
             bundle,
             limits,
             Some(&staged),
             path != bundle,
             Some(MAX_SCANNABLE_BUNDLE_BYTES),
+            &mut 0,
+            0,
         )?;
         let relative = path
             .strip_prefix(bundle)
@@ -682,11 +834,26 @@ pub(crate) fn stage(
         }
         Ok((target, contents.hash))
     } else {
-        let dir = open_directory(parent).map_err(|e| io_error(path, e))?;
-        let file = read_regular(&dir, name, path)?;
-        let target = destination.join(name);
-        let mut stream = File::create_new(&target).map_err(|e| io_error(path, e))?;
-        let (hash, _) = hash_file(file, path, limits.max_file_bytes, Some(&mut stream), |_| {})?;
-        Ok((target, Sha256::digest(hash).into()))
+        stage_clap(path, destination, limits.max_file_bytes)
     }
+}
+
+/// Copy and hash a single CLAP file using the same bounded read. O(file bytes).
+pub(crate) fn stage_clap(
+    path: &Path,
+    destination: &Path,
+    limit: u64,
+) -> Result<(PathBuf, ContentHash), Error> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| Error::UnsafeEntry(path.into()))?;
+    let name = path
+        .file_name()
+        .ok_or_else(|| Error::UnsafeEntry(path.into()))?;
+    let dir = open_directory(parent).map_err(|e| io_error(path, e))?;
+    let file = read_regular(&dir, name, path)?;
+    let target = destination.join(name);
+    let mut stream = File::create_new(&target).map_err(Error::StagingDestinationIo)?;
+    let (hash, _) = hash_file(file, path, limit, Some(&mut stream), |_| {})?;
+    Ok((target, Sha256::digest(hash).into()))
 }
