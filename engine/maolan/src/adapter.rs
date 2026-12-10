@@ -19,10 +19,12 @@
 use std::{
     collections::{BTreeMap, BTreeSet},
     io,
+    os::unix::fs::{DirBuilderExt, PermissionsExt, symlink},
     path::{Path, PathBuf},
 };
 
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use xyn_control::{
     EngineControl, FinishedMidiTake, FinishedTake, PlacedPattern, ProjectContext, RecordedNote,
     WaveEncoding,
@@ -36,7 +38,9 @@ use crate::{
         Backend, BackendError, ClipKind, ClipLoad, MASTER_OUTPUT, RecordedMidi, RecordedTake,
     },
     source::Sources,
-    state::{Context, Mirror, TrackKind, TrackState, error, midi_clip, midi_path, unsupported},
+    state::{
+        Context, EngineMix, Mirror, TrackKind, TrackState, error, midi_clip, midi_path, unsupported,
+    },
 };
 
 /// The only rate Maolan 0.4.29's plug-in host activates plug-ins at.
@@ -73,7 +77,13 @@ fn bundle_root_of(context: &ProjectContext) -> Option<PathBuf> {
 #[derive(Debug, Clone)]
 struct Live {
     mirror: Mirror,
+    /// Confirmed level and balance are independent operations, keyed by engine name.
+    mix: BTreeMap<String, EngineMix>,
+    /// Confirmed mute includes solo gating, whereas the mirror retains the user's mute.
+    muted: BTreeSet<String>,
     order: BTreeMap<String, Vec<String>>,
+    /// The exact file the engine opened, even during a partial project switch.
+    audio_loads: BTreeMap<String, ClipLoad>,
     /// Tracks whose live input the engine plays through the strip now. Derived from the input
     /// monitor mode and the arm (`TrackState::hears_input`), but kept as the engine's own
     /// state, because the two fields change in separate requests.
@@ -90,7 +100,10 @@ impl Live {
     fn fresh() -> Self {
         Self {
             mirror: Mirror::fresh(),
+            mix: BTreeMap::new(),
+            muted: BTreeSet::new(),
             order: BTreeMap::new(),
+            audio_loads: BTreeMap::new(),
             monitoring: BTreeSet::new(),
             midi_order: BTreeMap::new(),
             midi_routed: BTreeSet::new(),
@@ -99,10 +112,17 @@ impl Live {
     }
 
     fn forget_track(&mut self, id: &str) {
+        let name = self.mirror.engine_name(id);
+        self.mix.remove(&name);
+        self.muted.remove(&name);
         self.mirror.tracks.remove(id);
         self.mirror.clips.retain(|_, clip| clip.track_id != id);
         self.mirror.midi_clips.retain(|_, clip| clip.track_id != id);
-        self.order.remove(id);
+        if let Some(clips) = self.order.remove(id) {
+            for clip in clips {
+                self.audio_loads.remove(&clip);
+            }
+        }
         self.midi_order.remove(id);
         self.monitoring.remove(id);
         self.midi_routed.remove(id);
@@ -136,11 +156,29 @@ fn needs_project(command: &Command) -> bool {
 /// here too (`contracts/control-api.md`, Recorded takes).
 pub const TAKES_DIR: &str = "takes";
 
+#[derive(Debug)]
+struct WavAlias(PathBuf);
+
+impl Drop for WavAlias {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+        if let Some(parent) = self.0.parent() {
+            let _ = std::fs::remove_dir(parent);
+        }
+    }
+}
+
 /// The engine adapter. Called only on the session's control thread.
 #[derive(Debug)]
 pub struct Adapter<B> {
     backend: B,
     asset_root: PathBuf,
+    host_root: PathBuf,
+    wav_dir: PathBuf,
+    wav_links: BTreeMap<(PathBuf, String), WavAlias>,
+    /// A stable private base. Maolan caches streams by filename even after a clip is removed.
+    wav_cache: Option<tempfile::TempDir>,
+    project_generation: u64,
     /// The open project bundle's folder, which its assets' paths are relative to; `None` for a
     /// plain project (`ProjectContext`).
     bundle_root: Option<PathBuf>,
@@ -159,7 +197,7 @@ pub struct Adapter<B> {
     /// Source files already hashed and parsed (`crate::source`).
     sources: Sources,
     /// Takes from the last recording, until the session collects them.
-    finished: Vec<FinishedTake>,
+    finished: Vec<(u64, FinishedTake)>,
     /// MIDI takes from the last recording, until the session collects them.
     finished_midi: Vec<FinishedMidiTake>,
 }
@@ -190,7 +228,12 @@ impl<B: Backend> Adapter<B> {
         Self {
             backend,
             midi_dir: asset_root.join(".xyn-daemon").join("midi"),
+            wav_dir: asset_root.clone(),
+            wav_links: BTreeMap::new(),
+            wav_cache: None,
+            host_root: asset_root.clone(),
             asset_root,
+            project_generation: 0,
             bundle_root: None,
             live: Live::fresh(),
             song: Mirror::fresh(),
@@ -207,6 +250,11 @@ impl<B: Backend> Adapter<B> {
     /// Write pattern clips' MIDI files here instead (the engine reads them by path).
     pub fn with_midi_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.midi_dir = dir.into();
+        self
+    }
+
+    pub(crate) fn with_wav_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.wav_dir = dir.into();
         self
     }
 
@@ -365,6 +413,7 @@ impl<B: Backend> Adapter<B> {
     }
 
     fn move_engine(&mut self, target: &Mirror) -> Result<(), Error> {
+        self.prepare_wav_links(target)?;
         let before = self.live.mirror.clone();
         if let Err(err) = self.open_input_for(target) {
             self.recover(&err, &before)?;
@@ -373,6 +422,7 @@ impl<B: Backend> Adapter<B> {
         match self.reconcile(target) {
             Ok(()) => {
                 self.prune_midi();
+                self.prune_wav_links();
                 Ok(())
             }
             Err(err) if err.leaves_state_unknown() => {
@@ -380,7 +430,10 @@ impl<B: Backend> Adapter<B> {
                 Err(recovered_error(&err))
             }
             Err(err) => match self.reconcile(&before) {
-                Ok(()) => Err(engine_error(&err)),
+                Ok(()) => {
+                    self.prune_wav_links();
+                    Err(engine_error(&err))
+                }
                 Err(again) => {
                     self.fail(&again);
                     Err(engine_error(&err))
@@ -417,12 +470,16 @@ impl<B: Backend> Adapter<B> {
         self.remove_stale_clips(target, ClipKind::Audio)?;
         self.remove_stale_clips(target, ClipKind::Midi)?;
 
+        let any_solo = target
+            .tracks
+            .values()
+            .any(|track| track.is_engine_track() && track.solo);
         // Tracks that come, then field changes on every track (new ones start at defaults).
         for (id, wanted) in &target.tracks {
             if wanted.is_engine_track() && !self.live.mirror.tracks.contains_key(id) {
                 self.add_track(id, wanted.kind)?;
             }
-            self.set_fields(id, wanted)?;
+            self.set_fields(id, wanted, wanted.effectively_muted(any_solo))?;
             self.sync_instrument(id, wanted, target)?;
         }
 
@@ -430,7 +487,7 @@ impl<B: Backend> Adapter<B> {
         for id in target.clips.keys() {
             if !self.live.mirror.clips.contains_key(id) {
                 let clip = target.clips[id].clone();
-                let load = target.clip_load(id);
+                let load = self.audio_load(target, id);
                 let name = self.live.mirror.engine_name(&clip.track_id);
                 self.backend.add_clip(&name, &load)?;
                 self.live
@@ -438,6 +495,7 @@ impl<B: Backend> Adapter<B> {
                     .get_mut(&clip.track_id)
                     .expect("clip on a live audio track")
                     .push(id.clone());
+                self.live.audio_loads.insert(id.clone(), load);
                 self.live.mirror.clips.insert(id.clone(), clip);
             }
         }
@@ -517,8 +575,15 @@ impl<B: Backend> Adapter<B> {
                         ClipKind::Midi => &mut self.live.midi_order,
                     };
                     order.get_mut(&track).expect("track order").remove(index);
-                    self.live.mirror.clips.remove(&id);
-                    self.live.mirror.midi_clips.remove(&id);
+                    match kind {
+                        ClipKind::Audio => {
+                            self.live.mirror.clips.remove(&id);
+                            self.live.audio_loads.remove(&id);
+                        }
+                        ClipKind::Midi => {
+                            self.live.mirror.midi_clips.remove(&id);
+                        }
+                    }
                 }
             }
         }
@@ -611,28 +676,141 @@ impl<B: Backend> Adapter<B> {
         self.live.mirror.tracks.insert(target_id.clone(), live);
     }
 
+    /// Prepare WAV aliases before touching the graph, in O(clips) lookups plus any uncached
+    /// source inspection. The same source path and hash get the same engine filename on undo.
+    fn prepare_wav_links(&mut self, target: &Mirror) -> Result<(), Error> {
+        let mut staged = BTreeMap::new();
+        for clip in target.clips.values() {
+            let hash = &clip.asset_sha256;
+            let asset = &target.assets[hash];
+            if !asset.needs_wav_link(hash) {
+                continue;
+            }
+            let key = (asset.path.clone(), hash.clone());
+            if self.wav_links.contains_key(&key) || staged.contains_key(&key) {
+                continue;
+            }
+            let alias = self.stage_wav_alias(&asset.path, hash).map_err(|err| {
+                error(
+                    ErrorCode::LoadFailed,
+                    format!(
+                        "cannot link verified audio source {}: {err}",
+                        asset.path.display()
+                    ),
+                )
+            })?;
+            staged.insert(key, alias);
+        }
+        self.wav_links.extend(staged);
+        Ok(())
+    }
+
+    fn stage_wav_alias(&mut self, path: &Path, hash: &str) -> io::Result<WavAlias> {
+        let source = path.canonicalize()?;
+        if self.sources.inspect(&source)?.sha256 != hash {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "source hash changed",
+            ));
+        }
+        if self.wav_cache.is_none() {
+            self.wav_cache = Some(
+                tempfile::Builder::new()
+                    .prefix("xyn-wav-")
+                    .permissions(std::fs::Permissions::from_mode(0o700))
+                    .tempdir_in(&self.wav_dir)?,
+            );
+        }
+        let cache = self.wav_cache.as_ref().expect("WAV cache directory");
+        let path_hash = Sha256::digest(path.as_os_str().as_encoded_bytes());
+        let parent = cache.path().join(format!("{path_hash:x}"));
+        match std::fs::DirBuilder::new().mode(0o700).create(&parent) {
+            Ok(()) => {}
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(err) => return Err(err),
+        }
+        let alias = parent.join(format!("{hash}.wav"));
+        symlink(source, &alias)?;
+        Ok(WavAlias(alias))
+    }
+
+    fn audio_load(&self, mirror: &Mirror, id: &str) -> ClipLoad {
+        let mut load = mirror.clip_load(id);
+        let hash = &mirror.clips[id].asset_sha256;
+        if let Some(alias) = self.wav_links.get(&(load.path.clone(), hash.clone())) {
+            load.path.clone_from(&alias.0);
+        }
+        load
+    }
+
+    fn prune_wav_links(&mut self) {
+        let live = &self.live.mirror;
+        let used: BTreeSet<_> = live
+            .clips
+            .values()
+            .map(|clip| {
+                let hash = &clip.asset_sha256;
+                (&live.assets[hash].path, hash)
+            })
+            .collect();
+        self.wav_links
+            .retain(|(path, hash), _| used.contains(&(path, hash)));
+    }
+
     fn clip_matches(&self, id: &str, target: &Mirror) -> bool {
         match (self.live.mirror.clips.get(id), target.clips.get(id)) {
             (Some(live), Some(wanted)) => {
-                live == wanted && self.live.mirror.clip_load(id) == target.clip_load(id)
+                live == wanted
+                    && self
+                        .live
+                        .audio_loads
+                        .get(id)
+                        .is_some_and(|load| *load == self.audio_load(target, id))
             }
             _ => false,
         }
     }
 
-    /// Level, mute and arm. Mute and arm are toggles in Maolan, so the adapter holds their state
-    /// and only toggles on a real change (idempotent `track.set`).
-    fn set_fields(&mut self, id: &str, wanted: &TrackState) -> Result<(), BackendError> {
+    /// Update held values as each request is confirmed so rollback works after a partial edit.
+    fn set_fields(
+        &mut self,
+        id: &str,
+        wanted: &TrackState,
+        muted: bool,
+    ) -> Result<(), BackendError> {
         let name = self.live.mirror.engine_name(id);
         debug_assert!(wanted.kind != TrackKind::Master || name == MASTER_OUTPUT);
         let live = self.live.mirror.tracks[id].clone();
-        if live.gain_db != wanted.gain_db {
-            self.backend.set_level(&name, wanted.gain_db)?;
-            self.live_track(id).gain_db = wanted.gain_db;
+        let desired_mix = EngineMix::of(wanted);
+        let mix = self.live.mix.entry(name.clone()).or_default();
+        if mix.level_db != desired_mix.level_db {
+            self.backend.set_level(&name, desired_mix.level_db)?;
+            mix.level_db = desired_mix.level_db;
         }
-        if live.muted != wanted.muted {
+        if mix.balance != desired_mix.balance {
+            self.backend.set_balance(&name, desired_mix.balance)?;
+            mix.balance = desired_mix.balance;
+        }
+        if live.phase_invert != wanted.phase_invert {
+            self.backend.toggle_phase(&name)?;
+            self.live_track(id).phase_invert = wanted.phase_invert;
+        }
+        if live.swap_lr != wanted.swap_lr {
+            self.backend.set_swap(&name, wanted.swap_lr)?;
+            self.live_track(id).swap_lr = wanted.swap_lr;
+        }
+        if live.stereo_separation != wanted.stereo_separation {
+            self.backend
+                .set_stereo_width(&name, 1.0 - wanted.stereo_separation)?;
+            self.live_track(id).stereo_separation = wanted.stereo_separation;
+        }
+        if self.live.muted.contains(&name) != muted {
             self.backend.toggle_mute(&name)?;
-            self.live_track(id).muted = wanted.muted;
+            if muted {
+                self.live.muted.insert(name.clone());
+            } else {
+                self.live.muted.remove(&name);
+            }
         }
         if live.armed != wanted.armed {
             self.backend.toggle_arm(&name)?;
@@ -658,7 +836,14 @@ impl<B: Backend> Adapter<B> {
                 self.live.monitoring.insert(id.to_owned());
             }
         }
-        self.live_track(id).input_monitor = wanted.input_monitor;
+        let track = self.live_track(id);
+        track.gain_db = wanted.gain_db;
+        track.pan = wanted.pan;
+        track.muted = wanted.muted;
+        track.solo = wanted.solo;
+        track.solo_safe = wanted.solo_safe;
+        track.fx_off = wanted.fx_off;
+        track.input_monitor = wanted.input_monitor;
         Ok(())
     }
 
@@ -679,6 +864,7 @@ impl<B: Backend> Adapter<B> {
         };
         match self.rebuild(held, sample) {
             Ok(()) => {
+                self.prune_wav_links();
                 tracing::info!("a fresh engine holds the project");
                 Ok(())
             }
@@ -821,17 +1007,20 @@ impl<B: Backend> Adapter<B> {
             self.backend
                 .remove_clip(&take.track, ClipKind::Audio, order.len())?;
             match publish_take(&take.path, &self.asset_root.join(TAKES_DIR)) {
-                Ok(path) => self.finished.push(FinishedTake {
-                    track_id: id,
-                    path,
-                    start_sample: take.start,
-                    channels: take.channels,
-                    sample_rate: rate,
-                    frames: take.frames,
-                    encoding: WaveEncoding::Float32,
-                    // Maolan moved the start back by the device's latency already.
-                    capture_offset_frames: None,
-                }),
+                Ok(path) => self.finished.push((
+                    self.project_generation,
+                    FinishedTake {
+                        track_id: id,
+                        path,
+                        start_sample: take.start,
+                        channels: take.channels,
+                        sample_rate: rate,
+                        frames: take.frames,
+                        encoding: WaveEncoding::Float32,
+                        // Maolan moved the start back by the device's latency already.
+                        capture_offset_frames: None,
+                    },
+                )),
                 Err(err) => tracing::error!(
                     %err,
                     path = %take.path.display(),
@@ -1028,11 +1217,16 @@ impl<B: Backend> EngineControl for Adapter<B> {
                 // Maolan holds takes in memory until it writes them at the stop, and the
                 // engine that held them is gone.
                 if command == TransportCommand::Stop && recording {
+                    let recovery = if !self.has_pending_takes() {
+                        "this take is lost"
+                    } else {
+                        "completed takes are queued; stop again to import them"
+                    };
                     return Err(error(
                         ErrorCode::RtBusy,
                         format!(
                             "Maolan: {err}. The engine stopped answering as the recording \
-                             stopped, so this take is lost; a fresh engine took over, stopped"
+                             stopped, so {recovery}; a fresh engine took over, stopped"
                         ),
                     ));
                 }
@@ -1085,14 +1279,34 @@ impl<B: Backend> EngineControl for Adapter<B> {
         context: &ProjectContext,
         _opening: bool,
     ) -> Result<(), Error> {
-        let bundle_root = bundle_root_of(context);
-        let before = std::mem::replace(&mut self.bundle_root, bundle_root);
+        if context.project_generation != self.project_generation && self.has_pending_takes() {
+            return Err(error(
+                ErrorCode::Busy,
+                "stop to import pending takes before replacing the project",
+            ));
+        }
+        let before = (
+            self.asset_root.clone(),
+            self.bundle_root.clone(),
+            self.project_generation,
+        );
+        self.project_context_changed(context);
         self.restore_project(snapshot)
-            .inspect_err(|_| self.bundle_root = before)
+            .inspect_err(|_| (self.asset_root, self.bundle_root, self.project_generation) = before)
     }
 
     fn project_context_changed(&mut self, context: &ProjectContext) {
+        self.asset_root = context
+            .project_root
+            .clone()
+            .or_else(|| {
+                (!context.bundle)
+                    .then(|| context.asset_root.clone())
+                    .flatten()
+            })
+            .unwrap_or_else(|| self.host_root.clone());
         self.bundle_root = bundle_root_of(context);
+        self.project_generation = context.project_generation;
     }
 
     /// The adapter loads the Xyn Sampler itself (`MaolanBackend::load_instrument`).
@@ -1104,8 +1318,19 @@ impl<B: Backend> EngineControl for Adapter<B> {
         self.sample_rate()
     }
 
+    fn has_pending_takes(&self) -> bool {
+        !self.finished.is_empty() || !self.finished_midi.is_empty()
+    }
+
     fn recording_finished(&mut self) -> Vec<FinishedTake> {
-        std::mem::take(&mut self.finished)
+        std::mem::take(&mut self.finished).into_iter().filter_map(|(owner, take)| {
+            if owner == self.project_generation {
+                Some(take)
+            } else {
+                tracing::warn!(path = %take.path.display(), "take belongs to another project; retaining the source without importing it");
+                None
+            }
+        }).collect()
     }
 
     fn midi_recording_finished(&mut self) -> Vec<FinishedMidiTake> {
@@ -1226,7 +1451,7 @@ impl<B: Backend> Adapter<B> {
                     self.live.mirror.engine_name(track),
                     clips
                         .iter()
-                        .map(|id| self.live.mirror.clip_load(id))
+                        .map(|id| self.live.audio_loads[id].clone())
                         .collect(),
                 )
             })

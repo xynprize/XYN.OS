@@ -46,6 +46,12 @@ pub const STEP_PITCH: f32 = 18.0;
 /// The swing slider in the header, from its right end.
 const SWING_W: f32 = 54.0;
 
+/// Where the swing slider starts in a header this wide: clear of the window's fill and close buttons at its
+/// right end.
+fn swing_at(width: f32) -> f32 {
+    width - 150.0 - 2.0 * crate::windows::BUTTON - 4.0
+}
+
 /// Ticks in one step: a sixteenth.
 pub const STEP_TICKS: u64 = TICKS_PER_BEAT as u64 / 4;
 /// The velocity a step is lit at (of 127).
@@ -360,15 +366,6 @@ impl Rack {
     }
 }
 
-/// Which editor the shell shows over the mixer, as FL Studio's F5, F6 and F7 do.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Pane {
-    #[default]
-    Playlist,
-    Rack,
-    Roll,
-}
-
 /// What a point in the rack is on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Spot {
@@ -405,7 +402,7 @@ impl Rack {
     /// What is under a point of the view.
     pub fn spot(&self, view: View, x: f32, y: f32) -> Option<Spot> {
         if y < HEADER {
-            let swing = view.width - 150.0;
+            let swing = swing_at(view.width);
             return (x >= swing - 4.0 && x <= swing + SWING_W + 4.0).then_some(Spot::Swing);
         }
         if y >= view.height - FOOT {
@@ -770,7 +767,7 @@ impl Rack {
             (140.0, HEADER / 2.0),
             Anchor::Start,
         );
-        let swing = view.width - 150.0;
+        let swing = swing_at(view.width);
         text(
             &mut out,
             "Swing",

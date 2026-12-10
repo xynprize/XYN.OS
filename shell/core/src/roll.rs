@@ -161,9 +161,36 @@ pub struct Sheet {
     pub title: String,
     /// The bar of the opening meter, in ticks.
     pub bar: u32,
+    /// How far it is zoomed across and down (1 is the mockup's size); the shell sets it.
+    pub zoom: (f32, f32),
 }
 
 impl Sheet {
+    /// A beat's width at the zoom across.
+    pub fn beat(&self) -> f32 {
+        BEAT * self.zoom.0
+    }
+
+    /// A key's height at the zoom down.
+    pub fn key_h(&self) -> f32 {
+        KEY_H * self.zoom.1
+    }
+
+    /// How wide a note this long is drawn, at the zoom.
+    pub fn shown_width(&self, length: u32) -> f32 {
+        (length as f32 / TICKS_PER_BEAT as f32 * self.beat()).max(MIN_NOTE)
+    }
+
+    /// Where a drag puts a note, at the zoom (`dragged`).
+    pub fn dragged(&self, note: &crate::rack::Note, drag: Drag, snap: u32) -> (u32, u32, u8) {
+        let scale = Drag {
+            dx: drag.dx / self.zoom.0,
+            dy: drag.dy / self.zoom.1,
+            ..drag
+        };
+        dragged(note, scale, snap)
+    }
+
     pub fn of(mixer: &Mixer, rack: &Rack) -> Self {
         let line = rack.focus.and_then(|line| rack.lines.get(line));
         let bar = bar_steps(mixer.project()) as u32 * STEP_TICKS as u32;
@@ -174,6 +201,7 @@ impl Sheet {
                 .map(|index| mixer.strips()[index].look.colour),
             title: rack.focus_words(mixer),
             bar,
+            zoom: (1.0, 1.0),
         }
     }
 
@@ -186,8 +214,8 @@ impl Sheet {
     /// How large the grid is, before scrolling: its width past the keys, and its height of 128 pitches.
     pub fn size(&self) -> (f32, f32) {
         (
-            KEYS + self.ticks() as f32 / TICKS_PER_BEAT as f32 * BEAT,
-            128.0 * KEY_H,
+            KEYS + self.ticks() as f32 / TICKS_PER_BEAT as f32 * self.beat(),
+            128.0 * self.key_h(),
         )
     }
 
@@ -204,7 +232,7 @@ impl Sheet {
             pitches.iter().map(|&p| f32::from(p)).sum::<f32>() / pitches.len() as f32
         };
         let grid = view.height - TOOLBAR - RULER - LANE;
-        ((127.0 - middle) * KEY_H - grid / 2.0).max(0.0)
+        ((127.0 - middle) * self.key_h() - grid / 2.0).max(0.0)
     }
 
     /// Keeps the scroll inside the grid.
@@ -219,11 +247,11 @@ impl Sheet {
     }
 
     fn x_of(&self, view: View, tick: f32) -> f32 {
-        KEYS + tick / TICKS_PER_BEAT as f32 * BEAT - view.left
+        KEYS + tick / TICKS_PER_BEAT as f32 * self.beat() - view.left
     }
 
-    fn y_of(view: View, pitch: u8) -> f32 {
-        TOOLBAR + RULER + f32::from(127 - pitch) * KEY_H - view.top
+    fn y_of(&self, view: View, pitch: u8) -> f32 {
+        TOOLBAR + RULER + f32::from(127 - pitch) * self.key_h() - view.top
     }
 
     fn notes(&self) -> &[crate::rack::Note] {
@@ -277,16 +305,24 @@ impl Sheet {
             let velocity = (share.clamp(0.0, 1.0) * 127.0).round().max(1.0) as u8;
             return Some(Spot::Velocity(near, velocity));
         }
-        let tick = ((x - KEYS + view.left) / BEAT * TICKS_PER_BEAT as f32).max(0.0);
-        let pitch = 127 - (((y - TOOLBAR - RULER + view.top) / KEY_H).floor() as i32).clamp(0, 127);
-        let pitch = pitch as u8;
+        let tick = ((x - KEYS + view.left) / self.beat() * TICKS_PER_BEAT as f32).max(0.0);
+        // Below the last key, when the keys are zoomed small enough to leave room, is no pitch.
+        let row = ((y - TOOLBAR - RULER + view.top) / self.key_h()).floor() as i32;
+        if !(0..=127).contains(&row) {
+            return None;
+        }
+        let pitch = (127 - row) as u8;
         // The last note drawn is on top, so it is found first.
         for (index, note) in self.notes().iter().enumerate().rev() {
             let from = note.start as f32;
-            let to = from + shown_width(note.length) / BEAT * TICKS_PER_BEAT as f32;
+            let to = from + self.shown_width(note.length) / self.beat() * TICKS_PER_BEAT as f32;
             if note.pitch == pitch && tick >= from && tick < to {
-                let right = self.x_of(view, to);
-                return Some(Spot::Note(index, right - x <= EDGE));
+                // A narrow note keeps most of itself for moving: the edge is a third of it at most.
+                let (left, right) = (self.x_of(view, from), self.x_of(view, to));
+                return Some(Spot::Note(
+                    index,
+                    right - x <= EDGE.min((right - left) / 3.0),
+                ));
             }
         }
         let snap = SNAPS[roll.snap].1;
@@ -333,8 +369,8 @@ impl Sheet {
             .map_or(design.text_secondary, |name| design.track(name));
         // The lanes: white-key rows lighter than black-key rows.
         for pitch in 0..=127u8 {
-            let y = Self::y_of(view, pitch);
-            if y + KEY_H < grid_top || y > grid_foot {
+            let y = self.y_of(view, pitch);
+            if y + self.key_h() < grid_top || y > grid_foot {
                 continue;
             }
             fill(
@@ -342,7 +378,7 @@ impl Sheet {
                 KEYS,
                 y,
                 view.width - KEYS,
-                KEY_H,
+                self.key_h(),
                 0.0,
                 if black(pitch) { ink.lane_alt } else { ink.lane },
             );
@@ -350,7 +386,7 @@ impl Sheet {
                 fill(
                     &mut out,
                     KEYS,
-                    y + KEY_H - 1.0,
+                    y + self.key_h() - 1.0,
                     view.width - KEYS,
                     1.0,
                     0.0,
@@ -360,8 +396,8 @@ impl Sheet {
         }
         // Lines: the snap's, the beats', and darker the bars'.
         let snap = SNAPS[roll.snap].1.max(TICKS_PER_BEAT / 8);
-        let first = (view.left / BEAT * TICKS_PER_BEAT as f32) as u32 / snap * snap;
-        let last = (((view.left + view.width) / BEAT) * TICKS_PER_BEAT as f32) as u32;
+        let first = (view.left / self.beat() * TICKS_PER_BEAT as f32) as u32 / snap * snap;
+        let last = (((view.left + view.width) / self.beat()) * TICKS_PER_BEAT as f32) as u32;
         let mut tick = first;
         while tick <= last.min(self.ticks()) {
             let x = self.x_of(view, tick as f32);
@@ -401,45 +437,53 @@ impl Sheet {
         for (index, note) in self.notes().iter().enumerate() {
             let selected = roll.selected.as_deref() == Some(note.id.as_str());
             let x = self.x_of(view, note.start as f32);
-            let wide = shown_width(note.length);
-            let y = Self::y_of(view, note.pitch);
-            if x + wide < KEYS || x > view.width || y + KEY_H < grid_top || y > grid_foot {
+            let wide = self.shown_width(note.length);
+            let y = self.y_of(view, note.pitch);
+            if x + wide < KEYS || x > view.width || y + self.key_h() < grid_top || y > grid_foot {
                 continue;
             }
             let dragged = drag.is_some_and(|drag| drag.note == index);
             let body = if dragged { tint.dimmed(0.5) } else { tint };
             if selected {
-                fill(&mut out, x, y, wide - 1.0, KEY_H, 2.0, design.text);
+                fill(&mut out, x, y, wide - 1.0, self.key_h(), 2.0, design.text);
                 fill(
                     &mut out,
                     x + 1.0,
                     y + 1.0,
                     wide - 3.0,
-                    KEY_H - 2.0,
+                    self.key_h() - 2.0,
                     2.0,
                     body,
                 );
             } else {
-                fill(&mut out, x, y, wide - 1.0, KEY_H, 2.0, tint.dimmed(0.55));
+                fill(
+                    &mut out,
+                    x,
+                    y,
+                    wide - 1.0,
+                    self.key_h(),
+                    2.0,
+                    tint.dimmed(0.55),
+                );
                 fill(
                     &mut out,
                     x + 1.0,
                     y + 1.0,
                     wide - 3.0,
-                    KEY_H - 2.0,
+                    self.key_h() - 2.0,
                     2.0,
                     body,
                 );
             }
             // Text is drawn over every shape, so a name is only written where the note is wholly on the grid.
-            if wide > 26.0 && x >= KEYS && y >= grid_top && y + KEY_H <= grid_foot {
+            if wide > 26.0 && x >= KEYS && y >= grid_top && y + self.key_h() <= grid_foot {
                 text(
                     &mut out,
                     &pitch_name(note.pitch),
                     Face::Mono600,
                     9.0,
                     design.on_accent,
-                    (x + 3.0, y + KEY_H / 2.0),
+                    (x + 3.0, y + self.key_h() / 2.0),
                     Anchor::Start,
                 );
             }
@@ -448,17 +492,17 @@ impl Sheet {
         if let Some(drag) = drag
             && let Some(note) = self.notes().get(drag.note)
         {
-            let (start, length, pitch) = dragged(note, drag, SNAPS[roll.snap].1);
+            let (start, length, pitch) = self.dragged(note, drag, SNAPS[roll.snap].1);
             let x = self.x_of(view, start as f32);
-            let wide = shown_width(length);
-            let y = Self::y_of(view, pitch);
-            fill(&mut out, x, y, wide - 1.0, KEY_H, 2.0, design.text);
+            let wide = self.shown_width(length);
+            let y = self.y_of(view, pitch);
+            fill(&mut out, x, y, wide - 1.0, self.key_h(), 2.0, design.text);
             fill(
                 &mut out,
                 x + 1.0,
                 y + 1.0,
                 wide - 3.0,
-                KEY_H - 2.0,
+                self.key_h() - 2.0,
                 2.0,
                 tint,
             );
@@ -528,8 +572,8 @@ impl Sheet {
             ink.key_white,
         );
         for pitch in 0..=127u8 {
-            let y = Self::y_of(view, pitch);
-            if y + KEY_H < grid_top || y > grid_foot {
+            let y = self.y_of(view, pitch);
+            if y + self.key_h() < grid_top || y > grid_foot {
                 continue;
             }
             let held = self.notes().iter().any(|note| {
@@ -541,33 +585,33 @@ impl Sheet {
                     0.0,
                     y + 1.0,
                     KEYS * 0.62,
-                    KEY_H - 2.0,
+                    self.key_h() - 2.0,
                     2.0,
                     if held { ink.key_lit } else { ink.key_black },
                 );
             } else {
                 if held {
-                    fill(&mut out, 0.0, y, KEYS - 1.0, KEY_H, 0.0, ink.key_lit);
+                    fill(&mut out, 0.0, y, KEYS - 1.0, self.key_h(), 0.0, ink.key_lit);
                 }
                 if matches!(pitch % 12, 0 | 5) {
                     fill(
                         &mut out,
                         0.0,
-                        y + KEY_H - 1.0,
+                        y + self.key_h() - 1.0,
                         KEYS,
                         1.0,
                         0.0,
                         design.border,
                     );
                 }
-                if pitch % 12 == 0 && y >= grid_top && y + KEY_H <= grid_foot {
+                if pitch % 12 == 0 && y >= grid_top && y + self.key_h() <= grid_foot {
                     text(
                         &mut out,
                         &pitch_name(pitch),
                         Face::Label600,
                         10.0,
                         ink.key_label,
-                        (KEYS - 6.0, y + KEY_H / 2.0),
+                        (KEYS - 6.0, y + self.key_h() / 2.0),
                         Anchor::End,
                     );
                 }
@@ -750,14 +794,18 @@ impl Sheet {
             (Tool::Draw, false) => "No pattern here yet: the first note drawn makes one",
             (Tool::Delete, _) => "Click a note to delete it",
         };
-        if view.width > SNAP_X + SNAP_W + 420.0 {
+        if view.width > SNAP_X + SNAP_W + 470.0 {
             text(
                 &mut out,
                 help,
                 Face::Label600,
                 11.0,
                 design.text_muted,
-                (view.width - 10.0, TOOLBAR / 2.0),
+                // Clear of the window's fill and close buttons at the bar's right end.
+                (
+                    view.width - 10.0 - 2.0 * crate::windows::BUTTON - 4.0,
+                    TOOLBAR / 2.0,
+                ),
                 Anchor::End,
             );
         }
@@ -1042,6 +1090,40 @@ mod tests {
             .unwrap();
         assert_eq!(notes(&mixer, &key).len(), 2);
         assert_eq!(mixer.project()["patterns"].as_object().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn zoomed_out_a_narrow_note_still_moves_and_below_the_keys_is_nothing() {
+        let mut mixer = Mixer::demo_without_clips();
+        let key = kick(&mixer);
+        let mut roll = Roll::default();
+        let rack = Rack::of(&mixer, Some(&key));
+        roll.apply(&mut mixer, &rack, Edit::Add { tick: 0, pitch: 0 })
+            .unwrap();
+        let rack = Rack::of(&mixer, Some(&key));
+        let mut sheet = Sheet::of(&mixer, &rack);
+        sheet.zoom = (0.25, 0.25);
+        let view = View {
+            left: 0.0,
+            top: 0.0,
+            width: 1400.0,
+            height: 2000.0,
+        };
+        let row = TOOLBAR + RULER + 127.0 * sheet.key_h() + sheet.key_h() / 2.0;
+        // The note's left pixel moves it, its right one stretches it.
+        let (left, right) = (sheet.x_of(view, 0.0), sheet.x_of(view, 240.0));
+        assert_eq!(
+            sheet.spot(&roll, view, left + 0.5, row),
+            Some(Spot::Note(0, false))
+        );
+        assert_eq!(
+            sheet.spot(&roll, view, right - 0.5, row),
+            Some(Spot::Note(0, true))
+        );
+        // Under the lowest key, above the velocity lane, no note is made.
+        let below = TOOLBAR + RULER + 128.0 * sheet.key_h() + 4.0;
+        assert!(below < view.height - LANE);
+        assert_eq!(sheet.spot(&roll, view, left + 40.0, below), None);
     }
 
     #[test]

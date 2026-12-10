@@ -172,6 +172,10 @@ pub trait Backend {
     /// track records from. The engine keeps inputs silent unless input monitoring is on.
     fn route_to_output(&mut self, name: &str) -> BackendResult<()>;
     fn set_level(&mut self, name: &str, db: f32) -> BackendResult<()>;
+    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()>;
+    fn toggle_phase(&mut self, name: &str) -> BackendResult<()>;
+    fn set_swap(&mut self, name: &str, swap: bool) -> BackendResult<()>;
+    fn set_stereo_width(&mut self, name: &str, width: f32) -> BackendResult<()>;
     fn toggle_mute(&mut self, name: &str) -> BackendResult<()>;
     fn toggle_arm(&mut self, name: &str) -> BackendResult<()>;
     /// Toggle hearing the track's live input (both input lanes) through its strip.

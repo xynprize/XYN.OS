@@ -16,6 +16,10 @@ use crate::backend::{
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct FakeTrack {
     pub(crate) level: f32,
+    pub(crate) balance: f32,
+    pub(crate) phase_inverted: bool,
+    pub(crate) swapped: bool,
+    pub(crate) separation: f32,
     pub(crate) muted: bool,
     pub(crate) armed: bool,
     pub(crate) monitoring: bool,
@@ -148,6 +152,18 @@ impl Backend for Shared {
     fn set_level(&mut self, name: &str, db: f32) -> BackendResult<()> {
         self.borrow_mut().set_level(name, db)
     }
+    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
+        self.borrow_mut().set_balance(name, balance)
+    }
+    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
+        self.borrow_mut().toggle_phase(name)
+    }
+    fn set_swap(&mut self, name: &str, swap: bool) -> BackendResult<()> {
+        self.borrow_mut().set_swap(name, swap)
+    }
+    fn set_stereo_width(&mut self, name: &str, width: f32) -> BackendResult<()> {
+        self.borrow_mut().set_stereo_width(name, width)
+    }
     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
         self.borrow_mut().toggle_mute(name)
     }
@@ -260,6 +276,27 @@ impl Backend for Fake {
         Ok(())
     }
 
+    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
+        self.call(format!("balance {name} {balance}"))?;
+        self.track(name)?.balance = balance;
+        Ok(())
+    }
+    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
+        self.call(format!("phase {name}"))?;
+        let track = self.track(name)?;
+        track.phase_inverted = !track.phase_inverted;
+        Ok(())
+    }
+    fn set_swap(&mut self, name: &str, swap: bool) -> BackendResult<()> {
+        self.call(format!("swap {name} {swap}"))?;
+        self.track(name)?.swapped = swap;
+        Ok(())
+    }
+    fn set_stereo_width(&mut self, name: &str, width: f32) -> BackendResult<()> {
+        self.call(format!("width {name} {width}"))?;
+        self.track(name)?.separation = 1.0 - width;
+        Ok(())
+    }
     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
         self.call(format!("mute {name}"))?;
         let track = self.track(name)?;

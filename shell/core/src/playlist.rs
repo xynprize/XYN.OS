@@ -51,6 +51,22 @@ pub struct Transport {
     pub recording: bool,
     pub position: u64,
     pub bpm: f32,
+    /// In pattern mode, the pattern's length in ticks: the engine loops it from 0, so the playhead wraps there.
+    /// 0 in song mode.
+    pub wrap: u64,
+}
+
+/// The length in ticks of the pattern pattern mode loops, from the session's `playMode`; 0 in song mode.
+fn pattern_loop(project: &Value) -> u64 {
+    let mode = &project["playMode"];
+    if mode["mode"].as_str() != Some("pattern") {
+        return 0;
+    }
+    let steps = mode["patternId"]
+        .as_str()
+        .and_then(|id| project["patterns"][id]["steps"].as_array())
+        .map_or(1, |steps| steps.len().max(1));
+    steps as u64 * u64::from(TICKS_PER_BEAT / 4)
 }
 
 impl Transport {
@@ -60,11 +76,18 @@ impl Transport {
         let tempo = project["tempoMap"][0]["microsPerQuarter"]
             .as_f64()
             .map_or(120.0, |micros| 60_000_000.0 / micros);
+        let wrap = pattern_loop(project);
         Self {
             playing: mode == "playing" || mode == "recording",
             recording: mode == "recording",
             position: transport["positionTicks"].as_u64().unwrap_or(0),
-            bpm: transport["bpm"].as_f64().unwrap_or(tempo) as f32,
+            // A pattern's loop is timed from the project's tempo map, as the engine times it.
+            bpm: if wrap > 0 {
+                tempo
+            } else {
+                transport["bpm"].as_f64().unwrap_or(tempo)
+            } as f32,
+            wrap,
         }
     }
 
@@ -75,7 +98,12 @@ impl Transport {
         } else {
             0.0
         };
-        self.position as f64 + run
+        let at = self.position as f64 + run;
+        if self.wrap > 0 {
+            at % self.wrap as f64
+        } else {
+            at
+        }
     }
 
     /// The playhead as the mockup's counter writes it: bar, beat and tick in the beat, `001:01:000`, the bar and beat
@@ -112,6 +140,8 @@ pub struct Arrangement {
     pub markers: Vec<(u32, String)>,
     /// The session's loop: start and end ticks, and whether it is on.
     pub loop_region: Option<(u32, u32, bool)>,
+    /// How far it is zoomed across (1 is the mockup's 80 pixels a bar); the shell sets it.
+    pub zoom: f32,
 }
 
 impl Arrangement {
@@ -231,7 +261,18 @@ impl Arrangement {
             beat_ticks,
             markers,
             loop_region,
+            zoom: 1.0,
         }
+    }
+
+    /// A bar's width at the zoom.
+    pub fn bar_width(&self) -> f32 {
+        BAR_WIDTH * self.zoom
+    }
+
+    /// The tick at a point across the view, at the zoom; for keeping the pointer's place as the zoom changes.
+    pub fn tick_at(&self, view: View, x: f32) -> f64 {
+        f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks()
     }
 
     /// Ticks in one bar of the opening meter.
@@ -240,13 +281,13 @@ impl Arrangement {
     }
 
     fn x_of(&self, ticks: f64) -> f32 {
-        HEAD + (ticks / self.bar_ticks()) as f32 * BAR_WIDTH
+        HEAD + (ticks / self.bar_ticks()) as f32 * self.bar_width()
     }
 
     /// How large the whole playlist is, before scrolling.
     pub fn size(&self) -> (f32, f32) {
         (
-            HEAD + self.bars as f32 * BAR_WIDTH,
+            HEAD + self.bars as f32 * self.bar_width(),
             RULER + self.rows.len() as f32 * ROW + ADD,
         )
     }
@@ -385,7 +426,8 @@ impl Arrangement {
             if x < HEAD {
                 return None;
             }
-            let ticks = f64::from(x + view.left - HEAD) / f64::from(BAR_WIDTH) * self.bar_ticks();
+            let ticks =
+                f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks();
             // The ruler lands on beats.
             let beat = f64::from(self.beat_ticks);
             return Some(Spot::Seek(((ticks / beat).round() * beat).max(0.0) as u64));
@@ -409,7 +451,8 @@ impl Arrangement {
             }
             return Some(Spot::Select(strip));
         }
-        let ticks = f64::from(x + view.left - HEAD) / f64::from(BAR_WIDTH) * self.bar_ticks();
+        let ticks =
+            f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks();
         let on_clip = self.blocks.iter().any(|block| {
             block.row == row
                 && ticks >= block.start as f64
@@ -465,17 +508,17 @@ impl Arrangement {
             0.0,
             design.grid_lane,
         );
-        let first_bar = (view.left / BAR_WIDTH) as u32;
-        let last_bar = ((view.left + view.width - HEAD) / BAR_WIDTH).ceil() as u32;
+        let first_bar = (view.left / self.bar_width()) as u32;
+        let last_bar = ((view.left + view.width - HEAD) / self.bar_width()).ceil() as u32;
         for bar in first_bar..=last_bar {
-            let x = HEAD + bar as f32 * BAR_WIDTH - view.left;
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
             if bar % 8 >= 4 {
                 let left = x.max(HEAD);
                 fill(
                     &mut out,
                     left,
                     RULER,
-                    x + BAR_WIDTH - left,
+                    x + self.bar_width() - left,
                     view.height - RULER,
                     0.0,
                     design.grid_bar_alt,
@@ -516,9 +559,9 @@ impl Arrangement {
         }
         let rows_foot = view.height;
         for bar in first_bar..=last_bar {
-            let x = HEAD + bar as f32 * BAR_WIDTH - view.left;
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
             for beat in 1..self.beats_per_bar {
-                let x = x + beat as f32 * BAR_WIDTH / self.beats_per_bar as f32;
+                let x = x + beat as f32 * self.bar_width() / self.beats_per_bar as f32;
                 if x >= HEAD {
                     fill(
                         &mut out,
@@ -547,7 +590,7 @@ impl Arrangement {
         for block in &self.blocks {
             let top = RULER + block.row as f32 * ROW - view.top + 1.0;
             let left = self.x_of(block.start as f64) - view.left;
-            let wide = (block.length as f64 / self.bar_ticks()) as f32 * BAR_WIDTH;
+            let wide = (block.length as f64 / self.bar_ticks()) as f32 * self.bar_width();
             if left + wide < HEAD || left > view.width || top + ROW < RULER || top > view.height {
                 continue;
             }
@@ -624,7 +667,7 @@ impl Arrangement {
             design.border,
         );
         for bar in first_bar..=last_bar {
-            let x = HEAD + bar as f32 * BAR_WIDTH - view.left;
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
             if x < HEAD {
                 continue;
             }
@@ -1167,9 +1210,26 @@ mod tests {
             recording: false,
             position: 960,
             bpm: 120.0,
+            wrap: 0,
         };
         // Two beats a second at 120.
         assert_eq!(playing.at(1.0), 960.0 * 3.0);
+        // Looping a one-bar pattern, the playhead comes back round to the bar's start.
+        // In pattern mode the loop is timed from the tempo map, as the engine times it.
+        let project = serde_json::json!({
+            "tempoMap": [{"microsPerQuarter": 666_667}],
+            "transport": {"mode": "playing", "positionTicks": 0, "bpm": 120.0},
+            "playMode": {"mode": "pattern", "patternId": "p", "trackId": "t"},
+            "patterns": {"p": {"steps": vec![0; 16]}},
+        });
+        let pattern = Transport::of(&project);
+        assert_eq!((pattern.wrap, pattern.bpm.round()), (3840, 90.0));
+        let looping = Transport {
+            wrap: 3840,
+            ..playing
+        };
+        assert_eq!(looping.at(2.0), 960.0 + 3840.0 - 3840.0);
+        assert_eq!(looping.at(1.5), 960.0 + 2880.0 - 3840.0);
         let stopped = Transport {
             playing: false,
             ..playing

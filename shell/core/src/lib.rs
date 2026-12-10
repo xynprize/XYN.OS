@@ -19,3 +19,4 @@ pub mod playlist;
 pub mod rack;
 pub mod roll;
 pub mod system;
+pub mod windows;

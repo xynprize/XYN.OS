@@ -443,6 +443,10 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                 if matches!(
                     callee.kind,
                     ExprKind::Member { name: "insert", .. } | ExprKind::Identifier("bus")
+                ) || matches!(
+                    &callee.kind,
+                    ExprKind::Member { object, name: "create" }
+                        if matches!(object.kind, ExprKind::Identifier("track"))
                 ) =>
             {
                 self.call(expr)
@@ -461,6 +465,9 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
         let ExprKind::Member { object, name } = &callee.kind else {
             return Err(at(callee.span, "unsupported function"));
         };
+        if matches!(object.kind, ExprKind::Identifier("track")) {
+            return self.track_action(name, args, expr.span);
+        }
         if let Some(result) = self.timeline_action(object, name, args, expr.span) {
             return result;
         }

@@ -30,6 +30,7 @@ impl<E: EngineControl> Session<E> {
             asset_root,
             bundle: bundle.is_some(),
             project_root,
+            project_generation: self.project_generation,
         }
     }
 
@@ -123,11 +124,15 @@ impl<E: EngineControl> Session<E> {
         let origin = self.bundle_origin.as_deref();
         let payload = engine_payload(&saved.project)?;
         let locations = self.restore_plugin_locations(&saved.project);
-        let context = self.project_context(origin);
+        let context = ProjectContext {
+            project_generation: next,
+            ..self.project_context(origin)
+        };
         self.call_engine(|engine| {
             super::plugins::restore_with_plugins(engine, &payload, &context, &locations, true)
         })?;
         self.project = saved.project;
+        self.project_generation = next;
         self.active_file = None;
         self.history = History::default();
         self.launches = super::launch::LaunchSchedule::default();
@@ -217,6 +222,7 @@ impl<E: EngineControl> Session<E> {
 pub(super) fn engine_payload(project: &Project) -> Result<Value, Error> {
     let mut model = project_payload(project)?;
     project.decorate_missing_plugins(&mut model, true);
+    project.omit_hardware_inputs(&mut model);
     Ok(model)
 }
 

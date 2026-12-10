@@ -105,14 +105,18 @@ impl Lifecycle {
     /// attachments can checkpoint, and failures are retried at a bounded rate.
     pub(super) fn poll_checkpoint<E: EngineControl>(&mut self, session: &mut Session<E>) {
         let records = session.attached_journal_records();
-        if records == 0 {
+        let cleanup_pending = session.attached_checkpoint_cleanup_pending();
+        if records == 0 && !cleanup_pending {
             self.dirty_since = None;
             self.checkpoint_retry_at = None;
             return;
         }
         let now = Instant::now();
         let since = *self.dirty_since.get_or_insert(now);
-        if records < CHECKPOINT_EDITS && now.duration_since(since) < CHECKPOINT_TIME {
+        if !cleanup_pending
+            && records < CHECKPOINT_EDITS
+            && now.duration_since(since) < CHECKPOINT_TIME
+        {
             return;
         }
         if self.checkpoint_retry_at.is_some_and(|retry| now < retry) {

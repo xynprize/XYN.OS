@@ -19,8 +19,9 @@ use crate::keys::Keys;
 use crate::mixer::{Kind, Mixer, Strip, db_text};
 use crate::paint::{Control, Hit};
 use crate::playlist::{Arrangement, Spot, Transport};
-use crate::rack::{self, Pane, Rack};
+use crate::rack::{self, Rack};
 use crate::roll::{self, Roll, SNAPS, Sheet, Tool, pitch_name};
+use crate::windows::Window;
 
 /// Which control the pointer is on. Each part of the window adds its own variants.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -59,10 +60,25 @@ pub enum Button {
     AddTrack,
     RestartEngine,
     Undo,
-    /// The keys that show the playlist, the channel rack or the piano roll.
-    Pane(Pane),
+    /// The keys that open, bring forward or close a window.
+    Window(Window),
+    /// The key that shows or hides the browser.
+    Browser,
+    /// A window's title bar: dragged, it moves the window.
+    Title(Window),
+    /// A window's fill button.
+    Fill(Window),
+    /// A window's close button.
+    Close(Window),
+    /// A window's resize corner.
+    Grip(Window),
     /// Opens the Settings window.
     Settings,
+    /// The PAT and SONG keys.
+    Pattern,
+    Song,
+    /// The pattern picker.
+    Picker,
 }
 
 /// What the hint line says of a control.
@@ -140,6 +156,7 @@ pub struct Now<'a> {
     pub rack: &'a Rack,
     pub sheet: &'a Sheet,
     pub roll: &'a Roll,
+    pub windows: &'a crate::windows::Windows,
     /// The channel settings window, when one is open.
     pub channel: Option<&'a crate::channel::Channel>,
 }
@@ -152,6 +169,27 @@ pub mod action {
     pub const ARRANGE: &str = "view:arrange";
     pub const CHANNEL_RACK: &str = "view:channel-rack";
     pub const PIANO_ROLL: &str = "view:piano-roll";
+    pub const MIXER: &str = "view:mixer";
+    pub const SCROLL_X: &str = "view:scroll.x";
+    pub const SCROLL_Y: &str = "view:scroll.y";
+    pub const ZOOM_X: &str = "view:zoom.x";
+    pub const ZOOM_Y: &str = "view:zoom.y";
+    /// The wheel on a knob or a fader, and with Ctrl for fine steps.
+    pub const TURN: &str = "control:turn";
+    pub const TURN_FINE: &str = "control:turn.fine";
+    /// A knob or a fader back to its rest (0 dB).
+    pub const RESET: &str = "control:reset";
+    /// FL Studio's right-click on a mute light.
+    pub const SOLO: &str = "control:solo";
+    /// Right-click in the editors: a note, a step.
+    pub const DELETE: &str = "edit:delete";
+    pub const BROWSER: &str = "view:browser";
+    /// FL Studio's F12.
+    pub const CLOSE_ALL: &str = "view:close-all";
+    /// Fills the workspace with the window in front, or puts it back.
+    pub const FILL: &str = "view:window.fill";
+    /// Puts every window back where the layout first has it.
+    pub const RESET_WINDOWS: &str = "view:window.reset";
     pub const TOOL_DRAW: &str = "view:tool.draw";
     pub const TOOL_DELETE: &str = "view:tool.delete";
     /// Not in any preset yet: the XynOS lines bind them for the piano roll.
@@ -160,6 +198,12 @@ pub mod action {
     pub const NOTE_DOWN: &str = "view:note.down";
     /// Not in any preset yet: FL Studio opens its settings with F10.
     pub const SETTINGS: &str = "view:settings";
+    /// Not in any preset yet: FL Studio's L switches between pattern and song.
+    pub const PLAY_MODE: &str = "view:transport.mode";
+    /// Not in any preset yet: the picker's next and previous pattern. On the wheel over the picker, a turn down is
+    /// the next pattern and a turn up the one before.
+    pub const PATTERN_NEXT: &str = "view:pattern.next";
+    pub const PATTERN_PREVIOUS: &str = "view:pattern.previous";
 }
 
 fn kind(strip: &Strip) -> &'static str {
@@ -180,7 +224,8 @@ pub fn describe(over: Over, now: Now<'_>) -> Option<Hint> {
         Some(
             Hint::named(format!("{} mute", strip.held.name))
                 .value(if strip.held.muted { "Muted" } else { "Heard" })
-                .does("click to mute or unmute"),
+                .does("click to mute or unmute, right-click to solo")
+                .action(action::SOLO),
         )
     };
     let arm = |index: usize| {
@@ -215,7 +260,8 @@ pub fn describe(over: Over, now: Now<'_>) -> Option<Hint> {
                 Some(
                     Hint::named(format!("{} volume", strip.held.name))
                         .value(format!("{} dB", db_text(strip.held.gain_db)))
-                        .does("drag to change"),
+                        .does("drag or turn the wheel, Ctrl for fine; right-click for 0 dB")
+                        .action(action::TURN),
                 )
             }
             Hit::Arm(index) => arm(index),
@@ -284,19 +330,71 @@ pub fn describe(over: Over, now: Now<'_>) -> Option<Hint> {
             Button::Settings => Hint::named("Settings")
                 .does("audio device, MIDI inputs, folders, plug-ins and scaling")
                 .action(action::SETTINGS),
+            Button::Pattern => Hint::named("Pattern mode")
+                .value(if now.mixer.play_mode().is_some() {
+                    "On"
+                } else {
+                    "Off"
+                })
+                .does("loops the picked pattern on its instrument track")
+                .action(action::PLAY_MODE),
+            Button::Song => Hint::named("Song mode")
+                .value(if now.mixer.play_mode().is_none() {
+                    "On"
+                } else {
+                    "Off"
+                })
+                .does("plays the playlist")
+                .action(action::PLAY_MODE),
+            Button::Picker => {
+                let value = now.mixer.brush().map_or_else(
+                    || "No patterns".to_owned(),
+                    |id| {
+                        now.mixer.project()["patterns"][&id]["name"]
+                            .as_str()
+                            .unwrap_or(&id)
+                            .to_owned()
+                    },
+                );
+                Hint::named("Pattern")
+                    .value(value)
+                    .does("turn the wheel to pick; a press on an empty bar places it")
+                    .action(action::PATTERN_NEXT)
+            }
             Button::Undo => Hint::named("Undo")
                 .does("takes back the last change")
                 .action(action::UNDO),
-            Button::Pane(pane) => {
-                let (name, target) = match pane {
-                    Pane::Playlist => ("Playlist", action::ARRANGE),
-                    Pane::Rack => ("Channel rack", action::CHANNEL_RACK),
-                    Pane::Roll => ("Piano roll", action::PIANO_ROLL),
-                };
-                Hint::named(name)
-                    .does("shows it over the mixer")
-                    .action(target)
-            }
+            Button::Window(window) => Hint::named(window.name())
+                .value(if !now.windows.is_open(window) {
+                    "Closed"
+                } else if now.windows.front() == Some(window) {
+                    "In front"
+                } else {
+                    "Open"
+                })
+                .does("opens it, brings it forward, or closes it if in front")
+                .action(window.action()),
+            Button::Browser => Hint::named("Browser")
+                .value(if now.windows.browser {
+                    "Shown"
+                } else {
+                    "Hidden"
+                })
+                .does("shows or hides the browser")
+                .action(action::BROWSER),
+            Button::Title(window) => Hint::named(format!("{} window", window.name()))
+                .does("drag to move it, double-click to fill the workspace")
+                .action(window.action()),
+            Button::Fill(window) => Hint::named(if now.windows.is_maximized(window) {
+                "Restore"
+            } else {
+                "Fill the workspace"
+            })
+            .action(action::FILL),
+            Button::Close(window) => Hint::named(format!("Close {}", window.name().to_lowercase()))
+                .action(window.action()),
+            Button::Grip(window) => Hint::named(format!("Resize {}", window.name().to_lowercase()))
+                .does("drag the corner"),
         }),
         Over::Rack(spot) => rack_hint(spot, now, mute),
         Over::Roll(spot) => roll_hint(spot, now),
@@ -327,7 +425,8 @@ fn rack_hint(spot: rack::Spot, now: Now<'_>, mute: impl Fn(usize) -> Option<Hint
             Some(
                 Hint::named(format!("{} volume", strip.held.name))
                     .value(format!("{} dB", db_text(strip.held.gain_db)))
-                    .does("drag up or down"),
+                    .does("drag or turn the wheel, Ctrl for fine; right-click for 0 dB")
+                    .action(action::TURN),
             )
         }
         rack::Spot::Choose(line) => {
@@ -474,13 +573,15 @@ mod rack_and_roll {
             rack: &rack,
             sheet: &sheet,
             roll: &roll,
+            windows: &crate::windows::Windows::new(),
             channel: None,
         };
         let step = describe(Over::Rack(rack::Spot::Step(0, 4)), now).unwrap();
         assert_eq!(step.name, "Kick step 5 of 16");
         assert_eq!(step.value.as_deref(), Some("Off"));
-        let pane = describe(Over::Bar(Button::Pane(Pane::Roll)), now).unwrap();
+        let pane = describe(Over::Bar(Button::Window(Window::PianoRoll)), now).unwrap();
         assert_eq!(pane.action, Some(action::PIANO_ROLL));
+        assert_eq!(pane.value.as_deref(), Some("Closed"));
         let grid = describe(Over::Roll(roll::Spot::Grid(3840 + 960, 60)), now).unwrap();
         assert_eq!(grid.name, "C4 at 2.2.1");
     }
@@ -506,6 +607,7 @@ mod tests {
             rack: &rack,
             sheet: &sheet,
             roll: &roll,
+            windows: &crate::windows::Windows::new(),
             channel: None,
         })
     }
@@ -520,7 +622,11 @@ mod tests {
                 hint.value,
                 Some(format!("{} dB", db_text(strip.held.gain_db)))
             );
-            assert_eq!(hint.action, None);
+            assert_eq!(hint.action, Some(action::TURN));
+            assert_eq!(
+                Line::of(&hint, &Keys::xynos()).shortcut.as_deref(),
+                Some("Wheel")
+            );
         });
     }
 

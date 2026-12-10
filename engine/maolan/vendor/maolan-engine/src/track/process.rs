@@ -424,6 +424,18 @@ impl TrackData {
         self.apply_transport_sample_snapshot();
         if !self.output_enabled() {
             let frames = self.compute_process_frames();
+            if self.armed() && self.rt.record_tap_enabled {
+                // Copy the raw device input before clip playback or monitoring can
+                // change it. The track already owns a tap buffer per output lane.
+                let last_input = audio_inputs.len().saturating_sub(1);
+                for (channel, tap) in self.rt.record_tap_outs.iter_mut().enumerate() {
+                    if let Some(input) = audio_inputs.get(channel.min(last_input)) {
+                        Self::copy_unity_with_zero_tail(tap, input);
+                    } else {
+                        tap.fill(0.0);
+                    }
+                }
+            }
             for out in audio_outputs.iter_mut() {
                 out.fill(0.0);
             }

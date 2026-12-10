@@ -1643,6 +1643,44 @@ mod tests {
     }
 
     #[test]
+    fn muted_armed_track_keeps_recording_raw_input_in_each_cycle() {
+        let mut track = Track::new("t".to_string(), 1, 1, 0, 0, 8, 48_000.0);
+        track.set_input_monitor(vec![true]);
+        track.set_disk_monitor(vec![true]);
+        track.armed.store(true, Ordering::Relaxed);
+        track.rt.record_tap_enabled = true;
+        let mut clip = AudioClip::new("clip".to_string(), 0, 8);
+        clip.fade_enabled = false;
+        track.audio.push_clip(clip);
+        track.rt.audio_clip_cache.insert(
+            "clip".to_string(),
+            Arc::new(AudioClipBuffer::Buffered {
+                channels: 1,
+                samples: vec![0.125; 8],
+            }),
+        );
+        track.set_output_enabled(false);
+        let tap_buffer = track.rt.record_tap_outs[0].as_ptr();
+
+        for input in [[0.5, -0.25], [-0.25, 0.125]] {
+            let mut samples = [0.0; 8];
+            samples[..2].copy_from_slice(&input);
+            let before = samples;
+            let mut output = [1.0; 8];
+            track.process_render_block_with_audio_buffers_and_metronome(
+                &mut [&mut samples],
+                &mut [&mut output],
+                &mut Vec::new(),
+                None,
+            );
+            assert_eq!(track.rt.record_tap_outs[0], before);
+            assert_eq!(track.rt.record_tap_outs[0].as_ptr(), tap_buffer);
+            assert_eq!(samples, before);
+            assert_eq!(output, [0.0; 8]);
+        }
+    }
+
+    #[test]
     fn record_tap_falls_back_to_direct_input_when_no_internal_route_exists() {
         let mut track = Track::new("t".to_string(), 1, 1, 0, 0, 8, 48_000.0);
         track.set_input_monitor(vec![false]);

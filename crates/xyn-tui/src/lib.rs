@@ -18,6 +18,10 @@ use xyn_protocol::{EngineHealth, EngineStatus};
 pub struct Track {
     pub name: String,
     pub kind: String,
+    pub colour: Option<String>,
+    #[serde(default)]
+    pub display_order: i32,
+    pub input: Option<xyn_protocol::TrackInput>,
     pub gain_db: f32,
     pub armed: bool,
     #[serde(default)]
@@ -42,6 +46,7 @@ pub struct Track {
 #[serde(rename_all = "camelCase")]
 pub struct Effect {
     pub plugin_id: String,
+    pub display_name: Option<String>,
     pub bypass: bool,
 }
 
@@ -70,6 +75,12 @@ pub enum Action {
     Separation(f32),
     ToggleFx,
     Insert(String),
+    CreateTrack(Value),
+    SetTrackInput {
+        track_id: String,
+        input: Option<xyn_protocol::TrackInput>,
+    },
+    ReorderTrack(isize),
     /// Remove one effect, named by IDs captured when the user chose it.
     Remove {
         track_id: String,
@@ -123,11 +134,11 @@ impl Mixer {
         self.engine_status = serde_json::from_value(model["engineStatus"].take())?;
         self.patterns = patterns;
         self.transport_snapshot = transport;
-        let previous = self.tracks.keys().nth(self.selected).cloned();
+        let previous = self.selected_track().map(|(id, _)| id.clone());
         self.tracks = tracks;
         // Reconciliation uses a copied key so insertions don't change selection.
         self.selected = previous
-            .and_then(|id| self.tracks.keys().position(|track| track == &id))
+            .and_then(|id| self.ordered_tracks().position(|(track, _)| track == &id))
             .unwrap_or_else(|| self.selected.min(self.tracks.len().saturating_sub(1)));
         self.revision = response.revision;
         Ok(())
@@ -146,6 +157,17 @@ impl Mixer {
         }
     }
 
+    /// O(tracks log tracks). Keep the rendered rows and selection in the same order.
+    pub fn ordered_tracks(&self) -> impl Iterator<Item = (&String, &Track)> {
+        let mut tracks = self.tracks.iter().collect::<Vec<_>>();
+        tracks.sort_unstable_by_key(|(id, track)| (track.display_order, *id));
+        tracks.into_iter()
+    }
+
+    pub fn selected_track(&self) -> Option<(&String, &Track)> {
+        self.ordered_tracks().nth(self.selected)
+    }
+
     pub fn select(&mut self, delta: isize) {
         self.selected = self
             .selected
@@ -157,11 +179,7 @@ impl Mixer {
     /// The removal keeps that target even if live updates reorder the chain
     /// or change the selection before it is applied.
     pub fn removal(&self, slot: usize) -> Result<Action> {
-        let (id, track) = self
-            .tracks
-            .iter()
-            .nth(self.selected)
-            .ok_or("select a track first")?;
+        let (id, track) = self.selected_track().ok_or("select a track first")?;
         removal(id, &track.effect_chain, slot)
     }
 
@@ -170,6 +188,34 @@ impl Mixer {
         let (route, args) = match action {
             Action::Undo => ("project.undo", json!({})),
             Action::Redo => ("project.redo", json!({})),
+            Action::CreateTrack(mut args) => {
+                args.as_object_mut()
+                    .ok_or("enter a track creation JSON object")?
+                    .insert("trackId".into(), fresh_id()?.into());
+                ("track.create", args)
+            }
+            Action::SetTrackInput { track_id, input } => {
+                ("track.setInput", json!({"trackId":track_id,"input":input}))
+            }
+            Action::ReorderTrack(delta) => {
+                let (selected, _) = self.selected_track().ok_or("select a track first")?;
+                let mut order = self
+                    .ordered_tracks()
+                    .filter(|(_, track)| track.kind != "master")
+                    .map(|(id, _)| id)
+                    .collect::<Vec<_>>();
+                let index = order
+                    .iter()
+                    .position(|id| *id == selected)
+                    .ok_or("the master cannot be reordered")?;
+                let Some(destination) =
+                    index.checked_add_signed(delta).filter(|&i| i < order.len())
+                else {
+                    return Ok(());
+                };
+                order.swap(index, destination);
+                ("track.reorder", json!({"trackIds":order}))
+            }
             Action::Remove {
                 track_id,
                 instance_id,
@@ -187,11 +233,7 @@ impl Mixer {
                 )
             }
             action => {
-                let (id, track) = self
-                    .tracks
-                    .iter()
-                    .nth(self.selected)
-                    .ok_or("select a track first")?;
+                let (id, track) = self.selected_track().ok_or("select a track first")?;
                 let Some(command) = edit(id, track, action)? else {
                     return Ok(());
                 };
@@ -248,7 +290,12 @@ fn edit(id: &str, track: &Track, action: Action) -> Result<Option<(&'static str,
             "fx.add",
             json!({"trackId":id,"instanceId":fresh_id()?,"pluginId":plugin}),
         ),
-        Action::Remove { .. } | Action::Undo | Action::Redo => {
+        Action::Remove { .. }
+        | Action::Undo
+        | Action::Redo
+        | Action::CreateTrack(_)
+        | Action::SetTrackInput { .. }
+        | Action::ReorderTrack(_) => {
             unreachable!("handled before selection")
         }
     }))

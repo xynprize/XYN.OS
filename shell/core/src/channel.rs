@@ -31,7 +31,7 @@ use crate::paint::{Anchor, Colour, Design, Face, Rect, Shape, Sheet};
 /// The window's size.
 pub const WIDTH: f32 = 560.0;
 pub const HEIGHT: f32 = 530.0;
-const TITLE: f32 = 26.0;
+pub const TITLE: f32 = 26.0;
 const TABS: f32 = 26.0;
 const BODY: f32 = TITLE + TABS + 8.0;
 const KNOB: f32 = 28.0;

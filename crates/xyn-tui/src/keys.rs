@@ -71,6 +71,13 @@ impl Keys {
                 }
             }
         }
+        if !bindings.iter().any(|(id, _, _)| *id == "panel") {
+            let (other, _, _) = bindings
+                .iter()
+                .find(|(_, code, _)| *code == KeyCode::Tab)
+                .expect("an override displaced the panel default");
+            return Err(format!("key Tab conflicts between {other} and panel").into());
+        }
         Ok(Self(bindings))
     }
 
@@ -143,4 +150,20 @@ fn existing_mute_override_displaces_the_new_output_default() {
         .find(|action| action.keys == ["o"])
         .unwrap();
     assert_eq!(keys.label(output.id), format!("{} (unbound)", output.label));
+}
+
+#[test]
+fn tab_override_requires_a_panel_binding() {
+    let overrides = BTreeMap::from([("mute".into(), "Tab".into())]);
+    let error = Keys::new(overrides.clone()).err().unwrap();
+    assert_eq!(
+        error.to_string(),
+        "key Tab conflicts between mute and panel"
+    );
+
+    let mut rebound = overrides;
+    rebound.insert("panel".into(), "p".into());
+    let keys = Keys::new(rebound).unwrap();
+    assert_eq!(keys.action(KeyCode::Tab), Some("mute"));
+    assert_eq!(keys.action(KeyCode::Char('p')), Some("panel"));
 }

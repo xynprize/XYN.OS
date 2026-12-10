@@ -16,10 +16,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use iced::widget::{
-    Space, button, center, column, container, mouse_area, opaque, pick_list, row, scrollable,
-    stack, text, text_input,
+    Space, button, column, container, mouse_area, pick_list, row, scrollable, text, text_input,
 };
-use iced::{Background, Border, Color, Element, Length, Size, Task, alignment};
+use iced::{Background, Border, Element, Length, Size, Task, alignment};
 use xyn_shell_core::hint::{Over, Setting};
 use xyn_shell_core::keys;
 use xyn_shell_core::paint::{Colour, Design, Face};
@@ -762,29 +761,6 @@ fn note<'a>(content: impl text::IntoFragment<'a>) -> Element<'a, Outer> {
 }
 
 impl Settings {
-    /// The window over `base`, when it is open: under the hint line, which still names what the pointer is on.
-    pub fn over<'a>(&'a self, base: Element<'a, Outer>, top: f32) -> Element<'a, Outer> {
-        if !self.open {
-            return base;
-        }
-        let shade = Color {
-            a: 0.55,
-            ..Color::BLACK
-        };
-        let veil = container(center(self.window()))
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .style(move |_| container::Style {
-                background: Some(Background::Color(shade)),
-                ..container::Style::default()
-            });
-        stack![
-            base,
-            column![Space::new().height(top), opaque(mouse_area(veil))]
-        ]
-        .into()
-    }
-
     /// The window itself, [`SIZE`] large.
     pub fn window(&self) -> Element<'_, Outer> {
         let design = Design::get();

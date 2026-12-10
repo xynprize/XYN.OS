@@ -1819,6 +1819,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -1827,6 +1828,7 @@ dependencies = [
  "xyn-midi-file",
  "xyn-model",
  "xyn-protocol",
+ "xyn-render",
 ]
 
 [[package]]

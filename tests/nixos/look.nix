@@ -194,5 +194,31 @@ pkgs.testers.runNixOSTest {
         machine.screenshot("roll")
         machine.send_key("f5")
         machine.succeed("pgrep -u developer -f bin/xyn-shell")
+
+    with subtest("windows move by their title bars, and F9 closes and opens the mixer"):
+        def button(down):
+            send("input-send-event", {"events": [
+                {"type": "btn", "data": {"down": down, "button": "left"}},
+            ]})
+            time.sleep(0.3)
+
+        # F5 above brought the playlist forward over everything; F9 brings the mixer forward. Then its title bar,
+        # at (1500, 676) of the page, is dragged 600 left and 400 up.
+        machine.send_key("f9")
+        time.sleep(1)
+        point(1000, 480)
+        button(True)
+        point(600, 213)
+        button(False)
+        time.sleep(1)
+        machine.screenshot("moved")
+        # The mixer is in front, so F9 closes it, and F9 again opens it.
+        machine.send_key("f9")
+        time.sleep(1)
+        machine.screenshot("mixer-closed")
+        machine.send_key("f9")
+        machine.succeed("pgrep -u developer -f bin/xyn-shell")
+        layout = machine.succeed("cat /home/developer/.config/xyn/windows.json")
+        assert '"mixer"' in layout, layout
   '';
 }

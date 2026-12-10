@@ -219,6 +219,10 @@ impl LibraryServices {
         });
     }
 
+    pub(crate) fn display_name(&self, id: &str) -> Option<&str> {
+        self.catalog.get(id).map(String::as_str)
+    }
+
     pub fn has_descriptor(&self, id: &str) -> bool {
         self.catalog.contains_key(id)
     }

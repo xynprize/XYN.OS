@@ -27,6 +27,8 @@ xyn-control = { path = "../../crates/xyn-control" }
 xyn-daemon = { path = "../../crates/xyn-daemon" }
 xyn-protocol = { path = "../../crates/xyn-protocol" }
 xyn-model = { path = "../../crates/xyn-model" }
+xyn-render = { path = "../../crates/xyn-render" }
+tempfile = "3.27"
 # Pattern clips as MIDI files.
 xyn-midi-file = { path = "../../crates/xyn-midi-file" }
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }

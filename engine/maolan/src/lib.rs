@@ -40,9 +40,9 @@ impl MaolanEngine {
         engine_dir: &std::path::Path,
         asset_root: impl Into<std::path::PathBuf>,
     ) -> Result<Self, BackendError> {
-        Ok(Adapter::new(
-            MaolanBackend::start(device, engine_dir)?,
-            asset_root,
-        ))
+        Ok(
+            Adapter::new(MaolanBackend::start(device, engine_dir)?, asset_root)
+                .with_wav_dir(engine_dir),
+        )
     }
 }

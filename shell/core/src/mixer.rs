@@ -9,7 +9,9 @@
 //! middle and the meters are empty, since the engine reports no levels yet. Only `--demo` draws the mockup's look.
 
 use serde_json::{Value, json};
-use xyn_protocol::{Error, ErrorCode, MAX_PATTERN_STEPS, Response, Status, TICKS_PER_BEAT};
+use xyn_protocol::{
+    Error, ErrorCode, MAX_PATTERN_STEPS, MAX_TRANSACTION_COMMANDS, Response, Status, TICKS_PER_BEAT,
+};
 
 use crate::desk::Desk;
 
@@ -125,10 +127,15 @@ pub struct Mixer {
     told: Option<String>,
     /// The pattern a press on an empty part of the playlist places: the last one placed or made.
     brush: Option<String>,
+    /// Play mode switches made from here (`Mixer::switches`).
+    switches: u64,
     /// Whether this is the mockup's demo project (`--demo`), the only case where the look is the mockup's.
     demo: bool,
     /// Whether anything was asked of the session yet, so that the bar says nothing before the first change.
     acted: bool,
+    /// Every track's mute from before the last solo, by id, to put back when it ends. Kept after an unsolo, so
+    /// that an Undo that brings the solo back can still end it.
+    soloed: Option<Vec<(String, bool)>>,
 }
 
 /// What a refresh found.
@@ -612,6 +619,14 @@ fn demo_look(&(number, name, kind, colour, group, _, level, separation, flags): 
     }
 }
 
+fn no_pattern() -> Refusal {
+    Error {
+        code: ErrorCode::NotFound,
+        message: "No patterns yet: press an empty bar in a row to make one".to_owned(),
+        cycle_path: Vec::new(),
+    }
+}
+
 fn kind_of(project: &Value, id: &str) -> Kind {
     match project["tracks"][id]["kind"].as_str() {
         Some("instrument") => Kind::Instrument,
@@ -702,8 +717,10 @@ impl Mixer {
             project: Value::Null,
             told: None,
             brush: None,
+            switches: 0,
             demo: false,
             acted: false,
+            soloed: None,
         };
         let project = mixer.desk.snapshot()?;
         mixer.apply(&project)?;
@@ -846,9 +863,95 @@ impl Mixer {
     }
 
     pub fn toggle_mute(&mut self, index: usize) -> Result<(), Refusal> {
+        // A light changed by hand makes the lights the person's own again: a solo no longer remembers them.
+        self.soloed = None;
         let muted = !self.strips.get(index).is_some_and(|strip| strip.held.muted);
         let args = json!({"trackId": self.id(index)?, "muted": muted});
         self.change(args)
+    }
+
+    /// Solos a track as FL Studio's right-click on a mute light does, with the mutes the session holds (it has no
+    /// solo of its own): every other track is muted and this one heard. Solo it again and every track's light goes
+    /// back to what it was before the solo; solo another and the solo moves to it. A mute pressed by hand forgets
+    /// the solo. A solo is on while, of the
+    /// tracks it knew, exactly one is heard: a track made since is left as it is, and an Undo that brings the
+    /// solo's lights back brings the solo back. The busses, returns and master are left as they are. One step for
+    /// undo, or one for every 32 tracks changed (the most a transaction holds).
+    pub fn solo(&mut self, index: usize) -> Result<(), Refusal> {
+        let tracks: Vec<(String, bool)> = self
+            .strips
+            .iter()
+            .filter(|strip| matches!(strip.look.kind, Kind::Instrument | Kind::Audio))
+            .map(|strip| (strip.id.clone(), strip.held.muted))
+            .collect();
+        let id = self.id(index)?.to_owned();
+        if !self
+            .strips
+            .get(index)
+            .is_some_and(|strip| matches!(strip.look.kind, Kind::Instrument | Kind::Audio))
+        {
+            return Err(Refusal {
+                code: ErrorCode::InvalidArgument,
+                message: "Only a track can be soloed".to_owned(),
+                cycle_path: Vec::new(),
+            });
+        }
+        let before = self.soloed.take().unwrap_or_default();
+        let known = |track: &String| before.iter().any(|(old, _)| old == track);
+        let mut heard = tracks
+            .iter()
+            .filter(|(track, muted)| known(track) && !muted)
+            .map(|(track, _)| track.clone());
+        let soloing = match (heard.next(), heard.next()) {
+            (Some(one), None) => Some(one),
+            _ => None,
+        };
+        let (wanted, before, label): (Vec<(String, bool)>, _, _) = match soloing {
+            Some(heard) if heard == id => {
+                let wanted = tracks
+                    .iter()
+                    .map(|(track, muted)| {
+                        let was = before.iter().find(|(old, _)| old == track);
+                        (track.clone(), was.map_or(*muted, |(_, was)| *was))
+                    })
+                    .collect();
+                (wanted, before, "Unsolo")
+            }
+            soloing => {
+                // A solo that moves keeps the lights from before the first; tracks made since join as they are.
+                let mut before = if soloing.is_some() {
+                    before
+                } else {
+                    Vec::new()
+                };
+                for (track, muted) in &tracks {
+                    if !before.iter().any(|(old, _)| old == track) {
+                        before.push((track.clone(), *muted));
+                    }
+                }
+                let wanted = tracks
+                    .iter()
+                    .map(|(track, _)| (track.clone(), *track != id))
+                    .collect();
+                (wanted, before, "Solo")
+            }
+        };
+        let edits: Vec<(&str, Value)> = tracks
+            .iter()
+            .zip(&wanted)
+            .filter(|((_, muted), (_, want))| muted != want)
+            .map(|(_, (track, want))| ("track.set", json!({"trackId": track, "muted": want})))
+            .collect();
+        for part in edits.chunks(MAX_TRANSACTION_COMMANDS) {
+            self.act_together(label, part)?;
+        }
+        self.soloed = Some(before);
+        Ok(())
+    }
+
+    /// Sets a fader back to 0 dB, as FL Studio's reset does.
+    pub fn reset_fader(&mut self, index: usize) -> Result<(), Refusal> {
+        self.set_gain_db(index, 0.0, None)
     }
 
     /// Makes a new audio track, named after its place, and selects it. Audio, because it is the kind every engine
@@ -874,8 +977,15 @@ impl Mixer {
         self.act("transport.play", json!({}))
     }
 
-    /// Starts recording on the armed tracks.
+    /// Starts recording on the armed tracks, in song mode only (see [`Mixer::play_pattern`]).
     pub fn record(&mut self) -> Result<(), Refusal> {
+        if self.play_mode().is_some() {
+            return Err(Error {
+                code: ErrorCode::InvalidArgument,
+                message: "Recording works in song mode: press SONG first".to_owned(),
+                cycle_path: Vec::new(),
+            });
+        }
         self.act("transport.record", json!({}))
     }
 
@@ -887,13 +997,169 @@ impl Mixer {
         self.act("transport.seek", json!({"tick": tick}))
     }
 
-    /// The pattern a press on an empty bar places: the one last placed or made, else the session's last by id.
+    /// The picker's pattern: in pattern mode the one the session loops, else the one last placed, made or picked,
+    /// else the session's last by id.
     pub fn brush(&self) -> Option<String> {
         let patterns = self.project["patterns"].as_object();
-        self.brush
-            .clone()
+        self.play_mode()
+            .map(|(pattern, _)| pattern)
+            .or_else(|| self.brush.clone())
             .filter(|id| patterns.is_some_and(|patterns| patterns.contains_key(id)))
             .or_else(|| patterns.and_then(|patterns| patterns.keys().next_back().cloned()))
+    }
+
+    /// The patterns in the order the picker steps through them: as the playlist first plays them (bar, then row),
+    /// then by name, then by id.
+    pub fn pattern_order(&self) -> Vec<String> {
+        let project = &self.project;
+        let first_play = |id: &str| {
+            project["clips"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(_, clip)| clip["patternId"].as_str() == Some(id))
+                .filter_map(|(_, clip)| {
+                    let row = clip["trackId"]
+                        .as_str()
+                        .and_then(|track| self.index_of(track))?;
+                    Some((clip["startTick"].as_u64()?, row))
+                })
+                .min()
+                .unwrap_or((u64::MAX, usize::MAX))
+        };
+        let mut patterns: Vec<((u64, usize), &str, &str)> = project["patterns"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(id, pattern)| {
+                (
+                    first_play(id),
+                    pattern["name"].as_str().unwrap_or(id),
+                    id.as_str(),
+                )
+            })
+            .collect();
+        patterns.sort();
+        patterns
+            .into_iter()
+            .map(|(_, _, id)| id.to_owned())
+            .collect()
+    }
+
+    /// Steps the picker's pattern by `step` in [`Mixer::pattern_order`], stopping at either end, as FL Studio's
+    /// picker does. In pattern mode the transport follows it, as FL Studio's does.
+    pub fn step_brush(&mut self, step: i32) -> Result<(), Refusal> {
+        let order = self.pattern_order();
+        let Some(now) = self.brush() else {
+            return Err(no_pattern());
+        };
+        let at = order.iter().position(|id| *id == now).unwrap_or(0) as i64;
+        let next = (at + i64::from(step)).clamp(0, order.len() as i64 - 1) as usize;
+        let next = order[next].clone();
+        if next == now {
+            return Ok(());
+        }
+        if self.play_mode().is_some() {
+            return self.loop_pattern(next);
+        }
+        self.brush = Some(next);
+        Ok(())
+    }
+
+    /// What the transport plays: `None` for the song (the playlist), or the pattern and the instrument track it
+    /// loops on, as the session reports `playMode`.
+    pub fn play_mode(&self) -> Option<(String, String)> {
+        let mode = &self.project["playMode"];
+        (mode["mode"].as_str() == Some("pattern")).then(|| {
+            (
+                mode["patternId"].as_str().unwrap_or_default().to_owned(),
+                mode["trackId"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+    }
+
+    /// The instrument track a pattern plays on in pattern mode: the one whose earliest clip places it, else the
+    /// selected track, else the first instrument track.
+    pub fn pattern_track(&self, pattern: &str) -> Option<String> {
+        let instrument = |id: &str| {
+            self.strip_of(id)
+                .is_some_and(|strip| strip.look.kind == Kind::Instrument)
+        };
+        let placed = self.project["clips"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(_, clip)| clip["patternId"].as_str() == Some(pattern))
+            .filter_map(|(_, clip)| {
+                let track = clip["trackId"].as_str()?;
+                instrument(track).then(|| {
+                    (
+                        clip["startTick"].as_u64().unwrap_or(0),
+                        self.index_of(track),
+                        track,
+                    )
+                })
+            })
+            .min()
+            .map(|(_, _, track)| track.to_owned());
+        placed
+            .or_else(|| {
+                self.strips
+                    .get(self.selected)
+                    .filter(|strip| strip.look.kind == Kind::Instrument)
+                    .map(|strip| strip.id.clone())
+            })
+            .or_else(|| {
+                self.strips
+                    .iter()
+                    .find(|strip| strip.look.kind == Kind::Instrument)
+                    .map(|strip| strip.id.clone())
+            })
+    }
+
+    /// FL Studio's PAT: loops the picker's pattern on its instrument track ([`Mixer::pattern_track`]).
+    pub fn play_pattern(&mut self) -> Result<(), Refusal> {
+        let pattern = self.brush().ok_or_else(no_pattern)?;
+        self.loop_pattern(pattern)
+    }
+
+    /// Loops a pattern on its track. The picker takes it only once the session has.
+    fn loop_pattern(&mut self, pattern: String) -> Result<(), Refusal> {
+        // Maolan writes a take at each pass of a loop and hands only the last to the session, so a recording and
+        // pattern mode are kept apart until loop takes come through whole.
+        if self.project["transport"]["mode"].as_str() == Some("recording") {
+            return Err(Error {
+                code: ErrorCode::InvalidArgument,
+                message: "Stop recording before switching to pattern mode".to_owned(),
+                cycle_path: Vec::new(),
+            });
+        }
+        let track = self.pattern_track(&pattern).ok_or_else(|| Error {
+            code: ErrorCode::NotFound,
+            message: "Pattern mode plays on an instrument track, and the project has none"
+                .to_owned(),
+            cycle_path: Vec::new(),
+        })?;
+        self.act(
+            "transport.setPlayMode",
+            json!({"mode": "pattern", "patternId": pattern, "trackId": track}),
+        )?;
+        self.brush = Some(pattern);
+        self.switches += 1;
+        Ok(())
+    }
+
+    /// FL Studio's SONG: plays the playlist.
+    pub fn play_song(&mut self) -> Result<(), Refusal> {
+        self.act("transport.setPlayMode", json!({"mode": "song"}))?;
+        self.switches += 1;
+        Ok(())
+    }
+
+    /// How many times the play mode was switched from here. Each switch moves the playhead to 0, even when the
+    /// transport the session reports reads the same as before.
+    pub fn switches(&self) -> u64 {
+        self.switches
     }
 
     /// Places a pattern on a track at a tick: the brush, the pattern last placed or made, or a new empty pattern one
@@ -1324,6 +1590,225 @@ mod tests {
             .iter()
             .map(|strip| strip.held.clone())
             .collect()
+    }
+
+    #[test]
+    fn a_solo_mutes_the_other_tracks_and_a_second_puts_the_lights_back() {
+        let mut mixer = Mixer::demo_without_clips();
+        let tracks: Vec<usize> = (0..mixer.strips().len())
+            .filter(|&at| matches!(mixer.strips()[at].look.kind, Kind::Instrument | Kind::Audio))
+            .collect();
+        let chosen = tracks[1];
+        let lights = |mixer: &Mixer| -> Vec<bool> {
+            tracks
+                .iter()
+                .map(|&at| mixer.strips()[at].held.muted)
+                .collect()
+        };
+        let before = lights(&mixer);
+        mixer.solo(chosen).expect("the session applies the mutes");
+        for &at in &tracks {
+            assert_eq!(mixer.strips()[at].held.muted, at != chosen, "{at}");
+        }
+        mixer.solo(chosen).expect("the session applies the mutes");
+        assert_eq!(lights(&mixer), before);
+        // One step for undo each.
+        mixer.undo().unwrap();
+        assert!(mixer.strips()[tracks[0]].held.muted);
+        let master = mixer
+            .strips()
+            .iter()
+            .position(|strip| strip.look.kind == Kind::Master)
+            .unwrap();
+        assert!(mixer.solo(master).is_err());
+    }
+
+    #[test]
+    fn an_unsolo_puts_back_the_mutes_from_before_and_a_solo_moves() {
+        let mut mixer = Mixer::demo_without_clips();
+        let tracks: Vec<usize> = (0..mixer.strips().len())
+            .filter(|&at| matches!(mixer.strips()[at].look.kind, Kind::Instrument | Kind::Audio))
+            .collect();
+        let (quiet, kick, snare) = (tracks[0], tracks[1], tracks[2]);
+        if !mixer.strips()[quiet].held.muted {
+            mixer.toggle_mute(quiet).unwrap();
+        }
+        let before: Vec<bool> = tracks
+            .iter()
+            .map(|&at| mixer.strips()[at].held.muted)
+            .collect();
+        mixer.solo(kick).unwrap();
+        mixer.solo(snare).unwrap();
+        for &at in &tracks {
+            assert_eq!(mixer.strips()[at].held.muted, at != snare, "{at}");
+        }
+        mixer.solo(snare).unwrap();
+        let after: Vec<bool> = tracks
+            .iter()
+            .map(|&at| mixer.strips()[at].held.muted)
+            .collect();
+        assert_eq!(after, before, "the lights are as they were before the solo");
+        assert!(
+            mixer.strips()[quiet].held.muted,
+            "a track muted before stays muted"
+        );
+    }
+
+    #[test]
+    fn a_solo_survives_a_new_track_and_an_undone_unsolo() {
+        let mut mixer = Mixer::demo_without_clips();
+        let tracks = |mixer: &Mixer| -> Vec<usize> {
+            (0..mixer.strips().len())
+                .filter(|&at| {
+                    matches!(mixer.strips()[at].look.kind, Kind::Instrument | Kind::Audio)
+                })
+                .collect()
+        };
+        let lights = |mixer: &Mixer, of: &[usize]| -> Vec<bool> {
+            of.iter().map(|&at| mixer.strips()[at].held.muted).collect()
+        };
+        let first = tracks(&mixer);
+        let before = lights(&mixer, &first);
+        let kick = mixer.strips()[first[1]].id.clone();
+        let at = |mixer: &Mixer, id: &str| mixer.strips().iter().position(|s| s.id == id).unwrap();
+        mixer.solo(at(&mixer, &kick)).unwrap();
+        // A track made while soloed is heard, and stays as it is when the solo ends.
+        mixer.add_track().unwrap();
+        mixer.solo(at(&mixer, &kick)).unwrap();
+        let now = tracks(&mixer);
+        let made = *now
+            .iter()
+            .find(|at| !first.contains(at))
+            .unwrap_or(now.last().unwrap());
+        assert!(!mixer.strips()[made].held.muted);
+        let old: Vec<usize> = now.iter().copied().filter(|&t| t != made).collect();
+        assert_eq!(lights(&mixer, &old), before);
+        // Undo brings the solo back; the next right-click ends it again.
+        mixer.undo().unwrap();
+        mixer.solo(at(&mixer, &kick)).unwrap();
+        assert_eq!(lights(&mixer, &old), before);
+    }
+
+    #[test]
+    fn a_solo_reaches_more_tracks_than_a_transaction_holds() {
+        let mut mixer = Mixer::demo_without_clips();
+        for _ in 0..MAX_TRANSACTION_COMMANDS + 2 {
+            mixer.add_track().unwrap();
+        }
+        let tracks: Vec<usize> = (0..mixer.strips().len())
+            .filter(|&at| matches!(mixer.strips()[at].look.kind, Kind::Instrument | Kind::Audio))
+            .collect();
+        let chosen = *tracks.last().unwrap();
+        let before: Vec<bool> = tracks
+            .iter()
+            .map(|&at| mixer.strips()[at].held.muted)
+            .collect();
+        mixer.solo(chosen).expect("the mutes go in parts");
+        for &at in &tracks {
+            assert_eq!(mixer.strips()[at].held.muted, at != chosen, "{at}");
+        }
+        mixer.solo(chosen).unwrap();
+        let after: Vec<bool> = tracks
+            .iter()
+            .map(|&at| mixer.strips()[at].held.muted)
+            .collect();
+        assert_eq!(after, before);
+    }
+
+    #[test]
+    fn pat_loops_the_picked_pattern_on_its_track_and_song_plays_the_playlist() {
+        let mut mixer = Mixer::demo();
+        assert_eq!(mixer.play_mode(), None, "a session starts in song mode");
+        let order = mixer.pattern_order();
+        assert!(order.len() > 1, "the demo has patterns to pick from");
+        let first = mixer.brush().unwrap();
+        mixer.play_pattern().unwrap();
+        let (pattern, track) = mixer.play_mode().expect("pattern mode is on");
+        assert_eq!(pattern, first);
+        assert_eq!(mixer.strip_of(&track).unwrap().look.kind, Kind::Instrument);
+        // The track is the instrument track that plays the pattern first in the playlist, when one does.
+        let placed_on = mixer.project()["clips"]
+            .as_object()
+            .unwrap()
+            .values()
+            .filter(|clip| clip["patternId"].as_str() == Some(&pattern))
+            .filter_map(|clip| {
+                let id = clip["trackId"].as_str()?;
+                (mixer.strip_of(id).unwrap().look.kind == Kind::Instrument)
+                    .then(|| (clip["startTick"].as_u64().unwrap(), mixer.index_of(id), id))
+            })
+            .min()
+            .map(|(_, _, id)| id);
+        if let Some(placed_on) = placed_on {
+            assert_eq!(mixer.pattern_track(&pattern).as_deref(), Some(placed_on));
+        }
+        // Stepping the picker in pattern mode plays the next pattern; at the end it stays.
+        let at = order.iter().position(|id| *id == first).unwrap();
+        let step = if at + 1 < order.len() { 1 } else { -1 };
+        mixer.step_brush(step).unwrap();
+        let next = mixer.brush().unwrap();
+        assert_ne!(next, first);
+        assert_eq!(mixer.play_mode().unwrap().0, next);
+        for _ in 0..order.len() + 2 {
+            mixer.step_brush(1).unwrap();
+        }
+        assert_eq!(mixer.brush().as_ref(), order.last());
+        // A recording waits for song mode.
+        let refusal = mixer.record().unwrap_err();
+        assert!(refusal.message.contains("song mode"), "{}", refusal.message);
+        // The picker shows and steps from the pattern the session loops, whatever it last picked here (a shell
+        // opened on a session already in pattern mode picked nothing).
+        mixer.step_brush(-(order.len() as i32)).unwrap();
+        let looped = mixer.play_mode().unwrap().0;
+        assert_eq!(looped, order[0]);
+        mixer.brush = None;
+        assert_eq!(mixer.brush(), Some(looped));
+        mixer.step_brush(1).unwrap();
+        assert_eq!(mixer.play_mode().unwrap().0, order[1]);
+        let switches = mixer.switches();
+        mixer.play_song().unwrap();
+        assert_eq!(mixer.switches(), switches + 1);
+        assert_eq!(mixer.play_mode(), None);
+        // In song mode the picker only picks.
+        mixer.step_brush(-1).unwrap();
+        assert_eq!(mixer.play_mode(), None);
+    }
+
+    #[test]
+    fn pat_says_why_with_no_pattern_or_no_instrument_track() {
+        let mut mixer = Mixer::demo_without_clips();
+        let mut fresh = Mixer::attach(Desk::new()).unwrap();
+        let refusal = fresh.play_pattern().unwrap_err();
+        assert!(
+            refusal.message.starts_with("No patterns"),
+            "{}",
+            refusal.message
+        );
+        assert!(fresh.step_brush(1).is_err());
+        // A pattern with only audio tracks to play it on.
+        let audio = fresh.add_track().map(|()| fresh.selected()).unwrap();
+        fresh.place(audio, 0).unwrap();
+        let refusal = fresh.play_pattern().unwrap_err();
+        assert!(
+            refusal.message.contains("instrument track"),
+            "{}",
+            refusal.message
+        );
+        assert_eq!(fresh.play_mode(), None);
+        // With no clips, the selected instrument track plays it.
+        let index = (0..mixer.strips().len())
+            .find(|&at| mixer.strips()[at].look.kind == Kind::Instrument)
+            .unwrap();
+        mixer.select(index);
+        let id = mixer.strips()[index].id.clone();
+        mixer
+            .edit(
+                "pattern.create",
+                json!({"patternId": new_id(), "name": "Loose"}),
+            )
+            .unwrap();
+        mixer.play_pattern().unwrap();
+        assert_eq!(mixer.play_mode().unwrap().1, id);
     }
 
     #[test]

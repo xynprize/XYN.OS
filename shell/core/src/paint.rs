@@ -52,7 +52,7 @@ const fn black(alpha: u8) -> Colour {
     Colour::rgba(0, 0, 0, alpha)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Rect {
     pub x: f32,
     pub y: f32,
@@ -67,6 +67,10 @@ impl Rect {
 
     pub fn holds(&self, x: f32, y: f32) -> bool {
         x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
+    }
+
+    pub fn shifted(&self, dx: f32, dy: f32) -> Self {
+        Self::new(self.x + dx, self.y + dy, self.w, self.h)
     }
 
     pub fn grown(&self, by: f32) -> Self {
@@ -316,6 +320,25 @@ pub enum Shape {
         points: [(f32, f32); 3],
         colour: Colour,
     },
+}
+
+impl Shape {
+    /// The same shape moved by `dx` across and `dy` down: a window drawn where the mockup has it, then put where
+    /// it was moved to.
+    pub fn shifted(mut self, dx: f32, dy: f32) -> Self {
+        let point = |(x, y): &mut (f32, f32)| {
+            *x += dx;
+            *y += dy;
+        };
+        match &mut self {
+            Self::Fill { rect, .. } | Self::Sprite { to: rect, .. } => *rect = rect.shifted(dx, dy),
+            Self::Text { at, .. } => point(at),
+            Self::Line { points, .. } => points.iter_mut().for_each(point),
+            Self::Arc { centre, .. } | Self::Disc { centre, .. } => point(centre),
+            Self::Triangle { points, .. } => points.iter_mut().for_each(point),
+        }
+        self
+    }
 }
 
 /// The colours and sizes of the design's tokens that a strip uses.

@@ -1,6 +1,6 @@
-//! The channel settings window in Iced: a canvas laid over the pane, drawing `xyn_shell_core::channel`'s shapes at
-//! the window's place and turning presses, drags and the wheel into the shell's messages. Outside the window it
-//! takes nothing, so the pane under it works as before.
+//! The channel settings window in Iced: a canvas the size of the window, one of the shell's windows
+//! (`Window::Channel`), drawing `xyn_shell_core::channel`'s shapes and turning presses, drags and the wheel into
+//! the shell's messages. The window system moves it by its title bar and brings it forward.
 
 use std::time::{Duration, Instant};
 
@@ -30,8 +30,6 @@ pub enum Act {
     /// Scroll notches on a knob.
     Step(Control, f32),
     Marker(Marker, f32),
-    /// The window's corner, in the pane's coordinates.
-    Move(f32, f32),
     /// The project's sample before (-1) or after (1) this one.
     Pick(isize),
     TuneLoop,
@@ -45,12 +43,7 @@ impl Shell {
         // A held knob or marker saves when it is let go (`Settle`), not at every step of the drag.
         let saves = !matches!(
             act,
-            Act::Close
-                | Act::Tab(_)
-                | Act::Target(_)
-                | Act::Drag(..)
-                | Act::Marker(..)
-                | Act::Move(..)
+            Act::Close | Act::Tab(_) | Act::Target(_) | Act::Drag(..) | Act::Marker(..)
         );
         let mut told = None;
         match act {
@@ -68,7 +61,6 @@ impl Shell {
                 open.set(control, value);
             }
             Act::Marker(marker, at) => open.drag_marker(marker, at),
-            Act::Move(x, y) => self.channel_at = (x, y),
             Act::Pick(step) => open.pick(&self.mixer, step),
             Act::TuneLoop => told = open.tune_loop(),
         }
@@ -105,8 +97,6 @@ enum Drag {
     /// A knob held: its travel where the press was and the press's height.
     Knob(Control, f32, f32),
     Marker(Marker),
-    /// The title bar held, this far from the window's corner.
-    Window(f32, f32),
 }
 
 #[derive(Debug, Default)]
@@ -118,12 +108,11 @@ pub struct State {
 }
 
 impl Settings<'_> {
-    /// The window's place in the canvas, kept inside it.
-    fn frame(&self, bounds: Rectangle) -> Rectangle {
-        let (x, y) = self.shell.channel_at;
+    /// The window's place in the canvas: all of it.
+    fn frame(&self, _bounds: Rectangle) -> Rectangle {
         Rectangle {
-            x: x.clamp(0.0, (bounds.width - channel::WIDTH).max(0.0)),
-            y: y.clamp(0.0, (bounds.height - channel::HEIGHT).max(0.0)),
+            x: 0.0,
+            y: 0.0,
             width: channel::WIDTH,
             height: channel::HEIGHT,
         }
@@ -153,7 +142,9 @@ impl canvas::Program<Message> for Settings<'_> {
             }
             Event::Mouse(mouse::Event::CursorMoved { .. }) => {
                 if let Some(drag) = state.drag {
-                    let (x, y) = local?;
+                    // A held knob or marker follows the pointer past the window's edge.
+                    let held = cursor.land().position()?;
+                    let (x, y) = (held.x - bounds.x - frame.x, held.y - bounds.y - frame.y);
                     return match drag {
                         Drag::Knob(control, from, press_y) => {
                             let travel = if state.fine { TRAVEL * 5.0 } else { TRAVEL };
@@ -164,10 +155,6 @@ impl canvas::Program<Message> for Settings<'_> {
                             ))
                         }
                         Drag::Marker(marker) => send(Act::Marker(marker, open.wave_at(x))),
-                        Drag::Window(dx, dy) => {
-                            let p = at?;
-                            send(Act::Move(p.x - dx, p.y - dy))
-                        }
                     };
                 }
                 let now = if inside {
@@ -191,10 +178,7 @@ impl canvas::Program<Message> for Settings<'_> {
                 let right = *button == mouse::Button::Right;
                 match hit {
                     Hit::Close => send(Act::Close),
-                    Hit::Title => {
-                        state.drag = Some(Drag::Window(x, y));
-                        Some(canvas::Action::capture())
-                    }
+                    Hit::Title => Some(canvas::Action::capture()),
                     Hit::Tab(tab) => send(Act::Tab(tab)),
                     Hit::Target(target) => send(Act::Target(target)),
                     Hit::Control(control) => match control.spec().kind {

@@ -614,6 +614,40 @@ impl Backend for MaolanBackend {
         .map(drop)
     }
 
+    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
+        self.request(
+            Action::TrackBalance(name.to_owned(), balance),
+            "balance",
+            |a| matches!(a, Action::TrackBalance(..)),
+        )
+        .map(drop)
+    }
+
+    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
+        self.request(Action::TrackTogglePhase(name.to_owned()), "phase", |a| {
+            matches!(a, Action::TrackTogglePhase(..))
+        })
+        .map(drop)
+    }
+
+    fn set_swap(&mut self, name: &str, swap: bool) -> BackendResult<()> {
+        self.request(
+            Action::TrackSwapChannels(name.to_owned(), swap),
+            "swap",
+            |a| matches!(a, Action::TrackSwapChannels(..)),
+        )
+        .map(drop)
+    }
+
+    fn set_stereo_width(&mut self, name: &str, width: f32) -> BackendResult<()> {
+        self.request(
+            Action::TrackStereoWidth(name.to_owned(), width),
+            "stereo width",
+            |a| matches!(a, Action::TrackStereoWidth(..)),
+        )
+        .map(drop)
+    }
+
     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
         self.request(Action::TrackToggleMute(name.to_owned()), "mute", |a| {
             matches!(a, Action::TrackToggleMute(_))

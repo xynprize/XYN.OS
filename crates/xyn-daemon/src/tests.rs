@@ -489,7 +489,7 @@ fn mixer_fields_survive_transaction_history_checkpoint_and_events() {
         json!({"trackId":TRACK,"fxOff":false,"colour":null}),
     );
     let unheld = apply("unheld", "project.get", json!({})).result.unwrap();
-    assert!(unheld["tracks"][TRACK].get("colour").is_none());
+    assert_eq!(unheld["tracks"][TRACK].get("colour"), Some(&Value::Null));
     assert_eq!(unheld["tracks"][TRACK]["effects"][FX]["bypass"], false);
 }
 
@@ -525,7 +525,7 @@ fn schema_twelve_projects_keep_neutral_mixer_defaults() {
     );
     assert_eq!(upgraded.status, Status::Applied);
     let v13: Value = serde_json::from_slice(&fs::read(root.join("Legacy.json")).unwrap()).unwrap();
-    assert_eq!(v13["schemaVersion"], 15);
+    assert_eq!(v13["schemaVersion"], 16);
     assert_eq!(v13["project"], v12["project"]);
 }
 
@@ -727,10 +727,9 @@ fn schema_thirteen_checkpoints_keep_the_post_fader_tap_by_default() {
     )
     .unwrap();
     apply("open", "project.open", json!({"path":"Legacy.json"}));
-    assert!(
-        apply("state", "project.get", json!({})).result.unwrap()["tracks"][OTHER]
-            .get("meterTap")
-            .is_none()
+    assert_eq!(
+        apply("state", "project.get", json!({})).result.unwrap()["tracks"][OTHER]["meterTap"],
+        "postFader"
     );
     apply(
         "tap",
@@ -741,7 +740,7 @@ fn schema_thirteen_checkpoints_keep_the_post_fader_tap_by_default() {
     apply("upgrade", "project.save", json!({"path":"Legacy.json"}));
     let upgraded: Value =
         serde_json::from_slice(&fs::read(root.join("Legacy.json")).unwrap()).unwrap();
-    assert_eq!(upgraded["schemaVersion"], 15);
+    assert_eq!(upgraded["schemaVersion"], 16);
     assert_eq!(upgraded["project"], legacy["project"]);
 }
 
@@ -941,10 +940,11 @@ impl EngineControl for RecordingEngine {
         &mut self,
         command: xyn_protocol::TransportCommand,
     ) -> Result<xyn_protocol::TransportState, Error> {
-        let mode = if command == xyn_protocol::TransportCommand::Record {
-            xyn_protocol::TransportMode::Recording
-        } else {
-            xyn_protocol::TransportMode::Stopped
+        use xyn_protocol::{TransportCommand, TransportMode};
+        let mode = match command {
+            TransportCommand::Record => TransportMode::Recording,
+            TransportCommand::Play => TransportMode::Playing,
+            _ => TransportMode::Stopped,
         };
         Ok(xyn_protocol::TransportState {
             mode,
@@ -1116,4 +1116,82 @@ fn startup_salvages_a_torn_take_without_changing_the_original() {
         fs::read(takes.join("torn.recovered.wav")).unwrap(),
         recording_wav(3, false)
     );
+}
+
+#[test]
+fn a_pending_take_stays_with_its_project_across_play_and_failed_replacement() {
+    let server = recording_server(vec![(TRACK, false)]);
+    let socket = &server.socket;
+    let copy = request(socket, "copy", "project.saveAs", json!({"path":"Copy.xyn"}));
+    assert_eq!(copy.status, Status::Applied, "{copy:?}");
+    let recorded = request(socket, "record", "transport.record", json!({}));
+    assert_eq!(recorded.status, Status::Applied, "{recorded:?}");
+    let playing = request(socket, "play", "transport.play", json!({}));
+    assert_eq!(playing.result.unwrap()["mode"], "playing");
+    for (route, args) in [
+        ("project.open", json!({"path":"Copy.xyn"})),
+        ("project.new", json!({})),
+        ("project.snapshot.restore", json!({"name":"Snapshot"})),
+    ] {
+        let rejected = request(socket, route, route, args);
+        let error = rejected.error.unwrap();
+        assert_eq!(error.code, xyn_protocol::ErrorCode::Busy);
+        assert!(error.message.contains("stop recording"), "{error:?}");
+        assert_eq!(rejected.revision, playing.revision);
+    }
+
+    let stopped = request(socket, "stop", "transport.stop", json!({}));
+    assert_eq!(stopped.status, Status::Applied, "{stopped:?}");
+    let model = request(socket, "get-original", "project.get", json!({}))
+        .result
+        .unwrap();
+    assert_eq!(model["projectPath"], "Song.json");
+    assert_eq!(model["audioClips"].as_object().unwrap().len(), 1);
+    let stopped_again = request(socket, "stop-again", "transport.stop", json!({}));
+    assert_eq!(stopped_again.status, Status::Applied, "{stopped_again:?}");
+
+    let opened = request(
+        socket,
+        "open-copy",
+        "project.open",
+        json!({"path":"Copy.xyn"}),
+    );
+    assert_eq!(opened.status, Status::Applied, "{opened:?}");
+    let copy = request(socket, "get-copy", "project.get", json!({}))
+        .result
+        .unwrap();
+    assert_eq!(copy["projectPath"], "Copy.xyn");
+    assert!(copy["tracks"].get(TRACK).is_some());
+    assert!(copy["audioClips"].as_object().unwrap().is_empty());
+}
+
+#[test]
+fn event_subscription_accepts_all_nine_filter_kinds() {
+    let server = Server::start(NullEngine::default(), Capabilities::full());
+    let kinds = json!([
+        "model",
+        "transport",
+        "history",
+        "project",
+        "engine",
+        "render",
+        "meters",
+        "record.take",
+        "record.warning"
+    ]);
+    let schema = xyn_protocol::action("events.subscribe").unwrap().arguments;
+    assert_eq!(schema["properties"]["kinds"]["maxItems"], 9);
+    assert_eq!(schema["properties"]["kinds"]["items"]["enum"], kinds);
+    let (ack, reader) = subscribe(
+        &server.socket,
+        &tool_request(
+            "all-kinds".into(),
+            "events.subscribe".into(),
+            json!({"kinds":kinds}),
+            None,
+        ),
+    )
+    .unwrap();
+    assert_eq!(ack.status, Status::Applied, "{ack:?}");
+    assert!(reader.is_some());
 }
