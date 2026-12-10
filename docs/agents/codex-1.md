@@ -394,7 +394,7 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 
 ### Prompt 38 done
 
-- `codex/c1-input-piano` implementation `399d124`, stacked on
+- `codex/c1-input-piano` head `48e0c59`, implementation `399d124`, stacked on
   `233a25a`. Added 64-bit evdev record reading and a fixture source.
   Piano owns the descriptor only while focused and closes it before
   reporting an exit. The input side preserves each pressed pitch
@@ -424,7 +424,7 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 
 ### Prompt 39 done
 
-- `codex/c1-input-keymaps`, implementation `7f58e38`, stacked on
+- `codex/c1-input-keymaps` head `100da18`, implementation `7f58e38`, stacked on
   `48e0c59` with `origin/main` at `59cd516` merged in. XynOS, FL
   Studio and Pro Tools TOMLs use source comments. XynOS and FL bind
   Space and F5–F9 in Studio, and Ctrl+S through a shell save action
@@ -447,14 +447,14 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 
 `Ctrl+Space` follows the requested Pro Tools preset mapping and is marked
 unverified in the file. The target IDs are proposals for the shell
-session and prompt 41. No Control API routes were added. Prompt 40 is next.
+session and prompt 41. No Control API routes were added.
 Full-workspace Clippy and tests were blocked on macOS by the Linux-only
 `landlock` and `seccompiler` crates. Linux `scripts/check` and live
 shell verification remain pending.
 
 ### Prompt 40 done
 
-- `codex/c1-input-macros` implementation `8cb3a62`, from prompt 39 at
+- `codex/c1-input-macros` head `db7ffd2`, implementation `8cb3a62`, from prompt 39 at
   `100da18`. Script and macro bindings resolve to sandboxed XynScript
   names. The script runner pins the host's directory, rejects paths and
   symlink files, and caps reads at 64 KiB. It caches unchanged source
@@ -477,7 +477,7 @@ shell verification remain pending.
 
 ### Prompt 41 done
 
-- `codex/c1-input-contract` implementation `b00aa0c`, stacked on prompt 40
+- `codex/c1-input-contract` head `1934e06`, implementation `b00aa0c`, stacked on prompt 40
   at `db7ffd2` as specified in prompt 41. The contract proposes the wire
   events, routes and capability checks and lists all 37 preset view actions
   with the fixture-catalog gaps. The Control API and shell teams own adoption.
@@ -493,3 +493,48 @@ shell verification remain pending.
   `cargo test --workspace --locked` and `scripts/check` were still running
   on the shared WSL host. VM, device permission and live shell/engine
   validation are pending.
+- Draft [#143](https://github.com/xynprize/XYN.OS/pull/143) at `1934e06`
+  passed the GitHub Actions `check`, `engine-maolan` and `shell-look` jobs.
+  [CI run](https://github.com/xynprize/XYN.OS/actions/runs/48478812771)
+
+### Prompt 42
+
+- `codex/c1-input-benches` implementation `aa752a1`, stacked on prompt 41
+  at `1934e06`. The harness exercises the production input path. Criterion
+  0.8.2 was already locked and is added only as a development dependency.
+  The README covers keyboard layers, keymaps, scripts and macros, raw input
+  privacy, fixture replay and integration responsibilities.
+  [Draft #146](https://github.com/xynprize/XYN.OS/pull/146)
+
+#### WSL benchmark measurements
+
+Ubuntu in WSL2 (kernel `6.6.87.2-microsoft-standard-WSL2`), AMD Ryzen 7 9700X,
+16 visible logical CPUs, Rust 1.99.1 optimized, Criterion 0.8.2. Ran
+`cargo +1.99.1 bench --offline --locked -p xyn-input --bench keyboard -- --warm-up-time 0.5 --measurement-time 1 --sample-size 20 --noplot`.
+All ten synthetic cases completed. These are point estimates from this
+shared WSL host. Device-to-audio latency requires a separate hardware test.
+
+The resolved Studio press/release pair took 12.93 ns. Preset load took
+41.67 µs for XynOS, 40.96 µs for FL Studio and 48.62 µs for Pro Tools.
+
+| Timed drain at 48 kHz | 0 events | 8 events | 128 events |
+| --- | ---: | ---: | ---: |
+| 64 frames | 21.38 ns | 67.61 ns | 838.06 ns |
+| 1,024 frames | 20.83 ns | 60.40 ns | 741.32 ns |
+
+Queue refill runs outside the measured interval, with all events generated
+in memory. Each drain has an individual timer measurement, which contributes
+to the empty-block result.
+
+#### Input integration decisions
+
+- Ethan and the OS owner choose which keyboard is authorized for raw input
+  and how the NixOS session gets access only to the approved device.
+- The Control API and shell owners review the proposed routes and view action
+  IDs, including how the daemon authenticates the shell's focus reports and
+  which preset gaps it can resolve. The engine owner confirms the shared
+  monotonic clock and note-off delivery to the live sampler.
+- Review the input stack alongside the separate prompt 40a branch
+  `codex/c1-input-fixes` at `435b72d` (37 focused tests recorded there). The
+  prompt 41 base is prompt 40, so the modifier and desktop key fixes need to
+  be carried into the integration stack separately.
