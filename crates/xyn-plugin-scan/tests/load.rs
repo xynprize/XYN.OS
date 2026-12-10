@@ -4,7 +4,8 @@ use xyn_plugin_scan::{
     Failure, Format, PortDirection, PortKind,
     discovery::{Limits, discover_installation},
     load::{
-        LoadRefusal, LoadRegistry, MAX_PLUGIN_STATE_BYTES, SelectedPlugin, StateRefusal, load_plan, load_selected, validate_state,
+        LoadRefusal, LoadRegistry, MAX_PLUGIN_STATE_BYTES, SelectedPlugin, StateRefusal, load_plan,
+        load_selected, validate_state,
     },
     paths::{Environment, SearchPaths},
     registry::{Entry, Registry},
@@ -71,7 +72,10 @@ impl Fixture {
 fn verified_load_plan_keeps_the_class_path_and_declared_ports() {
     let fixture = Fixture::new();
     let plan = load_plan(&fixture.view(), PLUGIN).unwrap();
-    assert_eq!(plan.path().file_name(), Some(std::ffi::OsStr::new("fixture.clap")));
+    assert_eq!(
+        plan.path().file_name(),
+        Some(std::ffi::OsStr::new("fixture.clap"))
+    );
     assert_ne!(plan.path(), fixture.registry.entries[0].path);
     assert_eq!(fs::read(plan.path()).unwrap(), b"synthetic CLAP module");
     assert_eq!(plan.format(), Format::Clap);
@@ -118,15 +122,31 @@ fn exact_selection_resolves_duplicate_classes_and_refuses_stale_locations() {
     assert_eq!(
         load_selected(
             &fixture.view(),
-            SelectedPlugin { quarantined: true, ..selected }
-        ).unwrap_err(),
+            SelectedPlugin {
+                quarantined: true,
+                ..selected
+            }
+        )
+        .unwrap_err(),
         LoadRefusal::Quarantined
     );
     for stale in [
-        SelectedPlugin { path: Path::new("/missing.clap"), ..selected },
-        SelectedPlugin { sha256: [0; 32], ..selected },
-        SelectedPlugin { format: Format::Lv2, ..selected },
-        SelectedPlugin { plugin_id: "other.class", ..selected },
+        SelectedPlugin {
+            path: Path::new("/missing.clap"),
+            ..selected
+        },
+        SelectedPlugin {
+            sha256: [0; 32],
+            ..selected
+        },
+        SelectedPlugin {
+            format: Format::Lv2,
+            ..selected
+        },
+        SelectedPlugin {
+            plugin_id: "other.class",
+            ..selected
+        },
     ] {
         assert_eq!(
             load_selected(&fixture.view(), stale).unwrap_err(),
@@ -143,7 +163,10 @@ fn exact_selection_resolves_duplicate_classes_and_refuses_stale_locations() {
 #[test]
 fn load_uses_the_configured_discovery_file_limit() {
     let fixture = Fixture::new();
-    let mut limits = Limits { max_file_bytes: 21, ..Limits::default() };
+    let mut limits = Limits {
+        max_file_bytes: 21,
+        ..Limits::default()
+    };
     let discovered = discover_installation(&fixture.paths, limits).unwrap();
     assert_eq!(discovered.candidates.len(), 1);
     assert!(load_plan(&fixture.view().with_inspection_limits(limits), PLUGIN).is_ok());

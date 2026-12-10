@@ -114,7 +114,11 @@ pub enum LoadRefusal {
 /// O(registry entries + roots + log(discovery entries) + quarantine entries
 /// + manifest validation + path components + file bytes), within scanner limits.
 pub fn load_plan(registry: &LoadRegistry<'_>, plugin_id: &str) -> Result<LoadPlan, LoadRefusal> {
-    let matches = registry.registry.entries.iter().filter(|item| item.manifest.uid == plugin_id);
+    let matches = registry
+        .registry
+        .entries
+        .iter()
+        .filter(|item| item.manifest.uid == plugin_id);
     prepare_match(registry, matches, LoadRefusal::UnknownPlugin)
 }
 
@@ -173,13 +177,15 @@ fn prepare_match<'a>(
         return Err(LoadRefusal::InvalidEntry);
     }
     let artifact = crate::private_tempdir().map_err(|_| LoadRefusal::StagingFailed)?;
-    let (path, hash) = discovery::stage_clap(&path, artifact.path(), registry.limits.max_file_bytes)
-        .map_err(|error| match error {
-            discovery::Error::TooLarge(_) => LoadRefusal::TooLarge,
-            discovery::Error::Changed(_) => LoadRefusal::Changed,
-            discovery::Error::StagingDestinationIo(_) => LoadRefusal::StagingFailed,
-            _ => LoadRefusal::Unreadable,
-        })?;
+    let (path, hash) =
+        discovery::stage_clap(&path, artifact.path(), registry.limits.max_file_bytes).map_err(
+            |error| match error {
+                discovery::Error::TooLarge(_) => LoadRefusal::TooLarge,
+                discovery::Error::Changed(_) => LoadRefusal::Changed,
+                discovery::Error::StagingDestinationIo(_) => LoadRefusal::StagingFailed,
+                _ => LoadRefusal::Unreadable,
+            },
+        )?;
     if hash != entry.hash {
         return Err(LoadRefusal::Changed);
     }
