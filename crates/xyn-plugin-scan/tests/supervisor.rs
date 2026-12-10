@@ -1238,38 +1238,18 @@ fn exec_errno_retains_the_workers_exit_status() {
 
 #[test]
 fn preauthorization_failure_reports_typed_stage_after_control_eof() {
-    use std::os::unix::fs::PermissionsExt;
-
-    let directory = Directory::new();
-    let launcher = directory.0.join("setup-fails");
     let report = xyn_plugin_scan::sandbox::Report {
         setup_error: Some(Stage::Paths),
         ..Default::default()
     };
-    // Launcher subprocesses have a clean environment. Resolve the fixture's
-    // delay in the harness and exercise it with an unusable shell PATH.
-    let sleep = std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .find_map(|dir| {
-            fs::canonicalize(dir.join("sleep"))
-                .ok()
-                .filter(|path| path.is_file())
-        })
-        .expect("test harness sleep");
-    let sleep = sleep.to_str().unwrap().replace('\'', "'\\''");
-    fs::write(
-        &launcher,
-        format!(
-            "#!/bin/sh\nexec 0<&-\nPATH=/dev/null\n'{sleep}' 0.04\nprintf '%s\\n' 'xyn-sandbox-v3 {}' >&2\nexit 125\n",
-            serde_json::to_string(&report).unwrap()
-        ),
-    )
-    .unwrap();
-    fs::set_permissions(&launcher, fs::Permissions::from_mode(0o700)).unwrap();
     let execution = run_sandboxed(
         scanner(),
-        &Config::system(launcher),
+        &Config::system(scanner().to_owned()),
         Limits::default(),
-        &[],
+        &[
+            "--fixture-path-setup-failure".into(),
+            serde_json::to_string(&report).unwrap().into(),
+        ],
         None,
     )
     .unwrap();
@@ -1277,7 +1257,9 @@ fn preauthorization_failure_reports_typed_stage_after_control_eof() {
         execution.failure,
         Some(Failure::SandboxStage {
             stage: Stage::Paths
-        })
+        }),
+        "launcher stderr: {}",
+        String::from_utf8_lossy(&execution.stderr)
     );
     assert_eq!(execution.sandbox.setup_error, Some(Stage::Paths));
     assert!(execution.status.is_none());
