@@ -7,10 +7,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(target_os = "linux")]
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use serde_json::{Value, json};
 use xyn_trace::{
-    Graph, Node, NodeKey, Port, PortKey,
+    Direction, Graph, Node, NodeKey, Port, PortKey,
     live::{Monitor, Snapshot},
 };
 
@@ -53,7 +54,11 @@ fn graph_value(graph: &Graph) -> Value {
     let ambiguous_nodes: Vec<_> = graph.ambiguous_nodes().iter().map(|(key, members)| {
         let observations: Vec<_> = members.iter().map(|member| {
             let ports: Vec<_> = member.ports.iter().map(|(key, port)| port_value(key, port)).collect();
-            let connections: Vec<_> = member.connections.iter().map(|(output, input, state)| {
+            let connections: Vec<_> = member.connections.iter().map(|(own, peer, state)| {
+                let (output, input) = match own.direction {
+                    Direction::Output => (own, peer),
+                    Direction::Input => (peer, own),
+                };
                 json!({"output":port_key(output),"input":port_key(input),"state":state})
             }).collect();
             json!({"node":node_value(key, &member.node),"ports":ports,"connections":connections})
@@ -113,6 +118,7 @@ fn run(follow: bool) -> Result<(), String> {
         if monitor.snapshot().is_none() && start.elapsed() >= Duration::from_secs(5) {
             return Err("timed out awaiting the initial PipeWire graph".into());
         }
+        #[cfg(target_os = "linux")]
         if follow {
             // Linux reports a pipe with no readers as ERR even with no events requested.
             // Waiting for write readiness would return immediately on an idle pipe.
@@ -132,9 +138,9 @@ fn run(follow: bool) -> Result<(), String> {
                 Ok(_) | Err(rustix::io::Errno::INTR) => {}
                 Err(error) => return Err(format!("poll stdout: {error}")),
             }
-        } else {
-            thread::sleep(Duration::from_millis(5));
+            continue;
         }
+        thread::sleep(Duration::from_millis(5));
     }
 }
 

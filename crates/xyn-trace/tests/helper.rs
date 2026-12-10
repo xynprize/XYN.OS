@@ -94,6 +94,7 @@ fn monitor_fixture(script: &str) -> (tempfile::TempDir, Command) {
 }
 
 #[test]
+#[cfg(target_os = "linux")]
 fn follow_exits_and_reaps_an_idle_monitor_after_stdout_closes() {
     let (_temp, mut command) =
         monitor_fixture("printf '%s' \"$$\" > monitor.pid\ncat graph\nexec sleep 5");
@@ -132,6 +133,35 @@ fn follow_exits_and_reaps_an_idle_monitor_after_stdout_closes() {
         thread::sleep(Duration::from_millis(5));
     }
     assert!(!std::path::Path::new(&proc_path).exists());
+}
+
+#[test]
+fn ambiguous_input_connections_use_signal_direction() {
+    let (temp, mut command) = monitor_fixture("exec cat graph");
+    fs::write(
+        temp.path().join("graph"),
+        br#"[
+            {"id":1,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"shared"}}},
+            {"id":2,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"shared"}}},
+            {"id":3,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"source"}}},
+            {"id":10,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":1,"port.name":"in"}}},
+            {"id":20,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":2,"port.name":"in"}}},
+            {"id":30,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":3,"port.name":"out"}}},
+            {"id":40,"type":"PipeWire:Interface:Link","info":{"output-port-id":30,"input-port-id":10,"state":"active"}}
+        ]"#,
+    )
+    .unwrap();
+    let output = command.output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let snapshot: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let graph = &snapshot["graph"];
+    let link = &graph["ambiguous_links"][0];
+    let index = link["observations"][0]["input_member"].as_u64().unwrap() as usize;
+    let connection = &graph["ambiguous_nodes"][0]["observations"][index]["connections"][0];
+    assert_eq!(link["output"]["direction"], "Output");
+    assert_eq!(link["input"]["direction"], "Input");
+    assert_eq!(connection["output"], link["output"]);
+    assert_eq!(connection["input"], link["input"]);
 }
 
 #[test]
