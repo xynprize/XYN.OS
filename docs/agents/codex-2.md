@@ -596,13 +596,23 @@ could start the guest. Prompt 47 fixes the match handling.
 
 ## Prompt 47 wiring proof
 
-Block X2 uses `codex/c2-wiring-proof` from `origin/main` at `e09f35b`,
-which contains both prompt 44 and the pattern playback branch. The route
+Block X2 (high) ran prompt 47 on `codex/c2-wiring-proof` in
+[draft PR #142](https://github.com/xynprize/XYN.OS/pull/142). The branch
+starts at `e09f35b`, which contains both prompt 44 and pattern playback. The route
 registry exposes `service.paths` to the CLI, XynScript, TUI and MCP. The
 read-only route keeps the browser's existing local WAV staging and returns
 the configured store and its `Samples` directory. The scan queue continues
 on its existing batch schedule and reports whether the current budget is
 spent. The CLI prints recovery warnings and the TUI reports take imports.
+
+Review follow-up `eae9f7e` keeps startup warnings visible to later readers,
+adds transaction and preview support to the TUI's mixer route prompt, and
+gives recording warnings priority over successful takes. Tests cover
+multiple readers, a socket-backed preview, commit and undo, a mixed batch
+of recording events, and scan responses with an exhausted budget. Scanner
+submission and progress in the shipped service still need the host
+supervisor and approved candidate inventory. Standard daemon startup only
+loads the installed plug-in registry.
 
 ### What the window can use now
 
@@ -618,11 +628,27 @@ spent. The CLI prints recovery warnings and the TUI reports take imports.
 | Playlist pattern placement, movement, resize and delete | `clip.place` plays with the supported sampler. Maolan currently returns `this command is not supported by the Maolan engine adapter yet` for `clip.move`, `clip.resize` and `clip.remove`. Pattern playback ownership stays with the pattern thread. |
 | Play, Stop, Record, song/pattern switch, playhead, tempo, loop | `transport.play`, `transport.stop`, `transport.record`, `transport.setPlayMode`, `transport.seek`, `transport.setTempo`, `loop.set`, `loop.clear`. Read acknowledged `transport` events. Record without a capture source returns `UNSUPPORTED` with `no audio input is open` in the message. Takes and import failures use `record.take` and `record.warning`. |
 | Undo and Redo | `project.undo` and `project.redo`, with `history` and `model` events for refresh. |
+| Sample browser | `service.paths` returns the resolved project root and local import directory. Stage the WAV there and use `asset.register` with its root-relative path. |
 
 [Control API live strip and refusal strings](../../contracts/control-api.md#maolan-live-strip)
 
-No dependencies, licences or project schema changes. Roll back the prompt
-47 code commit to remove the new route, client behavior and smoke assertions.
+### Block X2 verification
+
+- Code head `8a46d6e` updates the daemon regression to check that a second
+  socket client sees the same startup warning. The previous workspace run
+  failed on the old one-read assertion.
+- Windows Rust 1.99.1 passed `cargo fmt --all --check` and
+  `cargo test -p xyn-model -p xyn-protocol --locked --offline` with 20 tests
+  passing. Locked offline Clippy passed with warnings denied for all model
+  and protocol targets and the XynScript library. The XynScript library also
+  passed `cargo check -p xyn-script --locked --offline`. Its Windows test
+  build stops in the Linux-only `seccompiler` dependency. WSL returned
+  `Wsl/Service/E_UNEXPECTED` before it could start a command.
+- The DAOS preflight parsed the embedded Python and passed three SoX
+  statistic checks for zero, nonzero and missing values.
+
+No dependencies, licences or project schema changes. Revert `8a46d6e`,
+`eae9f7e` and `54c9378` in that order to roll back prompt 47.
 VM test pending. Run the CI workflow with `vm_test=true` to exercise
 hard-left stereo output and silence after removing a stopped clip, then
 continue Ethan's manual window testing.
