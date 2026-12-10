@@ -691,9 +691,11 @@ The VM checks in the contracts remain pending.
 Each regression failed against the previous behavior and passed with
 the fix.
 
-- 25c uses the harness's absolute sleep path under an unusable launcher
-  PATH in `preauthorization_failure_reports_typed_stage_after_control_eof`.
-  The other shell launcher fixture uses shell builtins.
+- 25c uses the native Rust fake scanner as a launcher in
+  `preauthorization_failure_reports_typed_stage_after_control_eof`. It
+  sends control EOF before reporting `Stage::Paths`. The earlier absolute
+  `sleep` fixture still failed in the Nix build on draft PR #140. The
+  other shell launcher fixture uses shell builtins.
 - 29a keeps healthy candidates beside invalid LV2 bundles and charges
   their inspection to the shared scan budget in
   `discovery_keeps_healthy_artifacts_beside_invalid_ones` and
@@ -704,12 +706,15 @@ the fix.
   and preserves ambiguous routing in
   `helper_distinguishes_links_rewired_between_ambiguous_members`.
 
-Rust 1.99.1 with umask 022 passed workspace fmt, locked Clippy with
-warnings denied, and locked tests. 508 passed, zero failed, seven ignored.
-`scripts/check` requires Nix and remains with Claude. Trace uses the
-`event` feature of its existing rustix dependency (MIT or Apache-2.0).
-No dependency version or license changed. Roll back by reverting
-`34af777` and merging the revert forward. Architect review is pending.
+The original WSL Rust 1.99.1 run with umask 022 passed workspace fmt,
+locked Clippy with warnings denied, and locked tests (508 passed, zero
+failed, seven ignored). For the fixture follow-up `e89f575`, Windows
+workspace fmt passed. WSL could not start the Linux test command
+(`Wsl/Service/E_UNEXPECTED`). Draft PR #140 runs the Nix `scripts/check`
+gate. Trace uses the `event` feature of its existing rustix dependency
+(MIT or Apache-2.0). No dependency version or license changed. Revert
+`e89f575` to roll back the fixture follow-up. Architect review and VM
+checks are pending.
 
 ## Prompt 33 — done (Block Y)
 
@@ -722,8 +727,13 @@ before each load and `validate_state` before handing the state payload
 to the host. Existing scanner manifests without a ports field still
 decode.
 
-Rust 1.99.1 with umask 022 passed workspace fmt, locked Clippy with
-warnings denied, and locked tests. 515 passed, zero failed, seven ignored.
-No new dependencies or license changes. Real Maolan CLAP loading and
-`scripts/check` remain with Claude. Roll back by reverting `046f165`
-and merging the revert forward. Architect review is pending.
+The original WSL Rust 1.99.1 run with umask 022 passed workspace fmt,
+locked Clippy with warnings denied, and locked tests (515 passed, zero
+failed, seven ignored). Draft PR #141 includes the scanner fixture
+follow-up as `1c9659d` so the branch can be tested independently of a
+synthetic PR merge. Windows workspace fmt passed for the follow-up.
+WSL could not start the Linux test command. PR #141 runs the Nix
+`scripts/check` gate. No new dependencies or license changes. Real
+Maolan CLAP loading, state restore, and architect review remain pending.
+Revert `1c9659d` to roll back the fixture follow-up or `046f165` to roll
+back the load plan.
