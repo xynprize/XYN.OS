@@ -240,6 +240,33 @@ impl Registry {
             .map(|(&id, r)| (id, &r.value))
     }
 
+    pub(crate) fn monitor_update(&mut self, value: Value) -> Result<(), EventError> {
+        let id = numeric(&value["id"]).ok_or(EventError::Shape { line: 0 })?;
+        let removal = ["info", "props"]
+            .into_iter()
+            .any(|key| value.get(key).is_some_and(Value::is_null));
+        if removal {
+            self.apply(Event::Remove(id))?;
+        } else if self.records.contains_key(&id) {
+            let (id, record, replace) = self.replacement(id, value)?;
+            self.apply_prepared(id, record, replace);
+        } else {
+            self.apply(Event::Add(value))?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn monitor_within(&self, max_objects: usize) -> bool {
+        if self.records.len() + self.discarded.len() > max_objects {
+            return false;
+        }
+        let mut bytes = 0;
+        self.records.values().all(|record| {
+            bytes += record.value.to_string().len();
+            bytes <= MAX_DUMP_BYTES
+        })
+    }
+
     /// O(1) amortized indexing per object, plus O(degree) across affected descendants
     /// when activating pending objects or removing a parent. Object metadata costs O(bytes).
     pub fn apply(&mut self, event: Event) -> Result<Update, EventError> {
