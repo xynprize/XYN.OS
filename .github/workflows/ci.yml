@@ -4,10 +4,10 @@ name: ci
 # The VM audio test is manual (workflow_dispatch) because it is the expensive job.
 on:
   pull_request:
-    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", ".github/workflows/**"]
+    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", "licensing/**", "CREDITS.md", ".github/workflows/**"]
   push:
     branches: [main]
-    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", ".github/workflows/**"]
+    paths: ["**.nix", "flake.lock", "statix.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/**", "engine/**", "shell/**", "design/os/**", "design/boot/**", "design/kde/**", "scripts/**", "tests/**", "licensing/**", "CREDITS.md", ".github/workflows/**"]
   workflow_dispatch:
     inputs:
       vm_test:

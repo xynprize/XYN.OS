@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Software bill of materials and licence summary for a built XynOS image (CREDITS.md, licensing/).
+# Usage: scripts/sbom [host]   (default xyn-vm; any installed-system host, not the live ISO)
+# Builds the host's system closure (downloads several GB the first time, like scripts/build-vm),
+# then writes result-sbom/<host>.spdx.json, <host>.cdx.json, <host>.csv and <host>-licences.txt
+# (git-ignored like other result-* build output).
+# Licences come from nixpkgs `meta.license`; CPE matching is skipped so nothing is downloaded
+# beyond the build itself. Not run in CI (too heavy); attach the output to release notes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+host="${1:-xyn-vm}"
+# A live ISO also copies boot binaries (rEFInd, Memtest86+, syslinux) outside the system closure,
+# which this scan can't see. Refuse rather than write an incomplete inventory.
+if [ "$(nix eval --json ".#nixosConfigurations.$host.config.system.build" --apply 'b: b ? isoImage')" = true ]; then
+  echo "sbom: $host is a live ISO; its boot binaries sit outside the closure, so this scan would miss them" >&2
+  exit 2
+fi
+out="result-sbom"
+mkdir -p "$out"
+nix build -L -o "$out/system-$host" ".#nixosConfigurations.$host.config.system.build.toplevel"
+nix run --inputs-from . nixpkgs#sbomnix -- \
+  --exclude-cpe-matching \
+  --spdx "$out/$host.spdx.json" \
+  --cdx "$out/$host.cdx.json" \
+  --csv "$out/$host.csv" \
+  ".#nixosConfigurations.$host.config.system.build.toplevel"
+nix run --inputs-from . nixpkgs#jq -- -r \
+  '[.packages[] | .licenseDeclared // "NOASSERTION"] | group_by(.) | map("\(length)\t\(.[0])") | sort_by(-(split("\t")[0] | tonumber)) | .[]' \
+  "$out/$host.spdx.json" >"$out/$host-licences.txt"
+echo "sbom: $out/$host.spdx.json ($(wc -l <"$out/$host-licences.txt") distinct licence expressions in $out/$host-licences.txt)"
