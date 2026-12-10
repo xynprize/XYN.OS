@@ -1,8 +1,8 @@
 //! Shared metadata for wire routes and local UI actions.
 
 use crate::{
-    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRANSACTION_COMMANDS,
-    MIN_TEMPO_BPM, required_capability,
+    Capability, MAX_PATTERN_NOTES, MAX_PATTERN_STEPS, MAX_TEMPO_BPM, MAX_TRACKS,
+    MAX_TRANSACTION_COMMANDS, MIN_TEMPO_BPM, SUBSCRIBABLE_EVENT_KINDS, required_capability,
 };
 use serde_json::{Value, json};
 
@@ -24,6 +24,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     let label = json!({"type": "string", "minLength": 1, "maxLength": MAX_LABEL_CHARS});
     let tick = json!({"type":"integer","minimum":0,"maximum":u32::MAX});
     let slot = json!({"type": "integer", "minimum": 0, "maximum": 65535});
+    let colour = json!({"type":["string","null"],"pattern":"^#[0-9a-fA-F]{6}$"});
+    let display_order = json!({"type":"integer","minimum":i32::MIN,"maximum":i32::MAX});
     let (description, properties, required) = match route {
         "session.restrict" => (
             "Narrow the current connection scope",
@@ -124,8 +126,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             "Subscribe to acknowledged session changes",
             json!({
                 "fromSequence":{"type":"integer","minimum":0},
-                "kinds":{"type":"array","uniqueItems":true,"maxItems":9,
-                         "items":{"enum":["model","transport","history","project","engine","render","meters","record.take","record.warning"]}},
+                "kinds":{"type":"array","uniqueItems":true,"maxItems":SUBSCRIBABLE_EVENT_KINDS.len(),
+                         "items":{"enum":SUBSCRIBABLE_EVENT_KINDS}},
                 "metersHz":{"type":"integer","minimum":1,"maximum":60}
             }),
             json!([]),
@@ -336,6 +338,11 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "lengthSamples"
             ]),
         ),
+        "audioClip.move" => (
+            "Move an audio clip in time or to another audio track",
+            json!({"clipId":id,"startSample":{"type":"integer","minimum":0},"trackId":id}),
+            json!(["clipId", "startSample"]),
+        ),
         "audioClip.remove" => (
             "Remove an audio clip without deleting its source asset",
             json!({"clipId":id}),
@@ -393,6 +400,23 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                     "numerator":{"type":"integer","minimum":1,"maximum":32},
                     "denominator":{"enum":[1,2,4,8,16,32]}}}}}),
             json!(["points"]),
+        ),
+        "clip.move" => (
+            "Move a pattern clip in time or to another instrument track",
+            json!({"clipId":id,"startTick":tick,"trackId":id}),
+            json!(["clipId", "startTick"]),
+        ),
+        "clip.resize" => (
+            "Trim a pattern clip or restore its implicit length",
+            json!({"clipId":id,"offsetTicks":tick,"lengthTicks":{"anyOf":[
+                {"type":"integer","minimum":1,"maximum":u32::MAX},{"type":"null"}
+            ]}}),
+            json!(["clipId"]),
+        ),
+        "clip.remove" => (
+            "Remove a pattern clip and retain its pattern",
+            json!({"clipId":id}),
+            json!(["clipId"]),
         ),
         "clip.place" => (
             "Place a pattern clip at a tick or zero-based 4/4 bar",
@@ -492,7 +516,8 @@ pub fn action(route: &str) -> Option<Action<'_>> {
         ),
         "track.create" => (
             "Create an audio or instrument track",
-            json!({"trackId": id, "name": label, "kind": {"enum":["audio","instrument"]}, "pluginId":label}),
+            json!({"trackId":id,"name":label,"kind":{"enum":["audio","instrument"]},
+                "pluginId":label,"colour":colour,"displayOrder":display_order}),
             json!(["trackId", "name"]),
         ),
         "track.set" => (
@@ -501,14 +526,27 @@ pub fn action(route: &str) -> Option<Action<'_>> {
                 "gainDb":{"type":"number","minimum":-144,"maximum":24},"gestureId":label,
                 "solo":{"type":"boolean"},"soloSafe":{"type":"boolean"},
                 "pan":{"type":"number","minimum":-1,"maximum":1},"inputMonitor":{"enum":["off","auto","on"]},
-                "colour":{"type":["string","null"],"pattern":"^#[0-9a-fA-F]{6}$"},
-                "displayOrder":{"type":"integer","minimum":i32::MIN,"maximum":i32::MAX},
+                "colour":colour,"displayOrder":display_order,
                 "rowHeight":{"type":"integer","minimum":20,"maximum":512},"folded":{"type":"boolean"},
                 "busKind":{"enum":["bus","return"]},"mainOutput":{"anyOf":[id,{"const":"master"}]},
                 "phaseInvert":{"type":"boolean"},"swapLR":{"type":"boolean"},
                 "stereoSeparation":{"type":"number","minimum":-1,"maximum":1},"fxOff":{"type":"boolean"},
                 "meterTap":{"enum":["preFader","postFader"]}}),
             json!(["trackId"]),
+        ),
+        "track.reorder" => (
+            "Reorder every non-master track in one edit",
+            json!({"trackIds":{"type":"array","items":id,"uniqueItems":true,"maxItems":MAX_TRACKS}}),
+            json!(["trackIds"]),
+        ),
+        "track.setInput" => (
+            "Store or clear an audio track's hardware input assignment",
+            json!({"trackId":id,"input":{"oneOf":[{"type":"null"},{
+                "type":"object","additionalProperties":false,"required":["kind","channels"],
+                "properties":{"kind":{"const":"hardware"},"channels":{"type":"array",
+                    "minItems":2,"maxItems":2,"items":slot}}
+            }]}}),
+            json!(["trackId", "input"]),
         ),
         "fx.add" => (
             "Create a track-owned plugin instance",
@@ -574,6 +612,9 @@ pub fn action(route: &str) -> Option<Action<'_>> {
     let mut schema = json!({"type": "object", "properties": properties, "required": required, "additionalProperties": false});
     if route == "clip.place" {
         schema["oneOf"] = json!([{"required": ["startTick"]}, {"required": ["bar"]}, {"required":["barInMeter"]}]);
+    }
+    if route == "clip.resize" {
+        schema["anyOf"] = json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}]);
     }
     if route == "transport.seek" {
         schema["oneOf"] = json!([{"required":["tick"]}, {"required":["markerId"]}]);
@@ -816,6 +857,30 @@ pub const TERMINAL_ACTIONS: &[KeyAction] = &[
         keys: &["x"],
     },
     KeyAction {
+        id: "track.create",
+        label: "New track",
+        help: "Create an audio or instrument track with optional colour and order",
+        keys: &["N"],
+    },
+    KeyAction {
+        id: "track.setInput",
+        label: "Track input",
+        help: "Store or clear hardware channels for the selected audio track",
+        keys: &["I"],
+    },
+    KeyAction {
+        id: "track.reorder.up",
+        label: "Track earlier",
+        help: "Move the selected non-master track earlier",
+        keys: &["K"],
+    },
+    KeyAction {
+        id: "track.reorder.down",
+        label: "Track later",
+        help: "Move the selected non-master track later",
+        keys: &["J"],
+    },
+    KeyAction {
         id: "project.undo",
         label: "Undo",
         help: "Undo the previous project edit",
@@ -1018,4 +1083,64 @@ fn set_play_mode_schema_ties_the_ids_to_pattern_mode() {
         schema["else"],
         json!({"not":{"anyOf":[{"required":["patternId"]},{"required":["trackId"]}]}})
     );
+}
+
+#[test]
+fn clip_edit_schemas_and_wire_distinguish_omitted_and_null_length() {
+    use crate::{Command, tool_request};
+    let id = "00000000-0000-4000-8000-000000000001";
+    let cases = [
+        (
+            "clip.move",
+            json!({"clipId":id,"startTick":0}),
+            json!({"clipId":id,"startTick":-1}),
+        ),
+        (
+            "audioClip.move",
+            json!({"clipId":id,"startSample":0}),
+            json!({"clipId":id,"startSample":-1}),
+        ),
+        (
+            "clip.remove",
+            json!({"clipId":id}),
+            json!({"clipId":id,"trackId":id}),
+        ),
+        (
+            "clip.resize",
+            json!({"clipId":id,"lengthTicks":null}),
+            json!({"clipId":id,"lengthTicks":-1}),
+        ),
+    ];
+    for (route, valid, invalid) in cases {
+        let action = action(route).unwrap();
+        assert_eq!(action.scope, Capability::Edit);
+        assert_eq!(action.arguments["additionalProperties"], false);
+        let decode =
+            |args| Command::decode(&tool_request("fixture".into(), route.into(), args, None));
+        assert!(decode(valid).unwrap().is_reversible());
+        assert!(decode(invalid).is_err());
+    }
+    let schema = action("clip.resize").unwrap().arguments;
+    assert_eq!(
+        schema["properties"]["lengthTicks"]["anyOf"][0]["minimum"],
+        1
+    );
+    assert_eq!(
+        schema["anyOf"],
+        json!([{"required":["offsetTicks"]},{"required":["lengthTicks"]}])
+    );
+    for (params, expected) in [
+        (json!({"clipId":id,"offsetTicks":4}), None),
+        (json!({"clipId":id,"lengthTicks":null}), Some(None)),
+    ] {
+        let command = Command::decode(&tool_request(
+            "fixture".into(),
+            "clip.resize".into(),
+            params.clone(),
+            None,
+        ))
+        .unwrap();
+        assert!(matches!(&command, Command::ClipResize(args) if args.length_ticks==expected));
+        assert_eq!(command.to_route().unwrap().args, params);
+    }
 }

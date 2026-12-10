@@ -127,6 +127,8 @@ pub struct Mixer {
     told: Option<String>,
     /// The pattern a press on an empty part of the playlist places: the last one placed or made.
     brush: Option<String>,
+    /// Play mode switches made from here (`Mixer::switches`).
+    switches: u64,
     /// Whether this is the mockup's demo project (`--demo`), the only case where the look is the mockup's.
     demo: bool,
     /// Whether anything was asked of the session yet, so that the bar says nothing before the first change.
@@ -617,6 +619,14 @@ fn demo_look(&(number, name, kind, colour, group, _, level, separation, flags): 
     }
 }
 
+fn no_pattern() -> Refusal {
+    Error {
+        code: ErrorCode::NotFound,
+        message: "No patterns yet: press an empty bar in a row to make one".to_owned(),
+        cycle_path: Vec::new(),
+    }
+}
+
 fn kind_of(project: &Value, id: &str) -> Kind {
     match project["tracks"][id]["kind"].as_str() {
         Some("instrument") => Kind::Instrument,
@@ -707,6 +717,7 @@ impl Mixer {
             project: Value::Null,
             told: None,
             brush: None,
+            switches: 0,
             demo: false,
             acted: false,
             soloed: None,
@@ -966,8 +977,15 @@ impl Mixer {
         self.act("transport.play", json!({}))
     }
 
-    /// Starts recording on the armed tracks.
+    /// Starts recording on the armed tracks, in song mode only (see [`Mixer::play_pattern`]).
     pub fn record(&mut self) -> Result<(), Refusal> {
+        if self.play_mode().is_some() {
+            return Err(Error {
+                code: ErrorCode::InvalidArgument,
+                message: "Recording works in song mode: press SONG first".to_owned(),
+                cycle_path: Vec::new(),
+            });
+        }
         self.act("transport.record", json!({}))
     }
 
@@ -979,13 +997,169 @@ impl Mixer {
         self.act("transport.seek", json!({"tick": tick}))
     }
 
-    /// The pattern a press on an empty bar places: the one last placed or made, else the session's last by id.
+    /// The picker's pattern: in pattern mode the one the session loops, else the one last placed, made or picked,
+    /// else the session's last by id.
     pub fn brush(&self) -> Option<String> {
         let patterns = self.project["patterns"].as_object();
-        self.brush
-            .clone()
+        self.play_mode()
+            .map(|(pattern, _)| pattern)
+            .or_else(|| self.brush.clone())
             .filter(|id| patterns.is_some_and(|patterns| patterns.contains_key(id)))
             .or_else(|| patterns.and_then(|patterns| patterns.keys().next_back().cloned()))
+    }
+
+    /// The patterns in the order the picker steps through them: as the playlist first plays them (bar, then row),
+    /// then by name, then by id.
+    pub fn pattern_order(&self) -> Vec<String> {
+        let project = &self.project;
+        let first_play = |id: &str| {
+            project["clips"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(_, clip)| clip["patternId"].as_str() == Some(id))
+                .filter_map(|(_, clip)| {
+                    let row = clip["trackId"]
+                        .as_str()
+                        .and_then(|track| self.index_of(track))?;
+                    Some((clip["startTick"].as_u64()?, row))
+                })
+                .min()
+                .unwrap_or((u64::MAX, usize::MAX))
+        };
+        let mut patterns: Vec<((u64, usize), &str, &str)> = project["patterns"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(id, pattern)| {
+                (
+                    first_play(id),
+                    pattern["name"].as_str().unwrap_or(id),
+                    id.as_str(),
+                )
+            })
+            .collect();
+        patterns.sort();
+        patterns
+            .into_iter()
+            .map(|(_, _, id)| id.to_owned())
+            .collect()
+    }
+
+    /// Steps the picker's pattern by `step` in [`Mixer::pattern_order`], stopping at either end, as FL Studio's
+    /// picker does. In pattern mode the transport follows it, as FL Studio's does.
+    pub fn step_brush(&mut self, step: i32) -> Result<(), Refusal> {
+        let order = self.pattern_order();
+        let Some(now) = self.brush() else {
+            return Err(no_pattern());
+        };
+        let at = order.iter().position(|id| *id == now).unwrap_or(0) as i64;
+        let next = (at + i64::from(step)).clamp(0, order.len() as i64 - 1) as usize;
+        let next = order[next].clone();
+        if next == now {
+            return Ok(());
+        }
+        if self.play_mode().is_some() {
+            return self.loop_pattern(next);
+        }
+        self.brush = Some(next);
+        Ok(())
+    }
+
+    /// What the transport plays: `None` for the song (the playlist), or the pattern and the instrument track it
+    /// loops on, as the session reports `playMode`.
+    pub fn play_mode(&self) -> Option<(String, String)> {
+        let mode = &self.project["playMode"];
+        (mode["mode"].as_str() == Some("pattern")).then(|| {
+            (
+                mode["patternId"].as_str().unwrap_or_default().to_owned(),
+                mode["trackId"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+    }
+
+    /// The instrument track a pattern plays on in pattern mode: the one whose earliest clip places it, else the
+    /// selected track, else the first instrument track.
+    pub fn pattern_track(&self, pattern: &str) -> Option<String> {
+        let instrument = |id: &str| {
+            self.strip_of(id)
+                .is_some_and(|strip| strip.look.kind == Kind::Instrument)
+        };
+        let placed = self.project["clips"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(_, clip)| clip["patternId"].as_str() == Some(pattern))
+            .filter_map(|(_, clip)| {
+                let track = clip["trackId"].as_str()?;
+                instrument(track).then(|| {
+                    (
+                        clip["startTick"].as_u64().unwrap_or(0),
+                        self.index_of(track),
+                        track,
+                    )
+                })
+            })
+            .min()
+            .map(|(_, _, track)| track.to_owned());
+        placed
+            .or_else(|| {
+                self.strips
+                    .get(self.selected)
+                    .filter(|strip| strip.look.kind == Kind::Instrument)
+                    .map(|strip| strip.id.clone())
+            })
+            .or_else(|| {
+                self.strips
+                    .iter()
+                    .find(|strip| strip.look.kind == Kind::Instrument)
+                    .map(|strip| strip.id.clone())
+            })
+    }
+
+    /// FL Studio's PAT: loops the picker's pattern on its instrument track ([`Mixer::pattern_track`]).
+    pub fn play_pattern(&mut self) -> Result<(), Refusal> {
+        let pattern = self.brush().ok_or_else(no_pattern)?;
+        self.loop_pattern(pattern)
+    }
+
+    /// Loops a pattern on its track. The picker takes it only once the session has.
+    fn loop_pattern(&mut self, pattern: String) -> Result<(), Refusal> {
+        // Maolan writes a take at each pass of a loop and hands only the last to the session, so a recording and
+        // pattern mode are kept apart until loop takes come through whole.
+        if self.project["transport"]["mode"].as_str() == Some("recording") {
+            return Err(Error {
+                code: ErrorCode::InvalidArgument,
+                message: "Stop recording before switching to pattern mode".to_owned(),
+                cycle_path: Vec::new(),
+            });
+        }
+        let track = self.pattern_track(&pattern).ok_or_else(|| Error {
+            code: ErrorCode::NotFound,
+            message: "Pattern mode plays on an instrument track, and the project has none"
+                .to_owned(),
+            cycle_path: Vec::new(),
+        })?;
+        self.act(
+            "transport.setPlayMode",
+            json!({"mode": "pattern", "patternId": pattern, "trackId": track}),
+        )?;
+        self.brush = Some(pattern);
+        self.switches += 1;
+        Ok(())
+    }
+
+    /// FL Studio's SONG: plays the playlist.
+    pub fn play_song(&mut self) -> Result<(), Refusal> {
+        self.act("transport.setPlayMode", json!({"mode": "song"}))?;
+        self.switches += 1;
+        Ok(())
+    }
+
+    /// How many times the play mode was switched from here. Each switch moves the playhead to 0, even when the
+    /// transport the session reports reads the same as before.
+    pub fn switches(&self) -> u64 {
+        self.switches
     }
 
     /// Places a pattern on a track at a tick: the brush, the pattern last placed or made, or a new empty pattern one
@@ -1508,6 +1682,102 @@ mod tests {
             .map(|&at| mixer.strips()[at].held.muted)
             .collect();
         assert_eq!(after, before);
+    }
+
+    #[test]
+    fn pat_loops_the_picked_pattern_on_its_track_and_song_plays_the_playlist() {
+        let mut mixer = Mixer::demo();
+        assert_eq!(mixer.play_mode(), None, "a session starts in song mode");
+        let order = mixer.pattern_order();
+        assert!(order.len() > 1, "the demo has patterns to pick from");
+        let first = mixer.brush().unwrap();
+        mixer.play_pattern().unwrap();
+        let (pattern, track) = mixer.play_mode().expect("pattern mode is on");
+        assert_eq!(pattern, first);
+        assert_eq!(mixer.strip_of(&track).unwrap().look.kind, Kind::Instrument);
+        // The track is the instrument track that plays the pattern first in the playlist, when one does.
+        let placed_on = mixer.project()["clips"]
+            .as_object()
+            .unwrap()
+            .values()
+            .filter(|clip| clip["patternId"].as_str() == Some(&pattern))
+            .filter_map(|clip| {
+                let id = clip["trackId"].as_str()?;
+                (mixer.strip_of(id).unwrap().look.kind == Kind::Instrument)
+                    .then(|| (clip["startTick"].as_u64().unwrap(), mixer.index_of(id), id))
+            })
+            .min()
+            .map(|(_, _, id)| id);
+        if let Some(placed_on) = placed_on {
+            assert_eq!(mixer.pattern_track(&pattern).as_deref(), Some(placed_on));
+        }
+        // Stepping the picker in pattern mode plays the next pattern; at the end it stays.
+        let at = order.iter().position(|id| *id == first).unwrap();
+        let step = if at + 1 < order.len() { 1 } else { -1 };
+        mixer.step_brush(step).unwrap();
+        let next = mixer.brush().unwrap();
+        assert_ne!(next, first);
+        assert_eq!(mixer.play_mode().unwrap().0, next);
+        for _ in 0..order.len() + 2 {
+            mixer.step_brush(1).unwrap();
+        }
+        assert_eq!(mixer.brush().as_ref(), order.last());
+        // A recording waits for song mode.
+        let refusal = mixer.record().unwrap_err();
+        assert!(refusal.message.contains("song mode"), "{}", refusal.message);
+        // The picker shows and steps from the pattern the session loops, whatever it last picked here (a shell
+        // opened on a session already in pattern mode picked nothing).
+        mixer.step_brush(-(order.len() as i32)).unwrap();
+        let looped = mixer.play_mode().unwrap().0;
+        assert_eq!(looped, order[0]);
+        mixer.brush = None;
+        assert_eq!(mixer.brush(), Some(looped));
+        mixer.step_brush(1).unwrap();
+        assert_eq!(mixer.play_mode().unwrap().0, order[1]);
+        let switches = mixer.switches();
+        mixer.play_song().unwrap();
+        assert_eq!(mixer.switches(), switches + 1);
+        assert_eq!(mixer.play_mode(), None);
+        // In song mode the picker only picks.
+        mixer.step_brush(-1).unwrap();
+        assert_eq!(mixer.play_mode(), None);
+    }
+
+    #[test]
+    fn pat_says_why_with_no_pattern_or_no_instrument_track() {
+        let mut mixer = Mixer::demo_without_clips();
+        let mut fresh = Mixer::attach(Desk::new()).unwrap();
+        let refusal = fresh.play_pattern().unwrap_err();
+        assert!(
+            refusal.message.starts_with("No patterns"),
+            "{}",
+            refusal.message
+        );
+        assert!(fresh.step_brush(1).is_err());
+        // A pattern with only audio tracks to play it on.
+        let audio = fresh.add_track().map(|()| fresh.selected()).unwrap();
+        fresh.place(audio, 0).unwrap();
+        let refusal = fresh.play_pattern().unwrap_err();
+        assert!(
+            refusal.message.contains("instrument track"),
+            "{}",
+            refusal.message
+        );
+        assert_eq!(fresh.play_mode(), None);
+        // With no clips, the selected instrument track plays it.
+        let index = (0..mixer.strips().len())
+            .find(|&at| mixer.strips()[at].look.kind == Kind::Instrument)
+            .unwrap();
+        mixer.select(index);
+        let id = mixer.strips()[index].id.clone();
+        mixer
+            .edit(
+                "pattern.create",
+                json!({"patternId": new_id(), "name": "Loose"}),
+            )
+            .unwrap();
+        mixer.play_pattern().unwrap();
+        assert_eq!(mixer.play_mode().unwrap().1, id);
     }
 
     #[test]

@@ -47,6 +47,13 @@ pub(crate) enum TrackKind {
 pub(crate) struct TrackState {
     pub(crate) kind: TrackKind,
     pub(crate) gain_db: f32,
+    pub(crate) pan: Option<f32>,
+    pub(crate) phase_invert: bool,
+    pub(crate) swap_lr: bool,
+    pub(crate) stereo_separation: f32,
+    pub(crate) fx_off: bool,
+    pub(crate) solo: bool,
+    pub(crate) solo_safe: bool,
     pub(crate) muted: bool,
     pub(crate) armed: bool,
     pub(crate) input_monitor: InputMonitor,
@@ -59,11 +66,22 @@ impl TrackState {
         Self {
             kind,
             gain_db: 0.0,
+            pan: None,
+            phase_invert: false,
+            swap_lr: false,
+            stereo_separation: 0.0,
+            fx_off: false,
+            solo: false,
+            solo_safe: false,
             muted: false,
             armed: false,
             input_monitor: InputMonitor::Off,
             sampler: None,
         }
+    }
+
+    pub(crate) fn effectively_muted(&self, any_solo: bool) -> bool {
+        self.muted || (self.is_engine_track() && any_solo && !self.solo && !self.solo_safe)
     }
 
     /// Whether the strip plays its live input: always (`on`), never (`off`), or while the
@@ -79,6 +97,40 @@ impl TrackState {
     /// A track that exists in the engine as its own track (the master is the hardware output).
     pub(crate) fn is_engine_track(&self) -> bool {
         self.kind != TrackKind::Master
+    }
+}
+
+/// Maolan scales both channels by level and attenuates one channel with its linear balance.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub(crate) struct EngineMix {
+    pub(crate) level_db: f32,
+    pub(crate) balance: f32,
+}
+
+impl EngineMix {
+    pub(crate) fn of(track: &TrackState) -> Self {
+        if !track.is_engine_track() {
+            return Self {
+                level_db: track.gain_db,
+                balance: 0.0,
+            };
+        }
+        let pan = track.pan.unwrap_or_default();
+        let centre =
+            10_f32.powf(xyn_render::PanLaw::default().centre_db / 20.0) * std::f32::consts::SQRT_2;
+        let scale = pan.abs() + centre * (1.0 - pan.abs());
+        let left = ((1.0 - pan) * 0.5).sqrt() * scale;
+        let right = ((1.0 + pan) * 0.5).sqrt() * scale;
+        let louder = left.max(right);
+        let balance = if right >= left {
+            1.0 - left / right
+        } else {
+            right / left - 1.0
+        };
+        Self {
+            level_db: track.gain_db + 20.0 * louder.log10(),
+            balance,
+        }
     }
 }
 
@@ -98,7 +150,7 @@ pub(crate) struct MidiClip {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct AssetState {
-    /// Absolute path the engine reads.
+    /// Absolute path of the validated source.
     pub(crate) path: PathBuf,
     pub(crate) sample_rate: u32,
     pub(crate) frames: u64,
@@ -106,6 +158,12 @@ pub(crate) struct AssetState {
     /// comes from a plain project saved before assets were scoped (schema 10 and older), whose
     /// paths are root-relative too. Only the hash check can tell them apart (`check_playable`).
     pub(crate) scoped: bool,
+}
+
+impl AssetState {
+    pub(crate) fn needs_wav_link(&self, sha256: &str) -> bool {
+        self.path.extension().is_none() && self.path.file_name().is_some_and(|name| name == sha256)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -315,9 +373,29 @@ impl Mirror {
             Command::TrackSet(args) => {
                 refuse_unplayed_strip_fields(args)?;
                 let track = self.track_mut(&args.track_id)?;
-                if track.kind == TrackKind::Master && args.pan.is_some() {
-                    // An explicit master pan, even centred, turns on the pan law in exports.
-                    return Err(unsupported("the track field `pan` on the master"));
+                if track.kind == TrackKind::Master {
+                    refuse_master_strip(args.pan, args.phase_invert, args.swap_lr, args.stereo_separation, args.fx_off, args.solo)?;
+                }
+                if let Some(pan) = args.pan {
+                    track.pan = Some(strip_range("pan", pan)?);
+                }
+                if let Some(inverted) = args.phase_invert {
+                    track.phase_invert = inverted;
+                }
+                if let Some(swap) = args.swap_lr {
+                    track.swap_lr = swap;
+                }
+                if let Some(amount) = args.stereo_separation {
+                    track.stereo_separation = strip_range("stereoSeparation", amount)?;
+                }
+                if let Some(off) = args.fx_off {
+                    track.fx_off = off;
+                }
+                if let Some(solo) = args.solo {
+                    track.solo = solo;
+                }
+                if let Some(safe) = args.solo_safe {
+                    track.solo_safe = safe;
                 }
                 if track.kind == TrackKind::Master && args.arm == Some(true) {
                     return Err(error(
@@ -386,6 +464,14 @@ impl Mirror {
                     },
                     cx,
                 )?;
+            }
+            Command::AudioClipMove(args) => {
+                let mut clip = self.clip(&args.clip_id)?.clone();
+                clip.start_sample = args.start_sample;
+                if let Some(track) = &args.track_id {
+                    clip.track_id.clone_from(track);
+                }
+                self.insert_clip(args.clip_id.clone(), clip, cx)?;
             }
             Command::AudioClipTrim(args) => {
                 let mut clip = self.clip(&args.clip_id)?.clone();
@@ -656,7 +742,7 @@ fn check_scoped_sound(sha256: &str, asset: &AssetState, cx: &Context<'_>) -> Res
 /// the registered bytes, and a WAV that Maolan streams with exact seeks (`crate::source`).
 fn check_playable(sha256: &str, asset: &AssetState, cx: &Context<'_>) -> Result<(), Error> {
     let in_bundle = || unsupported("an asset stored inside a project bundle");
-    if asset.scoped && !asset.path.is_file() {
+    if asset.scoped && cx.bundle_root.is_none() && !asset.path.is_file() {
         return Err(in_bundle());
     }
     let is_wav = asset
@@ -664,16 +750,7 @@ fn check_playable(sha256: &str, asset: &AssetState, cx: &Context<'_>) -> Result<
         .extension()
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| ext.eq_ignore_ascii_case("wav"));
-    let stored_by_hash = asset.path.file_name().is_some_and(|name| name == sha256);
-    if !is_wav && (asset.scoped || stored_by_hash) {
-        // A bundle stores assets under their hash, with no extension, and Maolan 0.4.29 picks its
-        // seekable WAV reader by file name. Playing them needs a `.wav` link the adapter owns.
-        return Err(unsupported(&format!(
-            "an asset stored inside a project bundle without a .wav name ({})",
-            asset.path.display()
-        )));
-    }
-    if !is_wav {
+    if !is_wav && !asset.needs_wav_link(sha256) {
         return Err(unsupported(&format!(
             "a source that is not a .wav file ({})",
             asset.path.display()
@@ -704,7 +781,7 @@ fn check_playable(sha256: &str, asset: &AssetState, cx: &Context<'_>) -> Result<
         }
     };
     if inspected.sha256 != sha256 {
-        if asset.scoped {
+        if asset.scoped && cx.bundle_root.is_none() {
             return Err(in_bundle());
         }
         return Err(error(
@@ -797,12 +874,10 @@ fn check_scenes(scenes: &Value) -> Result<(), Error> {
 
 /// Refuse a mixer control the engine cannot play yet before anything changes, so the session never
 /// commits (and later fails to restore) a value the listener does not hear. Setting a control to
-/// its neutral value is accepted; display-only fields (colour, order, row height, fold, solo-safe,
+/// its neutral value is accepted; display-only fields (colour, order, row height, fold,
 /// meter tap) change nothing audible and are accepted as they are.
 fn refuse_unplayed_strip_fields(args: &xyn_protocol::TrackSet) -> Result<(), Error> {
     let audible = [
-        ("solo", args.solo == Some(true)),
-        ("pan", args.pan.is_some_and(|pan| pan != 0.0)),
         (
             "busKind",
             args.bus_kind.is_some_and(|kind| !kind.is_default()),
@@ -813,13 +888,6 @@ fn refuse_unplayed_strip_fields(args: &xyn_protocol::TrackSet) -> Result<(), Err
                 .as_deref()
                 .is_some_and(|out| out != "master"),
         ),
-        ("phaseInvert", args.phase_invert == Some(true)),
-        ("swapLR", args.swap_lr == Some(true)),
-        (
-            "stereoSeparation",
-            args.stereo_separation.is_some_and(|amount| amount != 0.0),
-        ),
-        ("fxOff", args.fx_off == Some(true)),
     ];
     match audible.iter().find(|(_, set)| *set) {
         Some((field, _)) => Err(unsupported(&format!("the track field `{field}`"))),
@@ -828,20 +896,13 @@ fn refuse_unplayed_strip_fields(args: &xyn_protocol::TrackSet) -> Result<(), Err
 }
 
 /// Snapshot track fields that change nothing audible; restore accepts any value.
-const DISPLAY_TRACK_FIELDS: &[&str] = &[
-    "colour",
-    "displayOrder",
-    "rowHeight",
-    "folded",
-    "soloSafe",
-    "meterTap",
-];
+const DISPLAY_TRACK_FIELDS: &[&str] =
+    &["colour", "displayOrder", "rowHeight", "folded", "meterTap"];
 
 /// Snapshot track fields the engine cannot play yet, accepted only at their neutral value.
 fn neutral_strip_field(key: &str, value: &Value) -> bool {
     match key {
-        "pan" | "stereoSeparation" => value.as_f64() == Some(0.0),
-        "solo" | "phaseInvert" | "swapLR" | "fxOff" => value.as_bool() == Some(false),
+        "busKind" => value.as_str() == Some("bus"),
         "mainOutput" => value.as_str() == Some("master"),
         _ => false,
     }
@@ -856,6 +917,13 @@ const TRACK_FIELDS: &[&str] = &[
     "muted",
     "gainDb",
     "inputMonitor",
+    "pan",
+    "phaseInvert",
+    "swapLR",
+    "stereoSeparation",
+    "fxOff",
+    "solo",
+    "soloSafe",
     "effects",
     "effectChain",
     "pluginId",
@@ -864,6 +932,43 @@ const TRACK_FIELDS: &[&str] = &[
     // Xyn Sampler itself and reports a missing one when the load fails.
     "pluginMissing",
 ];
+
+fn strip_range(field: &str, value: f32) -> Result<f32, Error> {
+    if !(-1.0..=1.0).contains(&value) {
+        return Err(error(
+            ErrorCode::InvalidArgument,
+            format!("{field} must be in [-1, 1]"),
+        ));
+    }
+    Ok(value)
+}
+
+fn refuse_master_strip(
+    pan: Option<f32>,
+    phase: Option<bool>,
+    swap: Option<bool>,
+    separation: Option<f32>,
+    fx_off: Option<bool>,
+    solo: Option<bool>,
+) -> Result<(), Error> {
+    let fields = [
+        ("pan", pan.is_some()),
+        ("phaseInvert", phase == Some(true)),
+        ("swapLR", swap == Some(true)),
+        (
+            "stereoSeparation",
+            separation.is_some_and(|value| value != 0.0),
+        ),
+        ("fxOff", fx_off == Some(true)),
+        ("solo", solo == Some(true)),
+    ];
+    if let Some((field, _)) = fields.into_iter().find(|(_, set)| *set) {
+        return Err(unsupported(&format!(
+            "the master field {field} (hardware output has gain and mute only)"
+        )));
+    }
+    Ok(())
+}
 
 fn parse_track(track: &Value) -> Result<TrackState, Error> {
     let fields = object(Some(track), "track")?;
@@ -889,8 +994,36 @@ fn parse_track(track: &Value) -> Result<TrackState, Error> {
         Some("bus") => return Err(unsupported("a bus")),
         _ => return Err(error(ErrorCode::InvalidArgument, "unknown track kind")),
     };
-    if kind == TrackKind::Master && fields.contains_key("pan") {
-        return Err(unsupported("the track field `pan` on the master"));
+    let flag = |name| fields.get(name).and_then(Value::as_bool).unwrap_or(false);
+    let strip_number = |name| {
+        fields
+            .get(name)
+            .filter(|value| !value.is_null())
+            .map(|value| {
+                let number = value
+                    .as_f64()
+                    .filter(|number| (-1.0..=1.0).contains(number))
+                    .ok_or_else(|| {
+                        error(
+                            ErrorCode::InvalidArgument,
+                            format!("{name} must be in [-1, 1]"),
+                        )
+                    })?;
+                Ok(number as f32)
+            })
+            .transpose()
+    };
+    let pan = strip_number("pan")?;
+    let separation = strip_number("stereoSeparation")?;
+    if kind == TrackKind::Master {
+        refuse_master_strip(
+            pan,
+            Some(flag("phaseInvert")),
+            Some(flag("swapLR")),
+            separation,
+            Some(flag("fxOff")),
+            Some(flag("solo")),
+        )?;
     }
     let gain_db = fields
         .get("gainDb")
@@ -920,7 +1053,6 @@ fn parse_track(track: &Value) -> Result<TrackState, Error> {
             Some(sampler)
         }
     };
-    let flag = |name| fields.get(name).and_then(Value::as_bool).unwrap_or(false);
     let input_monitor = match fields.get("inputMonitor") {
         None | Some(Value::Null) => InputMonitor::Off,
         Some(mode) => InputMonitor::deserialize(mode)
@@ -935,6 +1067,13 @@ fn parse_track(track: &Value) -> Result<TrackState, Error> {
     Ok(TrackState {
         kind,
         gain_db,
+        pan,
+        phase_invert: flag("phaseInvert"),
+        swap_lr: flag("swapLR"),
+        stereo_separation: separation.unwrap_or_default(),
+        fx_off: flag("fxOff"),
+        solo: flag("solo"),
+        solo_safe: flag("soloSafe"),
         muted: flag("muted"),
         armed: flag("armed"),
         input_monitor,

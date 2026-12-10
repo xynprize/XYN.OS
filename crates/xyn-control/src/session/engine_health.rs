@@ -19,6 +19,13 @@ pub(super) fn bounded_status(mut status: EngineStatus) -> EngineStatus {
     status
 }
 
+fn is_stored_track_edit(command: &Command) -> bool {
+    matches!(
+        command,
+        Command::TrackReorder(_) | Command::TrackSetInput(_)
+    )
+}
+
 impl<E: EngineControl> Session<E> {
     /// O(adapter status cost + subscribers on change). Called on the session
     /// owner even when no client is making requests.
@@ -82,11 +89,52 @@ impl<E: EngineControl> Session<E> {
         })
     }
 
+    pub(super) fn apply_engine_edit(
+        &mut self,
+        command: &Command,
+        staged: &Project,
+    ) -> Result<(), Error> {
+        if is_stored_track_edit(command) {
+            return Ok(());
+        }
+        let location = self.plugin_location_for(command)?;
+        let after = if self.engine.wants_project(std::slice::from_ref(command)) {
+            Some(bundle::engine_payload(staged)?)
+        } else {
+            None
+        };
+        self.call_engine(|engine| {
+            if let Some(location) = &location {
+                engine.resolve_plugin(location);
+            }
+            match &after {
+                Some(project) => engine.apply_with_project(command, project),
+                None => engine.apply(command),
+            }
+        })
+    }
+
     pub(super) fn apply_engine_transaction(
         &mut self,
         commands: &[Command],
         staged: &Project,
     ) -> Result<(), Error> {
+        let mut indices = Vec::new();
+        let mut forwarded = Vec::new();
+        let commands = if commands.iter().any(is_stored_track_edit) {
+            for (index, command) in commands.iter().enumerate() {
+                if !is_stored_track_edit(command) {
+                    indices.push(index);
+                    forwarded.push(command.clone());
+                }
+            }
+            if forwarded.is_empty() {
+                return Ok(());
+            }
+            forwarded.as_slice()
+        } else {
+            commands
+        };
         let after = if self.engine.wants_project(commands) {
             Some(bundle::engine_payload(staged)?)
         } else {
@@ -97,7 +145,7 @@ impl<E: EngineControl> Session<E> {
             .enumerate()
             .map(|(index, command)| {
                 self.plugin_location_for(command)
-                    .map_err(|err| indexed_error(index, err))
+                    .map_err(|err| indexed_error(indices.get(index).copied().unwrap_or(index), err))
             })
             .collect::<Result<Vec<_>, _>>()?;
         self.call_engine(|engine| {
@@ -109,7 +157,7 @@ impl<E: EngineControl> Session<E> {
                 None => engine.apply_transaction(commands),
             }
             .map_err(|(index, err)| match index {
-                Some(index) => indexed_error(index, err),
+                Some(index) => indexed_error(indices.get(index).copied().unwrap_or(index), err),
                 None => err,
             })
         })
@@ -151,6 +199,7 @@ impl<E: EngineControl> Session<E> {
         self.refresh_engine();
         restored?;
         self.require_engine()?;
+        self.recording_pending = self.engine.has_pending_takes();
         Ok(self.engine_status_payload())
     }
 }

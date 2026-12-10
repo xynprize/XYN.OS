@@ -10,7 +10,7 @@ use crate::{
     storage::{MAX_CHECKPOINT_BYTES, MAX_CHECKPOINT_FILE_BYTES},
 };
 
-pub(crate) const SCHEMA_VERSION: u32 = 15;
+pub(crate) const SCHEMA_VERSION: u32 = 16;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -189,6 +189,17 @@ pub(crate) fn decode_project(mut value: Value, version: u32) -> Result<Project, 
         return Err(error(
             ErrorCode::LoadFailed,
             "legacy project contains loop or markers",
+        ));
+    }
+    if version < 16
+        && value
+            .get("tracks")
+            .and_then(Value::as_object)
+            .is_some_and(|tracks| tracks.values().any(|track| track.get("input").is_some()))
+    {
+        return Err(error(
+            ErrorCode::LoadFailed,
+            "legacy project contains a hardware input assignment",
         ));
     }
     if version < 15

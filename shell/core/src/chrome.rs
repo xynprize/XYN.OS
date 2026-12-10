@@ -43,6 +43,10 @@ pub enum Press {
     Tell(&'static str),
     /// Opens the Settings window on its Audio tab.
     Settings,
+    /// FL Studio's PAT: loops the picker's pattern.
+    Pattern,
+    /// FL Studio's SONG: plays the playlist.
+    Song,
 }
 
 /// What the frame shows that changes with the session, read by the shell.
@@ -521,37 +525,18 @@ fn sources(mixer: &Mixer, d: &Design) -> Sources {
         })
     };
     // In the order the playlist first plays them, then by name: the song reads from its first pattern on.
-    let first_play = |id: &str| {
-        project["clips"]
-            .as_object()
-            .into_iter()
-            .flatten()
-            .filter(|(_, clip)| clip["patternId"].as_str() == Some(id))
-            .filter_map(|(_, clip)| {
-                let row = clip["trackId"]
-                    .as_str()
-                    .and_then(|track| mixer.index_of(track))?;
-                Some((clip["startTick"].as_u64()?, row))
-            })
-            .min()
-            .unwrap_or((u64::MAX, usize::MAX))
-    };
-    let mut patterns: Vec<((u64, usize), String, Colour)> = project["patterns"]
-        .as_object()
+    let patterns: Vec<(String, Colour)> = mixer
+        .pattern_order()
         .into_iter()
-        .flatten()
-        .map(|(id, pattern)| {
+        .map(|id| {
             (
-                first_play(id),
-                pattern["name"].as_str().unwrap_or(id).to_owned(),
-                colour_of(used_by("clips", "patternId", id)),
+                project["patterns"][&id]["name"]
+                    .as_str()
+                    .unwrap_or(&id)
+                    .to_owned(),
+                colour_of(used_by("clips", "patternId", &id)),
             )
         })
-        .collect();
-    patterns.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-    let patterns: Vec<(String, Colour)> = patterns
-        .into_iter()
-        .map(|(_, name, colour)| (name, colour))
         .collect();
     let mut audio: Vec<(String, Colour)> = project["assets"]
         .as_object()
@@ -850,18 +835,16 @@ fn top(pen: &mut Pen, d: &Design, facts: &Facts, held: &Sources) {
             );
         }
     }
-    // Pattern or song, and the transport keys. The shell plays the arrangement, so SONG is lit.
+    // Pattern or song, as the session reports `playMode`, and the transport keys.
+    let pattern_mode = facts.mixer.play_mode().is_some();
     pen.bay(d, 315.1, 26.5, 177.5, 34.0);
     pen.fill(319.1, 30.5, 75.5, 26.0, 4.0, d.well);
-    pen.segment(d, 320.1, 31.5, 32.7, 24.0, "PAT", false, 11.0);
-    pen.segment(d, 352.7, 31.5, 40.8, 24.0, "SONG", true, 11.0);
-    pen.spot(
-        320.1,
-        31.5,
-        32.7,
-        24.0,
-        Press::Tell("Pattern mode has no engine call yet"),
-    );
+    pen.segment(d, 320.1, 31.5, 32.7, 24.0, "PAT", pattern_mode, 11.0);
+    pen.segment(d, 352.7, 31.5, 40.8, 24.0, "SONG", !pattern_mode, 11.0);
+    pen.spot(320.1, 31.5, 32.7, 24.0, Press::Pattern);
+    pen.spot(352.7, 31.5, 40.8, 24.0, Press::Song);
+    pen.hint(320.1, 31.5, 32.7, 24.0, Button::Pattern);
+    pen.hint(352.7, 31.5, 40.8, 24.0, Button::Song);
     let (playing, recording) = (facts.playing, facts.recording);
     pen.key(398.5, 29.5, if playing { 2 } else { 0 });
     pen.icon(
@@ -950,6 +933,7 @@ fn top(pen: &mut Pen, d: &Design, facts: &Facts, held: &Sources) {
         ),
     }
     pen.arrow(1030.0, 43.5, true, d.text_muted);
+    pen.hint(902.8, 27.5, 136.0, 32.0, Button::Picker);
     pen.button(d, 1044.8, 31.5, 24.0, 24.0);
     pen.icon("plus", "primary", 1050.8, 37.5, 12.0);
     pen.spot(

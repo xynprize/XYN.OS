@@ -55,6 +55,16 @@ impl EngineControl for QuietEngine {
     fn restore_project(&mut self, _snapshot: &Value) -> Result<(), Error> {
         Ok(())
     }
+
+    /// Silent in either mode; the switch moves the playhead to the start, as the engines' does.
+    fn set_play_mode(
+        &mut self,
+        _mode: &xyn_protocol::PlayMode,
+        _project: &Value,
+    ) -> Result<TransportState, Error> {
+        self.transport.position_ticks = 0;
+        Ok(self.transport)
+    }
 }
 
 /// The session's project file, held in memory: its checkpoint and its journal. The session saves and opens

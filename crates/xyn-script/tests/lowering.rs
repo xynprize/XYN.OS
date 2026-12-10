@@ -655,3 +655,68 @@ fn instrument_set_sample_names_the_track_and_the_asset() {
     let reply = session.dispatch(request);
     assert_eq!(reply.status, Status::Failed);
 }
+
+#[test]
+fn clip_script_forms_lower_to_the_native_edit_routes() {
+    let (mut session, bindings) = setup();
+    let clip = uuid(42);
+    for (source, route, args) in [
+        (
+            format!("clip.move(\"{clip}\", 960, channel2)"),
+            "clip.move",
+            json!({"clipId":clip,"startTick":960,"trackId":uuid(1)}),
+        ),
+        (
+            format!("clip.resize(\"{clip}\", offsetTicks=5, lengthTicks=null)"),
+            "clip.resize",
+            json!({"clipId":clip,"offsetTicks":5,"lengthTicks":null}),
+        ),
+        (
+            format!("clip.remove(\"{clip}\")"),
+            "clip.remove",
+            json!({"clipId":clip}),
+        ),
+        (
+            format!("audioClip.move(\"{clip}\", 4800, channel2)"),
+            "audioClip.move",
+            json!({"clipId":clip,"startSample":4800,"trackId":uuid(1)}),
+        ),
+    ] {
+        let request = script(&source, &snapshot(&mut session), &bindings, &source);
+        assert_eq!(
+            request.args["commands"][0],
+            json!({"command":route,"args":args}),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn mixer_track_forms_lower_and_apply_together() {
+    let (mut session, bindings) = setup();
+    let request = script(
+        r##"
+let vocals = track.create("Vocals", colour="#BC5577", displayOrder=-3)
+track.setInput(vocals, 1, 4)
+track.reorder(channel8, vocals, channel2)
+"##,
+        &snapshot(&mut session),
+        &bindings,
+        "new-strip",
+    );
+    let id = uuid(100);
+    assert_eq!(
+        request.args["commands"],
+        json!([
+            {"command":"track.create","args":{"trackId":id,"name":"Vocals","colour":"#BC5577","displayOrder":-3}},
+            {"command":"track.setInput","args":{"trackId":id,"input":{"kind":"hardware","channels":[1,4]}}},
+            {"command":"track.reorder","args":{"trackIds":[uuid(2),id,uuid(1)]}}
+        ])
+    );
+    let reply = session.dispatch(request);
+    assert_eq!(reply.status, Status::Applied, "{reply:?}");
+    let view = snapshot(&mut session).result.unwrap();
+    assert_eq!(view["tracks"][&id]["colour"], "#BC5577");
+    assert_eq!(view["tracks"][&id]["displayOrder"], 1);
+    assert_eq!(view["tracks"][&id]["input"]["channels"], json!([1, 4]));
+}

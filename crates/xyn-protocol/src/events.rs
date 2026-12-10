@@ -19,6 +19,18 @@ pub enum EventKind {
     Shutdown,
 }
 
+pub const SUBSCRIBABLE_EVENT_KINDS: &[EventKind] = &[
+    EventKind::Model,
+    EventKind::Transport,
+    EventKind::History,
+    EventKind::Project,
+    EventKind::Engine,
+    EventKind::Render,
+    EventKind::Meters,
+    EventKind::RecordTake,
+    EventKind::RecordWarning,
+];
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Subscribe {

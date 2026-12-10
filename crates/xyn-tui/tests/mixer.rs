@@ -137,7 +137,7 @@ fn mixer_socket_actions_match_the_same_native_edits() {
         .command("project.save", json!({"path":"new.json"}), None)
         .unwrap();
     let saved: Value = serde_json::from_slice(&fs::read(root.join("new.json")).unwrap()).unwrap();
-    assert_eq!(saved["schemaVersion"], 15);
+    assert_eq!(saved["schemaVersion"], 16);
     assert_eq!(saved["project"]["tracks"][TRACK]["muted"], true);
     remote
         .command("project.open", json!({"path":"new.json"}), None)
@@ -207,6 +207,31 @@ fn mixer_socket_actions_match_the_same_native_edits() {
             .to_string()
             .contains("no longer on the track")
     );
+
+    mixer
+        .apply(Action::CreateTrack(json!({
+            "name":"Bass","colour":"#AB45FF","displayOrder":9
+        })))
+        .unwrap();
+    let (bass, track) = mixer.ordered_tracks().last().unwrap();
+    assert_eq!(track.name, "Bass");
+    assert_eq!(track.colour.as_deref(), Some("#AB45FF"));
+    assert_eq!(track.display_order, 9);
+    let bass = bass.clone();
+    mixer.select(1);
+    assert_eq!(mixer.selected_track().unwrap().0, &bass);
+    let input = xyn_protocol::TrackInput::Hardware { channels: [4, 5] };
+    mixer
+        .apply(Action::SetTrackInput {
+            track_id: bass.clone(),
+            input: Some(input),
+        })
+        .unwrap();
+    mixer.apply(Action::ReorderTrack(-1)).unwrap();
+    assert_eq!(mixer.selected_track().unwrap().0, &bass);
+    assert_eq!(mixer.tracks[&bass].display_order, 0);
+    assert_eq!(mixer.tracks[TRACK].display_order, 1);
+    assert_eq!(mixer.tracks[&bass].input, Some(input));
 
     exit.store(true, Ordering::Release);
     UnixStream::connect(socket).unwrap();
