@@ -126,6 +126,11 @@ pkgs.testers.runNixOSTest {
     def journal():
         return as_dev("journalctl --user -u xynd --no-pager")
 
+    def stat_value(stats: str, label: str) -> float:
+        match = re.search(label + r":\s+(\S+)", stats)
+        assert match is not None, f"missing {label} in SoX output: {stats}"
+        return float(match.group(1))
+
     def capture(name, alongside=None):
         """Record the sink monitor while the project plays from the start; return sox stats.
 
@@ -150,11 +155,10 @@ pkgs.testers.runNixOSTest {
         # starts about 2 s into the take and lasts 5 s).
         middle = as_dev(f"sox {wav} -n remix 1 trim 3 2 stat 2>&1")
         print(name, state, stat, middle)
-        value = lambda text, label: float(re.search(label + r":\s+(\S+)", text).group(1))
         return {
-            "rms": value(stat, r"RMS\s+amplitude"),
-            "peak": value(stat, r"Maximum\s+amplitude"),
-            "freq": value(middle, r"Rough\s+frequency"),
+            "rms": stat_value(stat, r"RMS\s+amplitude"),
+            "peak": stat_value(stat, r"Maximum\s+amplitude"),
+            "freq": stat_value(middle, r"Rough\s+frequency"),
         }
 
     machine.wait_for_unit("multi-user.target")
@@ -256,15 +260,22 @@ pkgs.testers.runNixOSTest {
     with subtest("hard-left pan reaches the live stereo output"):
         xyn("track.set", {"trackId": TRACK, "pan": -1.0})
         capture("hard-left")
-        def peak_of_channel(channel):
-            stats = as_dev(f"sox /tmp/hard-left.wav -n remix {channel} stat 2>&1")
-            return float(re.search(r"Maximum\s+amplitude:\s+(\S+)", stats).group(1))
-        left = peak_of_channel(1)
-        right = peak_of_channel(2)
+        left = stat_value(as_dev("sox /tmp/hard-left.wav -n remix 1 stat 2>&1"), r"Maximum\s+amplitude")
+        right = stat_value(as_dev("sox /tmp/hard-left.wav -n remix 2 stat 2>&1"), r"Maximum\s+amplitude")
         assert left > 0.01 and right < 0.001, f"hard-left output: left={left} right={right}"
         change = 20 * math.log10(left / quiet["peak"])
         assert abs(change - 3.01) <= 1.5, f"hard left vs centred: {change:.2f} dB"
         xyn("track.set", {"trackId": TRACK, "pan": 0.0})
+
+    with subtest("removing a stopped clip silences its next playback"):
+        xyn("audioClip.remove", {"clipId": CLIP})
+        model = json.loads(as_dev("xyn get"))["result"]
+        assert CLIP not in model["audioClips"] and sha in model["assets"], model
+        removed = capture("removed")
+        assert removed["peak"] < 0.001, f"removed clip still sounds: {removed}"
+        xyn("project.undo", {})
+        restored = capture("restored")
+        assert abs(restored["peak"] - quiet["peak"]) < 0.003, f"undo did not restore the clip: {restored}"
 
     with subtest("muting the track silences it"):
         xyn("track.set", {"trackId": TRACK, "muted": True})

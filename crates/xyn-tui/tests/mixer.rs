@@ -71,6 +71,22 @@ fn mixer_socket_actions_match_the_same_native_edits() {
     let remote = SocketClient::new(socket.clone());
     let state = || remote.query("project.get").unwrap().result.unwrap();
     let mut mixer = Mixer::connect(SocketClient::new(socket.clone())).unwrap();
+    let paths = mixer
+        .call_route("service.paths", json!({}))
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        paths["sampleImportDir"],
+        json!(root.canonicalize().unwrap().join("Samples"))
+    );
+    let refused = mixer
+        .call_route("plugin.scan", json!({"candidateId":"fixture"}))
+        .unwrap_err();
+    assert!(
+        refused
+            .to_string()
+            .contains("Plugin scanner is not configured")
+    );
     mixer.select(1);
     assert!(!mixer.tracks[TRACK].muted);
 

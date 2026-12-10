@@ -590,4 +590,39 @@ submission pending. MIDI take handling belongs to the pattern thread.
 
 Roll back the prompt 44 code commits in reverse order. The project schema is
 16. Bundle WAV aliases are temporary. Recorded WAVs remain project data.
-Block X code is pushed. DAOS diagnosis is pending access to the job log.
+Block X code merged in PR #138. The DAOS job log shows that the test
+driver's Python type check rejected `re.search(...).group(1)` before it
+could start the guest. Prompt 47 fixes the match handling.
+
+## Prompt 47 wiring proof
+
+Block X2 uses `codex/c2-wiring-proof` from `origin/main` at `e09f35b`,
+which contains both prompt 44 and the pattern playback branch. The route
+registry exposes `service.paths` to the CLI, XynScript, TUI and MCP. The
+read-only route keeps the browser's existing local WAV staging and returns
+the configured store and its `Samples` directory. The scan queue continues
+on its existing batch schedule and reports whether the current budget is
+spent. The CLI prints recovery warnings and the TUI reports take imports.
+
+### What the window can use now
+
+| Window control | Route and live result |
+| --- | --- |
+| Mixer fader, reset and peak display | `track.set {gainDb, gestureId}` for fader moves and `track.set {gainDb}` for reset. `events.subscribe` with `kinds: ["meters"]` is ready for a meter source. Maolan supplies no frames. |
+| Strip and playlist mute light, arm and solo | `track.set {muted}`, `{arm}` and `{solo}`. A right-click solo can use the server's solo state instead of changing each track's mute. Master supports its own mute and gain. |
+| Pan, stereo separation, polarity, L/R swap, FX switch | `track.set {pan}`, `{stereoSeparation}`, `{phaseInvert}`, `{swapLR}` and `{fxOff}`. Ordinary strips play the first four. `fxOff` is stored for future inserts. The hardware master refuses these active controls with the master-field `UNSUPPORTED` message. |
+| Track name, tint, order, height and fold, audio input, monitor and output | `track.create`, `track.set`, `track.reorder` and `track.setInput` for stored strip and lane fields. `track.set {inputMonitor}` uses the active capture device. A custom main output or unsupported bus kind returns the corresponding track-field `UNSUPPORTED` message. |
+| Insert slots, bypass and wet mix, routing and sends | `project.get` supplies effect names and bypass state. `fx.*`, `route.*` and `send.*` are in the contract. Maolan refuses live inserts, sends and custom routing. |
+| Playlist create/remove track, empty grid and selection | `track.create`, `track.remove`, and `project.get`. Selection, zoom, grid snap and scrolling are client state. Markers use `marker.add`, `marker.move`, `marker.rename` and `marker.remove`. |
+| Playlist audio placement, move, trim, split and delete | `asset.register`, `audioClip.place`, `audioClip.move`, `audioClip.trim`, `audioClip.split`, `audioClip.remove`. The adapter plays verified device-rate WAVs. `audioClip.fade` returns `an audio clip fade is not supported by the Maolan engine adapter yet`. |
+| Playlist pattern placement, movement, resize and delete | `clip.place` plays with the supported sampler. Maolan currently returns `this command is not supported by the Maolan engine adapter yet` for `clip.move`, `clip.resize` and `clip.remove`. Pattern playback ownership stays with the pattern thread. |
+| Play, Stop, Record, song/pattern switch, playhead, tempo, loop | `transport.play`, `transport.stop`, `transport.record`, `transport.setPlayMode`, `transport.seek`, `transport.setTempo`, `loop.set`, `loop.clear`. Read acknowledged `transport` events. Record without a capture source returns `UNSUPPORTED` with `no audio input is open` in the message. Takes and import failures use `record.take` and `record.warning`. |
+| Undo and Redo | `project.undo` and `project.redo`, with `history` and `model` events for refresh. |
+
+[Control API live strip and refusal strings](../../contracts/control-api.md#maolan-live-strip)
+
+No dependencies, licences or project schema changes. Roll back the prompt
+47 code commit to remove the new route, client behavior and smoke assertions.
+VM test pending. Run the CI workflow with `vm_test=true` to exercise
+hard-left stereo output and silence after removing a stopped clip, then
+continue Ethan's manual window testing.

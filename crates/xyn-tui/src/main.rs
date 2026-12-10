@@ -15,6 +15,7 @@ use crossterm::{
     style::Print,
     terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
 };
+use serde_json::Value;
 use unicode_width::UnicodeWidthChar;
 use xyn_cli::{Result, SocketClient, socket_path};
 use xyn_tui::{Action, Edit, Editor, Effect, EventFeed, Mixer, Panel, Track, TransportBar};
@@ -58,6 +59,7 @@ fn run() -> Result<()> {
         help_offset: 0,
         editor: Editor::default(),
         transport: mixer.take_transport_snapshot(),
+        route_result: None,
     };
     // Initialize the resize event source before the first visible frame.
     event::poll(std::time::Duration::ZERO)?;
@@ -67,6 +69,9 @@ fn run() -> Result<()> {
     let mut dirty = true;
     loop {
         dirty |= feed.update(&mut mixer, &mut ui.transport)?;
+        if let Some(notice) = mixer.take_recording_notice() {
+            status = notice;
+        }
         // The insert list is redrawn from live state, so a removal prompt
         // whose numbering no longer matches the screen closes instead of
         // mapping a number the user read on screen to a different effect.
@@ -103,6 +108,17 @@ fn run() -> Result<()> {
         if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
             return Ok(());
         }
+        if let Some(result) = &mut ui.route_result {
+            match key.code {
+                KeyCode::Esc | KeyCode::Enter => ui.route_result = None,
+                KeyCode::Up => result.line = result.line.saturating_sub(1),
+                KeyCode::Down => result.line = (result.line + 1).min(result.last_line),
+                KeyCode::Left => result.column = result.column.saturating_sub(8),
+                KeyCode::Right => result.column = (result.column + 8).min(result.last_column),
+                _ => {}
+            }
+            continue;
+        }
         let action = if let Some(input) = &mut prompt {
             match key.code {
                 KeyCode::Esc => {
@@ -112,7 +128,16 @@ fn run() -> Result<()> {
                 KeyCode::Enter => {
                     let input = prompt.take().expect("active prompt");
                     match input.submit() {
-                        Ok(action) => Some(action),
+                        Ok(Submission::Edit(action)) => Some(action),
+                        Ok(Submission::Route(name, args)) => {
+                            match mixer.call_route(&name, args) {
+                                Ok(result) => {
+                                    ui.route_result = Some(RouteResult::new(name, result)?)
+                                }
+                                Err(error) => status = error.to_string(),
+                            }
+                            None
+                        }
                         Err(error) => {
                             status = error.into();
                             None
@@ -123,9 +148,7 @@ fn run() -> Result<()> {
                     input.text.pop();
                     None
                 }
-                KeyCode::Char(ch)
-                    if !ch.is_control() && input.text.chars().count() < input.limit() =>
-                {
+                KeyCode::Char(ch) if !ch.is_control() && input.accepts(ch) => {
                     input.text.push(ch);
                     None
                 }
@@ -210,11 +233,14 @@ fn run() -> Result<()> {
                 Some("project.redo") => Some(Action::Redo),
                 Some("track.reorder.up") => Some(Action::ReorderTrack(-1)),
                 Some("track.reorder.down") => Some(Action::ReorderTrack(1)),
-                Some(id @ ("insert" | "remove" | "track.create" | "track.setInput")) => {
+                Some(
+                    id @ ("insert" | "remove" | "track.create" | "track.setInput" | "route.call"),
+                ) => {
                     let kind = match id {
                         "insert" => PromptKind::Insert,
                         "remove" => PromptKind::Remove,
                         "track.create" => PromptKind::CreateTrack,
+                        "route.call" => PromptKind::CallRoute,
                         _ => PromptKind::SetTrackInput,
                     };
                     let target = mixer
@@ -252,6 +278,40 @@ struct Ui {
     help_offset: usize,
     editor: Editor,
     transport: TransportBar,
+    route_result: Option<RouteResult>,
+}
+
+struct RouteResult {
+    name: String,
+    body: String,
+    line: usize,
+    column: usize,
+    last_line: usize,
+    last_column: usize,
+}
+
+impl RouteResult {
+    /// O(result bytes) to prepare the view and its scroll bounds.
+    fn new(name: String, result: Option<Value>) -> Result<Self> {
+        let body = match result {
+            Some(result) => serde_json::to_string_pretty(&result)?,
+            None => "Applied".into(),
+        };
+        let last_line = body.lines().count().saturating_sub(1);
+        let last_column = body
+            .lines()
+            .map(|line| line.chars().count())
+            .max()
+            .unwrap_or(0);
+        Ok(Self {
+            name,
+            body,
+            line: 0,
+            column: 0,
+            last_line,
+            last_column,
+        })
+    }
 }
 
 fn editor_input(editor: &mut Editor, mixer: &mut Mixer, id: Option<&str>) -> Option<Result<()>> {
@@ -303,6 +363,12 @@ enum PromptKind {
     Remove,
     CreateTrack,
     SetTrackInput,
+    CallRoute,
+}
+
+enum Submission {
+    Edit(Action),
+    Route(String, Value),
 }
 
 impl Prompt {
@@ -326,20 +392,37 @@ impl Prompt {
             PromptKind::Remove => "Effect slot",
             PromptKind::CreateTrack => "Track JSON (name, kind, colour, displayOrder)",
             PromptKind::SetTrackInput => "Hardware channels (left right or null)",
+            PromptKind::CallRoute => "Native route and optional JSON object",
         }
     }
 
-    fn limit(&self) -> usize {
-        if self.kind == PromptKind::CreateTrack {
-            512
-        } else {
-            128
+    fn accepts(&self, ch: char) -> bool {
+        match self.kind {
+            PromptKind::CallRoute => {
+                self.text.len() + ch.len_utf8() <= xyn_protocol::MAX_MESSAGE_BYTES
+            }
+            PromptKind::CreateTrack => self.text.chars().count() < 512,
+            _ => self.text.chars().count() < 128,
         }
     }
 
-    fn submit(self) -> std::result::Result<Action, &'static str> {
+    fn submit(self) -> std::result::Result<Submission, &'static str> {
         let text = self.text.trim();
         match self.kind {
+            PromptKind::CallRoute => {
+                let (name, json) = text.split_once(char::is_whitespace).unwrap_or((text, "{}"));
+                if xyn_protocol::required_capability(name).is_none() {
+                    return Err("enter a native route from xyn --help");
+                }
+                xyn_protocol::check_json_limits(json.as_bytes())
+                    .map_err(|_| "route arguments exceed the JSON limits")?;
+                let args: Value = serde_json::from_str(json)
+                    .map_err(|_| "enter a JSON object after the route")?;
+                if !args.is_object() {
+                    return Err("enter a JSON object after the route");
+                }
+                return Ok(Submission::Route(name.into(), args));
+            }
             PromptKind::Insert if !text.is_empty() => Ok(Action::Insert(text.into())),
             PromptKind::Insert => Err("enter a plugin descriptor ID"),
             PromptKind::Remove => {
@@ -373,6 +456,7 @@ impl Prompt {
                 Ok(Action::SetTrackInput { track_id, input })
             }
         }
+        .map(Submission::Edit)
     }
 }
 
@@ -405,6 +489,17 @@ fn draw(
     let (width, height) = terminal::size()?;
     queue!(out, Clear(ClearType::All))?;
     if width == 0 || height == 0 {
+        return out.flush();
+    }
+    if let Some(result) = &ui.route_result {
+        row(out, width, 0, &result.name)?;
+        for (y, line) in (1..height.saturating_sub(1)).zip(result.body.lines().skip(result.line)) {
+            let line = line.chars().skip(result.column).collect::<String>();
+            row(out, width, y, &line)?;
+        }
+        if height > 1 {
+            row(out, width, height - 1, "Arrow keys scroll · Esc closes")?;
+        }
         return out.flush();
     }
     let keys = &ui.keys;
@@ -568,6 +663,7 @@ fn draw(
             None if !status.is_empty() => status.into(),
             None => [
                 "panel",
+                "route.call",
                 "project.undo",
                 "project.redo",
                 "refresh",
@@ -767,6 +863,26 @@ mod tests {
     use serde_json::json;
     use unicode_width::UnicodeWidthStr;
 
+    #[test]
+    fn native_route_prompt_accepts_default_and_explicit_arguments() {
+        let submit = |text: &str| {
+            Prompt {
+                kind: PromptKind::CallRoute,
+                text: text.into(),
+                target: None,
+            }
+            .submit()
+        };
+        assert!(
+            matches!(submit("service.paths"), Ok(Submission::Route(name, args))
+            if name == "service.paths" && args == json!({}))
+        );
+        assert!(matches!(submit(r#"plugin.scan {"candidateId":"fixture"}"#),
+            Ok(Submission::Route(name, args))
+            if name == "plugin.scan" && args == json!({"candidateId":"fixture"})));
+        assert!(submit("service.paths []").is_err());
+    }
+
     fn track(name: &str) -> Track {
         chained(name, (1..=12).map(|slot| slot.to_string()).collect())
     }
@@ -799,7 +915,7 @@ mod tests {
         };
         assert!(matches!(
             prompt.submit().unwrap(),
-            Action::Remove { instance_id, .. } if instance_id == "12"
+            Submission::Edit(Action::Remove { instance_id, .. }) if instance_id == "12"
         ));
     }
 

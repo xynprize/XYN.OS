@@ -354,7 +354,7 @@ impl Client {
         label: &str,
         dry_run: bool,
     ) -> Result<xyn_protocol::Request> {
-        let snapshot = self.query("project.get")?;
+        let snapshot = self.project_snapshot()?;
         let mut id_error = None;
         let planned = lower(source, &snapshot, &self.bindings, fresh_id()?, || {
             fresh_id().unwrap_or_else(|error| {
@@ -384,6 +384,12 @@ impl Client {
             request.command = "project.preview".into();
         }
         Ok(request)
+    }
+
+    fn project_snapshot(&self) -> Result<Response> {
+        let response = self.query("project.get")?;
+        print_journal_warning(&response);
+        Ok(response)
     }
 }
 
@@ -429,11 +435,22 @@ fn format_preview(result: &Value) -> Result<String> {
 }
 
 fn print_response(response: &Response) -> Result<()> {
+    print_journal_warning(response);
     let mut stdout = io::stdout().lock();
     serde_json::to_writer_pretty(&mut stdout, response)?;
     use io::Write;
     writeln!(stdout)?;
     Ok(())
+}
+
+fn print_journal_warning(response: &Response) {
+    if let Some(warning) = response
+        .result
+        .as_ref()
+        .and_then(|result| result["journalWarning"].as_str())
+    {
+        eprintln!("xyn: warning: {}", warning.escape_debug());
+    }
 }
 
 #[cfg(test)]

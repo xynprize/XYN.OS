@@ -83,6 +83,7 @@ routes! {
     RecallExport(RecallSave) => "recall.export": Project,
     RecallSendToSampler(RecallSave) => "recall.send_to_sampler": Project,
     PluginScan(PluginScan) => "plugin.scan": Project,
+    ServicePaths(Empty) => "service.paths": Read,
     EngineStatus(Empty) => "engine.status": Read,
     EngineRestart(Empty) => "engine.restart": Project,
     RenderExport(RenderRequest) => "render.export": Project,

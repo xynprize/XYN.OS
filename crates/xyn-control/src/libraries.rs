@@ -349,7 +349,11 @@ impl LibraryServices {
                 json!({"kind":"scanCandidate","candidateId":id,"format":candidate.format,"scanStatus":state})
             })
         });
-        page(descriptors.chain(builds).chain(candidates), cursor)
+        let mut result = page(descriptors.chain(builds).chain(candidates), cursor);
+        if let Some(scans) = &self.scans {
+            result["scanBudgetExhausted"] = json!(scans.queue.budget_exhausted());
+        }
+        result
     }
 
     pub(crate) fn plugin_scan(&mut self, id: &str) -> Result<Value, Error> {
@@ -379,7 +383,8 @@ impl LibraryServices {
                 ));
             }
         };
-        Ok(json!({"candidateId":id,"status":result}))
+        Ok(json!({"candidateId":id,"status":result,
+            "scanBudgetExhausted":scans.queue.budget_exhausted()}))
     }
 }
 
@@ -639,11 +644,11 @@ mod tests {
             )["entries"]
                 .is_array()
         );
-        assert_eq!(
-            apply("plugin.scan", json!({"candidateId":"clip"}))["status"],
-            "queued"
-        );
+        let scan = apply("plugin.scan", json!({"candidateId":"clip"}));
+        assert_eq!(scan["status"], "queued");
+        assert_eq!(scan["scanBudgetExhausted"], false);
         let plugins = apply("plugin.list", json!({}));
+        assert_eq!(plugins["scanBudgetExhausted"], false);
         assert_eq!(plugins["entries"][0]["pluginId"], "fixture:known");
         assert_eq!(plugins["entries"][1]["scanStatus"], "waiting");
         let track = "00000000-0000-4000-8000-000000000001";

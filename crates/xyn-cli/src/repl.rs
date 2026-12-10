@@ -27,7 +27,7 @@ pub(super) fn run(client: &Client) -> Result<()> {
     loop {
         // Refresh before reading, while the terminal is in its normal mode.
         if let Some(completions) = editor.helper_mut() {
-            completions.update_tracks(client.query("project.get").ok().as_ref());
+            completions.update_tracks(client.project_snapshot().ok().as_ref());
         }
         let line = match editor.readline("xyn> ") {
             Ok(line) => line,

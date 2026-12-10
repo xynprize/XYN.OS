@@ -124,6 +124,11 @@ It is Codex 2's daemon (`xyn_daemon::run`, the same one `xynd` runs with no engi
 engine: many clients at once, the project journal, the last attached project recovered at start
 and saved on SIGTERM, and systemd readiness. A bad flag exits 2, a second copy exits 3.
 
+Clients can query `service.paths` for the resolved project root and the
+`Samples` import directory, including with `--projects`. See the
+[Control API](../../contracts/control-api.md#maolan-live-strip) for live strip
+and playlist support, held fields, and the adapter's refusal messages.
+
 On XynOS it runs as the user service `xynd` (`xyn.apps.engineService` in `modules/apps`, on by
 default in the test guests): `systemctl --user status xynd`, logs with `journalctl --user -u xynd`.
 The unit asks for the real-time limits musnix gives the `audio` group, so Maolan's audio thread

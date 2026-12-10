@@ -107,6 +107,20 @@ fn file_and_inline_scripts_share_live_state_and_repl_history_routes() {
         command
     };
 
+    let projects = dir.0.canonicalize().unwrap();
+    for args in [
+        vec!["service.paths"],
+        vec!["-c", r#"call("service.paths", "{}")"#],
+    ] {
+        let response = success(xyn().args(args).output().unwrap());
+        assert_eq!(
+            response.result,
+            Some(json!({
+                "projectsRoot":projects,"sampleImportDir":projects.join("Samples"),
+            }))
+        );
+    }
+
     let applied = success(xyn().arg("run").arg(&file).output().unwrap());
     assert_eq!(applied.revision, 2);
     let snapshot = success(xyn().arg("get").output().unwrap());
@@ -372,11 +386,11 @@ fn call_events_subscribe_checks_the_expected_revision() {
 }
 
 #[test]
-fn socket_client_keeps_startup_warning_when_reassembling_project_pages() {
+fn cli_prints_startup_warning_after_reassembling_project_pages() {
     use std::io::Read;
     let dir = Scratch(std::env::temp_dir().join(format!("xyn-cli-warning-{}", std::process::id())));
     let listener = LocalListener::bind(&dir.0).unwrap();
-    let client = xyn_cli::SocketClient::new(listener.path().to_owned());
+    let socket = listener.path().to_owned();
     let server = thread::spawn(move || {
         let first = r#"{"masterTrackId":"#;
         for (cursor, result) in [
@@ -415,7 +429,14 @@ fn socket_client_keeps_startup_warning_when_reassembling_project_pages() {
             stream.write_all(&bytes).unwrap();
         }
     });
-    let response = client.query("project.get").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_xyn"))
+        .arg("--socket")
+        .arg(socket)
+        .arg("get")
+        .output()
+        .unwrap();
+    assert_eq!(output.stderr, b"xyn: warning: checkpoint missing\n");
+    let response = success(output);
     assert_eq!(response.revision, 7);
     let result = response.result.unwrap();
     assert_eq!(result["masterTrackId"], "fixture");

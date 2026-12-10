@@ -236,6 +236,7 @@ impl Project {
             | Command::RecallExport(_)
             | Command::RecallSendToSampler(_)
             | Command::PluginScan(_)
+            | Command::ServicePaths(_)
             | Command::EngineStatus(_)
             | Command::EngineRestart(_)
             | Command::RenderExport(_)

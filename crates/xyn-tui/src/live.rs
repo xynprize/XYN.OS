@@ -110,7 +110,8 @@ impl EventFeed {
     pub fn connect(client: &SocketClient) -> Result<Self> {
         let (_, mut stream) = client.subscribe_with(
             json!({
-                "kinds":["model","transport","history","project","engine","meters"],"metersHz":30
+                "kinds":["model","transport","history","project","engine","meters",
+                         "record.take","record.warning"],"metersHz":30
             }),
             None,
             None,
@@ -184,6 +185,23 @@ impl EventFeed {
                 EventKind::History | EventKind::Model => {
                     model_revision = model_revision.max(event.revision)
                 }
+                EventKind::RecordTake => {
+                    if let Some(samples) = event.payload["lengthSamples"].as_u64() {
+                        let track = event.payload["trackId"]
+                            .as_str()
+                            .and_then(|id| mixer.tracks.get(id));
+                        let name = track.map_or("track", |track| track.name.as_str());
+                        mixer.recording_notice =
+                            Some(format!("Take added to {name} ({samples} samples)"));
+                        redraw = true;
+                    }
+                }
+                EventKind::RecordWarning => {
+                    if let Some(reason) = event.payload["reason"].as_str() {
+                        mixer.recording_notice = Some(format!("Take import failed: {reason}"));
+                        redraw = true;
+                    }
+                }
                 _ => {}
             }
         }
@@ -223,5 +241,59 @@ impl EventFeed {
 impl Drop for EventFeed {
     fn drop(&mut self) {
         self.close();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recording_events_supply_status_notices() {
+        let (cancel, _peer) = UnixStream::pair().unwrap();
+        let (send, incoming) = mpsc::sync_channel(2);
+        let mut feed = EventFeed {
+            cancel,
+            incoming: Some(incoming),
+            reader: None,
+            meters: Default::default(),
+        };
+        let mut mixer = Mixer {
+            client: SocketClient::new("unused.sock".into()),
+            tracks: Default::default(),
+            patterns: Default::default(),
+            transport_snapshot: Default::default(),
+            engine_status: None,
+            meter_peaks: Default::default(),
+            selected: 0,
+            recording_notice: None,
+            revision: 5,
+        };
+        let mut bar = TransportBar::default();
+        for (sequence, kind, payload, expected) in [
+            (
+                1,
+                EventKind::RecordTake,
+                json!({"trackId":"unknown","lengthSamples":1024}),
+                "Take added to track (1024 samples)",
+            ),
+            (
+                2,
+                EventKind::RecordWarning,
+                json!({"reason":"could not read take"}),
+                "Take import failed: could not read take",
+            ),
+        ] {
+            send.send(Ok(Event {
+                sequence,
+                revision: 5,
+                kind,
+                payload,
+            }))
+            .unwrap();
+            assert!(feed.update(&mut mixer, &mut bar).unwrap());
+            assert_eq!(mixer.take_recording_notice().as_deref(), Some(expected));
+            assert!(mixer.take_recording_notice().is_none());
+        }
     }
 }

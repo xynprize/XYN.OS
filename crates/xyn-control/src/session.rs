@@ -10,7 +10,7 @@ mod render;
 
 use std::collections::VecDeque;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde_json::Value;
@@ -487,6 +487,7 @@ impl<E: EngineControl> Session<E> {
                 | Command::TraceGraph(_)
                 | Command::PatchDestinations(_)
                 | Command::PluginList(_)
+                | Command::ServicePaths(_)
                 | Command::EngineStatus(_)
                 | Command::ProjectGet(_)
                 | Command::MixerLatency(_)
@@ -671,6 +672,7 @@ impl<E: EngineControl> Session<E> {
             Command::PluginScan(args) => {
                 return self.libraries.plugin_scan(&args.candidate_id).map(Some);
             }
+            Command::ServicePaths(_) => return self.service_paths().map(Some),
             Command::RecallExport(args) | Command::RecallSendToSampler(args) => {
                 validate_path(&args.path)
                     .map_err(|err| file_error(err, ErrorCode::PermissionDenied))?;
@@ -1432,6 +1434,22 @@ impl<E: EngineControl> Session<E> {
         }
         checkpoint::check_history_size(&staged)?;
         Ok((staged, commands))
+    }
+
+    /// O(path bytes) to report the configured project and sample directories.
+    fn service_paths(&mut self) -> Result<Value, Error> {
+        let root = self
+            .project_store()?
+            .asset_root()
+            .filter(|root| root.is_absolute())
+            .ok_or_else(|| error(ErrorCode::Unsupported, "project root is not available"))?;
+        let root = root
+            .to_str()
+            .ok_or_else(|| error(ErrorCode::Unsupported, "project root is not valid UTF-8"))?;
+        Ok(serde_json::json!({
+            "projectsRoot": root,
+            "sampleImportDir": Path::new(root).join("Samples"),
+        }))
     }
 
     fn project_store(&mut self) -> Result<&mut (dyn ProjectStore + 'static), Error> {
