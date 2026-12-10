@@ -637,6 +637,11 @@ loads the installed plug-in registry.
 - Code head `8a46d6e` updates the daemon regression to check that a second
   socket client sees the same startup warning. The previous workspace run
   failed on the old one-read assertion.
+- GitHub Actions passed `scripts/check` on `8a46d6e`, including Nix
+  evaluation and lint, Rust formatting and Clippy, fixtures, and 594 locked
+  workspace tests with 7 ignored. The Maolan job passed 72 adapter tests,
+  31 plug-in host tests and 5 Xyn Sampler CLAP tests. The shell job passed
+  129 tests. [CI run](https://github.com/xynprize/XYN.OS/actions/runs/48574298075)
 - Windows Rust 1.99.1 passed `cargo fmt --all --check` and
   `cargo test -p xyn-model -p xyn-protocol --locked --offline` with 20 tests
   passing. Locked offline Clippy passed with warnings denied for all model
@@ -649,6 +654,6 @@ loads the installed plug-in registry.
 
 No dependencies, licences or project schema changes. Revert `8a46d6e`,
 `eae9f7e` and `54c9378` in that order to roll back prompt 47.
-VM test pending. Run the CI workflow with `vm_test=true` to exercise
-hard-left stereo output and silence after removing a stopped clip, then
-continue Ethan's manual window testing.
+Block X2 code is complete. VM test pending. Run the CI workflow with
+`vm_test=true` to exercise hard-left stereo output and silence after removing
+a stopped clip, then continue Ethan's manual window testing.
