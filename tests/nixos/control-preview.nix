@@ -1,4 +1,4 @@
-# Test guests run the silent preview control service, and the installed `xyn` CLI drives it:
+# Test guests run `xynd` with its silent engine (xyn.apps.previewService), and the installed `xyn` CLI drives it:
 # boots a headless guest with the apps module, waits for the user service, then creates a
 # track, plays, saves a project into ~/XynOS/Projects and checks that recording is refused.
 #
@@ -51,7 +51,7 @@ pkgs.testers.runNixOSTest {
         for program in ["xyn", "xyn-tui", "xyn-render", "xyn-signal", "xyn-control-mcp"]:
             machine.succeed("command -v " + program)
 
-    with subtest("xyn edits, plays and saves through the preview service"):
+    with subtest("xyn edits, plays and saves through the silent xynd"):
         created = json.loads(as_dev(
             "xyn call track.create "
             + "\"{\\\"trackId\\\":\\\"" + TRACK + "\\\",\\\"name\\\":\\\"Drums\\\"}\""

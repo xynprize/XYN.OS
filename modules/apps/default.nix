@@ -25,7 +25,7 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Start the silent preview control service in every user session, on the socket `xyn` and
+        Start `xynd` with its silent engine in every user session, on the socket `xyn` and
         `xyn-tui` use, with projects in ~/XynOS/Projects. It makes no sound, records nothing and
         loads no plugins: for tests of the clients alone. Use `engineService` to hear a project.
       '';
@@ -79,14 +79,21 @@ in
     environment.pathsToLink = lib.mkIf cfg.engineService [ "/lib/clap" ];
 
     systemd.user.services.xyn-control-preview = lib.mkIf cfg.previewService {
-      description = "XynOS control service (silent preview, no audio engine)";
+      description = "XynOS control service (xynd, silent engine)";
       wantedBy = [ "default.target" ];
       serviceConfig = {
-        ExecStart = "${workspace}/bin/xyn-control-preview";
+        # READY=1 once the last project is recovered and the socket bound.
+        Type = "notify";
+        NotifyAccess = "main";
+        ExecStart = "${workspace}/bin/xynd";
         # systemd removes the directory when the service stops, so no socket outlives it.
         RuntimeDirectory = "xyn";
         RuntimeDirectoryMode = "0700";
+        # SIGTERM saves the attached project.
+        TimeoutStopSec = 30;
         Restart = "on-failure";
+        # 2: bad configuration, 3: already running. Restarting would not help either.
+        RestartPreventExitStatus = "2 3";
       };
     };
 

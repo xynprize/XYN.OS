@@ -25,9 +25,13 @@ Ethan sets your reasoning effort once per block. Run every prompt in a block bac
 | G7 | xhigh | 20f | done |
 | G8 | medium | 20g | done |
 | H | medium | 21, 22, 23 | done (ran before G3) |
-| T | xhigh | 24, 25 | next |
-| U | high | 26, 27, 28 | not started |
-| V | medium | 29, 30, 31 | not started |
+| T | xhigh | 24, 25 | done |
+| U | high | 26, 27, 28 | done |
+| V | medium | 29, 30, 31 | done |
+| Y | high | 32, 33 | next |
+| Z | medium | 34, 35 | not started |
+
+Chain 5 (added 2026-12-01) is blocks Y and Z, run in file order. 32 is cut from `origin/codex/c3-chain4-contracts`; each later prompt is cut from the one before. 32 fixes the CI red on #103 (a launcher fixture that needs `sleep` on PATH) and Devin's findings on #111 and #112; 33 is the load plan the engine checks before loading a plug-in; 34 derives recording inputs from the Trace graph; 35 is contracts.
 
 Chain 4, live PipeWire (added 2026-11-30, see `docs/agents/wiring-plan.md`), is blocks T to V, run in file order. 24 is cut from `origin/main`; each later prompt is cut from the one before. Ethan approved S1 and S2 on 30 Nov 2026, so they come first. PipeWire is reached only through child processes (`pw-dump --monitor`, `pw-link`, `pw-record`), never library bindings. Tests use fake binaries on `PATH` and recorded streams; Claude records real ones in the VM.
 

@@ -17,11 +17,11 @@ Run these prompts in order, one after the other, without waiting for Ethan betwe
 | H | xhigh | 28, 29 | done |
 | I | high | 30, 31, 32, 33 | done |
 | J | medium | 34, 35, 36 | done |
-| Q | xhigh | 43, 44 | next |
-| R | high | 45, 46 | not started |
-| S | medium | 47, 48 | not started |
-| K | xhigh | 37, 38 | after chain 6 |
-| L | high | 39, 40 | not started |
+| Q | xhigh | 43, 44 | done |
+| R | high | 45, 46 | done |
+| S | medium | 47, 48 | done |
+| K | xhigh | 37, 38 | done (#115, #116) |
+| L | high | 47a, 39, 40, 40a | 39 done (#117); 47a, 40, 40a next |
 | M | medium | 41, 42 | not started |
 
 Chain 3 (added 2026-11-29) runs D, then E, then E2, then F. Block G (27) is Ethan's decision on the rejected-render report from #40, two new All Notes Off fixes on #41 and two test-signal fixes on #51. G2 (27b) is a Devin finding on 27's first fix, added after G started.
@@ -47,7 +47,7 @@ Chain 6, the wiring chain (added 2026-11-30, see `docs/agents/wiring-plan.md`), 
 - 47: Xyn Click plug-in: metronome and count-in on host transport.
 - 48: contracts and benchmarks, then return to chain 5.
 
-Chain 5, the input chain (added 2026-11-30), is blocks K to M. 37 is cut from `origin/main`, not from the chain 4 stack; each later prompt is cut from the one before. New crate `xyn-input`, owned by Codex 1: OS-native DAW keyboard shortcuts as input modes (Off, Studio, Piano, and Typing forced while a text field has focus), keyboard to piano on a low-latency evdev path, FL Studio and Pro Tools keymaps as data, keys bound to XynOS routes, view actions, XynScript files and recorded macros. It depends on `xyn-script` read-only and on no other agent's crate. Don't edit `docs/design/` (the UI session's) or `crates/xyn-tui`, and don't add Control API routes: 41 writes them up as a proposal for Codex 2. Generated or recorded fixture input only; no live device.
+Chain 5, the input chain (added 2026-11-30), is blocks K to M. Block L opens with 47a (added 2026-12-01): Devin's fixes on Xyn Click (#107), on its own branch from `codex/c1-wiring-contracts`. 37 is cut from `origin/main`, not from the chain 4 stack; each later prompt is cut from the one before. New crate `xyn-input`, owned by Codex 1: OS-native DAW keyboard shortcuts as input modes (Off, Studio, Piano, and Typing forced while a text field has focus), keyboard to piano on a low-latency evdev path, FL Studio and Pro Tools keymaps as data, keys bound to XynOS routes, view actions, XynScript files and recorded macros. It depends on `xyn-script` read-only and on no other agent's crate. Don't edit `docs/design/` (the UI session's) or `crates/xyn-tui`, and don't add Control API routes: 41 writes them up as a proposal for Codex 2. Generated or recorded fixture input only; no live device.
 
 - 37: modes, key model, reserved chords, O(1) resolver.
 - 38: piano notes from evdev timestamps through a preallocated ring, placed on exact frames; reader closed outside Piano.

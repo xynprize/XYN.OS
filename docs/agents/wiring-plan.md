@@ -151,3 +151,19 @@ from the VM.
 Ethan's decisions, 30 Nov 2026 (23:09 UTC): **yes** to one `unsafe_code` exception, scoped to a new
 `xyn-plugin-wrap` crate's `ffi` module, for 43; **yes**, Codex 1's input chain (37 to 42) waits behind
 chain 6. Prompt files for all three chains are under `docs/agents/prompts/codex-{1,2,3}/`.
+
+## Next chains (added 2026-12-01)
+
+Codex 1's chains 6 (blocks Q to S), Codex 2's chain 3 (N to P) and Codex 3's chain 4 (T to V) are done; their PRs are #95 to #103 and #107 to #113. Codex 1 moves to chain 5 (the input chain, K to M), with Devin's Xyn Click fixes as 47a at the start of block L.
+
+| Agent | Block | Effort | Prompts |
+|---|---|---|---|
+| Codex 2, chain 4 (on Ethan's PC) | W | high | 39, 40, 41: done (c2-review-fixes-8, c2-engine-context, c2-take-wiring) |
+| | W4 | high | 42c 43's clip edits (done on c2-clip-edits) rebuilt on main, dropping Codex 2's 41a (main's #128 owns `instrument.set`); 42b Devin fixes on #122 to #124; 43a window fields (strip read-back, colour and order at create, `track.reorder`, audio input, effect names) |
+| | X | xhigh | 44 strip plays live (pan, phase, swap, width, FX off, solo, meters); merges #105, #121 and the pattern thread's branch first |
+| | X2 | high | 47 parity, contracts, daos-smoke; then Ethan tests |
+| Claude, pattern playback thread | | | 41a instrument sound, 45 instrument tracks, 46 pattern clips, live loop, pattern/song mode (branch `claude/project-thread-0oavtk`, from c2-take-wiring) |
+| Codex 3, chain 5 | Y | high | 32 review fixes (25c, 29a, 30a), 33 plug-in load plan and state checks |
+| | Z | medium | 34 recording inputs from the Trace graph, 35 contracts |
+
+Claude, alongside: the Maolan side of 40 (bundles with audio, loading a CLAP through 33's load plan), routing Xyn Click to a monitor path kept out of exports, recording through Maolan for 41, C5 (upstream patches) and C6 (pw-dump fixtures from the VM).

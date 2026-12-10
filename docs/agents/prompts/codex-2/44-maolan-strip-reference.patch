@@ -1,0 +1,721 @@
+From 6d96c04d7dae890c174ffce9f4fff83b364d5050 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 15:31:49 +0000
+Subject: [PATCH] engine/maolan: play pan as exports render it; phase invert;
+ hold FX off
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- pan: exports (xyn-render) give every audio track the pan law, centre when unset: per channel
+  sqrt((1 ∓ pan)/2), -3 dB each at centre. Maolan's balance is linear, so the adapter sets level
+  and balance together to reach the same channel gains (EngineMix), and keeps the engine's
+  level and balance per track apart from the model's gain and pan. Centred tracks now play 3 dB
+  quieter live, as they export. The master (Maolan's hardware output) keeps gain only; an
+  explicit master pan stays refused.
+- phaseInvert: Maolan's TrackTogglePhase, held like mute and arm; refused on the master, which
+  has no phase switch in Maolan 0.4.29.
+- fxOff: accepted and held; no engine work while plug-in inserts are refused.
+- swapLR and stereoSeparation stay refused: Maolan has neither control (export refuses them too).
+
+Tests: the live channel gains match xyn-render's own render for six gain/pan pairs; phase is
+an idempotent toggle through undo and redo; the snapshot refusal list and level expectations
+follow the pan law.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014x6ALvvDhGjw3oDC5NTNph
+---
+ engine/maolan/Cargo.lock     |   1 +
+ engine/maolan/Cargo.toml     |   2 +
+ engine/maolan/src/adapter.rs |  41 +++++++---
+ engine/maolan/src/backend.rs |   5 ++
+ engine/maolan/src/fake.rs    |  29 +++++++
+ engine/maolan/src/maolan.rs  |  26 ++++++
+ engine/maolan/src/state.rs   | 100 +++++++++++++++++++++--
+ engine/maolan/src/tests.rs   | 152 ++++++++++++++++++++++++++++++++---
+ 8 files changed, 330 insertions(+), 26 deletions(-)
+
+diff --git a/engine/maolan/Cargo.lock b/engine/maolan/Cargo.lock
+index 6b53911..77ab00e 100644
+--- a/engine/maolan/Cargo.lock
++++ b/engine/maolan/Cargo.lock
+@@ -1826,6 +1826,7 @@ dependencies = [
+  "xyn-daemon",
+  "xyn-model",
+  "xyn-protocol",
++ "xyn-render",
+ ]
+ 
+ [[package]]
+diff --git a/engine/maolan/Cargo.toml b/engine/maolan/Cargo.toml
+index 9b00371..ac8ad70 100644
+--- a/engine/maolan/Cargo.toml
++++ b/engine/maolan/Cargo.toml
+@@ -25,6 +25,8 @@ xyn-control = { path = "../../crates/xyn-control" }
+ xyn-daemon = { path = "../../crates/xyn-daemon" }
+ xyn-protocol = { path = "../../crates/xyn-protocol" }
+ xyn-model = { path = "../../crates/xyn-model" }
++# Only for the export pan law, so live playback matches exports (state.rs, `EngineMix`).
++xyn-render = { path = "../../crates/xyn-render" }
+ tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+diff --git a/engine/maolan/src/adapter.rs b/engine/maolan/src/adapter.rs
+index cd8c898..d57334e 100644
+--- a/engine/maolan/src/adapter.rs
++++ b/engine/maolan/src/adapter.rs
+@@ -27,22 +27,26 @@ use xyn_protocol::{
+ use crate::{
+     backend::{Backend, BackendError, ClipLoad, MASTER_OUTPUT},
+     source::Sources,
+-    state::{Context, Mirror, TrackKind, TrackState, error, unsupported},
++    state::{Context, EngineMix, Mirror, TrackKind, TrackState, error, unsupported},
+ };
+ 
+ /// What the engine holds now, plus the engine's own clip order per track (it removes clips by
+-/// index, so the adapter must know each clip's position).
++/// index, so the adapter must know each clip's position), and each track's level and balance by
++/// engine name (they are not the model's gain and pan: `EngineMix`).
+ #[derive(Debug, Clone)]
+ struct Live {
+     mirror: Mirror,
+     order: BTreeMap<String, Vec<String>>,
++    mix: BTreeMap<String, EngineMix>,
+ }
+ 
+ impl Live {
++    /// A fresh engine: the master at 0 dB, centred.
+     fn fresh() -> Self {
+         Self {
+             mirror: Mirror::fresh(),
+             order: BTreeMap::new(),
++            mix: BTreeMap::from([(MASTER_OUTPUT.to_owned(), EngineMix::default())]),
+         }
+     }
+ }
+@@ -172,8 +176,9 @@ impl<B: Backend> Adapter<B> {
+         // Tracks that go, with their clips.
+         for id in &live_audio {
+             if target.tracks.get(id).map(|track| track.kind) != Some(TrackKind::Audio) {
+-                self.backend
+-                    .remove_track(&self.live.mirror.engine_name(id))?;
++                let name = self.live.mirror.engine_name(id);
++                self.backend.remove_track(&name)?;
++                self.live.mix.remove(&name);
+                 self.live.mirror.tracks.remove(id);
+                 self.live
+                     .mirror
+@@ -216,12 +221,15 @@ impl<B: Backend> Adapter<B> {
+                     .tracks
+                     .insert(id.clone(), TrackState::new(TrackKind::Audio));
+                 self.live.order.insert(id.clone(), Vec::new());
++                // Maolan's new track: 0 dB, centred, which is not the model's new track (`EngineMix`).
++                self.live.mix.insert(name.clone(), EngineMix::default());
+                 if let Err(err) = self.backend.route_to_output(&name) {
+                     // An unrouted track is unusable; take it out again before reporting.
+                     if !err.leaves_state_unknown() {
+                         self.backend.remove_track(&name)?;
+                         self.live.mirror.tracks.remove(id);
+                         self.live.order.remove(id);
++                        self.live.mix.remove(&name);
+                     }
+                     return Err(err);
+                 }
+@@ -279,16 +287,31 @@ impl<B: Backend> Adapter<B> {
+         }
+     }
+ 
+-    /// Level, mute and arm. Mute and arm are toggles in Maolan, so the adapter holds their state
+-    /// and only toggles on a real change (idempotent `track.set`).
++    /// Level and balance (from gain and pan), mute, arm and phase. Mute, arm and phase are toggles
++    /// in Maolan, so the adapter holds their state and only toggles on a real change (idempotent
++    /// `track.set`).
+     fn set_fields(&mut self, id: &str, wanted: &TrackState) -> Result<(), BackendError> {
+         let name = self.live.mirror.engine_name(id);
+         debug_assert!(wanted.kind != TrackKind::Master || name == MASTER_OUTPUT);
+         let live = self.live.mirror.tracks[id].clone();
+-        if live.gain_db != wanted.gain_db {
+-            self.backend.set_level(&name, wanted.gain_db)?;
+-            self.live_track(id).gain_db = wanted.gain_db;
++        let live_mix = self.live.mix.get(&name).copied().unwrap_or_default();
++        let mix = EngineMix::of(wanted);
++        if live_mix.level_db != mix.level_db {
++            self.backend.set_level(&name, mix.level_db)?;
++            self.live.mix.entry(name.clone()).or_default().level_db = mix.level_db;
++        }
++        if live_mix.balance != mix.balance {
++            self.backend.set_balance(&name, mix.balance)?;
++            self.live.mix.entry(name.clone()).or_default().balance = mix.balance;
++        }
++        let track = self.live_track(id);
++        (track.gain_db, track.pan) = (wanted.gain_db, wanted.pan);
++        if live.phase_invert != wanted.phase_invert {
++            self.backend.toggle_phase(&name)?;
++            self.live_track(id).phase_invert = wanted.phase_invert;
+         }
++        // No engine work until plug-in inserts are wired (they are refused for now).
++        self.live_track(id).fx_off = wanted.fx_off;
+         if live.muted != wanted.muted {
+             self.backend.toggle_mute(&name)?;
+             self.live_track(id).muted = wanted.muted;
+diff --git a/engine/maolan/src/backend.rs b/engine/maolan/src/backend.rs
+index 8cf7c0b..cc98304 100644
+--- a/engine/maolan/src/backend.rs
++++ b/engine/maolan/src/backend.rs
+@@ -107,7 +107,12 @@ pub trait Backend {
+     /// Connect the track's first two outputs to the device's first two outputs.
+     fn route_to_output(&mut self, name: &str) -> BackendResult<()>;
+     fn set_level(&mut self, name: &str, db: f32) -> BackendResult<()>;
++    /// Maolan's linear balance in [-1, 1]: left `1 - b`, right `1 + b`, each clamped to [0, 1].
++    /// Audio tracks only.
++    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()>;
+     fn toggle_mute(&mut self, name: &str) -> BackendResult<()>;
++    /// Invert both channels of an audio track (a toggle).
++    fn toggle_phase(&mut self, name: &str) -> BackendResult<()>;
+     fn toggle_arm(&mut self, name: &str) -> BackendResult<()>;
+     /// Append a clip to the track's clip list.
+     fn add_clip(&mut self, track: &str, clip: &ClipLoad) -> BackendResult<()>;
+diff --git a/engine/maolan/src/fake.rs b/engine/maolan/src/fake.rs
+index 0151b72..3e8a170 100644
+--- a/engine/maolan/src/fake.rs
++++ b/engine/maolan/src/fake.rs
+@@ -12,6 +12,8 @@ use crate::backend::{Backend, BackendError, BackendResult, ClipLoad, DeviceInfo,
+ #[derive(Debug, Clone, Default, PartialEq)]
+ pub(crate) struct FakeTrack {
+     pub(crate) level: f32,
++    pub(crate) balance: f32,
++    pub(crate) phase_inverted: bool,
+     pub(crate) muted: bool,
+     pub(crate) armed: bool,
+     pub(crate) clips: Vec<ClipLoad>,
+@@ -105,9 +107,15 @@ impl Backend for Shared {
+     fn set_level(&mut self, name: &str, db: f32) -> BackendResult<()> {
+         self.borrow_mut().set_level(name, db)
+     }
++    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
++        self.borrow_mut().set_balance(name, balance)
++    }
+     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
+         self.borrow_mut().toggle_mute(name)
+     }
++    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
++        self.borrow_mut().toggle_phase(name)
++    }
+     fn toggle_arm(&mut self, name: &str) -> BackendResult<()> {
+         self.borrow_mut().toggle_arm(name)
+     }
+@@ -180,6 +188,27 @@ impl Backend for Fake {
+         Ok(())
+     }
+ 
++    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
++        self.call(format!("balance {name} {balance}"))?;
++        if name == MASTER_OUTPUT {
++            return Err(BackendError::Rejected("the master has no balance".into()));
++        }
++        self.track(name)?.balance = balance;
++        Ok(())
++    }
++
++    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
++        self.call(format!("phase {name}"))?;
++        if name == MASTER_OUTPUT {
++            return Err(BackendError::Rejected(
++                "the master has no phase switch".into(),
++            ));
++        }
++        let track = self.track(name)?;
++        track.phase_inverted = !track.phase_inverted;
++        Ok(())
++    }
++
+     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
+         self.call(format!("mute {name}"))?;
+         let track = self.track(name)?;
+diff --git a/engine/maolan/src/maolan.rs b/engine/maolan/src/maolan.rs
+index 1389ee7..39f435a 100644
+--- a/engine/maolan/src/maolan.rs
++++ b/engine/maolan/src/maolan.rs
+@@ -447,6 +447,32 @@ impl Backend for MaolanBackend {
+         .map(drop)
+     }
+ 
++    fn set_balance(&mut self, name: &str, balance: f32) -> BackendResult<()> {
++        // `hw:out` has a balance too, but exports never pan the master; refuse rather than guess.
++        if name == MASTER_OUTPUT {
++            return Err(BackendError::Rejected("the master has no balance".into()));
++        }
++        self.request(
++            Action::TrackBalance(name.to_owned(), balance),
++            "balance",
++            |a| matches!(a, Action::TrackBalance(..)),
++        )
++        .map(drop)
++    }
++
++    fn toggle_phase(&mut self, name: &str) -> BackendResult<()> {
++        // Maolan 0.4.29 ignores TrackTogglePhase on `hw:out`.
++        if name == MASTER_OUTPUT {
++            return Err(BackendError::Rejected(
++                "the master has no phase switch".into(),
++            ));
++        }
++        self.request(Action::TrackTogglePhase(name.to_owned()), "phase", |a| {
++            matches!(a, Action::TrackTogglePhase(_))
++        })
++        .map(drop)
++    }
++
+     fn toggle_mute(&mut self, name: &str) -> BackendResult<()> {
+         self.request(Action::TrackToggleMute(name.to_owned()), "mute", |a| {
+             matches!(a, Action::TrackToggleMute(_))
+diff --git a/engine/maolan/src/state.rs b/engine/maolan/src/state.rs
+index 67c7440..c91e389 100644
+--- a/engine/maolan/src/state.rs
++++ b/engine/maolan/src/state.rs
+@@ -36,8 +36,14 @@ pub(crate) enum TrackKind {
+ pub(crate) struct TrackState {
+     pub(crate) kind: TrackKind,
+     pub(crate) gain_db: f32,
++    /// The model's pan in [-1, 1]; unset plays as centre on an audio track (see [`EngineMix`]).
++    pub(crate) pan: Option<f32>,
+     pub(crate) muted: bool,
+     pub(crate) armed: bool,
++    pub(crate) phase_invert: bool,
++    /// Bypass the track's plug-ins. Inserts are refused for now, so this changes nothing audible;
++    /// it is held so the engine follows it once inserts are wired.
++    pub(crate) fx_off: bool,
+ }
+ 
+ impl TrackState {
+@@ -45,12 +51,63 @@ impl TrackState {
+         Self {
+             kind,
+             gain_db: 0.0,
++            pan: None,
+             muted: false,
+             armed: false,
++            phase_invert: false,
++            fx_off: false,
+         }
+     }
+ }
+ 
++/// Maolan's level and balance for a track, chosen so the engine plays it as an export renders it.
++///
++/// Exports (`xyn-render`) give every audio track a pan, centre when the model has none, and apply
++/// the pan law: per channel `sqrt((1 ∓ pan) / 2) × scale`, which is -3 dB each at centre. Maolan's
++/// balance is linear instead: left `1 - b`, right `1 + b`, each clamped to [0, 1]. Level scales both
++/// channels, so level and balance together reach any pair of channel gains: the louder channel
++/// sets the level, and the balance attenuates the other. The master (Maolan's hardware output)
++/// has no pan in exports, so it gets the gain alone.
++#[derive(Debug, Clone, Copy, Default, PartialEq)]
++pub(crate) struct EngineMix {
++    pub(crate) level_db: f32,
++    pub(crate) balance: f32,
++}
++
++impl EngineMix {
++    pub(crate) fn of(track: &TrackState) -> Self {
++        if track.kind == TrackKind::Master {
++            return Self {
++                level_db: track.gain_db,
++                balance: 0.0,
++            };
++        }
++        let [left, right] = pan_law(track.pan.unwrap_or(0.0));
++        let louder = left.max(right);
++        let balance = if right >= left {
++            1.0 - left / louder
++        } else {
++            right / louder - 1.0
++        };
++        Self {
++            level_db: track.gain_db + 20.0 * louder.log10(),
++            balance,
++        }
++    }
++}
++
++/// `xyn-render`'s channel gains for `pan` under the export pan law (its default centre gain).
++pub(crate) fn pan_law(pan: f32) -> [f32; 2] {
++    let pan = pan.clamp(-1.0, 1.0);
++    let centre =
++        10_f32.powf(xyn_render::PanLaw::default().centre_db / 20.0) * std::f32::consts::SQRT_2;
++    let scale = pan.abs() + centre * (1.0 - pan.abs());
++    [
++        ((1.0 - pan) * 0.5).sqrt() * scale,
++        ((1.0 + pan) * 0.5).sqrt() * scale,
++    ]
++}
++
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub(crate) struct AssetState {
+     /// Absolute path the engine reads.
+@@ -199,6 +256,22 @@ impl Mirror {
+                     // An explicit master pan, even centred, turns on the pan law in exports.
+                     return Err(unsupported("the track field `pan` on the master"));
+                 }
++                if track.kind == TrackKind::Master && args.phase_invert == Some(true) {
++                    // Maolan's hardware output has no phase switch.
++                    return Err(unsupported("the track field `phaseInvert` on the master"));
++                }
++                if let Some(pan) = args.pan {
++                    if !(-1.0..=1.0).contains(&pan) {
++                        return Err(error(ErrorCode::InvalidArgument, "pan must be in [-1, 1]"));
++                    }
++                    track.pan = Some(pan);
++                }
++                if let Some(invert) = args.phase_invert {
++                    track.phase_invert = invert;
++                }
++                if let Some(off) = args.fx_off {
++                    track.fx_off = off;
++                }
+                 if track.kind == TrackKind::Master && args.arm == Some(true) {
+                     return Err(error(
+                         ErrorCode::InvalidArgument,
+@@ -583,7 +656,6 @@ fn check_scenes(scenes: &Value) -> Result<(), Error> {
+ fn refuse_unplayed_strip_fields(args: &xyn_protocol::TrackSet) -> Result<(), Error> {
+     let audible = [
+         ("solo", args.solo == Some(true)),
+-        ("pan", args.pan.is_some_and(|pan| pan != 0.0)),
+         (
+             "inputMonitor",
+             args.input_monitor.is_some_and(|mode| !mode.is_default()),
+@@ -598,13 +670,11 @@ fn refuse_unplayed_strip_fields(args: &xyn_protocol::TrackSet) -> Result<(), Err
+                 .as_deref()
+                 .is_some_and(|out| out != "master"),
+         ),
+-        ("phaseInvert", args.phase_invert == Some(true)),
+         ("swapLR", args.swap_lr == Some(true)),
+         (
+             "stereoSeparation",
+             args.stereo_separation.is_some_and(|amount| amount != 0.0),
+         ),
+-        ("fxOff", args.fx_off == Some(true)),
+     ];
+     match audible.iter().find(|(_, set)| *set) {
+         Some((field, _)) => Err(unsupported(&format!("the track field `{field}`"))),
+@@ -625,8 +695,8 @@ const DISPLAY_TRACK_FIELDS: &[&str] = &[
+ /// Snapshot track fields the engine cannot play yet, accepted only at their neutral value.
+ fn neutral_strip_field(key: &str, value: &Value) -> bool {
+     match key {
+-        "pan" | "stereoSeparation" => value.as_f64() == Some(0.0),
+-        "solo" | "phaseInvert" | "swapLR" | "fxOff" => value.as_bool() == Some(false),
++        "stereoSeparation" => value.as_f64() == Some(0.0),
++        "solo" | "swapLR" => value.as_bool() == Some(false),
+         "mainOutput" => value.as_str() == Some("master"),
+         _ => false,
+     }
+@@ -640,6 +710,9 @@ const TRACK_FIELDS: &[&str] = &[
+     "armed",
+     "muted",
+     "gainDb",
++    "pan",
++    "phaseInvert",
++    "fxOff",
+     "effects",
+     "effectChain",
+ ];
+@@ -669,20 +742,33 @@ fn parse_track(track: &Value) -> Result<TrackState, Error> {
+         Some("bus") => return Err(unsupported("a bus")),
+         _ => return Err(error(ErrorCode::InvalidArgument, "unknown track kind")),
+     };
+-    if kind == TrackKind::Master && fields.contains_key("pan") {
++    let flag = |name| fields.get(name).and_then(Value::as_bool).unwrap_or(false);
++    if kind == TrackKind::Master && fields.get("pan").is_some_and(|pan| !pan.is_null()) {
+         return Err(unsupported("the track field `pan` on the master"));
+     }
++    if kind == TrackKind::Master && flag("phaseInvert") {
++        return Err(unsupported("the track field `phaseInvert` on the master"));
++    }
++    let pan = match fields.get("pan") {
++        None | Some(Value::Null) => None,
++        Some(pan) => match pan.as_f64() {
++            Some(pan) if (-1.0..=1.0).contains(&pan) => Some(pan as f32),
++            _ => return Err(error(ErrorCode::InvalidArgument, "pan must be in [-1, 1]")),
++        },
++    };
+     let gain_db = fields
+         .get("gainDb")
+         .and_then(Value::as_f64)
+         .ok_or_else(|| error(ErrorCode::InvalidArgument, "track gain missing"))?
+         as f32;
+-    let flag = |name| fields.get(name).and_then(Value::as_bool).unwrap_or(false);
+     Ok(TrackState {
+         kind,
+         gain_db,
++        pan,
+         muted: flag("muted"),
+         armed: flag("armed"),
++        phase_invert: flag("phaseInvert"),
++        fx_off: flag("fxOff"),
+     })
+ }
+ 
+diff --git a/engine/maolan/src/tests.rs b/engine/maolan/src/tests.rs
+index 8965d1e..89e39b8 100644
+--- a/engine/maolan/src/tests.rs
++++ b/engine/maolan/src/tests.rs
+@@ -19,7 +19,7 @@ use crate::{
+     adapter::Adapter,
+     backend::{BackendError, MASTER_OUTPUT},
+     fake::{Fake, FakeTrack, Shared},
+-    state::DEFAULT_MASTER_ID,
++    state::{DEFAULT_MASTER_ID, EngineMix, TrackKind, TrackState},
+ };
+ 
+ const A: &str = "00000000-0000-4000-8000-00000000000a";
+@@ -144,8 +144,22 @@ impl Rig {
+         let mut tracks = BTreeMap::new();
+         let mut master = None;
+         for (id, track) in model["tracks"].as_object().unwrap() {
++            let kind = match track["kind"].as_str().unwrap() {
++                "master" => TrackKind::Master,
++                _ => TrackKind::Audio,
++            };
++            let mix = EngineMix::of(&TrackState {
++                gain_db: track["gainDb"].as_f64().unwrap() as f32,
++                pan: track
++                    .get("pan")
++                    .and_then(Value::as_f64)
++                    .map(|pan| pan as f32),
++                ..TrackState::new(kind)
++            });
+             let state = FakeTrack {
+-                level: track["gainDb"].as_f64().unwrap() as f32,
++                level: mix.level_db,
++                balance: mix.balance,
++                phase_inverted: track["phaseInvert"].as_bool().unwrap_or(false),
+                 muted: track["muted"].as_bool().unwrap_or(false),
+                 armed: track["armed"].as_bool().unwrap(),
+                 clips: Vec::new(),
+@@ -228,6 +242,15 @@ impl Rig {
+     }
+ }
+ 
++/// Maolan's level for an audio track at `gain_db`, centred: the export pan law's -3 dB included.
++fn audio_level(gain_db: f32) -> f32 {
++    EngineMix::of(&TrackState {
++        gain_db,
++        ..TrackState::new(TrackKind::Audio)
++    })
++    .level_db
++}
++
+ fn create(id: &str) -> Value {
+     json!({"trackId": id, "name": "Track"})
+ }
+@@ -244,7 +267,11 @@ fn track_edits_reach_the_engine_once() {
+     rig.ok("track.create", create(A));
+     assert_eq!(
+         rig.calls(),
+-        [format!("add_track xyn-{A}"), format!("route xyn-{A}")]
++        [
++            format!("add_track xyn-{A}"),
++            format!("route xyn-{A}"),
++            format!("level xyn-{A} {}", audio_level(0.0)),
++        ]
+     );
+     rig.ok("track.set", json!({"trackId": A, "gainDb": -6.0}));
+     rig.ok("track.set", json!({"trackId": A, "muted": true}));
+@@ -427,11 +454,14 @@ fn a_timeout_moves_the_project_to_a_fresh_engine() {
+     assert_eq!(
+         rig.calls(),
+         [
+-            format!("level xyn-{A} -3 -> engine did not answer in time (level)"),
++            format!(
++                "level xyn-{A} {} -> engine did not answer in time (level)",
++                audio_level(-3.0)
++            ),
+             "restart".into(),
+             format!("add_track xyn-{A}"),
+             format!("route xyn-{A}"),
+-            format!("level xyn-{A} -6"),
++            format!("level xyn-{A} {}", audio_level(-6.0)),
+             format!("add_clip xyn-{A} {CLIP}"),
+             "tempo 90".into(),
+             format!("seek {sample}"),
+@@ -591,7 +621,7 @@ fn restore_refuses_projects_it_cannot_play() {
+     with("somethingNew", json!([1]));
+     with(
+         "tracks",
+-        json!({DEFAULT_MASTER_ID: master.clone(), A: audio(json!({"pan": 0.5}))}),
++        json!({DEFAULT_MASTER_ID: master.clone(), A: audio(json!({"swapLR": true}))}),
+     );
+     with(
+         "tracks",
+@@ -618,7 +648,10 @@ fn restore_refuses_projects_it_cannot_play() {
+     let mut snapshot = base.clone();
+     snapshot["tracks"][A] = audio(json!({"colour": null}));
+     adapter.restore_project(&snapshot).unwrap();
+-    assert_eq!(fake.borrow().tracks[&format!("xyn-{A}")].level, -1.0);
++    assert_eq!(
++        fake.borrow().tracks[&format!("xyn-{A}")].level,
++        audio_level(-1.0)
++    );
+     assert_eq!(adapter.live_mirror().tracks.len(), 2);
+ }
+ 
+@@ -814,12 +847,9 @@ fn strip_controls_the_engine_cannot_play_are_refused_before_commit() {
+     rig.ok("track.create", create(A));
+     rig.calls();
+     for (field, value) in [
+-        ("pan", json!(0.3)),
+         ("solo", json!(true)),
+-        ("phaseInvert", json!(true)),
+         ("swapLR", json!(true)),
+         ("stereoSeparation", json!(0.5)),
+-        ("fxOff", json!(true)),
+     ] {
+         let err = rig.refused("track.set", json!({"trackId": A, field: value}));
+         assert_eq!(err.code, ErrorCode::Unsupported, "{field}: {err:?}");
+@@ -877,3 +907,105 @@ fn master_pan_is_refused_even_centred() {
+     assert_eq!(err.code, ErrorCode::Unsupported, "{err:?}");
+     assert!(rig.calls().is_empty());
+ }
++
++/// What the export renders for a unit stereo frame on an audio track at `gain_db` and `pan`.
++fn exported(gain_db: f32, pan: f32) -> [f32; 2] {
++    let mut plan = xyn_render::RenderPlan::new(48_000, 1, 1);
++    plan.sources.insert(
++        "unit".into(),
++        xyn_render::Source {
++            channels: 2,
++            samples: vec![1.0, 1.0].into(),
++        },
++    );
++    let mut track = xyn_render::Track::audio("t");
++    track.gain = 10_f32.powf(gain_db / 20.0);
++    track.pan = Some(pan);
++    track.clips.push(xyn_render::Clip::new("unit", 0, 1));
++    plan.tracks.push(track);
++    let mut renderer = plan.prepare().unwrap();
++    renderer.next_block()[0]
++}
++
++/// What Maolan 0.4.29 plays for a unit stereo frame (`track/process.rs`: level, then balance).
++fn played(track: &FakeTrack) -> [f32; 2] {
++    let gain = 10_f32.powf(track.level / 20.0);
++    let b = track.balance.clamp(-1.0, 1.0);
++    let sign = if track.phase_inverted { -1.0 } else { 1.0 };
++    [
++        gain * (1.0 - b).clamp(0.0, 1.0) * sign,
++        gain * (1.0 + b).clamp(0.0, 1.0) * sign,
++    ]
++}
++
++#[test]
++fn pan_plays_as_the_export_renders_it() {
++    let mut rig = Rig::new();
++    rig.ok("track.create", create(A));
++    for (gain_db, pan) in [
++        (0.0, 0.0),
++        (-6.0, -1.0),
++        (-6.0, -0.5),
++        (3.0, 0.3),
++        (-12.0, 0.9),
++        (0.0, 1.0),
++    ] {
++        rig.ok(
++            "track.set",
++            json!({"trackId": A, "gainDb": gain_db, "pan": pan}),
++        );
++        let live = played(&rig.fake.borrow().tracks[&format!("xyn-{A}")]);
++        let export = exported(gain_db, pan);
++        for (live, export) in live.iter().zip(export) {
++            assert!(
++                (live - export).abs() <= 1e-5,
++                "gain {gain_db} pan {pan}: live {live:?} export {export:?}"
++            );
++        }
++    }
++    // A centred track is 3 dB down on each channel, as exports have it.
++    rig.ok(
++        "track.set",
++        json!({"trackId": A, "gainDb": 0.0, "pan": 0.0}),
++    );
++    let [left, right] = played(&rig.fake.borrow().tracks[&format!("xyn-{A}")]);
++    assert_eq!(left, right);
++    assert!((20.0 * left.log10() + 3.0103).abs() < 1e-3, "{left}");
++    // Undo and redo rebuild pan from the model.
++    rig.ok("project.undo", json!({}));
++    rig.ok("project.redo", json!({}));
++}
++
++#[test]
++fn phase_invert_is_a_held_toggle_and_fx_off_needs_no_engine_work() {
++    let mut rig = Rig::new();
++    rig.ok("track.create", create(A));
++    rig.calls();
++    rig.ok("track.set", json!({"trackId": A, "phaseInvert": true}));
++    assert_eq!(rig.calls(), [format!("phase xyn-{A}")]);
++    // Setting it again must not flip it back.
++    rig.ok("track.set", json!({"trackId": A, "phaseInvert": true}));
++    assert!(rig.calls().is_empty());
++    assert_eq!(
++        played(&rig.fake.borrow().tracks[&format!("xyn-{A}")]),
++        exported(0.0, 0.0).map(|sample| -sample)
++    );
++    rig.ok("track.set", json!({"trackId": A, "fxOff": true}));
++    assert!(rig.calls().is_empty());
++    assert_eq!(rig.model()["tracks"][A]["fxOff"], true);
++    // Three edits to undo: phase on, phase on again (no engine work), FX off.
++    for _ in 0..3 {
++        rig.ok("project.undo", json!({}));
++    }
++    assert_eq!(rig.calls(), [format!("phase xyn-{A}")]);
++    for _ in 0..3 {
++        rig.ok("project.redo", json!({}));
++    }
++    assert_eq!(rig.calls(), [format!("phase xyn-{A}")]);
++    // The master is Maolan's hardware output, which has no phase switch.
++    let err = rig.refused(
++        "track.set",
++        json!({"trackId": DEFAULT_MASTER_ID, "phaseInvert": true}),
++    );
++    assert_eq!(err.code, ErrorCode::Unsupported, "{err:?}");
++}
+-- 
+2.43.0
+
+From 1f6eeb11a744a2c0b211663320062b23d3b7564a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 15:25:55 +0000
+Subject: [PATCH] engine/maolan: engine.restart test goes through a failed
+ takeover
+
+The adapter now replaces an engine that stops answering by itself, so the test makes that
+replacement fail too before checking that engine.restart brings the engine back.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014x6ALvvDhGjw3oDC5NTNph
+---
+ engine/maolan/src/tests.rs | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/engine/maolan/src/tests.rs b/engine/maolan/src/tests.rs
+index 673d51f..8965d1e 100644
+--- a/engine/maolan/src/tests.rs
++++ b/engine/maolan/src/tests.rs
+@@ -842,9 +842,13 @@ fn strip_controls_the_engine_cannot_play_are_refused_before_commit() {
+ fn engine_restart_recovers_a_stopped_engine() {
+     let mut rig = Rig::new();
+     rig.ok("track.create", create(A));
+-    rig.fake
+-        .borrow_mut()
+-        .fail_on("level", BackendError::Timeout("level"));
++    // The adapter replaces an engine that stops answering by itself; make that fail too, so
++    // only engine.restart can bring it back.
++    {
++        let mut fake = rig.fake.borrow_mut();
++        fake.fail_on("level", BackendError::Timeout("level"));
++        fake.fail_on("restart", BackendError::Timeout("session path"));
++    }
+     let err = rig.call("track.set", json!({"trackId": A, "gainDb": -6.0}));
+     assert_eq!(err.error.unwrap().code, ErrorCode::RtBusy);
+     rig.ok("engine.restart", json!({}));
+-- 
+2.43.0
+
