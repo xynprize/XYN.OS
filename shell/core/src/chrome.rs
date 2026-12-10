@@ -7,6 +7,7 @@
 //! sound library, the macro knobs) is drawn empty, never with a sample value.
 
 use crate::hint::Button;
+use crate::library;
 use crate::mixer::{Kind, Mixer, db_to_fader};
 use crate::paint::{Anchor, Colour, Design, Face, Rect, Shape, Sheet};
 use crate::playlist::{Arrangement, fit};
@@ -602,7 +603,7 @@ pub fn chrome(facts: &Facts) -> Chrome {
     );
     top(&mut pen, d, facts, &held);
     if facts.windows.browser {
-        browser(&mut pen, d, &held);
+        browser(&mut pen, d);
     }
     status(&mut pen, d, facts);
     let mut frames = Vec::new();
@@ -1037,10 +1038,10 @@ fn top(pen: &mut Pen, d: &Design, facts: &Facts, held: &Sources) {
     }
 }
 
-fn browser(pen: &mut Pen, d: &Design, held: &Sources) {
+fn browser(pen: &mut Pen, d: &Design) {
     pen.fill(0.0, 64.0, 240.0, 994.0, 0.0, d.panel);
     pen.fill(239.0, 64.0, 1.0, 994.0, 0.0, d.border);
-    // The tabs. The browser shows the project, since there is no sound library to read yet.
+    // The tabs. All shows the project and the sample folders chosen in Settings; the others are not built yet.
     pen.fill(0.0, 64.0, 239.0, 24.0, 0.0, d.raised);
     pen.fill(0.0, 87.0, 239.0, 1.0, 0.0, d.border);
     for (x, w, words) in [
@@ -1050,7 +1051,7 @@ fn browser(pen: &mut Pen, d: &Design, held: &Sources) {
         (129.6, 58.5, "PROJECT"),
         (188.1, 50.9, "RECALL"),
     ] {
-        let on = words == "PROJECT";
+        let on = words == "ALL";
         if on {
             pen.fill(x, 85.0, w, 2.0, 0.0, d.accent);
         } else {
@@ -1059,7 +1060,7 @@ fn browser(pen: &mut Pen, d: &Design, held: &Sources) {
                 64.0,
                 w,
                 23.0,
-                Press::Tell("There is no sound library to browse yet"),
+                Press::Tell("Only the All tab of the browser is built yet"),
             );
         }
         pen.text(
@@ -1074,74 +1075,226 @@ fn browser(pen: &mut Pen, d: &Design, held: &Sources) {
     pen.boxed(6.0, 93.0, 227.0, 22.0, 4.0, d.border, d.well);
     pen.icon("zoom", "muted", 12.0, 98.0, 12.0);
     pen.text(
-        "Search the project…",
+        "Search…",
         Face::Ui400,
         11.0,
         d.text_muted,
         (30.0, 104.0),
         Anchor::Start,
     );
-    // The tree: the current project's patterns and audio.
-    let mut y = 122.0;
-    let mut row =
-        |pen: &mut Pen, depth: f32, open: Option<bool>, icon: &str, ink: &str, words: &str| {
-            let left = 8.0 + depth * 14.0;
-            if let Some(open) = open {
-                pen.arrow(left + 4.0, y + 11.0, open, d.text_muted);
-            }
-            pen.icon(icon, ink, left + 14.0, y + 4.0, 14.0);
-            pen.text(
-                &fit(words, 230.0 - left - 34.0, 12.0),
-                if open.is_some() {
-                    Face::Label600
-                } else {
-                    Face::Ui400
-                },
-                12.0,
-                if open.is_some() {
-                    d.text
-                } else {
-                    d.text_secondary
-                },
-                (left + 34.0, y + 11.0),
-                Anchor::Start,
-            );
-            y += 22.0;
-        };
-    row(pen, 0.0, Some(true), "folder", "amber", "Current project");
-    row(
-        pen,
-        1.0,
-        Some(!held.patterns.is_empty()),
-        "pattern",
-        "sky",
-        "Patterns",
-    );
-    for (name, _) in &held.patterns {
-        row(pen, 2.0, None, "pattern", "sky", name);
-    }
-    row(
-        pen,
-        1.0,
-        Some(!held.audio.is_empty()),
-        "folder",
-        "amber",
-        "Audio",
-    );
-    for (name, _) in &held.audio {
-        row(pen, 2.0, None, "wave", "green", name);
-    }
-    // The preview and details of what is chosen: nothing yet.
+    // The tree and the chosen sample's strip are the shell's browser canvas (`tree`, `details`), over this.
     pen.fill(0.0, 970.0, 239.0, 88.0, 0.0, d.raised);
     pen.fill(0.0, 970.0, 239.0, 1.0, 0.0, d.border);
+}
+
+/// Where the browser's list is drawn, and the strip at its foot that shows the chosen sample.
+pub const TREE: Rect = Rect::new(0.0, 120.0, 239.0, 849.0);
+pub const CHOSEN: Rect = Rect::new(0.0, 971.0, 239.0, 87.0);
+
+/// The current project's rows for the browser: its patterns and its audio.
+pub fn project_rows(mixer: &Mixer) -> Vec<library::Row> {
+    let held = sources(mixer, Design::get());
+    let mut rows = Vec::new();
+    let mut part = |name: &str,
+                    icon: &'static str,
+                    ink: &'static str,
+                    items: &[(String, Colour)],
+                    each: &'static str,
+                    each_ink: &'static str| {
+        rows.push(library::Row {
+            depth: 1,
+            name: name.to_owned(),
+            kind: library::Kind::Project { icon, ink },
+            path: None,
+        });
+        for (name, _) in items {
+            rows.push(library::Row {
+                depth: 2,
+                name: name.clone(),
+                kind: library::Kind::Project {
+                    icon: each,
+                    ink: each_ink,
+                },
+                path: None,
+            });
+        }
+    };
+    part(
+        "Patterns",
+        "pattern",
+        "sky",
+        &held.patterns,
+        "pattern",
+        "sky",
+    );
+    part("Audio", "folder", "amber", &held.audio, "wave", "green");
+    rows
+}
+
+/// The browser's rows in a list `width` by `height`, scrolled down by `scroll`, with the chosen sample and the
+/// row under the pointer marked.
+pub fn tree(
+    rows: &[library::Row],
+    chosen: Option<&std::path::Path>,
+    hovered: Option<usize>,
+    scroll: f32,
+    width: f32,
+    height: f32,
+) -> Vec<Shape> {
+    let d = Design::get();
+    let mut pen = Pen {
+        out: Vec::with_capacity(rows.len().min(64) * 4),
+        spots: Vec::new(),
+        hints: Vec::new(),
+    };
+    let first = (scroll / library::ROW).floor().max(0.0) as usize;
+    let shown = (height / library::ROW).ceil() as usize + 1;
+    for (index, row) in rows.iter().enumerate().skip(first).take(shown) {
+        let y = index as f32 * library::ROW - scroll;
+        let is_chosen = chosen.is_some_and(|path| row.path.as_deref() == Some(path));
+        if is_chosen {
+            pen.fill(0.0, y, width, library::ROW, 0.0, d.select_fill);
+            pen.fill(0.0, y, 2.0, library::ROW, 0.0, d.accent);
+        } else if hovered == Some(index) && !matches!(row.kind, library::Kind::Note) {
+            pen.fill(0.0, y, width, library::ROW, 0.0, d.hover);
+        }
+        let left = 8.0 + f32::from(row.depth) * 14.0;
+        let (icon, ink, open, strong) = match &row.kind {
+            library::Kind::Section { open } => ("folder", "amber", Some(*open), true),
+            library::Kind::Folder { open } => ("folder", "amber", Some(*open), row.depth == 0),
+            library::Kind::Sample => ("wave", "green", None, false),
+            library::Kind::Project { icon, ink } => (*icon, *ink, None, false),
+            library::Kind::Note => ("", "", None, false),
+        };
+        if let Some(open) = open {
+            pen.arrow(left + 4.0, y + 11.0, open, d.text_muted);
+        }
+        let words_at = if icon.is_empty() {
+            left
+        } else {
+            pen.icon(icon, ink, left + 14.0, y + 4.0, 14.0);
+            left + 34.0
+        };
+        pen.text(
+            &fit(&row.name, width - 6.0 - words_at, 12.0),
+            if strong { Face::Label600 } else { Face::Ui400 },
+            if matches!(row.kind, library::Kind::Note) {
+                11.0
+            } else {
+                12.0
+            },
+            match row.kind {
+                library::Kind::Note => d.text_muted,
+                _ if strong || is_chosen => d.text,
+                _ => d.text_secondary,
+            },
+            (words_at, y + 11.0),
+            Anchor::Start,
+        );
+    }
+    // The scroll bar, when the list is longer than its place.
+    let whole = rows.len() as f32 * library::ROW;
+    if whole > height {
+        let thumb = (height * height / whole).max(24.0);
+        let at = scroll / (whole - height) * (height - thumb);
+        pen.fill(width - 5.0, at, 4.0, thumb, 2.0, d.control);
+    }
+    pen.out
+}
+
+/// How far the browser's list can be scrolled down.
+pub fn tree_reach(rows: usize, height: f32) -> f32 {
+    (rows as f32 * library::ROW - height).max(0.0)
+}
+
+/// The strip at the browser's foot: the chosen sample's name, rate, channels and length, and its picture.
+pub fn details(
+    chosen: Option<&library::Details>,
+    problem: Option<&str>,
+    name: Option<&str>,
+    width: f32,
+    height: f32,
+) -> Vec<Shape> {
+    let d = Design::get();
+    let mut pen = Pen {
+        out: Vec::new(),
+        spots: Vec::new(),
+        hints: Vec::new(),
+    };
+    let Some(name) = name else {
+        pen.text(
+            "Nothing chosen",
+            Face::Ui400,
+            11.0,
+            d.text_muted,
+            (8.0, height / 2.0),
+            Anchor::Start,
+        );
+        return pen.out;
+    };
     pen.text(
-        "Nothing chosen",
-        Face::Ui400,
-        11.0,
-        d.text_muted,
-        (8.0, 1019.0),
+        &fit(name, width - 16.0, 12.0),
+        Face::Label600,
+        12.0,
+        d.text,
+        (8.0, 11.0),
         Anchor::Start,
     );
+    let wave = Rect::new(6.0, 22.0, width - 12.0, height - 42.0);
+    pen.boxed(wave.x, wave.y, wave.w, wave.h, 3.0, d.border, d.well);
+    match (chosen, problem) {
+        (Some(details), _) => {
+            let middle = wave.y + wave.h / 2.0;
+            let half = wave.h / 2.0 - 3.0;
+            let step = (wave.w - 4.0) / details.wave.len().max(1) as f32;
+            for (column, &(low, high)) in details.wave.iter().enumerate() {
+                let top = middle - high.clamp(-1.0, 1.0) * half;
+                let bottom = middle - low.clamp(-1.0, 1.0) * half;
+                pen.fill(
+                    wave.x + 2.0 + column as f32 * step,
+                    top,
+                    step.max(1.0),
+                    (bottom - top).max(1.0),
+                    0.0,
+                    d.meter_low,
+                );
+            }
+            let channels = match details.channels {
+                1 => "mono".to_owned(),
+                2 => "stereo".to_owned(),
+                n => format!("{n} channels"),
+            };
+            pen.text(
+                &format!(
+                    "{:.1} kHz · {channels} · {:.2} s",
+                    f64::from(details.rate) / 1000.0,
+                    details.seconds
+                ),
+                Face::Ui400,
+                11.0,
+                d.text_secondary,
+                (8.0, height - 10.0),
+                Anchor::Start,
+            );
+        }
+        (None, Some(why)) => pen.text(
+            &fit(why, width - 16.0, 11.0),
+            Face::Ui400,
+            11.0,
+            d.record,
+            (8.0, height - 10.0),
+            Anchor::Start,
+        ),
+        (None, None) => pen.text(
+            "Reading…",
+            Face::Ui400,
+            11.0,
+            d.text_muted,
+            (8.0, height - 10.0),
+            Anchor::Start,
+        ),
+    }
+    pen.out
 }
 
 fn playlist(pen: &mut Pen, d: &Design, held: &Sources, frame: Rect) {

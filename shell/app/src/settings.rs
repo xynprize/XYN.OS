@@ -286,6 +286,21 @@ impl Settings {
         self.read = Instant::now();
     }
 
+    /// The sample folders the browser lists (File).
+    pub fn browser_folders(&self) -> &[system::BrowserFolder] {
+        &self.shell.browser_folders
+    }
+
+    /// The rate the engine opened its device at, as it reports it now.
+    pub fn engine_rate(&mut self) -> Option<u32> {
+        self.read_status();
+        self.status
+            .as_ref()
+            .ok()
+            .and_then(Option::as_ref)
+            .map(|status| status.rate_hz)
+    }
+
     /// Called as the shell polls: the engine's status is read again once a second while the window is open.
     pub fn tick(&mut self) {
         if self.open && self.read.elapsed() >= REREAD {

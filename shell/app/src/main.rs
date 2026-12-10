@@ -57,6 +57,7 @@ use xyn_shell_core::roll::{BEAT, KEY_H};
 use xyn_shell_core::roll::{Edit, Roll, Sheet as Notes, Tool};
 use xyn_shell_core::windows::{Window, Windows, Zone};
 
+mod browser;
 mod channel;
 mod editors;
 mod settings;
@@ -168,6 +169,8 @@ enum Message {
     Channel(channel::Act),
     /// Something in the Settings window.
     Settings(settings::Message),
+    /// Something in the browser: a row pressed, a sample dragged or dropped.
+    Library(browser::Act),
 }
 
 struct Shell {
@@ -235,6 +238,13 @@ struct Shell {
     sheet: Notes,
     /// The channel settings window, when open, and its corner in the pane.
     channel: Option<Channel>,
+    /// The browser's sample folders, what is open and chosen.
+    library: xyn_shell_core::library::Library,
+    /// A sample held by the pointer, dragged from the browser.
+    carry: Option<browser::Carry>,
+    /// The player of the sample chosen last, and its file.
+    player: Option<(std::process::Child, usize)>,
+    previewed: Option<std::path::PathBuf>,
 }
 
 impl std::fmt::Debug for Shell {
@@ -377,7 +387,13 @@ impl Shell {
             roll: Roll::default(),
             sheet,
             channel: None,
+            library: xyn_shell_core::library::Library::default(),
+            carry: None,
+            player: None,
+            previewed: None,
         };
+        shell.library =
+            xyn_shell_core::library::Library::new(shell.settings.browser_folders().to_vec());
         shell.relayer();
         shell
     }
@@ -561,6 +577,17 @@ impl Shell {
     fn answer(&mut self, message: Message) -> Task<Message> {
         if message == Message::Poll {
             self.settings.tick();
+            self.follow_settings();
+            self.follow_preview();
+        }
+        if let Message::Library(act) = message {
+            let edited = matches!(act, browser::Act::Imported(..));
+            let task = self.library_act(act);
+            return if edited {
+                Task::batch([task, self.reshape()])
+            } else {
+                task
+            };
         }
         // What the session refuses stays as it was, and the bar says why (`Mixer::status`).
         let _ = match message {
@@ -821,6 +848,8 @@ impl Shell {
                 });
                 Ok(())
             }
+            // Taken above, before the edits.
+            Message::Library(_) => Ok(()),
             Message::Settings(message) => {
                 // The AUDIO menu asks for Settings in front, open or not.
                 if matches!(message, settings::Message::Open(_)) {
@@ -982,11 +1011,14 @@ impl Shell {
             }
             _ => None,
         });
+        let mut all = vec![keys];
         if self.editor {
-            Subscription::batch([keys, window::open_events().map(Message::Opened)])
-        } else {
-            keys
+            all.push(window::open_events().map(Message::Opened));
         }
+        if self.carry.is_some() {
+            all.push(iced::event::listen_with(browser::carried));
+        }
+        Subscription::batch(all)
     }
 
     fn strips(&self) -> Element<'_, Message> {
@@ -1035,6 +1067,25 @@ impl Shell {
         }
         page = page.push(frame(Part::Counter));
         page = page.push(frame(Part::Presses));
+        // The browser's list and its chosen sample, over its panel and under every window.
+        if self.windows.browser {
+            let at = chrome::TREE;
+            page = page.push(place(
+                Canvas::new(browser::Tree { shell: self })
+                    .width(Length::Fixed(at.w))
+                    .height(Length::Fixed(at.h))
+                    .into(),
+                at,
+            ));
+            let at = chrome::CHOSEN;
+            page = page.push(place(
+                Canvas::new(browser::Chosen { shell: self })
+                    .width(Length::Fixed(at.w))
+                    .height(Length::Fixed(at.h))
+                    .into(),
+                at,
+            ));
+        }
         // The open windows, back to front. Each keeps the pointer from those behind it (`Part::Shield`), draws its
         // frame, its content, and over them its title bar's buttons and the presses on its frame (`Part::Handle`).
         for placed in self.windows.shown() {
@@ -1079,6 +1130,9 @@ impl Shell {
             hint::line(self.hint(), self.mixer.status()),
             chrome::HINT,
         ));
+        if let Some(name) = self.carried_name() {
+            page = page.push(name);
+        }
         let page = container(page)
             .width(Length::Fill)
             .height(Length::Fill)
@@ -3809,5 +3863,212 @@ mod tests {
         );
         let _ = shell.update(Message::Channel(channel::Act::Close));
         assert!(shell.channel.is_none());
+    }
+
+    /// A mono 16-bit WAV of a short ramp, by hand.
+    fn wav(path: &std::path::Path, rate: u32, frames: u32) {
+        let data = frames * 2;
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        bytes.extend_from_slice(&16u32.to_le_bytes());
+        bytes.extend_from_slice(&1u16.to_le_bytes());
+        bytes.extend_from_slice(&1u16.to_le_bytes());
+        bytes.extend_from_slice(&rate.to_le_bytes());
+        bytes.extend_from_slice(&(rate * 2).to_le_bytes());
+        bytes.extend_from_slice(&2u16.to_le_bytes());
+        bytes.extend_from_slice(&16u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data.to_le_bytes());
+        for frame in 0..frames {
+            let value = (frame as f32 / frames as f32 - 0.5) * 20_000.0;
+            bytes.extend_from_slice(&(value as i16).to_le_bytes());
+        }
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("xyn-shell-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn the_browser_lists_the_sample_folders_and_a_press_plays_a_sample() {
+        let dir = scratch("browser");
+        let kit = dir.join("730! Drumkit");
+        wav(&kit.join("Kick.wav"), 48_000, 480);
+        wav(&kit.join("808s/808 Long.wav"), 48_000, 480);
+        let mut shell = Shell::with(Mixer::demo());
+        shell.library =
+            xyn_shell_core::library::Library::new(vec![xyn_shell_core::system::BrowserFolder {
+                path: dir.clone(),
+                name: "samples".into(),
+            }]);
+        let find = |shell: &Shell, name: &str| {
+            shell
+                .browser_rows()
+                .iter()
+                .position(|row| row.name == name)
+                .unwrap_or_else(|| panic!("no row {name}"))
+        };
+        let at = Point::new(20.0, 200.0);
+        let _ = shell.update(Message::Library(browser::Act::Press(
+            find(&shell, "samples"),
+            at,
+        )));
+        let _ = shell.update(Message::Library(browser::Act::Press(
+            find(&shell, "730! Drumkit"),
+            at,
+        )));
+        let names: Vec<String> = shell
+            .browser_rows()
+            .iter()
+            .map(|row| row.name.clone())
+            .collect();
+        let tail = &names[names.len() - 4..];
+        assert_eq!(tail, ["samples", "730! Drumkit", "808s", "Kick.wav"]);
+        // A press on a sample chooses it, plays it and holds it; let go where it was, it was only a press.
+        let _ = shell.update(Message::Library(browser::Act::Press(
+            find(&shell, "Kick.wav"),
+            at,
+        )));
+        assert_eq!(
+            shell.previewed.as_deref(),
+            Some(kit.join("Kick.wav").as_path())
+        );
+        assert_eq!(
+            shell.library.chosen.as_deref(),
+            Some(kit.join("Kick.wav").as_path())
+        );
+        assert!(shell.carry.is_some());
+        let _ = shell.update(Message::Library(browser::Act::Dropped));
+        assert!(shell.carry.is_none());
+        assert_eq!(
+            shell.mixer.strips().len(),
+            Shell::with(Mixer::demo()).mixer.strips().len()
+        );
+        // The list and the chosen sample's strip, with its picture, are drawn.
+        shell.library.details = Some(xyn_shell_core::library::inspect(&kit.join("Kick.wav"), 220));
+        let mut ui = Simulator::with_size(settings(), chrome_size(), shell.view());
+        let shot = ui.snapshot(&theme()).expect("the window is drawn");
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
+        let _ = shot.matches_image(folder.join("browser"));
+        drop(ui);
+        // The list scrolls, and no further than its end.
+        let _ = shell.update(Message::Library(browser::Act::Scroll(1e6)));
+        let reach = chrome::tree_reach(shell.browser_rows().len(), chrome::TREE.h);
+        assert_eq!(shell.library.scroll, reach);
+    }
+
+    #[test]
+    fn a_sample_dropped_on_the_rack_or_the_playlist_lands_where_it_was_dropped() {
+        let mut shell = Shell::with(Mixer::demo());
+        for window in [Window::ChannelRack, Window::Playlist] {
+            shell.windows.focus(window);
+            let placed = shell
+                .windows
+                .shown()
+                .find(|placed| placed.window == window)
+                .unwrap();
+            let content = chrome::content(window, placed.rect);
+            // Past the rows of the rack, and on the playlist's grid.
+            let at = Point::new(content.x + content.w * 0.6, content.y + content.h * 0.5);
+            let target = shell.drop_target(at);
+            match window {
+                Window::ChannelRack => assert!(
+                    matches!(
+                        target,
+                        Some(browser::Target::NewChannel | browser::Target::Channel(_))
+                    ),
+                    "{target:?}"
+                ),
+                _ => assert!(
+                    matches!(target, Some(browser::Target::Clip { .. })),
+                    "{target:?}"
+                ),
+            }
+        }
+        // On the browser itself, nothing.
+        assert_eq!(shell.drop_target(Point::new(100.0, 300.0)), None);
+    }
+
+    #[test]
+    fn a_dropped_sample_is_registered_once_and_becomes_a_channel_or_a_clip() {
+        let root = scratch("import-root");
+        let source = scratch("import-source").join("730! Drumkit/Kick 44k.wav");
+        wav(&source, 44_100, 4410);
+        let mut desk = Desk::rooted(&root).unwrap();
+        desk.begin_here().unwrap();
+        let mut shell = Shell::with(Mixer::attach(desk).unwrap());
+        let sample = xyn_shell_core::library::import(&source, &root, 48_000).unwrap();
+        let _ = shell.update(Message::Library(browser::Act::Imported(
+            browser::Target::NewChannel,
+            Ok(sample.clone()),
+        )));
+        assert_eq!(shell.mixer.refused(), None);
+        let channel = shell
+            .mixer
+            .strips()
+            .iter()
+            .find(|strip| strip.held.name == "Kick 44k")
+            .expect("a channel named after the sample");
+        assert_eq!(channel.look.kind, Kind::Instrument);
+        let project = shell.mixer.project().clone();
+        assert_eq!(project["assets"][&sample.sha256]["sampleRate"], 48_000);
+        assert!(project["tracks"].to_string().contains(&sample.sha256));
+        // Dropped on the playlist's second bar: an audio track of its own, and the clip there.
+        let _ = shell.update(Message::Library(browser::Act::Imported(
+            browser::Target::Clip {
+                track: None,
+                tick: 3840,
+            },
+            Ok(sample.clone()),
+        )));
+        assert_eq!(shell.mixer.refused(), None);
+        let project = shell.mixer.project().clone();
+        let clips: Vec<&serde_json::Value> = project["audioClips"]
+            .as_object()
+            .unwrap()
+            .values()
+            .collect();
+        assert_eq!(clips.len(), 1);
+        assert_eq!(clips[0]["lengthSamples"], 4800);
+        assert_eq!(
+            clips[0]["startSample"],
+            xyn_shell_core::library::tick_to_sample(&project, 3840, 48_000)
+        );
+        let track = clips[0]["trackId"].as_str().unwrap();
+        assert_eq!(shell.mixer.strip_of(track).unwrap().look.kind, Kind::Audio);
+        assert_eq!(
+            project["assets"].as_object().unwrap().len(),
+            1,
+            "registered once"
+        );
+    }
+
+    #[test]
+    fn a_sample_dropped_on_a_channel_keeps_its_other_zones_and_settings() {
+        let (old, new) = ("a".repeat(64), "b".repeat(64));
+        let project = json!({"tracks": {"t": {"sampler": {"zones": [
+            {"sha256": old, "root_key": 36, "trim": [10, 400], "loop_points": [20, 300], "ping_pong": true, "gated": true},
+            {"sha256": "c".repeat(64), "keys": [40, 40]},
+        ]}}, "u": {}}});
+        let (command, args) = browser::swap_sample(&project, "t", &new);
+        assert_eq!(command, "instrument.set");
+        let zones = args["sampler"]["zones"].as_array().unwrap();
+        assert_eq!(zones.len(), 2);
+        assert_eq!(
+            zones[0],
+            json!({"sha256": new, "root_key": 36, "gated": true})
+        );
+        assert_eq!(zones[1]["keys"], json!([40, 40]));
+        // A track with no sampler yet: the sample on every key.
+        let (command, args) = browser::swap_sample(&project, "u", &new);
+        assert_eq!(command, "instrument.setSample");
+        assert_eq!(args, json!({"trackId": "u", "asset": new}));
     }
 }
