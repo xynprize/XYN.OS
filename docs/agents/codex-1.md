@@ -475,6 +475,27 @@ shell verification remain pending.
   owners. Prompt 47a was completed on the separate `codex/c1-click-fixes`
   branch at `9961fb5`.
 
+### Prompt 41 review follow-up (2026-12-10)
+
+- [Draft #143](https://github.com/xynprize/XYN.OS/pull/143), branch
+  `codex/c1-input-contract`, review fix `1fdfc82`. The replay example
+  drains full batches at the same block timestamp until the block is
+  empty. Its 66-event regression puts both disconnect note-offs at
+  frame 12. The original head moves those note-offs to the next block.
+- `PianoInput` now reports the number of distinct pitches released on
+  transitions, reader failures and keymap replacement. Tests cover each
+  exit path and two physical keys sharing one pitch.
+- The Control API proposal specifies a durable authenticated shell
+  attachment, explicit subscription opt-in for new event kinds, and the
+  shortcut binding flow after macro save. Daemon and shell adoption pass
+  to their owners.
+- On WSL Ubuntu with Rust 1.99.1, `cargo fmt --all --check`, strict locked
+  all-target workspace Clippy, 38 focused input tests and fixture replay
+  passed. `cargo test --workspace --locked --offline` stopped on an
+  `xyn-cli` Unix socket timeout. Its isolated test reproduces the same
+  error on the original PR head `1934e06`. The WSL Nix daemon refused
+  connections from `nix develop` and `scripts/check`.
+
 ### Prompt 41 done
 
 - `codex/c1-input-contract` implementation `b00aa0c`, stacked on prompt 40
