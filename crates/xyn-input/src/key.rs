@@ -41,7 +41,8 @@ named_keys! {
     KEY_PRINT = 210, KEY_SOUND = 213, KEY_MEDIA = 226, KEY_MICMUTE = 248,
     KEY_POWER2 = 0x164, KEY_AUDIO = 0x188, KEY_VIDEO = 0x189, KEY_SHUFFLE = 0x19a,
     KEY_SLOW = 0x199, KEY_FRAMEBACK = 0x1b4, KEY_FRAMEFORWARD = 0x1b5,
-    KEY_PAUSE_RECORD = 0x272, KEY_SLOWREVERSE = 0x276,
+    KEY_MEDIA_REPEAT = 0x1b7, KEY_STOP_RECORD = 0x271, KEY_PAUSE_RECORD = 0x272,
+    KEY_SLOWREVERSE = 0x276, KEY_SELECTIVE_SCREENSHOT = 0x27a,
 }
 
 impl KeyCode {
@@ -171,6 +172,7 @@ const RESERVED: Reservations = {
         keys: &[
             K::KEY_SYSRQ,
             K::KEY_PRINT,
+            K::KEY_SELECTIVE_SCREENSHOT,
             K::KEY_MUTE,
             K::KEY_MICMUTE,
             K::KEY_VOLUMEDOWN,
@@ -203,6 +205,8 @@ const RESERVED: Reservations = {
             K::KEY_FRAMEBACK,
             K::KEY_FRAMEFORWARD,
             K::KEY_PAUSE_RECORD,
+            K::KEY_STOP_RECORD,
+            K::KEY_MEDIA_REPEAT,
             K::KEY_SLOWREVERSE,
         ],
         chords: &[
