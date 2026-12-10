@@ -1,0 +1,134 @@
+diff --git a/src/vst3/interfaces.rs b/src/vst3/interfaces.rs
+index 864e0a0..3a9011a 100644
+--- a/src/vst3/interfaces.rs
++++ b/src/vst3/interfaces.rs
+@@ -117,6 +117,10 @@ impl PluginFactory {
+                 Err(_) => false,
+             }
+         };
++        // Linux VST3 modules must get ModuleEntry(handle) before GetPluginFactory (VST3 SDK
++        // "Module entry points"); DPF-based plugins crash in the factory without it.
++        #[cfg(target_os = "linux")]
++        let module_inited = module_inited || unsafe { linux_module_entry(&library, &module_path) };
+ 
+         let get_factory: libloading::Symbol<unsafe extern "system" fn() -> *mut c_void> = unsafe {
+             library
+@@ -258,10 +262,34 @@ impl Drop for PluginFactory {
+             {
+                 let _ = exit_dll();
+             }
++            #[cfg(target_os = "linux")]
++            if let Ok(module_exit) = self
++                .module
++                .get::<unsafe extern "C" fn() -> bool>(b"ModuleExit")
++            {
++                let _ = module_exit();
++            }
+         }
+     }
+ }
+ 
++/// Calls a Linux VST3 module's `ModuleEntry` with its `dlopen` handle, if it exports one.
++#[cfg(target_os = "linux")]
++unsafe fn linux_module_entry(library: &libloading::Library, module_path: &Path) -> bool {
++    use std::os::unix::ffi::OsStrExt;
++    let Ok(entry) =
++        (unsafe { library.get::<unsafe extern "C" fn(*mut c_void) -> bool>(b"ModuleEntry") })
++    else {
++        return false;
++    };
++    let Ok(path) = std::ffi::CString::new(module_path.as_os_str().as_bytes()) else {
++        return false;
++    };
++    // RTLD_NOLOAD returns the already-loaded handle (and bumps its refcount, matching the SDK).
++    let handle = unsafe { libc::dlopen(path.as_ptr(), libc::RTLD_NOW | libc::RTLD_NOLOAD) };
++    !handle.is_null() && unsafe { entry(handle) }
++}
++
+ pub struct ClassInfo {
+     pub name: String,
+     pub category: String,
+@@ -302,10 +330,42 @@ impl HostPlugFrame {
+     }
+ }
+ 
++#[cfg(not(target_os = "linux"))]
+ impl Class for HostPlugFrame {
+     type Interfaces = (IPlugFrame,);
+ }
+ 
++// Linux editors query IRunLoop from the IPlugFrame (VST3 SDK, "Linux Run Loop"); DPF asserts on
++// it. Delegate to the host's existing process-wide run loop.
++#[cfg(target_os = "linux")]
++impl Class for HostPlugFrame {
++    type Interfaces = (IPlugFrame, Linux::IRunLoop);
++}
++
++#[cfg(target_os = "linux")]
++impl Linux::IRunLoopTrait for HostPlugFrame {
++    unsafe fn registerEventHandler(
++        &self,
++        handler: *mut Linux::IEventHandler,
++        fd: Linux::FileDescriptor,
++    ) -> tresult {
++        unsafe { run_loop_register_event_handler(std::ptr::null_mut(), handler, fd) }
++    }
++    unsafe fn unregisterEventHandler(&self, handler: *mut Linux::IEventHandler) -> tresult {
++        unsafe { run_loop_unregister_event_handler(std::ptr::null_mut(), handler) }
++    }
++    unsafe fn registerTimer(
++        &self,
++        handler: *mut Linux::ITimerHandler,
++        ms: Linux::TimerInterval,
++    ) -> tresult {
++        unsafe { run_loop_register_timer(std::ptr::null_mut(), handler, ms) }
++    }
++    unsafe fn unregisterTimer(&self, handler: *mut Linux::ITimerHandler) -> tresult {
++        unsafe { run_loop_unregister_timer(std::ptr::null_mut(), handler) }
++    }
++}
++
+ impl IPlugFrameTrait for HostPlugFrame {
+     unsafe fn resizeView(&self, _view: *mut IPlugView, new_size: *mut ViewRect) -> tresult {
+         if !new_size.is_null() {
+diff --git a/src/vst3_lv2_host.rs b/src/vst3_lv2_host.rs
+index ef6fd5f..3aa5d10 100644
+--- a/src/vst3_lv2_host.rs
++++ b/src/vst3_lv2_host.rs
+@@ -451,6 +451,12 @@ fn create_vst3_gui(
+         }
+     }
+ 
++    // The plugin talks to X over its own connection: the container must exist on the server
++    // before its id is handed over, or the plugin's first request on it fails with BadWindow.
++    unsafe {
++        x11_ffi::XSync(display, 0);
++    }
++
+     processor.gui_create("X11EmbedWindowID").map_err(|e| {
+         unsafe {
+             x11_ffi::XDestroyWindow(display, window);
+@@ -1085,6 +1091,9 @@ pub fn run_vst3(args: Vst3RunArgs) {
+                 }
+                 _ => Err(format!("Unknown request type: {}", req)),
+             };
++            if let Err(ref e) = result {
++                eprintln!("maolan-plugin-host: request {req} failed: {e}");
++            }
+             header
+                 .request_status
+                 .store(if result.is_ok() { 1 } else { 2 }, Ordering::Release);
+@@ -1096,6 +1105,13 @@ pub fn run_vst3(args: Vst3RunArgs) {
+             continue;
+         }
+ 
++        // Drive the editor's IRunLoop timers/fds (nothing else calls the pump in 0.1.3, so DPF
++        // editors never paint). Note this shares the thread that answers audio blocks.
++        #[cfg(target_os = "linux")]
++        if vst3_gui_window.is_some() {
++            processor.gui_on_main_thread();
++        }
++
+         #[cfg(windows)]
+         let wait_result = events.wait_daw_with_message_pump(Duration::from_millis(100));
+         #[cfg(not(windows))]

@@ -1,0 +1,8 @@
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R   13    128  48000   2.5us   0.2ms  0.01  0.01    9    F32LE 2 48000 Driver
+R   23     64  48000     ---   1.1ms  0.01  0.01    9                   + Playback Node
+S   52      0      0     ---     +++  0.01  0.01  ---                  Idle
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R  116    128  48000   2.5us   0.2ms  0.01  0.01   11    F32LE 2 48000 Driver
+R  127     64  48000     ---   1.1ms  0.01  0.01   11                   + Playback Node
+S   52      0      0     ---     +++  0.01  0.01  ---                  Idle

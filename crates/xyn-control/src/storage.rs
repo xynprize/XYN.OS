@@ -1,9 +1,14 @@
 //! Control-thread project storage with descriptor-relative, symlink-free lookup.
 
+mod bundle;
+mod render;
+pub(crate) use bundle::valid_hash;
+pub use bundle::{AssetStatus, BundleAsset, SnapshotInfo};
+
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::unix::fs::MetadataExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use rustix::fs::{
@@ -22,10 +27,16 @@ const TEMP_PREFIX: &str = ".xyn-save-";
 const LOCK_DIRECTORY: &str = ".xyn-locks";
 const JOURNAL_DIRECTORY: &str = ".xyn-journals";
 const MAX_ASSET_BYTES: u64 = 1 << 30;
-/// Canonical project model budget, independent of the 1 MiB native frame.
-pub const MAX_CHECKPOINT_BYTES: usize = 2 * 1024 * 1024;
-/// A stored checkpoint includes up to 256 bytes for schema, revision and journal coverage.
-pub const MAX_CHECKPOINT_FILE_BYTES: usize = MAX_CHECKPOINT_BYTES + 256;
+const LEGACY_CONTENT_BYTES: usize = 2 * 1024 * 1024;
+const EMPTY_SCENE_FIELDS_BYTES: usize = b",\"scenes\":{},\"sceneOrder\":[]".len();
+
+/// Canonical content budget with space for the fixed scene fields,
+/// excluding fixed-width note IDs.
+pub const MAX_CHECKPOINT_BYTES: usize = LEGACY_CONTENT_BYTES + EMPTY_SCENE_FIELDS_BYTES;
+/// Each legacy note needs more bytes than its stable ID adds. Doubling the
+/// content ceiling covers all note IDs, with 256 bytes for the envelope.
+pub const MAX_CHECKPOINT_FILE_BYTES: usize =
+    2 * LEGACY_CONTENT_BYTES + EMPTY_SCENE_FIELDS_BYTES + 256;
 pub(crate) const MAX_JOURNAL_BYTES: usize = 32 * MAX_MESSAGE_BYTES;
 
 /// Host-supplied storage accessed only by the control thread. Implementations
@@ -34,12 +45,59 @@ pub trait ProjectStore: std::fmt::Debug + Send {
     fn read(&mut self, path: &str) -> io::Result<Vec<u8>>;
     fn write_atomic(&mut self, path: &str, bytes: &[u8]) -> io::Result<()>;
 
+    /// Host-selected absolute asset base for the engine's control thread.
+    fn asset_root(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Clone an anchored project root for a background export worker.
+    fn render_store(&self) -> io::Result<RootedProjectStore> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "project storage does not support offline export",
+        ))
+    }
+
     /// Check a registered asset from the configured root.
     fn verify_asset(&self, _path: &str, _sha256: &str) -> io::Result<()> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "project storage does not support asset verification",
         ))
+    }
+
+    /// Verify an asset without exceeding the caller's aggregate byte budget.
+    fn verify_asset_bounded(
+        &self,
+        _path: &str,
+        _sha256: &str,
+        _remaining: &mut u64,
+    ) -> io::Result<()> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "project storage does not support bounded asset verification",
+        ))
+    }
+
+    /// Atomically publish a new directory with an environment and verified sources.
+    fn create_bundle(
+        &self,
+        _path: &str,
+        _checkpoint: &[u8],
+        _environment: &[u8],
+        _assets: &[BundleAsset],
+    ) -> io::Result<()> {
+        Err(bundle_unsupported())
+    }
+
+    /// Inspect an asset under the caller's shared hashing budget.
+    fn audit_asset(
+        &self,
+        _path: &str,
+        _hash: &str,
+        _remaining: &mut u64,
+    ) -> io::Result<AssetStatus> {
+        Err(bundle_unsupported())
     }
 
     /// Attach one project. For write access, hold exclusive ownership until the returned
@@ -60,6 +118,10 @@ pub trait ProjectStore: std::fmt::Debug + Send {
 
 /// A project checkpoint and its sidecars. Writes must be refused in read-only mode.
 pub trait ProjectFileAccess: std::fmt::Debug + Send {
+    fn is_bundle(&self) -> bool {
+        false
+    }
+
     /// Read at most `MAX_CHECKPOINT_FILE_BYTES` of checkpoint data.
     fn read_checkpoint(&self) -> io::Result<Vec<u8>>;
     /// Return at most 32 MiB plus one byte to detect an oversized tail.
@@ -69,12 +131,25 @@ pub trait ProjectFileAccess: std::fmt::Debug + Send {
     /// Verify the expected length, append the record, and sync it before reporting success.
     fn append_journal(&self, expected_len: usize, bytes: &[u8]) -> io::Result<()>;
     fn truncate_journal(&self, len: usize) -> io::Result<()>;
+    fn snapshot_create(&self, _info: &SnapshotInfo, _checkpoint: &[u8]) -> io::Result<()> {
+        Err(bundle_unsupported())
+    }
+    fn snapshot_list(&self) -> io::Result<Vec<SnapshotInfo>> {
+        Err(bundle_unsupported())
+    }
+    fn snapshot_read(&self, _name: &str) -> io::Result<Vec<u8>> {
+        Err(bundle_unsupported())
+    }
+    fn replace_environment(&self, _bytes: &[u8]) -> io::Result<()> {
+        Err(bundle_unsupported())
+    }
 }
 
 /// The allowed project root is held open for the lifetime of the store.
 #[derive(Debug)]
 pub struct RootedProjectStore {
     root: File,
+    root_path: PathBuf,
 }
 
 impl RootedProjectStore {
@@ -82,6 +157,7 @@ impl RootedProjectStore {
     pub fn new(root: &Path) -> io::Result<Self> {
         Ok(Self {
             root: open(root, DIRECTORY, Mode::empty())?.into(),
+            root_path: root.canonicalize()?,
         })
     }
 
@@ -114,36 +190,67 @@ impl RootedProjectStore {
 }
 
 impl ProjectStore for RootedProjectStore {
+    fn asset_root(&self) -> Option<&Path> {
+        Some(&self.root_path)
+    }
+    fn render_store(&self) -> io::Result<RootedProjectStore> {
+        Ok(Self {
+            root: self.root.try_clone()?,
+            root_path: self.root_path.clone(),
+        })
+    }
+
     /// O(path length + file size) with the checkpoint file limit.
     fn read(&mut self, path: &str) -> io::Result<Vec<u8>> {
+        bundle::checkpoint_path(path)?;
         let (dir, name) = self.parent(path)?;
         read_checkpoint(&dir, name)
     }
 
     fn write_atomic(&mut self, path: &str, bytes: &[u8]) -> io::Result<()> {
+        bundle::checkpoint_path(path)?;
         self.publish(path, bytes, || Ok(()))
     }
 
     /// O(path length + file bytes) with bounded memory and no symlink traversal.
     fn verify_asset(&self, path: &str, sha256: &str) -> io::Result<()> {
-        let (parent, name) = self.parent(path)?;
-        let file = open_regular(&parent, name, OFlags::RDONLY)?;
-        if file.metadata()?.len() > MAX_ASSET_BYTES {
-            return Err(io::Error::new(
+        let mut remaining = MAX_ASSET_BYTES;
+        match self.verify_asset_bounded(path, sha256, &mut remaining) {
+            Err(err) if err.kind() == io::ErrorKind::FileTooLarge => Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "asset exceeds 1 GiB",
-            ));
+            )),
+            result => result,
         }
-        let mut input = file.take(MAX_ASSET_BYTES + 1);
-        let mut digest = Sha256::new();
-        let count = io::copy(&mut input, &mut digest)?;
-        if count > MAX_ASSET_BYTES || format!("{:x}", digest.finalize()) != sha256 {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "asset size or SHA-256 does not match",
-            ));
-        }
-        Ok(())
+    }
+
+    /// O(path length + remaining bytes). A single extra byte detects growth.
+    fn verify_asset_bounded(
+        &self,
+        path: &str,
+        sha256: &str,
+        remaining: &mut u64,
+    ) -> io::Result<()> {
+        let (parent, name) = self.parent(path)?;
+        verify_file_bounded(
+            open_regular(&parent, name, OFlags::RDONLY)?,
+            sha256,
+            remaining,
+        )
+    }
+
+    fn create_bundle(
+        &self,
+        path: &str,
+        checkpoint: &[u8],
+        environment: &[u8],
+        assets: &[BundleAsset],
+    ) -> io::Result<()> {
+        self.publish_bundle(path, checkpoint, environment, assets)
+    }
+
+    fn audit_asset(&self, path: &str, hash: &str, remaining: &mut u64) -> io::Result<AssetStatus> {
+        self.inspect_asset(path, hash, remaining)
     }
 
     /// O(path length), using a nonblocking lock in a sibling directory.
@@ -153,7 +260,26 @@ impl ProjectStore for RootedProjectStore {
         read_only: bool,
         take_over_stale_lock: bool,
     ) -> io::Result<Box<dyn ProjectFileAccess>> {
+        bundle::checkpoint_path(path)?;
         let (dir, name) = self.parent(path)?;
+        let is_bundle = match statat(&dir, name, AtFlags::SYMLINK_NOFOLLOW) {
+            Ok(stat) => match FileType::from_raw_mode(stat.st_mode) {
+                FileType::RegularFile => false,
+                FileType::Directory if name.ends_with(".xyn") && name != ".xyn" => true,
+                _ => return Err(untrusted_path()),
+            },
+            Err(Errno::NOENT) => false,
+            Err(err) => return Err(path_error(err)),
+        };
+        let (dir, name) = if is_bundle {
+            let bundle_dir = bundle::bundle_directory(&dir, name)?;
+            let _ = bundle::history_directory(&bundle_dir)?;
+            let _ = bundle::bundle_directory(&bundle_dir, "assets")?;
+            let _ = open_regular(&bundle_dir, "environment.lock.json", OFlags::RDONLY)?;
+            (bundle_dir, "project.json")
+        } else {
+            (dir, name)
+        };
         check_destination(&dir, name)?;
         let lock = if read_only {
             None
@@ -164,8 +290,37 @@ impl ProjectStore for RootedProjectStore {
             dir,
             name: name.into(),
             lock,
+            is_bundle,
         }))
     }
+}
+
+/// O(remaining bytes). Charge the bytes read even if the digest differs.
+fn verify_file_bounded(file: File, sha256: &str, remaining: &mut u64) -> io::Result<()> {
+    let limit = (*remaining).min(MAX_ASSET_BYTES);
+    let too_large = || {
+        io::Error::new(
+            io::ErrorKind::FileTooLarge,
+            "asset exceeds verification byte budget",
+        )
+    };
+    if file.metadata()?.len() > limit {
+        return Err(too_large());
+    }
+    let mut input = file.take(limit);
+    let mut digest = Sha256::new();
+    let count = io::copy(&mut input, &mut digest)?;
+    *remaining -= count;
+    if count == limit && input.into_inner().read(&mut [0])? != 0 {
+        return Err(too_large());
+    }
+    if format!("{:x}", digest.finalize()) != sha256 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "asset SHA-256 does not match",
+        ));
+    }
+    Ok(())
 }
 
 /// O(bytes written). The destination remains intact until the synchronized rename.
@@ -215,6 +370,7 @@ struct RootedProject {
     dir: File,
     name: String,
     lock: Option<WriterLock>,
+    is_bundle: bool,
 }
 
 impl RootedProject {
@@ -229,11 +385,34 @@ impl RootedProject {
     }
 
     fn journal_folder(&self, create: bool) -> io::Result<File> {
-        sidecar_directory(&self.dir, JOURNAL_DIRECTORY, create)
+        if self.is_bundle {
+            bundle::history_directory(&self.dir)
+        } else {
+            sidecar_directory(&self.dir, JOURNAL_DIRECTORY, create)
+        }
+    }
+
+    fn journal_name(&self) -> &str {
+        if self.is_bundle {
+            "journal"
+        } else {
+            &self.name
+        }
+    }
+
+    fn require_bundle(&self) -> io::Result<()> {
+        if !self.is_bundle {
+            return Err(bundle_unsupported());
+        }
+        Ok(())
     }
 }
 
 impl ProjectFileAccess for RootedProject {
+    fn is_bundle(&self) -> bool {
+        self.is_bundle
+    }
+
     fn read_checkpoint(&self) -> io::Result<Vec<u8>> {
         read_checkpoint(&self.dir, &self.name)
     }
@@ -242,7 +421,7 @@ impl ProjectFileAccess for RootedProject {
         let mut bytes = Vec::new();
         let opened = self
             .journal_folder(false)
-            .and_then(|dir| open_sidecar(&dir, &self.name, OFlags::RDONLY));
+            .and_then(|dir| open_sidecar(&dir, self.journal_name(), OFlags::RDONLY));
         match opened {
             Ok(file) => {
                 file.take(MAX_JOURNAL_BYTES as u64 + 1)
@@ -264,7 +443,7 @@ impl ProjectFileAccess for RootedProject {
         let folder = self.journal_folder(true)?;
         let mut file = open_sidecar(
             &folder,
-            &self.name,
+            self.journal_name(),
             OFlags::WRONLY | OFlags::APPEND | OFlags::CREATE,
         )?;
         if file.metadata()?.len() != expected_len as u64 {
@@ -282,7 +461,7 @@ impl ProjectFileAccess for RootedProject {
         self.require_writer()?;
         let opened = self
             .journal_folder(false)
-            .and_then(|dir| open_sidecar(&dir, &self.name, OFlags::WRONLY));
+            .and_then(|dir| open_sidecar(&dir, self.journal_name(), OFlags::WRONLY));
         match opened {
             Ok(file) => {
                 if file.metadata()?.len() < len as u64 {
@@ -294,6 +473,27 @@ impl ProjectFileAccess for RootedProject {
             Err(error) if len == 0 && error.kind() == io::ErrorKind::NotFound => Ok(()),
             Err(error) => Err(error),
         }
+    }
+    fn snapshot_create(&self, info: &SnapshotInfo, checkpoint: &[u8]) -> io::Result<()> {
+        self.require_writer()?;
+        self.require_bundle()?;
+        bundle::create_snapshot(&self.dir, info, checkpoint)
+    }
+
+    fn snapshot_list(&self) -> io::Result<Vec<SnapshotInfo>> {
+        self.require_bundle()?;
+        bundle::list_snapshots(&self.dir)
+    }
+
+    fn snapshot_read(&self, name: &str) -> io::Result<Vec<u8>> {
+        self.require_bundle()?;
+        bundle::read_snapshot(&self.dir, name)
+    }
+
+    fn replace_environment(&self, bytes: &[u8]) -> io::Result<()> {
+        self.require_bundle()?;
+        self.require_writer()?;
+        publish_to(&self.dir, "environment.lock.json", bytes, || Ok(()))
     }
 }
 
@@ -392,8 +592,11 @@ pub(crate) fn validate_path(path: &str) -> io::Result<()> {
     if path.len() > MAX_PATH_BYTES
         || path.contains('\0')
         || path.split('/').any(|part| {
-            matches!(part, "" | "." | ".." | LOCK_DIRECTORY | JOURNAL_DIRECTORY)
-                || part.starts_with(TEMP_PREFIX)
+            matches!(
+                part,
+                "" | "." | ".." | ".xyn-daemon" | LOCK_DIRECTORY | JOURNAL_DIRECTORY
+            ) || part.starts_with(TEMP_PREFIX)
+                || bundle::reserved_path(part)
         })
     {
         return Err(untrusted_path());
@@ -413,6 +616,13 @@ fn untrusted_path() -> io::Error {
     io::Error::new(
         io::ErrorKind::PermissionDenied,
         "expected a relative project path with no symlinks or traversal",
+    )
+}
+
+fn bundle_unsupported() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "operation requires a project bundle",
     )
 }
 

@@ -1,0 +1,19 @@
+{
+  "image": "eq_handles@3x.png",
+  "scale": 3,
+  "cell": 12.0,
+  "padding": 3,
+  "diameter": 6.0,
+  "states": [
+    "accent",
+    "select",
+    "info",
+    "off"
+  ],
+  "tokens": {
+    "accent": "color.accent.base",
+    "select": "color.select.base",
+    "info": "color.state.info",
+    "off": "color.text.muted"
+  }
+}

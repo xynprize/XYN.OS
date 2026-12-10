@@ -1,0 +1,24 @@
+[package]
+name = "xyn-test-signals"
+description = "Reproducible CC0 audio and MIDI fixtures for XynOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "xyn-signal"
+path = "src/main.rs"
+
+[dependencies]
+libm = { version = "=0.2.16", default-features = false, features = ["force-soft-floats"] }
+rustix = { version = "1", features = ["fs"] }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+tempfile = "3"
+xyn-media = { path = "../xyn-media" }
+xyn-midi-file = { path = "../xyn-midi-file" }
+
+[lints]
+workspace = true

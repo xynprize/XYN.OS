@@ -1,0 +1,733 @@
+{
+  "$description": "XynOS design tokens, source of truth. Format: W3C Design Tokens (DTCG) draft, $value/$type. Edit this file, then run design/tools/build_tokens.py. Sizes are logical pixels at scale 1.0.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "base": {
+        "$value": "#1B232A",
+        "$description": "Window background and the gaps between panels."
+      },
+      "panel": {
+        "$value": "#262F38",
+        "$description": "Docked panel surface: browser, pattern picker, lists."
+      },
+      "raised": {
+        "$value": "#303B45",
+        "$description": "Title bars, headers, rulers, the status bar."
+      },
+      "well": {
+        "$value": "#12181D",
+        "$description": "Sunken areas: displays, meter troughs, fader slots, value fields."
+      },
+      "control": {
+        "$value": "#3A4651",
+        "$description": "Buttons and knob bodies."
+      },
+      "hover": {
+        "$value": "#4A5864",
+        "$description": "Hover fill for controls and rows."
+      },
+      "overlay": {
+        "$value": "#2D3842",
+        "$description": "Menus, tooltips, floating panels."
+      },
+      "chassis": {
+        "$value": "#454F59",
+        "$description": "Body of the tool windows: channel rack, mixer, top bar. The lighter grey that makes them read as hardware sitting on the dark arrangement."
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "#192026",
+        "$description": "Hairline between rows and panels. Darker than the surface, like a groove."
+      },
+      "strong": {
+        "$value": "#0C1014",
+        "$description": "Outline of buttons, step buttons and floating windows. Dark, so controls look cut into the surface."
+      },
+      "focus": {
+        "$value": "#B09BEE",
+        "$description": "Keyboard focus ring, 2 px, always visible."
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "#E9EEF1"
+      },
+      "secondary": {
+        "$value": "#BEC8CE"
+      },
+      "muted": {
+        "$value": "#95A2AA",
+        "$description": "Units, placeholders, disabled labels. Not for essential information."
+      },
+      "onAccent": {
+        "$value": "#1A1206",
+        "$description": "Text on amber, on meters, on track colours and on the violet of a selected mixer strip's number."
+      }
+    },
+    "accent": {
+      "base": {
+        "$value": "#FF9E3D",
+        "$description": "Xyn amber. Knob value arcs, fader value, primary button, playhead, selected tool."
+      },
+      "hover": {
+        "$value": "#FFB566"
+      },
+      "pressed": {
+        "$value": "#E07F1C"
+      },
+      "dim": {
+        "$value": "#5C3D1C",
+        "$description": "Amber at rest: armed-but-idle, value arc track for the active control."
+      }
+    },
+    "select": {
+      "base": {
+        "$value": "#B09BEE",
+        "$description": "Crystal violet. Selection outline, focus, selected clip border, loop region."
+      },
+      "fill": {
+        "$value": "#40376A",
+        "$description": "Selected row, selected time range."
+      }
+    },
+    "state": {
+      "play": {
+        "$value": "#3DDC84",
+        "$description": "Playing, confirmed by the engine. Also the lit LED: channel, track or strip is on (not muted)."
+      },
+      "record": {
+        "$value": "#FF4D5E",
+        "$description": "Record arm and recording."
+      },
+      "solo": {
+        "$value": "#FFD23F",
+        "$description": "Solo: the LED turns yellow and gains a ring."
+      },
+      "warning": {
+        "$value": "#FFD23F"
+      },
+      "error": {
+        "$value": "#FF4D5E"
+      },
+      "ok": {
+        "$value": "#3DDC84"
+      },
+      "info": {
+        "$value": "#53B6EB"
+      }
+    },
+    "meter": {
+      "low": {
+        "$value": "#3DDC84",
+        "$description": "Below -12 dBFS."
+      },
+      "mid": {
+        "$value": "#FFD23F",
+        "$description": "-12 to -3 dBFS."
+      },
+      "high": {
+        "$value": "#FF9E3D",
+        "$description": "-3 to 0 dBFS."
+      },
+      "clip": {
+        "$value": "#FF4D5E",
+        "$description": "0 dBFS and over. Latched until clicked."
+      }
+    },
+    "grid": {
+      "bar": {
+        "$value": "#0E1418",
+        "$description": "Bar line. Grid lines are darker than the lane, not lighter."
+      },
+      "beat": {
+        "$value": "#1E2830",
+        "$description": "Beat line."
+      },
+      "sub": {
+        "$value": "#212C35",
+        "$description": "Snap subdivision line."
+      },
+      "laneAlt": {
+        "$value": "#25313B",
+        "$description": "Alternate lane; black-key rows in the piano roll."
+      },
+      "lane": {
+        "$value": "#2A3742",
+        "$description": "Playlist and piano-roll lane background (white-key rows)."
+      },
+      "barAlt": {
+        "$value": "#2F3D49",
+        "$description": "Lighter shading for every second group of four bars, so phrases can be counted."
+      }
+    },
+    "track": {
+      "$description": "Twelve track colours with equal perceived lightness (OKLCH L 0.74, C 0.12), so dark text reads on all of them. 'dim' is the muted or unselected clip body.",
+      "red": {
+        "$value": "#ED8C84"
+      },
+      "redDim": {
+        "$value": "#7C423E"
+      },
+      "orange": {
+        "$value": "#E79363"
+      },
+      "orangeDim": {
+        "$value": "#78472A"
+      },
+      "amber": {
+        "$value": "#D2A249"
+      },
+      "amberDim": {
+        "$value": "#6C5019"
+      },
+      "lime": {
+        "$value": "#99B860"
+      },
+      "limeDim": {
+        "$value": "#4B5D28"
+      },
+      "green": {
+        "$value": "#6FC082"
+      },
+      "greenDim": {
+        "$value": "#31623D"
+      },
+      "teal": {
+        "$value": "#39C3AE"
+      },
+      "tealDim": {
+        "$value": "#066357"
+      },
+      "cyan": {
+        "$value": "#26C0CF"
+      },
+      "cyanDim": {
+        "$value": "#00626A"
+      },
+      "sky": {
+        "$value": "#53B6EB"
+      },
+      "skyDim": {
+        "$value": "#1E5C7B"
+      },
+      "blue": {
+        "$value": "#86A9F7"
+      },
+      "blueDim": {
+        "$value": "#3F5482"
+      },
+      "violet": {
+        "$value": "#B09BEE"
+      },
+      "violetDim": {
+        "$value": "#594C7D"
+      },
+      "magenta": {
+        "$value": "#D190D4"
+      },
+      "magentaDim": {
+        "$value": "#6C456E"
+      },
+      "pink": {
+        "$value": "#E68AAF"
+      },
+      "pinkDim": {
+        "$value": "#784157"
+      }
+    },
+    "cap": {
+      "$description": "Caps you grab or press. Knob bodies and transport buttons are black satin; fader caps are satin metal. The light edge on them is rendered, not a colour.",
+      "base": {
+        "$value": "#1C2228"
+      },
+      "pressed": {
+        "$value": "#11161A",
+        "$description": "The same cap while it is held down."
+      },
+      "metal": {
+        "$value": "#9CA7AF",
+        "$description": "Satin metal fader cap. Light, so the fader position reads at a glance against the dark slot."
+      },
+      "index": {
+        "$value": "#0C1014",
+        "$description": "The engraved index line across a fader cap."
+      }
+    },
+    "step": {
+      "$description": "Step buttons. Groups of four alternate between black slate (A) and dark bronze (B); lit steps are silver and gold. Each button has a small window near the top that lights with it.",
+      "offA": {
+        "$value": "#1C2228"
+      },
+      "offB": {
+        "$value": "#40230E"
+      },
+      "onA": {
+        "$value": "#DDE6EB"
+      },
+      "onB": {
+        "$value": "#F5BC5A"
+      },
+      "softA": {
+        "$value": "#7E8B94",
+        "$description": "Low-velocity lit step, slate group."
+      },
+      "softB": {
+        "$value": "#A6713A",
+        "$description": "Low-velocity lit step, bronze group."
+      },
+      "slot": {
+        "$value": "#46525E",
+        "$description": "The small window near the top of a step button while the step is not fully lit. Lighter than an unlit cap, darker than a soft one."
+      },
+      "slotLit": {
+        "$value": "#FFFFFF",
+        "$description": "The same slot when the step is lit."
+      }
+    },
+    "key": {
+      "$description": "Piano-roll keyboard.",
+      "white": {
+        "$value": "#C9D2D7"
+      },
+      "black": {
+        "$value": "#0E1216"
+      },
+      "label": {
+        "$value": "#1A1206"
+      },
+      "lit": {
+        "$value": "#FFC78F",
+        "$description": "A key whose note is sounding or under the pointer."
+      }
+    },
+    "bevel": {
+      "$description": "Translucent edges that make a control look like a physical button. Light on the top inside edge, dark on the bottom inside edge.",
+      "light": {
+        "$value": "#FFFFFF2B"
+      },
+      "dark": {
+        "$value": "#00000059"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "ui": {
+        "$value": [
+          "Inter",
+          "Noto Sans",
+          "sans-serif"
+        ],
+        "$description": "nixpkgs: inter. SIL OFL 1.1."
+      },
+      "label": {
+        "$value": [
+          "Barlow Semi Condensed",
+          "Inter",
+          "sans-serif"
+        ],
+        "$description": "nixpkgs: barlow (attribute name to be verified). SIL OFL 1.1. Names on channel buttons, track tags, mixer strips and window titles: narrow and bold, so long names fit small buttons."
+      },
+      "mono": {
+        "$value": [
+          "JetBrains Mono",
+          "Noto Sans Mono",
+          "monospace"
+        ],
+        "$description": "nixpkgs: jetbrains-mono. SIL OFL 1.1. Every number that changes while you watch it."
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "micro": {
+        "$value": "10px",
+        "$description": "Meter scales, step numbers. Uppercase or numeric only."
+      },
+      "small": {
+        "$value": "11px",
+        "$description": "Knob labels, strip labels, status bar."
+      },
+      "label": {
+        "$value": "12px",
+        "$description": "Names set in the label font."
+      },
+      "body": {
+        "$value": "13px",
+        "$description": "Default UI text, lists, menus."
+      },
+      "title": {
+        "$value": "15px",
+        "$description": "Panel titles, dialog headings."
+      },
+      "display": {
+        "$value": "20px",
+        "$description": "Transport time and tempo readouts (mono)."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "bold": {
+        "$value": 600
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "tight": {
+        "$value": 1.2
+      },
+      "body": {
+        "$value": 1.4
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "4 px grid. Use these and nothing in between.",
+    "0": {
+      "$value": "0px"
+    },
+    "1": {
+      "$value": "2px"
+    },
+    "2": {
+      "$value": "4px"
+    },
+    "3": {
+      "$value": "8px"
+    },
+    "4": {
+      "$value": "12px"
+    },
+    "5": {
+      "$value": "16px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "7": {
+      "$value": "32px"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "step": {
+      "$value": "4px"
+    },
+    "control": {
+      "$value": "4px"
+    },
+    "panel": {
+      "$value": "6px"
+    },
+    "pill": {
+      "$value": "999px"
+    }
+  },
+  "border": {
+    "$type": "dimension",
+    "hair": {
+      "$value": "1px"
+    },
+    "focus": {
+      "$value": "2px"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "compact": {
+        "$value": "20px"
+      },
+      "default": {
+        "$value": "24px"
+      },
+      "large": {
+        "$value": "32px"
+      }
+    },
+    "hitMin": {
+      "$value": "20px",
+      "$description": "Smallest pointer target. Touch layouts use 40px."
+    },
+    "topBar": {
+      "$value": "64px",
+      "$description": "Menu and hint row (24) over the transport row (40)."
+    },
+    "statusBar": {
+      "$value": "22px"
+    },
+    "browser": {
+      "tabs": {
+        "$value": "24px"
+      },
+      "list": {
+        "$value": "240px"
+      },
+      "row": {
+        "$value": "22px"
+      },
+      "info": {
+        "$value": "88px",
+        "$description": "Preview and details panel at the bottom of the browser."
+      }
+    },
+    "knob": {
+      "tiny": {
+        "$value": "16px",
+        "$description": "Channel rack pan and level; insert mix, send level and stereo separation in the mixer."
+      },
+      "small": {
+        "$value": "24px"
+      },
+      "medium": {
+        "$value": "32px"
+      },
+      "large": {
+        "$value": "48px"
+      }
+    },
+    "step": {
+      "width": {
+        "$value": "14px"
+      },
+      "height": {
+        "$value": "24px"
+      },
+      "gap": {
+        "$value": "4px"
+      },
+      "groupGap": {
+        "$value": "4px",
+        "$description": "Same as gap: groups of four are told apart by colour, not by spacing."
+      }
+    },
+    "rackRow": {
+      "$value": "30px"
+    },
+    "trackRow": {
+      "mini": {
+        "$value": "20px"
+      },
+      "small": {
+        "$value": "36px"
+      },
+      "medium": {
+        "$value": "56px"
+      },
+      "large": {
+        "$value": "96px"
+      }
+    },
+    "trackHeader": {
+      "tag": {
+        "$value": "140px",
+        "$description": "Track tag in the playlist: number, name, mute light, arm and monitor, level. Filled with the track colour. As wide as a channel button."
+      },
+      "inserts": {
+        "$value": "160px",
+        "$description": "INSERTS column of the playlist track header: two slots across."
+      },
+      "sends": {
+        "$value": "80px",
+        "$description": "SENDS column: one send per line."
+      },
+      "io": {
+        "$value": "76px",
+        "$description": "I/O column: the track's source over its output."
+      }
+    },
+    "trackSlot": {
+      "$value": "16px",
+      "$description": "Height of an insert slot, a send and an I/O field, in a playlist track header and on a wide mixer strip. Two fit in a small row, three in a medium row, five in a large row."
+    },
+    "mixerStrip": {
+      "slim": {
+        "$value": "36px",
+        "$description": "Default strip: number, name, light, pan, separation, phase and swap, fader and meters, level, arm and effects, receive. One pixel of it is the bevel and one the border, so the face is 34."
+      },
+      "wide": {
+        "$value": "84px",
+        "$description": "Console view: the track's inserts and sends are on the strip, as keys as wide as the narrower playlist slot. The face is 82."
+      },
+      "band": {
+        "$value": "3px",
+        "$description": "Folder bracket along the top of the strips: the bus colour, over the bus and every strip that feeds it."
+      },
+      "number": {
+        "$value": "15px",
+        "$description": "The row of track numbers along the top of the mixer."
+      },
+      "key": {
+        "$value": "14px",
+        "$description": "A square key on a slim strip: invert phase, swap left and right, arm, effects, and the receive key. Two share a row, so each has an 18 px target, the one exception to size.hitMin besides the light. On a wide strip the keys are 16."
+      },
+      "keyWide": {
+        "$value": "16px",
+        "$description": "The same key on a wide strip and in the track panel."
+      }
+    },
+    "mixer": {
+      "dockGap": {
+        "$value": "4px",
+        "$description": "Gap between the docks of the mixer: master on the left, tracks in the middle, returns on the right."
+      },
+      "panel": {
+        "$value": "196px",
+        "$description": "The selected track's panel beside the strips: input, inserts, sends, EQ, the stereo line, output, latency."
+      }
+    },
+    "fader": {
+      "travel": {
+        "$value": "120px"
+      },
+      "capWidth": {
+        "$value": "18px"
+      },
+      "capHeight": {
+        "$value": "28px"
+      },
+      "slot": {
+        "$value": "4px"
+      }
+    },
+    "meter": {
+      "bar": {
+        "$value": "4px"
+      },
+      "gap": {
+        "$value": "1px"
+      }
+    },
+    "menuRow": {
+      "$value": "24px"
+    },
+    "channelButton": {
+      "width": {
+        "$value": "140px"
+      },
+      "height": {
+        "$value": "22px"
+      }
+    },
+    "picker": {
+      "$value": "132px",
+      "$description": "Pattern and clip picker column on the left of the playlist."
+    },
+    "tool": {
+      "$value": "24px",
+      "$description": "Tool palette button."
+    },
+    "pianoRoll": {
+      "keys": {
+        "$value": "72px"
+      },
+      "row": {
+        "$value": "16px"
+      },
+      "velocityLane": {
+        "$value": "96px"
+      }
+    },
+    "led": {
+      "$value": "8px",
+      "$description": "Mute LED on channel rack rows, playlist tracks and mixer strips. Lit means on."
+    },
+    "eqHandle": {
+      "$value": "6px",
+      "$description": "A band's handle on an EQ curve."
+    },
+    "bevel": {
+      "$description": "How buttons get their height.",
+      "lip": {
+        "$value": "2px",
+        "$description": "Darker bottom edge of a raised button."
+      },
+      "press": {
+        "$value": "1px",
+        "$description": "How far a button face moves down while pressed."
+      }
+    },
+    "transportButton": {
+      "$value": "28px",
+      "$description": "Play, stop and record."
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "floating": {
+      "$value": {
+        "offsetX": "0px",
+        "offsetY": "8px",
+        "blur": "24px",
+        "spread": "0px",
+        "color": "#00000080"
+      }
+    }
+  },
+  "motion": {
+    "$type": "duration",
+    "instant": {
+      "$value": "0ms",
+      "$description": "Transport, steps, meters, anything tied to audio."
+    },
+    "fast": {
+      "$value": "80ms",
+      "$description": "Hover, press."
+    },
+    "normal": {
+      "$value": "160ms",
+      "$description": "Panel open and close, tab change."
+    }
+  },
+  "audio": {
+    "$description": "Behaviour constants that affect how controls look. Not styling, but they belong with the components.",
+    "knob": {
+      "sweepDegrees": {
+        "$type": "number",
+        "$value": 270
+      },
+      "startDegrees": {
+        "$type": "number",
+        "$value": -135
+      },
+      "filmstripFrames": {
+        "$type": "number",
+        "$value": 64
+      }
+    },
+    "meter": {
+      "floorDb": {
+        "$type": "number",
+        "$value": -60
+      },
+      "peakHoldMs": {
+        "$type": "number",
+        "$value": 1500
+      },
+      "decayDbPerSecond": {
+        "$type": "number",
+        "$value": 20
+      }
+    },
+    "fader": {
+      "maxDb": {
+        "$type": "number",
+        "$value": 6
+      },
+      "unityPosition": {
+        "$type": "number",
+        "$value": 0.75,
+        "$description": "0 dB sits at three quarters of the travel."
+      }
+    }
+  }
+}

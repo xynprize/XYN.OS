@@ -1,0 +1,21 @@
+[
+  {"id":1,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"mono","xyn.source.kind":"Instrument"}}},
+  {"id":2,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"stereo"}}},
+  {"id":3,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"surround"}}},
+  {"id":4,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"studio-mic","device.form-factor":"microphone"}}},
+  {"id":5,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"call","media.role":"Communication","xyn.source.kind":"System"}}},
+  {"id":6,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"xyn.recall.capture"}}},
+  {"id":10,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":1,"port.name":"out","media.type":"Audio","audio.channel":"MONO"}}},
+  {"id":11,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":1,"port.name":"in","media.type":"Audio","audio.channel":"MONO"}}},
+  {"id":12,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":2,"port.name":"out","media.type":"Audio","audio.position":"[ FL FR ]","audio.channels":2}}},
+  {"id":13,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":2,"port.name":"in","media.type":"Audio","audio.position":["FR","FL"]}}},
+  {"id":14,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":3,"port.name":"in","media.type":"Audio","audio.position":["FL","FR","FC"]}}},
+  {"id":15,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":3,"port.name":"different","media.type":"Audio","audio.position":["FL","FC"]}}},
+  {"id":16,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":3,"port.name":"opaque","media.type":"Audio","audio.channels":2}}},
+  {"id":17,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":4,"port.name":"out","media.type":"Audio","audio.channel":"MONO"}}},
+  {"id":18,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":5,"port.name":"out","media.type":"Audio","audio.channel":"MONO"}}},
+  {"id":19,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":6,"port.name":"in","media.type":"Audio","audio.channel":"MONO"}}},
+  {"id":20,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":2,"port.name":"notes","media.type":"MIDI"}}},
+  {"id":21,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":2,"port.name":"opaque","media.type":"Audio","audio.channels":2}}},
+  {"id":22,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":3,"port.name":"out","media.type":"Audio"},"params":{"Format":[{"position":["FL","FR"],"channels":2}]}}}
+]

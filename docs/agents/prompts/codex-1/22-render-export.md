@@ -2,7 +2,7 @@ Effort: high (block E, prompts 20, 22 and 23)
 
 # 22: Render to file with an export report
 
-Branch: `codex/c1-render-export`. Cut it from 20's head on `codex/c1-midi-file`, then merge `origin/codex/c1-render` in, so it has the media fixes and the renderer.
+Branch: `codex/c1-render-export`. Cut it from 20's head on `codex/c1-media-fixes`, then merge `origin/codex/c1-render` in, so it has the media fixes and the renderer.
 
 Connect 21's renderer to 17 to 19's media crates. Add a versioned JSON render-plan file format and a `xyn-render` binary: `xyn-render plan.json out.wav --format 24 [--rate 44100]`.
 

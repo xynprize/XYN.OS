@@ -1,0 +1,31 @@
+[package]
+name = "xyn-take"
+description = "Real-time recording input and crash-recoverable WAV take writer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+rtrb = "0.3"
+rustix = { version = "1.1", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tempfile = "3"
+xyn-media = { path = "../xyn-media" }
+
+xyn-protocol = { path = "../xyn-protocol" }
+
+[dev-dependencies]
+xyn-control = { path = "../xyn-control" }
+criterion = { version = "0.8", default-features = false }
+allocation-counter = "0.8"
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "chain4"
+harness = false

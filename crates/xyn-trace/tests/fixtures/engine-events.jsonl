@@ -1,0 +1,7 @@
+{"event":"add","object":{"id":46,"type":"PipeWire:Interface:Link","info":{"output-port-id":42,"input-port-id":43,"state":"active"}}}
+{"event":"add","object":{"id":45,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":40,"port.name":"return","media.type":"Audio"}}}}
+{"event":"add","object":{"id":44,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":41,"port.name":"plugin-out","media.type":"Audio"}}}}
+{"event":"add","object":{"id":43,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":41,"port.name":"plugin-in","media.type":"Audio"}}}}
+{"event":"add","object":{"id":42,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":40,"port.name":"send","media.type":"Audio"}}}}
+{"event":"add","object":{"id":41,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"engine.plugin","application.name":"Engine fixture"}}}}
+{"event":"add","object":{"id":40,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"engine","application.name":"Engine fixture"}}}}

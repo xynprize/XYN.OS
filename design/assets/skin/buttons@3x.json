@@ -1,0 +1,13 @@
+{
+  "image": "buttons@3x.png",
+  "scale": 3,
+  "cell": 34.0,
+  "padding": 3,
+  "size": 28.0,
+  "states": [
+    "up",
+    "down",
+    "play",
+    "record"
+  ]
+}

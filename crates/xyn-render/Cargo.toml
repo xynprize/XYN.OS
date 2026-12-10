@@ -1,0 +1,33 @@
+[package]
+name = "xyn-render"
+description = "Deterministic offline reference renderer for XynOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+rustix = { version = "1", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+xyn-media = { path = "../xyn-media" }
+xyn-midi-sched = { path = "../xyn-midi-sched" }
+xyn-sampler = { path = "../xyn-sampler" }
+xyn-meter = { path = "../xyn-meter" }
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+allocation-counter = "0.8"
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "processing"
+harness = false
+
+[[bench]]
+name = "chain4"
+harness = false

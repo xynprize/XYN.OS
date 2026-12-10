@@ -1,0 +1,2 @@
+# Builds from `nix develop` (its glibc differs from the host's)
+/target-nix/

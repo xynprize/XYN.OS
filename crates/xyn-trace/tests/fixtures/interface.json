@@ -1,0 +1,6 @@
+[
+  {"id":10,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"interface.sink","media.class":"Audio/Sink","audio.rate":48000}}},
+  {"id":11,"type":"PipeWire:Interface:Node","info":{"props":{"node.name":"interface.source","media.class":"Audio/Source","audio.rate":"48000"}}},
+  {"id":12,"type":"PipeWire:Interface:Port","info":{"direction":"input","props":{"node.id":10,"port.alias":"playback-left","format.dsp":"32 bit float mono audio","audio.channel":"FL"}}},
+  {"id":13,"type":"PipeWire:Interface:Port","info":{"direction":"output","props":{"node.id":"11","port.alias":"capture-left","format.dsp":"32 bit float mono audio","audio.channel":"FL"}}}
+]

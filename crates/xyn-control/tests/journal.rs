@@ -402,14 +402,21 @@ fn journal_io_failure_reports_the_applied_edit_and_requires_a_checkpoint() {
 }
 
 #[test]
-fn schema_three_checkpoint_starts_at_revision_zero_and_saves_as_six() {
+fn schema_three_checkpoint_starts_at_revision_zero_and_saves_in_current_schema() {
     let folder = Folder::new();
     let mut writer = folder.session();
     seed(&mut writer);
     drop(writer);
     let mut doc: Value = serde_json::from_slice(&fs::read(folder.checkpoint()).unwrap()).unwrap();
     doc["schemaVersion"] = 3.into();
-    for name in ["assets", "audioClips", "tempoMap", "automationLanes"] {
+    for name in [
+        "assets",
+        "audioClips",
+        "tempoMap",
+        "automationLanes",
+        "scenes",
+        "sceneOrder",
+    ] {
         doc["project"].as_object_mut().unwrap().remove(name);
     }
     doc.as_object_mut().unwrap().remove("revision");
@@ -423,7 +430,7 @@ fn schema_three_checkpoint_starts_at_revision_zero_and_saves_as_six() {
     assert_eq!(open(&mut reopened, "recover-v3").revision, 2);
     save(&mut reopened, "upgrade");
     let saved: Value = serde_json::from_slice(&fs::read(folder.checkpoint()).unwrap()).unwrap();
-    assert_eq!(saved["schemaVersion"], 6);
+    assert_eq!(saved["schemaVersion"], 16);
     assert_eq!(saved["revision"], 2);
     assert_eq!(saved["project"]["tracks"][TRACK]["gainDb"], -9.0);
 }
@@ -453,6 +460,26 @@ fn higher_revision_foreign_checkpoint_preserves_uncovered_edits() {
     assert_eq!(snapshot(&mut recovered)["tracks"][TRACK]["gainDb"], 0.0);
     assert_eq!(fs::read(folder.journal()).unwrap(), journal);
     failed(gain(&mut recovered, "blocked", -8), ErrorCode::IoError);
+    let checkpoint = fs::read(folder.checkpoint()).unwrap();
+    failed(
+        call(
+            &mut recovered,
+            "unsafe-save",
+            "project.save",
+            json!({"path":FILE}),
+        ),
+        ErrorCode::IoError,
+    );
+    assert_eq!(fs::read(folder.checkpoint()).unwrap(), checkpoint);
+    assert_eq!(fs::read(folder.journal()).unwrap(), journal);
+    applied(call(
+        &mut recovered,
+        "save-copy",
+        "project.save",
+        json!({"path":"copy.json"}),
+    ));
+    assert_eq!(fs::read(folder.checkpoint()).unwrap(), checkpoint);
+    assert_eq!(fs::read(folder.journal()).unwrap(), journal);
 }
 
 #[test]
@@ -495,4 +522,80 @@ fn parallel_process_spawns_do_not_delay_an_explicit_writer_close() {
             open(&mut writer, &format!("open-{i}"));
         }
     });
+}
+
+#[test]
+fn schema_seven_history_at_the_legacy_limit_replays_and_saves() {
+    const LEGACY_LIMIT: usize = 2 * 1024 * 1024;
+    const MASTER: &str = "00000000-0000-0000-0000-000000000000";
+    let folder = Folder::new();
+    let mut model: Value =
+        serde_json::from_str(include_str!("fixtures/c2-schema7-budget.json")).unwrap();
+    let checkpoint = json!({"schemaVersion":7,"revision":0,"project":model}).to_string();
+    fs::write(folder.checkpoint(), &checkpoint).unwrap();
+
+    let mut remaining = LEGACY_LIMIT;
+    'patterns: for index in 1..=16 {
+        let pattern = format!("00000000-0000-4000-8000-{index:012}");
+        model["patterns"][&pattern] = json!({"name":"Legacy","steps":vec![0;18],"notes":[]});
+        remaining = LEGACY_LIMIT - serde_json::to_vec(&model).unwrap().len();
+        let notes = model["patterns"][&pattern]["notes"].as_array_mut().unwrap();
+        for tick in 0..4096 {
+            let note = json!({"startTick":tick,"lengthTicks":1,"pitch":60,"velocity":96});
+            let width = serde_json::to_vec(&note).unwrap().len() + usize::from(!notes.is_empty());
+            if width > remaining {
+                break 'patterns;
+            }
+            notes.push(note);
+            remaining -= width;
+        }
+    }
+    model["tracks"][MASTER]["name"] = format!("Master{}", "x".repeat(remaining)).into();
+    assert_eq!(serde_json::to_vec(&model).unwrap().len(), LEGACY_LIMIT);
+    let crc32 = |bytes: &[u8]| {
+        let mut crc = u32::MAX;
+        for byte in bytes {
+            crc ^= u32::from(*byte);
+            for _ in 0..8 {
+                crc = (crc >> 1) ^ (0xedb8_8320 & 0_u32.wrapping_sub(crc & 1));
+            }
+        }
+        !crc
+    };
+    let record = json!({
+        "checkpoint":{"revision":0,"checksum":crc32(checkpoint.as_bytes())},
+        "previousRevision":0,"revision":1,
+        "edit":{"kind":"undo","schemaVersion":7,"project":model}
+    })
+    .to_string();
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+    fs::DirBuilder::new()
+        .mode(0o700)
+        .create(folder.journal().parent().unwrap())
+        .unwrap();
+    writeln!(
+        OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(folder.journal())
+            .unwrap(),
+        "{:08x} {record}",
+        crc32(record.as_bytes())
+    )
+    .unwrap();
+    let mut migrated = folder.session();
+    let report = open(&mut migrated, "recover-large-v7").result.unwrap();
+    assert_eq!(report["recoveredEdits"], 1, "{report}");
+    save(&mut migrated, "save-migrated");
+    let saved = fs::read(folder.checkpoint()).unwrap();
+    assert!(saved.len() > LEGACY_LIMIT + 256);
+    let saved: Value = serde_json::from_slice(&saved).unwrap();
+    let ids = &saved["project"]["patterns"][TRACK]["notes"];
+    assert_eq!(ids.as_array().unwrap().len(), 4096);
+    assert_eq!(ids[0]["noteId"].as_str().unwrap().len(), 36);
+    assert_ne!(ids[0]["noteId"], ids[1]["noteId"]);
+    drop(migrated);
+    let mut reopened = folder.session();
+    open(&mut reopened, "reopen-migrated");
 }

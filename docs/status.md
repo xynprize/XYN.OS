@@ -2,7 +2,7 @@
 
 Only results someone actually ran. Pending means not observed yet.
 
-Spec: rev 0.3 (Rust-first, music-only). Branch `claude/d01-flake-skeleton`.
+Spec: rev 0.3 (Rust-first, music-only). Branch `main`. Plain-language overview and what's left: [os-roadmap.md](os-roadmap.md).
 
 ## December D01–D03
 
@@ -15,8 +15,8 @@ Spec: rev 0.3 (Rust-first, music-only). Branch `claude/d01-flake-skeleton`.
 | Audio stack in a booted guest (D02) | Pass (cloud, QEMU TCG) | `audio-smoke` test, 263 s: no PulseAudio, rtkit up, 48 kHz / 128 configured, `wpctl status` and `pw-dump` work, 1 kHz sine played and captured (RMS 0.058), `pw-jack jack_lsp` lists the graph |
 | Generated audio fixtures (D03) | Done (cloud) | `nix build .#fixtures --rebuild`: byte-identical |
 | Nix lint (nixfmt, statix, deadnix, shellcheck) | Pass (cloud) | `checks.lint` |
-| CI workflow | Written, not yet run on GitHub | `.github/workflows/ci.yml` |
-| VirtualBox appliance boot on Windows (T01) | Pending | needs a run on the founder's PC per the runbook |
+| CI workflow | Runs on GitHub for every PR (`scripts/check`) | Actions runs, Nov 2026; VM test job is manual |
+| VirtualBox appliance boot on Windows (T01) | Partial: boots to Plasma; SSH and logs pending | founder's screenshot of `XynOS [Running]` at the Plasma desktop, 29 Nov 2026 |
 | ISO build | Evaluates; not built. Live only: its Calamares installer writes stock NixOS, not XynOS | `isoImage` derivation evaluates |
 | Native desktop host | Not deployable | placeholder hardware config; needs `nixos-generate-config` on the machine plus approval |
 | Audible check, real interface, latency | Pending | VM audio is functional only; latency numbers need native hardware (T07/T10) |

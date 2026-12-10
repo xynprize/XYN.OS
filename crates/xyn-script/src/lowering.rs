@@ -1,3 +1,6 @@
+mod arrangement;
+mod notes;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
@@ -56,6 +59,57 @@ impl From<ParseError> for LowerError {
     }
 }
 
+/// O(route argument bytes). Standalone native calls share protocol validation.
+fn native_call(
+    statement: &Statement<'_>,
+    id: &str,
+    revision: u64,
+) -> Result<Option<Request>, LowerError> {
+    let StatementKind::Expr(Expr {
+        kind: ExprKind::Call { callee, args },
+        ..
+    }) = &statement.kind
+    else {
+        return Ok(None);
+    };
+    if callee.kind != ExprKind::Identifier("call") {
+        return Ok(None);
+    }
+    let fail = |message| at(statement.span, message);
+    let [route, payload] = args.as_slice() else {
+        return Err(fail("call requires a route and a JSON object string"));
+    };
+    let (ExprKind::Literal(Literal::String(route)), ExprKind::Literal(Literal::String(payload))) =
+        (&route.value.kind, &payload.value.kind)
+    else {
+        return Err(fail("call arguments must be strings"));
+    };
+    if xyn_protocol::required_capability(route).is_none() {
+        return Err(fail("unknown native route"));
+    }
+    xyn_protocol::check_json_limits(payload.as_bytes())
+        .map_err(|_| fail("native JSON exceeds its limits"))?;
+    let mut value: Value =
+        serde_json::from_str(payload).map_err(|_| fail("invalid native JSON"))?;
+    let object = value
+        .as_object_mut()
+        .ok_or_else(|| fail("native arguments must be an object"))?;
+    let transaction = object
+        .remove("transactionId")
+        .map(|value| {
+            value
+                .as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| fail("transactionId must be a string"))
+        })
+        .transpose()?;
+    let mut request = tool_request(id.into(), route.clone(), value, Some(revision));
+    request.transaction_id = transaction;
+    xyn_protocol::Command::decode(&request)
+        .map_err(|_| fail("invalid arguments for native route"))?;
+    Ok(Some(request))
+}
+
 /// Plan a revision-checked request from a snapshot without dispatching it.
 /// The planner works in O(source parsing + snapshot size + per-edit lookup and clone costs).
 /// It checks a 250 ms cooperative deadline and limits statements and edits to 32.
@@ -72,6 +126,11 @@ pub fn lower(
     let fail = |message| at(program.span, message);
     if program.statements.len() > MAX_TRANSACTION_COMMANDS {
         return Err(fail("script exceeds the statement limit"));
+    }
+    if let [statement] = program.statements.as_slice()
+        && let Some(request) = native_call(statement, &request_id, snapshot.revision)?
+    {
+        return Ok(request);
     }
     let Some(value) = snapshot
         .result
@@ -121,8 +180,21 @@ pub fn lower(
         ));
     }
 
+    if program.statements.len() == 1
+        && let Some(marker) = marker_seek(&program.statements[0])
+    {
+        return Ok(tool_request(
+            request_id,
+            "transport.seek".into(),
+            json!({"markerId":plugin_name(marker)?.0}),
+            Some(snapshot.revision),
+        ));
+    }
     for statement in &program.statements {
         planner.check(statement.span)?;
+        if marker_seek(statement).is_some() {
+            return Err(at(statement.span, "marker seek must be submitted alone"));
+        }
         if tempo_value(statement).is_some() {
             return Err(at(
                 statement.span,
@@ -147,9 +219,25 @@ pub fn lower(
 }
 
 #[derive(Debug, Deserialize)]
+struct PatternName {
+    name: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct Snapshot {
+    #[serde(default)]
+    patterns: BTreeMap<String, PatternName>,
     tracks: BTreeMap<String, Track>,
     routes: BTreeMap<String, RouteConnect>,
+    #[serde(default)]
+    assets: BTreeMap<String, AssetPath>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AssetPath {
+    path: String,
+    original_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -240,6 +328,11 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                     .ok_or_else(|| at(statement.span, "expected a numbered channel assignment"))?;
                 self.clone_track(slot, value, statement.span)
             }
+            StatementKind::Notes {
+                pattern,
+                operation,
+                args,
+            } => self.note_statement(pattern, operation, args, statement.span),
             StatementKind::Expr(expr) => self.call(expr).map(|_| ()),
             StatementKind::Quick {
                 command,
@@ -257,6 +350,7 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                             "trackId": track, "gainDb": number(argument, Some(Unit::Decibels))?
                         }),
                     ),
+                    "send" => self.send_to(&track, argument, 0.0, "postFader", statement.span),
                     "add" => self.add(&track, argument, None).map(|_| ()),
                     "rm" => {
                         let instance = self.effect(&track, argument)?;
@@ -265,6 +359,11 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                     _ => Err(at(statement.span, "unsupported quick command")),
                 }
             }
+            StatementKind::Quick {
+                command: "bus",
+                receiver: None,
+                argument,
+            } => self.create_bus(argument, statement.span).map(|_| ()),
             _ => Err(at(statement.span, "unsupported script statement")),
         }
     }
@@ -278,9 +377,16 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
     }
 
     /// Resolve a snapshot label in O(number of tracks).
-    fn named_track(&self, name: &str, span: Span, exact: bool) -> Result<String, LowerError> {
+    fn named_track(
+        &self,
+        name: &str,
+        span: Span,
+        exact: bool,
+        bus_only: bool,
+    ) -> Result<String, LowerError> {
         let mut matches = self.model.tracks.iter().filter(|(_, track)| {
-            if track.kind.as_deref() == Some("master") {
+            let kind = track.kind.as_deref();
+            if kind == Some("master") || (bus_only && kind != Some("bus")) {
                 false
             } else if exact {
                 track.name == name
@@ -300,6 +406,10 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
     /// Normalize identifier aliases in O(identifier bytes), then look them up in
     /// O(log aliases) comparisons before scanning track labels.
     fn track(&mut self, expr: &Expr<'_>) -> Result<String, LowerError> {
+        self.track_matching(expr, false)
+    }
+
+    fn track_matching(&mut self, expr: &Expr<'_>, bus_only: bool) -> Result<String, LowerError> {
         match &expr.kind {
             ExprKind::Identifier("master") => self
                 .model
@@ -315,22 +425,29 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                 if let Some(track) = self.aliases.get(&name.to_ascii_lowercase()) {
                     return Ok(track.clone());
                 }
-                self.named_track(name, expr.span, false)
+                self.named_track(name, expr.span, false, bus_only)
             }
             ExprKind::Literal(Literal::String(name)) => {
                 if let Some((id, _)) = self.model.tracks.get_key_value(name) {
                     return Ok(id.clone());
                 }
-                self.named_track(name, expr.span, true)
+                self.named_track(name, expr.span, true, bus_only)
             }
             ExprKind::Index { object, index }
                 if matches!(object.kind, ExprKind::Identifier("mixer")) =>
             {
                 self.slot(slot_number(index)?, expr.span)
             }
-            ExprKind::Group(inner) => self.track(inner),
+            ExprKind::Group(inner) => self.track_matching(inner, bus_only),
             ExprKind::Call { callee, .. }
-                if matches!(callee.kind, ExprKind::Member { name: "insert", .. }) =>
+                if matches!(
+                    callee.kind,
+                    ExprKind::Member { name: "insert", .. } | ExprKind::Identifier("bus")
+                ) || matches!(
+                    &callee.kind,
+                    ExprKind::Member { object, name: "create" }
+                        if matches!(object.kind, ExprKind::Identifier("track"))
+                ) =>
             {
                 self.call(expr)
             }
@@ -342,10 +459,23 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
         let ExprKind::Call { callee, args } = &expr.kind else {
             return Err(at(expr.span, "expected a supported Control API call"));
         };
+        if matches!(callee.kind, ExprKind::Identifier("bus")) {
+            return self.create_bus(one_arg(args, expr.span)?, expr.span);
+        }
         let ExprKind::Member { object, name } = &callee.kind else {
             return Err(at(callee.span, "unsupported function"));
         };
+        if matches!(object.kind, ExprKind::Identifier("track")) {
+            return self.track_action(name, args, expr.span);
+        }
+        if let Some(result) = self.timeline_action(object, name, args, expr.span) {
+            return result;
+        }
         match *name {
+            "send" | "sendSet" | "sendRemove" | "place" | "trim" | "split" | "fade"
+            | "automate" | "clearAutomation" => {
+                self.arrangement_call(object, name, args, expr.span)
+            }
             "insert" | "add" => {
                 let receiver = if *name == "insert" {
                     object
@@ -773,4 +903,96 @@ fn display_value(expr: &Expr<'_>) -> Result<String, LowerError> {
 
 fn at(span: Span, message: &'static str) -> LowerError {
     LowerError { span, message }
+}
+
+fn marker_seek<'a, 's>(statement: &'a Statement<'s>) -> Option<&'a Expr<'s>> {
+    let StatementKind::Expr(expr) = &statement.kind else {
+        return None;
+    };
+    let ExprKind::Call { callee, args } = &expr.kind else {
+        return None;
+    };
+    let ExprKind::Member {
+        object,
+        name: "seekMarker",
+    } = &callee.kind
+    else {
+        return None;
+    };
+    if !matches!(object.kind, ExprKind::Identifier("transport")) {
+        return None;
+    }
+    one_arg(args, expr.span).ok()
+}
+
+#[cfg(test)]
+mod native_calls {
+    use super::*;
+
+    #[test]
+    fn standalone_library_engine_meter_and_render_calls_share_the_protocol() {
+        let snapshot = Response {
+            request_id: "snapshot".into(),
+            revision: 7,
+            status: Status::Applied,
+            result: Some(json!({})),
+            error: None,
+        };
+        for (route, args) in [
+            ("engine.status", json!({})),
+            ("engine.restart", json!({})),
+            ("render.export", json!({"path":"Mix"})),
+            ("render.stems", json!({"path":"Stems","trackIds":["track"]})),
+            ("render.cancel", json!({"jobId":1})),
+            (
+                "track.set",
+                json!({"trackId":"track","meterTap":"preFader","pan":0.2}),
+            ),
+            (
+                "bus.create",
+                json!({"trackId":"bus","name":"Return","kind":"return"}),
+            ),
+            (
+                "fx.setMix",
+                json!({"trackId":"track","instanceId":"fx","mix":0.5}),
+            ),
+            (
+                "events.subscribe",
+                json!({"kinds":["meters"],"metersHz":60}),
+            ),
+            ("recall.status", json!({})),
+            (
+                "recall.timeline",
+                json!({"sourceIds":[1],"startFrame":0,"endFrame":1}),
+            ),
+            (
+                "recall.export",
+                json!({"sourceId":1,"startFrame":0,"endFrame":1,"path":"Export.wav"}),
+            ),
+            (
+                "recall.send_to_sampler",
+                json!({"sourceId":1,"startFrame":0,"endFrame":1,"path":"Sampler.wav"}),
+            ),
+            ("trace.graph", json!({})),
+            (
+                "patch.destinations",
+                json!({"nodeName":"Engine","portName":"out"}),
+            ),
+            ("plugin.list", json!({})),
+            ("plugin.scan", json!({"candidateId":"fixture"})),
+        ] {
+            let source = format!("call({route:?}, {:?})", args.to_string());
+            let request = lower(
+                &source,
+                &snapshot,
+                &Bindings::default(),
+                "fixture".into(),
+                || unreachable!(),
+            )
+            .unwrap();
+            assert_eq!(request.command, route);
+            assert_eq!(request.args, args);
+            assert_eq!(request.expected_revision, Some(7));
+        }
+    }
 }

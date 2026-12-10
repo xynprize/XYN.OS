@@ -1,0 +1,3 @@
+{"type":"info","count":1},
+{"type":"clock","cycle":5,"duration":128,"rate":"1/48000"},
+{"type":"driver","id":20,"name":"Driver "A" \ monitor","status":"finished","signal":10,"awake":11,"finish":14},

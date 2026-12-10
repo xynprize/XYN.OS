@@ -1,0 +1,22 @@
+[package]
+name = "xyn-sampler"
+description = "Preallocated sampler voices for real-time or offline processing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+xyn-midi-sched = { path = "../xyn-midi-sched" }
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+allocation-counter = "0.8"
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "chain4"
+harness = false

@@ -1,0 +1,26 @@
+[package]
+name = "xyn-daemon"
+description = "Per-user XynOS control service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+xyn-control = { path = "../xyn-control" }
+xyn-protocol = { path = "../xyn-protocol" }
+serde_json.workspace = true
+serde.workspace = true
+rustix = { version = "1", features = ["fs", "net", "process"] }
+signal-hook = "0.3"
+
+[dev-dependencies]
+xyn-meter = { path = "../xyn-meter" }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "xynd"
+path = "src/main.rs"

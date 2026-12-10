@@ -1,0 +1,33 @@
+[package]
+name = "xyn-plugin-wrap"
+description = "CLAP instrument boundary for XynOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.rust]
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[dependencies]
+clack-plugin = "=0.2.0"
+clack-extensions = { version = "=0.2.0", features = ["clack-plugin", "audio-ports", "note-ports", "state"] }
+rustix = { version = "1", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+xyn-media = { path = "../xyn-media" }
+xyn-sampler = { path = "../xyn-sampler" }
+
+[dev-dependencies]
+allocation-counter = "0.8"
+clack-host = "=0.2.0"
+clack-extensions = { version = "=0.2.0", features = ["clack-host"] }
+tempfile = "3"
+xyn-render = { path = "../xyn-render" }
