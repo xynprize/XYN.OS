@@ -9,16 +9,20 @@
 //! 3. If the engine refuses a request part-way, reconcile back to the state before the edit,
 //!    so an error leaves the engine unchanged (the `EngineControl` contract).
 //!
-//! A timeout or a lost engine is different: the request may still apply later, so the adapter
-//! can no longer say what the engine holds. It then refuses every edit and transport call
-//! until a project restore (open, undo, redo, snapshot) restarts the engine and rebuilds it.
-//! That is the crash boundary of ADR 004 for this slice.
+//! A timeout, a stuck audio device or a lost engine is different: the request may still apply
+//! later, so the adapter can no longer say what the old engine holds. It replaces the engine with
+//! a fresh one and rebuilds what the old one was last confirmed to hold, stopped where it was
+//! (a stop that was stuck then succeeds). Only if that fails too does it refuse every edit and
+//! transport call until a project restore (open, undo, redo, snapshot) restarts the engine and
+//! rebuilds it. That is the crash boundary of ADR 004 for this slice.
 
 use std::{collections::BTreeMap, path::PathBuf};
 
 use serde_json::Value;
 use xyn_control::EngineControl;
-use xyn_protocol::{Command, Error, ErrorCode, TransportCommand, TransportMode, TransportState};
+use xyn_protocol::{
+    Command, Error, ErrorCode, Tempo, TransportCommand, TransportMode, TransportState,
+};
 
 use crate::{
     backend::{Backend, BackendError, ClipLoad, MASTER_OUTPUT},
@@ -59,10 +63,19 @@ pub struct Adapter<B> {
 fn engine_error(err: &BackendError) -> Error {
     let code = match err {
         BackendError::Rejected(_) => ErrorCode::LoadFailed,
-        BackendError::Timeout(_) => ErrorCode::RtBusy,
+        BackendError::Timeout(_) | BackendError::Stalled { .. } => ErrorCode::RtBusy,
         BackendError::Disconnected => ErrorCode::IoError,
     };
     error(code, format!("Maolan: {err}"))
+}
+
+/// The request failed, but a fresh engine took over with the project as it was before it.
+fn recovered_error(err: &BackendError) -> Error {
+    let mut error = engine_error(err);
+    error
+        .message
+        .push_str("; a fresh engine took over with the project as it was, stopped");
+    error
 }
 
 impl<B: Backend> Adapter<B> {
@@ -130,7 +143,10 @@ impl<B: Backend> Adapter<B> {
         let before = self.live.mirror.clone();
         match self.reconcile(target) {
             Ok(()) => Ok(()),
-            Err(err) if err.leaves_state_unknown() => Err(self.fail(&err)),
+            Err(err) if err.leaves_state_unknown() => {
+                self.recover(&err, &before)?;
+                Err(recovered_error(&err))
+            }
             Err(err) => match self.reconcile(&before) {
                 Ok(()) => Err(engine_error(&err)),
                 Err(again) => {
@@ -288,6 +304,52 @@ impl<B: Backend> Adapter<B> {
         self.live.mirror.tracks.get_mut(id).expect("live track")
     }
 
+    /// The engine stopped answering: its audio device stopped taking audio, a request timed
+    /// out, or the engine task is gone. Start a fresh engine and rebuild `held`, what the old
+    /// one was last confirmed to hold, stopped where the old transport said it was if it said,
+    /// else at the last known position. If that fails too, refuse work until a restore.
+    /// O(tracks + clips) requests.
+    fn recover(&mut self, err: &BackendError, held: &Mirror) -> Result<(), Error> {
+        tracing::warn!(%err, "the engine stopped answering; starting a fresh one");
+        let sample = match err {
+            BackendError::Stalled { sample } => Some(*sample),
+            _ => None,
+        };
+        match self.rebuild(held, sample) {
+            Ok(()) => {
+                tracing::info!("a fresh engine holds the project");
+                Ok(())
+            }
+            Err(again) => Err(self.fail(&again)),
+        }
+    }
+
+    fn rebuild(&mut self, held: &Mirror, sample: Option<u64>) -> Result<(), BackendError> {
+        self.backend.restart()?;
+        self.live = Live::fresh();
+        self.transport.mode = TransportMode::Stopped;
+        self.reconcile(held)?;
+        if self.transport.bpm != Tempo::default() {
+            self.backend.set_tempo(f64::from(self.transport.bpm))?;
+        }
+        // The engine's cursor goes back to the stalled sample itself; the API reports the
+        // whole tick at or before it, as a normal stop does.
+        let rate = self.sample_rate();
+        let tempo_map = &self.live.mirror.tempo_map;
+        let (seek, tick) = match sample {
+            Some(sample) => (sample, tempo_map.sample_to_tick(sample, rate).unwrap_or(0)),
+            None => {
+                let tick = self.transport.position_ticks;
+                (tempo_map.tick_to_sample(tick, rate).unwrap_or(0), tick)
+            }
+        };
+        if seek > 0 {
+            self.backend.seek(seek)?;
+        }
+        self.transport.position_ticks = if seek > 0 { tick } else { 0 };
+        Ok(())
+    }
+
     /// Start over on a fresh engine after the state became unknown.
     fn restart(&mut self) -> Result<(), Error> {
         self.backend.restart().map_err(|err| self.fail(&err))?;
@@ -359,7 +421,16 @@ impl<B: Backend> EngineControl for Adapter<B> {
                 self.transport = next;
                 Ok(next)
             }
-            Err(err) if err.leaves_state_unknown() => Err(self.fail(&err)),
+            Err(err) if err.leaves_state_unknown() => {
+                let held = self.live.mirror.clone();
+                self.recover(&err, &held)?;
+                // The fresh engine is stopped, which is what a stop asked for.
+                if command == TransportCommand::Stop {
+                    Ok(self.transport)
+                } else {
+                    Err(recovered_error(&err))
+                }
+            }
             Err(err) => Err(engine_error(&err)),
         }
     }

@@ -244,6 +244,7 @@ impl Backend for Fake {
         self.master = FakeTrack::default();
         self.playing = false;
         self.position = 0;
+        self.tempo = 120.0;
         self.restarts += 1;
         Ok(())
     }

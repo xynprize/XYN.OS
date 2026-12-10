@@ -396,15 +396,106 @@ fn a_refusal_part_way_rolls_the_engine_back() {
     rig.ok("track.create", create(B));
 }
 
-#[test]
-fn a_timeout_stops_work_until_a_restore_restarts_the_engine() {
-    let mut rig = Rig::new();
+/// A track with a clip on it, for the recovery tests.
+fn tone_track(rig: &mut Rig) {
     rig.ok("track.create", create(A));
+    let sha = rig.tone("tone.wav", 48_000, 4_800);
+    rig.ok(
+        "audioClip.place",
+        json!({"clipId": CLIP, "trackId": A, "assetSha256": sha, "startSample": 0,
+               "offsetSamples": 0, "lengthSamples": 4_800}),
+    );
+    rig.ok("track.set", json!({"trackId": A, "gainDb": -6.0}));
+}
+
+#[test]
+fn a_timeout_moves_the_project_to_a_fresh_engine() {
+    let mut rig = Rig::new();
+    tone_track(&mut rig);
+    rig.ok("transport.seek", json!({"tick": 960}));
+    rig.ok("transport.setTempo", json!({"bpm": 90.0}));
+    rig.calls();
     rig.fake
         .borrow_mut()
         .fail_on("level", BackendError::Timeout("level"));
-    let err = rig.call("track.set", json!({"trackId": A, "gainDb": -6.0}));
-    assert_eq!(err.error.unwrap().code, ErrorCode::RtBusy);
+
+    // The edit is refused, and the fresh engine holds the project as it was before it.
+    let err = rig.refused("track.set", json!({"trackId": A, "gainDb": -3.0}));
+    assert_eq!(err.code, ErrorCode::RtBusy);
+    assert!(err.message.contains("fresh engine"), "{}", err.message);
+    let sample = TempoMap::default().tick_to_sample(960, 48_000).unwrap();
+    assert_eq!(
+        rig.calls(),
+        [
+            format!("level xyn-{A} -3 -> engine did not answer in time (level)"),
+            "restart".into(),
+            format!("add_track xyn-{A}"),
+            format!("route xyn-{A}"),
+            format!("level xyn-{A} -6"),
+            format!("add_clip xyn-{A} {CLIP}"),
+            "tempo 90".into(),
+            format!("seek {sample}"),
+        ]
+    );
+    {
+        let fake = rig.fake.borrow();
+        assert_eq!(
+            (fake.restarts, fake.position, fake.tempo),
+            (1, sample, 90.0)
+        );
+    }
+
+    // Work goes on without reopening the project.
+    rig.ok("track.set", json!({"trackId": A, "gainDb": -3.0}));
+    assert_eq!(rig.ok("transport.play", json!({}))["mode"], "playing");
+}
+
+#[test]
+fn a_stop_stuck_behind_a_dead_device_stops_on_a_fresh_engine() {
+    let mut rig = Rig::new();
+    tone_track(&mut rig);
+    rig.ok("transport.play", json!({}));
+    // Between two ticks: the fresh engine resumes at the sample, the API says the tick.
+    let sample = TempoMap::default().tick_to_sample(1_920, 48_000).unwrap() + 7;
+    rig.fake
+        .borrow_mut()
+        .fail_on("stop", BackendError::Stalled { sample });
+    rig.calls();
+
+    let state = rig.ok("transport.stop", json!({}));
+    assert_eq!(
+        (state["mode"].clone(), state["positionTicks"].clone()),
+        ("stopped".into(), 1_920.into())
+    );
+    let calls = rig.calls();
+    assert_eq!(
+        calls[..2],
+        ["stop -> the audio device stopped taking audio", "restart"]
+    );
+    assert_eq!(calls.last().unwrap(), &format!("seek {sample}"));
+    {
+        let fake = rig.fake.borrow();
+        assert_eq!(
+            (fake.restarts, fake.playing, fake.position),
+            (1, false, sample)
+        );
+    }
+    assert_eq!(rig.ok("transport.play", json!({}))["mode"], "playing");
+    assert_eq!(rig.ok("transport.stop", json!({}))["positionTicks"], 1_920);
+}
+
+#[test]
+fn a_failed_recovery_stops_work_until_a_restore_restarts_the_engine() {
+    let mut rig = Rig::new();
+    rig.ok("track.create", create(A));
+    rig.ok("transport.play", json!({}));
+    {
+        let mut fake = rig.fake.borrow_mut();
+        fake.fail_on("stop", BackendError::Stalled { sample: 0 });
+        fake.fail_on("restart", BackendError::Timeout("session path"));
+    }
+    let err = rig.call("transport.stop", json!({})).error.unwrap();
+    assert_eq!(err.code, ErrorCode::RtBusy, "{}", err.message);
     for (command, args) in [
         ("track.set", json!({"trackId": A, "gainDb": -3.0})),
         ("transport.play", json!({})),

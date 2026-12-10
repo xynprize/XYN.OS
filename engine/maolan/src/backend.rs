@@ -65,6 +65,9 @@ pub enum BackendError {
     Rejected(String),
     /// No answer in time. The request may still apply later, so the engine state is unknown.
     Timeout(&'static str),
+    /// The engine still answers queries but holds transport requests, because its audio cycle
+    /// is stuck: the output device stopped taking audio. `sample` is where the transport was.
+    Stalled { sample: u64 },
     /// The engine task or its message channel is gone.
     Disconnected,
 }
@@ -81,6 +84,7 @@ impl fmt::Display for BackendError {
         match self {
             Self::Rejected(why) => write!(f, "engine refused the request: {why}"),
             Self::Timeout(what) => write!(f, "engine did not answer in time ({what})"),
+            Self::Stalled { .. } => f.write_str("the audio device stopped taking audio"),
             Self::Disconnected => f.write_str("engine disconnected"),
         }
     }
@@ -110,12 +114,13 @@ pub trait Backend {
     /// Remove the clip at `index` in the track's clip list; later clips move down by one.
     fn remove_clip(&mut self, track: &str, index: usize) -> BackendResult<()>;
     fn play(&mut self) -> BackendResult<()>;
-    /// Stop and return the transport position in samples.
+    /// Stop and return the transport position in samples. [`BackendError::Stalled`] if the
+    /// engine cannot stop because its audio device stopped taking audio.
     fn stop(&mut self) -> BackendResult<u64>;
     fn seek(&mut self, sample: u64) -> BackendResult<()>;
     fn set_tempo(&mut self, bpm: f64) -> BackendResult<()>;
     fn track_names(&mut self) -> BackendResult<Vec<String>>;
     /// Replace the engine with a fresh one on the same device: no tracks, master at 0 dB,
-    /// unmuted, transport stopped at zero.
+    /// unmuted, transport stopped at zero. Works when the old engine's audio cycle is stuck.
     fn restart(&mut self) -> BackendResult<()>;
 }

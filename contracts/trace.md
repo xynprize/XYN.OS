@@ -287,3 +287,23 @@ VM checks for Claude
 - Apply and remove real links through `pw-link`, including replacement,
   an interrupted plan and rollback. Verify that busy and conflicting
   graphs refuse further dispatch and recording defers route changes.
+
+## Recording inputs
+
+`input::input_sources(&graph)` returns `InputSource` values in stable
+node and port order from a saved or live graph. It selects audio output
+ports on `Audio/Source`, its subclasses and `Audio/Duplex`. Sink monitors,
+playback streams and ambiguous node members are excluded. A unique
+`FL`/`FR` pair on a node is grouped left then right. A two-channel port
+is a stereo input on its own. Unpaired single-channel ports are mono.
+Ports with no channel metadata are treated as mono, matching PipeWire
+DSP ports.
+
+`InputSourceId` is `Mono(PortKey)`, `StereoPair { left, right }` or
+`StereoPort(PortKey)`. It uses the same stable keys as Trace, so
+a reconnect or replug with new global IDs preserves the input identity
+while those keys and the channel grouping match. `device_name` uses the
+node description or its stable name or path. `recall_consent` is
+`OptIn` for a known source and `ExplicitGrant` for microphones,
+communications and unclassified sources. This is a policy requirement.
+The caller must still use Recall's normal consent and capture controls.

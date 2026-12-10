@@ -12,8 +12,9 @@
 }:
 let
   cfg = config.xyn.apps;
-  inherit (pkgs.callPackage ../../rust.nix { }) workspace;
+  inherit (pkgs.callPackage ../../rust.nix { }) workspace sampler-clap;
   engine = pkgs.callPackage ../../engine/maolan { };
+  plugin-host = pkgs.callPackage ../../engine/maolan-plugin-host { };
 in
 {
   options.xyn.apps = {
@@ -36,8 +37,10 @@ in
         Start `xynd`, the control service with the Maolan audio engine (`xynd-maolan`), in every
         user session: the socket `xyn` and `xyn-tui` use, projects in ~/XynOS/Projects, sound
         through PipeWire. It recovers the last attached project at start and saves it on stop.
-        Recording, instruments and plug-ins are refused until they are wired (engine/maolan).
-        Users must be in the `audio` group, which has the real-time limits the engine asks for.
+        Maolan's plug-in host and the Xyn Sampler (CLAP `org.xynos.sampler`) come with it, for
+        instrument tracks; recording, instruments and plug-ins are refused until the adapter
+        wires them (engine/maolan). Users must be in the `audio` group, which has the real-time
+        limits the engine asks for.
       '';
     };
     engineDevice = lib.mkOption {
@@ -63,7 +66,17 @@ in
       }
     ];
 
-    environment.systemPackages = [ workspace ] ++ lib.optional cfg.engineService engine;
+    environment.systemPackages = [
+      workspace
+    ]
+    ++ lib.optionals cfg.engineService [
+      engine
+      plugin-host
+      sampler-clap
+    ];
+    # CLAP plug-ins from system packages, the Xyn Sampler among them, in
+    # /run/current-system/sw/lib/clap (xynd's CLAP_PATH below).
+    environment.pathsToLink = lib.mkIf cfg.engineService [ "/lib/clap" ];
 
     systemd.user.services.xyn-control-preview = lib.mkIf cfg.previewService {
       description = "XynOS control service (silent preview, no audio engine)";
@@ -85,7 +98,19 @@ in
         "pipewire.service"
         "wireplumber.service"
       ];
-      environment.RUST_LOG = "warn,xyn_engine_maolan=info";
+      environment = {
+        RUST_LOG = "warn,xyn_engine_maolan=info";
+        # Maolan runs every plug-in in a separate host process, and finds a CLAP by its ID by
+        # running that host's scan. Name the host exactly rather than rely on PATH.
+        MAOLAN_PLUGIN_HOST = lib.getExe plugin-host;
+        # Where the scan looks besides ~/.clap and ~/.local/lib/clap: the user's profiles and the
+        # system's, as musnix sets it for login sessions. %h and %u are systemd's home and user.
+        CLAP_PATH = lib.concatStringsSep ":" [
+          "%h/.nix-profile/lib/clap"
+          "/etc/profiles/per-user/%u/lib/clap"
+          "/run/current-system/sw/lib/clap"
+        ];
+      };
       serviceConfig = {
         # READY=1 once the engine is open, the last project recovered and the socket bound.
         Type = "notify";
@@ -100,6 +125,9 @@ in
         # SIGTERM saves the attached project; give a large one time to reach the disk.
         TimeoutStopSec = 30;
         Restart = "on-failure";
+        # The engine itself waits up to 20 s for a sound device; past that, pace the retries so
+        # systemd's start limit (5 in 10 s) does not give up within a second.
+        RestartSec = 2;
         # 2: bad configuration, 3: already running. Restarting would not help either.
         RestartPreventExitStatus = "2 3";
       };

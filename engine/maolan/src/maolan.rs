@@ -46,6 +46,18 @@ pub const MAOLAN_VERSION: &str = "maolan-engine 0.4.29";
 const REPLY_CAPACITY: usize = 1024;
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 const QUIT_GRACE: Duration = Duration::from_millis(300);
+/// Maolan holds Stop and edits, unlike Play, Pause, Quit and queries, until the audio cycle in
+/// flight ends: a period, tens of milliseconds. If a held request is still unanswered after this
+/// long, the adapter asks for the transport state, which Maolan answers at once. An answer means
+/// the engine is idle and the request is stuck behind a cycle that does not end, because the
+/// output device stopped taking audio. The control socket's clients wait 3 s for a reply, so the
+/// check and a restart must fit well inside that.
+const STALL_AFTER: Duration = Duration::from_secs(1);
+/// At login, PipeWire's session manager adds the sound card a moment after the user services
+/// start, and until then the `pipewire` PCM refuses its parameters (`snd_pcm_hw_params`:
+/// ENOENT). A refused open is retried on a fresh engine for this long before it is reported.
+const OPEN_PATIENCE: Duration = Duration::from_secs(20);
+const OPEN_RETRY: Duration = Duration::from_millis(500);
 
 /// Counters the pump updates; readable from the control thread.
 #[derive(Debug, Default)]
@@ -115,7 +127,7 @@ impl MaolanBackend {
             },
             counters,
         };
-        backend.prepare()?;
+        backend.prepare_patiently()?;
         Ok(backend)
     }
 
@@ -123,7 +135,23 @@ impl MaolanBackend {
         &self.counters
     }
 
-    /// Session path, device, clip playback on. Shared by start and restart.
+    /// [`Self::prepare`], retrying a refused open on a fresh engine until [`OPEN_PATIENCE`]
+    /// runs out. Shared by start and restart.
+    fn prepare_patiently(&mut self) -> BackendResult<()> {
+        let deadline = std::time::Instant::now() + OPEN_PATIENCE;
+        loop {
+            match self.prepare() {
+                Err(BackendError::Rejected(why)) if std::time::Instant::now() < deadline => {
+                    tracing::warn!(device = %self.config.device, %why, "audio device not ready; retrying");
+                    std::thread::sleep(OPEN_RETRY);
+                    self.reconnect();
+                }
+                done => return done,
+            }
+        }
+    }
+
+    /// Session path, device, clip playback on.
     fn prepare(&mut self) -> BackendResult<()> {
         let path = self.session_dir.to_string_lossy().into_owned();
         self.request(Action::SetSessionPath(path), "session path", |a| {
@@ -204,6 +232,8 @@ impl MaolanBackend {
     }
 
     /// Send one request and wait for its echo. An error seen first is this request's failure.
+    /// A request still unanswered after [`STALL_AFTER`] while the engine answers a transport
+    /// query is [`BackendError::Stalled`].
     fn request(
         &mut self,
         action: Action,
@@ -218,14 +248,36 @@ impl MaolanBackend {
                 .await
                 .map_err(|_| BackendError::Disconnected)?;
             let deadline = Instant::now() + REPLY_TIMEOUT;
+            let mut probe_at = Some(Instant::now() + STALL_AFTER);
             loop {
-                match tokio::time::timeout_at(deadline, link.replies.recv()).await {
+                let wake = probe_at.map_or(deadline, |at| at.min(deadline));
+                match tokio::time::timeout_at(wake, link.replies.recv()).await {
+                    // A busy engine answers the probe only after this request, so its echo
+                    // comes first; an idle one answers at once.
+                    Err(_) if probe_at.take().is_some() && Instant::now() < deadline => {
+                        link.client
+                            .send(Message::Request(Action::RequestTransportState))
+                            .await
+                            .map_err(|_| BackendError::Disconnected)?;
+                    }
                     Err(_) => return Err(BackendError::Timeout(what)),
                     Ok(None) => return Err(BackendError::Disconnected),
                     Ok(Some(Message::Response(Err(why)))) => {
                         return Err(BackendError::Rejected(why));
                     }
                     Ok(Some(Message::Response(Ok(echo)))) if is_echo(&echo) => return Ok(echo),
+                    Ok(Some(Message::QueryReply(QueryReply::TransportState {
+                        sample, ..
+                    }))) if probe_at.is_none() => {
+                        tracing::warn!(
+                            what,
+                            sample,
+                            "held behind an audio cycle that does not end"
+                        );
+                        return Err(BackendError::Stalled {
+                            sample: sample as u64,
+                        });
+                    }
                     Ok(Some(_)) => {}
                 }
             }
@@ -277,6 +329,27 @@ impl MaolanBackend {
         };
         self.request(action, "connect", |a| matches!(a, Action::Connect { .. }))
             .map(drop)
+    }
+
+    /// The transport position in samples.
+    fn transport_sample(&mut self) -> BackendResult<u64> {
+        let sample = self.query(
+            Action::RequestTransportState,
+            "transport state",
+            |r| match r {
+                QueryReply::TransportState { sample, .. } => Some(sample),
+                _ => None,
+            },
+        )?;
+        Ok(sample as u64)
+    }
+
+    /// Replace the engine task with a fresh one. Quit reaches an engine whose audio cycle is
+    /// stuck: Maolan handles it at once and raises the cycle's stop flag.
+    fn reconnect(&mut self) {
+        self.quit();
+        self.link = self.runtime.block_on(connect(Arc::clone(&self.counters)));
+        self.counters.xruns.store(0, Ordering::Relaxed);
     }
 
     /// Ask the engine task to quit and give it a moment to release the device.
@@ -440,15 +513,7 @@ impl Backend for MaolanBackend {
 
     fn stop(&mut self) -> BackendResult<u64> {
         self.request(Action::Stop, "stop", |a| matches!(a, Action::Stop))?;
-        let sample = self.query(
-            Action::RequestTransportState,
-            "transport state",
-            |r| match r {
-                QueryReply::TransportState { sample, .. } => Some(sample),
-                _ => None,
-            },
-        )?;
-        Ok(sample as u64)
+        self.transport_sample()
     }
 
     fn seek(&mut self, sample: u64) -> BackendResult<()> {
@@ -474,10 +539,8 @@ impl Backend for MaolanBackend {
     }
 
     fn restart(&mut self) -> BackendResult<()> {
-        self.quit();
-        self.link = self.runtime.block_on(connect(Arc::clone(&self.counters)));
-        self.counters.xruns.store(0, Ordering::Relaxed);
-        self.prepare()
+        self.reconnect();
+        self.prepare_patiently()
     }
 }
 

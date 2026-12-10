@@ -2,6 +2,7 @@
 
 pub mod device;
 pub mod events;
+pub mod input;
 pub mod live;
 pub mod patch;
 pub mod patch_apply;
@@ -83,6 +84,7 @@ pub struct Node {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Port {
     pub media: Media,
+    pub monitor: bool,
     pub channel: Option<String>,
     pub positions: Option<Vec<String>>,
     pub channels: Option<u32>,
@@ -447,6 +449,8 @@ impl Graph {
                 .map_or_else(|| &graph.nodes[node], |member| &member.node);
             let port = Port {
                 media: media(props),
+                monitor: props["port.monitor"].as_bool() == Some(true)
+                    || text(&props["port.monitor"]) == Some("true"),
                 positions: object.positions(),
                 channels: object.channels(),
                 channel: text(&props["audio.channel"]).map(str::to_owned),
