@@ -259,24 +259,32 @@ VM checks for Claude
 
 ## Pre-load verification
 
-The engine adapter calls `load::load_plan(&registry, plugin_id)` on its control
-thread immediately before creating a plug-in instance. Construct the
+The engine adapter calls `load::load_selected(&registry, selected)` on its
+control thread before creating a plug-in instance. Pass the Control API
+location's UID, format, path, hash and quarantine flag as a `SelectedPlugin`.
+The current registry must still have that exact installation. The
+UID-only `load_plan` entry point requires a unique installation. Construct the
 `LoadRegistry` view from the installed `Registry`, resolved `SearchPaths`,
 and the scanner's current `state::Snapshot`. For profile links whose
 canonical targets lie outside the search roots, supply
 `with_discovery` using the latest installation discovery of those same
 roots. A Nix store path needs an exact CLAP candidate from that report.
-Refresh the report when the configured roots or profiles change.
+Refresh the report when the configured roots or profiles change. Supply
+`with_inspection_limits` if the scanner used nondefault limits.
 
-The UID must identify one registry entry. CLAP is the only admitted
-format for this adapter contract. The verifier resolves the path, enforces
-the search boundary, checks quarantine for the path and hash, and reads the
-regular module through a no-follow open with the scanner's 256 MiB file
-limit. The digest must match the scanner's SHA-256 of the SHA-256 of the
-file bytes. A successful `LoadPlan` carries the canonical path, format,
-CLAP class ID and declared ports. The path and hash describe the file at
-validation time. Recheck for each new instance, and synchronize mutable
-installations with file loading where the host opens a path itself.
+CLAP is the only admitted format. The verifier resolves the path, enforces
+the search boundary, and checks quarantine for the path and hash. It copies
+the regular module into a private directory from the same no-follow read
+used to calculate the digest. The scanner's file limit defaults to 256 MiB.
+The digest must match the scanner's SHA-256 of the SHA-256 of the file bytes.
+A successful `LoadPlan` carries the staged path, format, CLAP class ID and
+declared ports. Give the host `plan.path()` and retain the plan until the
+module is unloaded. Create a fresh plan for each load.
+
+The staging policy copies a single CLAP file. Plug-ins must be self-contained
+or resolve their dependencies independently of siblings in the installed
+directory. A plug-in that requires module-relative siblings may fail to load
+under this policy.
 
 The optional scanner JSON `ports` array defaults to empty for existing
 manifests. Each port carries `id`, `name`, `direction` (`input` or

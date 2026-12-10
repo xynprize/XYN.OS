@@ -1,15 +1,16 @@
-//! Read-only checks for the engine adapter, called off the audio thread.
+//! Verified load preparation for the engine adapter, called off the audio thread.
 
 use std::{
     fs,
+    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
 };
 
 use crate::{
     Format, ManifestPort,
-    discovery::{self, DiscoveryReport, Limits},
+    discovery::{self, ContentHash, DiscoveryReport, Limits},
     paths::SearchPaths,
-    registry::Registry,
+    registry::{Entry, Registry},
     state::{SavedStatus, Snapshot},
 };
 
@@ -22,6 +23,7 @@ pub struct LoadRegistry<'a> {
     paths: &'a SearchPaths,
     state: &'a Snapshot,
     discovered: Option<&'a DiscoveryReport>,
+    limits: Limits,
 }
 
 impl<'a> LoadRegistry<'a> {
@@ -31,11 +33,18 @@ impl<'a> LoadRegistry<'a> {
             paths,
             state,
             discovered: None,
+            limits: Limits::default(),
         }
     }
 
     pub fn with_discovery(mut self, discovered: &'a DiscoveryReport) -> Self {
         self.discovered = Some(discovered);
+        self
+    }
+
+    /// Use the same inspection limits as the scan that populated this registry.
+    pub fn with_inspection_limits(mut self, limits: Limits) -> Self {
+        self.limits = limits;
         self
     }
 
@@ -47,9 +56,20 @@ impl<'a> LoadRegistry<'a> {
     }
 }
 
-/// Verified load arguments for a single CLAP class.
-#[derive(Debug, PartialEq, Eq)]
+/// Installation already selected by the Control API for this load.
+#[derive(Debug, Clone, Copy)]
+pub struct SelectedPlugin<'a> {
+    pub plugin_id: &'a str,
+    pub format: Format,
+    pub path: &'a Path,
+    pub sha256: ContentHash,
+    pub quarantined: bool,
+}
+
+/// Verified load arguments and ownership of the private staged CLAP module.
+#[derive(Debug)]
 pub struct LoadPlan {
+    _artifact: tempfile::TempDir,
     path: PathBuf,
     format: Format,
     class_id: String,
@@ -57,6 +77,7 @@ pub struct LoadPlan {
 }
 
 impl LoadPlan {
+    /// Pass this path to the host and retain the plan through module unload.
     pub fn path(&self) -> &Path {
         &self.path
     }
@@ -78,6 +99,7 @@ impl LoadPlan {
 pub enum LoadRefusal {
     UnknownPlugin,
     AmbiguousPlugin,
+    SelectionChanged,
     InvalidEntry,
     Quarantined,
     UnsupportedFormat(Format),
@@ -85,19 +107,42 @@ pub enum LoadRefusal {
     Unreadable,
     TooLarge,
     Changed,
+    StagingFailed,
 }
 
-/// Resolve and verify an installed class without executing it. For CLAP the
-/// digest is the scanner's SHA-256 of the SHA-256 of the file bytes.
+/// Prepare a class by UID when there is only one installation.
 /// O(registry entries + roots + log(discovery entries) + quarantine entries
 /// + manifest validation + path components + file bytes), within scanner limits.
 pub fn load_plan(registry: &LoadRegistry<'_>, plugin_id: &str) -> Result<LoadPlan, LoadRefusal> {
-    let mut matches = registry
-        .registry
-        .entries
-        .iter()
-        .filter(|item| item.manifest.uid == plugin_id);
-    let entry = matches.next().ok_or(LoadRefusal::UnknownPlugin)?;
+    let matches = registry.registry.entries.iter().filter(|item| item.manifest.uid == plugin_id);
+    prepare_match(registry, matches, LoadRefusal::UnknownPlugin)
+}
+
+/// Prepare the exact selected installation from the current registry.
+/// O(registry entries + roots + log(discovery entries) + quarantine entries
+/// + manifest validation + path components + file bytes), within scanner limits.
+pub fn load_selected(
+    registry: &LoadRegistry<'_>,
+    selected: SelectedPlugin<'_>,
+) -> Result<LoadPlan, LoadRefusal> {
+    if selected.quarantined {
+        return Err(LoadRefusal::Quarantined);
+    }
+    let matches = registry.registry.entries.iter().filter(|item| {
+        item.manifest.uid == selected.plugin_id
+            && item.manifest.format == selected.format
+            && item.path == selected.path
+            && item.hash == selected.sha256
+    });
+    prepare_match(registry, matches, LoadRefusal::SelectionChanged)
+}
+
+fn prepare_match<'a>(
+    registry: &LoadRegistry<'_>,
+    mut matches: impl Iterator<Item = &'a Entry>,
+    missing: LoadRefusal,
+) -> Result<LoadPlan, LoadRefusal> {
+    let entry = matches.next().ok_or(missing)?;
     if matches.next().is_some() {
         return Err(LoadRefusal::AmbiguousPlugin);
     }
@@ -127,19 +172,21 @@ pub fn load_plan(registry: &LoadRegistry<'_>, plugin_id: &str) -> Result<LoadPla
     if path.extension().is_none_or(|extension| extension != "clap") {
         return Err(LoadRefusal::InvalidEntry);
     }
-    let parent = path.parent().ok_or(LoadRefusal::InvalidEntry)?;
-    let file = path.file_name().ok_or(LoadRefusal::InvalidEntry)?;
-    let directory = discovery::open_directory(parent).map_err(|_| LoadRefusal::Unreadable)?;
-    let hash = discovery::clap_hash(&directory, file, &path, Limits::default().max_file_bytes)
+    let artifact = crate::private_tempdir().map_err(|_| LoadRefusal::StagingFailed)?;
+    let (path, hash) = discovery::stage_clap(&path, artifact.path(), registry.limits.max_file_bytes)
         .map_err(|error| match error {
             discovery::Error::TooLarge(_) => LoadRefusal::TooLarge,
             discovery::Error::Changed(_) => LoadRefusal::Changed,
+            discovery::Error::StagingDestinationIo(_) => LoadRefusal::StagingFailed,
             _ => LoadRefusal::Unreadable,
         })?;
     if hash != entry.hash {
         return Err(LoadRefusal::Changed);
     }
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o500))
+        .map_err(|_| LoadRefusal::StagingFailed)?;
     Ok(LoadPlan {
+        _artifact: artifact,
         path,
         format: entry.manifest.format,
         class_id: entry.manifest.uid.clone(),
