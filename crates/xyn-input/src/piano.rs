@@ -92,6 +92,10 @@ impl<S: InputSource> PianoInput<S> {
         self.resolver.mode()
     }
 
+    pub fn invocation_name(&self, target: Target) -> Option<&str> {
+        self.resolver.invocation_name(target)
+    }
+
     pub fn out_of_range_presses(&self) -> u64 {
         self.out_of_range
     }

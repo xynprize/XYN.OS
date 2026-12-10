@@ -53,6 +53,8 @@ pub enum Event {
 pub enum Target {
     /// Opaque ID in the shell's action registry.
     Action(u32),
+    Script(u32),
+    Macro(u32),
     TogglePiano,
     ToggleOff,
     /// Swallow this part of a consumed key sequence without acting again.
@@ -109,7 +111,10 @@ const TABLE_SIZE: usize = 4 * 16 * KEY_COUNT;
 
 /// Prevalidated keymap with one dense table entry per mode, modifier set and key.
 #[derive(Debug)]
-pub struct Keymap(Box<[Option<Target>]>);
+pub struct Keymap {
+    table: Box<[Option<Target>]>,
+    pub(crate) invocation_names: Vec<String>,
+}
 
 impl Keymap {
     /// Build on the control side in O(table size + bindings) time.
@@ -140,7 +145,10 @@ impl Keymap {
                 return Err(BindingError::Duplicate(mode, chord));
             }
         }
-        Ok(Self(table))
+        Ok(Self {
+            table,
+            invocation_names: Vec::new(),
+        })
     }
 
     /// Ctrl+T switches Studio/Piano. Ctrl+Shift+T switches Off and resumes
@@ -149,8 +157,17 @@ impl Keymap {
         crate::keymap::defaults()
     }
 
+    /// Get a script or macro name from the same map that resolved its key.
+    pub fn invocation_name(&self, target: Target) -> Option<&str> {
+        let id = match target {
+            Target::Script(id) | Target::Macro(id) => id,
+            _ => return None,
+        };
+        self.invocation_names.get(id as usize).map(String::as_str)
+    }
+
     pub fn lookup(&self, mode: Mode, chord: Chord) -> Option<Target> {
-        self.0[index(mode, chord)]
+        self.table[index(mode, chord)]
     }
 }
 
@@ -206,6 +223,10 @@ impl Resolver {
             }
         }
         self.keymap = keymap;
+    }
+
+    pub fn invocation_name(&self, target: Target) -> Option<&str> {
+        self.keymap.invocation_name(target)
     }
 
     pub fn held_mode(&self, key: KeyCode) -> Option<Mode> {

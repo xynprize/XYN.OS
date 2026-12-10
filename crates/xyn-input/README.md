@@ -95,3 +95,33 @@ bindings. A held physical key must be released before it can play again.
 
 Preset sources: [Image-Line shortcut manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm)
 and [Avid Pro Tools Shortcuts Guide](https://resources.avid.com/SupportFiles/PT/Pro_Tools_Shortcuts_2025.10.pdf).
+
+## Script bindings and recorded macros
+
+A binding such as `F11 = "script:edit"` or `F12 = "macro:edit"`
+resolves to a name in the active keymap. Resolve that name before
+handing it to a worker, especially if the map can change. The worker
+passes it to `ScriptDirectory::run` with a `ScriptHost` that supplies
+an applied project snapshot, scripting bindings, and fresh request
+and object IDs.
+
+The host selects the scripts directory, normally
+`$XDG_CONFIG_HOME/xynos/scripts/`. A name is 1–64 ASCII letters,
+digits, underscores or hyphens. It selects one regular `.xyn` file of
+at most 64 KiB. File symlinks are rejected. The runner does not reread
+unchanged files. It reuses plans that generate no IDs when the snapshot
+and bindings match, and lowers again when a fresh plan is needed.
+The language is XynScript. Bindings cannot run shell commands or
+arbitrary programs.
+
+The host feeds the recorder dispatched actions and their arguments.
+The recorder ignores actions in Typing and accepts up to 32 steps
+over two minutes. It verifies the whole sequence against the
+pre-recording snapshot. Actions that cannot be expressed faithfully
+are reported by name. Channel gain uses the script's channel slot
+bindings. Tempo and seek-to-marker must be standalone macros.
+
+Save the verified `.xyn` file, then bind it in the user's TOML.
+Each file is published atomically on its own. A failed TOML bind
+leaves a verified script that can still be bound later. Saving over
+an existing script requires an explicit overwrite flag.

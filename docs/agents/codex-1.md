@@ -451,3 +451,26 @@ session and prompt 41. No Control API routes were added. Prompt 40 is next.
 Full-workspace Clippy and tests were blocked on macOS by the Linux-only
 `landlock` and `seccompiler` crates. Linux `scripts/check` and live
 shell verification remain pending.
+
+### Prompt 40 done
+
+- `codex/c1-input-macros` implementation `8cb3a62`, from prompt 39 at
+  `100da18`. Script and macro bindings resolve to sandboxed XynScript
+  names. The script runner pins the host's directory, rejects paths and
+  symlink files, and caps reads at 64 KiB. It caches unchanged source
+  and can reuse a plan with no generated IDs in an identical context.
+  Plans needing fresh IDs or a new snapshot lower again through the
+  read-only XynScript API.
+- The recorder verifies its actions against the pre-recording snapshot.
+  It emits supported gain, FX, routing, bus, marker, meter, loop and
+  standalone transport operations. It rejects unsupported or lossy
+  actions, records nothing in Typing, and stops on the 32-step or
+  two-minute limits. The verified script and the user TOML each publish
+  atomically. Explicit overwrite is required for a preexisting script.
+- Formatting and strict focused Clippy passed on arm64 macOS, with all
+  34 focused tests passing, including an injected partial-write failure.
+  Workspace builds hit Linux-only landlock/seccompiler.
+  `toml_edit` 0.20.7 is MIT OR Apache-2.0 and preserves keymap comments.
+- Daemon dispatch, the live registry and VM checks remain for the adapter
+  owners. Prompt 47a was completed on the separate `codex/c1-click-fixes`
+  branch at `9961fb5`.
