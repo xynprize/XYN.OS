@@ -703,14 +703,14 @@ fn run_command(
         if timed_out {
             break Err(Failure::Timeout);
         }
-        if !authorized {
+        if let Some(stage) = execution.sandbox.setup_error {
+            break Err(Failure::SandboxStage { stage });
+        }
+        if !authorized && launcher_status.is_none() {
             match sandbox::authorize(&exec_channel) {
                 Ok(ready) => authorized = ready,
                 Err(error) => break Err(error),
             }
-        }
-        if let Some(stage) = execution.sandbox.setup_error {
-            break Err(Failure::SandboxStage { stage });
         }
         if header_len.is_some_and(|len| err - len > limits.output_bytes)
             || matches!(err_read, Err(Failure::OutputOverflow { .. }))

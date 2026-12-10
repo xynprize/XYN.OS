@@ -69,6 +69,9 @@ pub(crate) fn authorize(mut channel: &UnixStream) -> Result<bool, Failure> {
         {
             Ok(false)
         }
+        // The launcher may close its socket before publishing its setup error.
+        // The supervisor classifies missing authorization after reaping it.
+        Ok(0) => Ok(false),
         _ => Err(Failure::SandboxSetup),
     }
 }

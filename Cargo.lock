@@ -1553,6 +1553,7 @@ dependencies = [
  "allocation-counter",
  "proptest",
  "rtrb",
+ "rustix",
  "sha2",
 ]
 

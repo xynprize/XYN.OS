@@ -119,3 +119,22 @@ lowercase `sha256` and the `ExportReport` with `sample_rate`, `frames` and `gaps
 The sampler method enforces 8,000–384,000 Hz and a 1 GiB encoded WAV limit.
 The caller supplies a separate project-relative path when registering the asset.
 [asset.register contract](control-api.md#assets-audio-clips-and-tempo-map)
+
+## Live PipeWire tap
+
+`live::Tap` explicitly starts `pw-record` for a previously started and
+authorized policy session. The adapter binds that session to the exact
+nonzero PipeWire node serial and selects sink monitoring when appropriate.
+The command requests raw native-endian f32, configured rate and channel
+count, and disables fallback and reconnection. The tap pump belongs on
+the control plane. It reads up to 8 KiB per poll, preserves split samples
+and blocks in bounded staging memory, and sends complete blocks through
+the same policy-managed capture producer.
+
+Revoke signals the capture child before clearing the grant and recording
+the audit entry. Advancing the grant clock to expiry also signals the
+child. The next poll reaps it and refuses any buffered audio, even after
+a new grant. The fake-child regression observed termination and reap
+within 500 ms. Child exit, pipe failure and deliberate stop end the
+source with the existing disconnect marker. A fresh capture needs a new
+source, so a crash cannot silently stitch recordings.

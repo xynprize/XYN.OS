@@ -587,3 +587,54 @@ The version 3 launcher and supervisor exchange a private authorization byte befo
 ## Prompt 27 — done (Block U)
 
 `codex/c3-patch-apply` adds exact command previews, ordered application, live observation and reverse rollback of confirmed named edits. Three fake-tool tests passed for dry run/order, rollback and stale/recording refusal. PipeWire CLI operations have no atomic compare-and-swap against concurrent external changes. The adapter checks observed identities and reports uncertain state or rollback failure. No dependency changes. Revert the Patch commit to roll back.
+
+## Prompt 28 — done (Block U)
+
+`codex/c3-live-recall` adds explicit raw f32 capture through pw-record, existing source authorization, immediate child signalling on revoke or clock expiry, and a discontinuity on exit. Three fake-tool tests passed with exact samples, a tested revoke-and-reap budget of 500 ms, a new grant that could not consume stale pipe data, and expiry at the exclusive deadline. The crate reuses locked rustix 1.1.4 (Apache-2.0 with LLVM exception, Apache-2.0, or MIT). Claude owns real PipeWire, Nix and VM checks. Revert the live Recall commit to roll back.
+
+### Block U validation
+
+Rust 1.99.1 with umask 022. Each revision passed
+`cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings`
+and `cargo test --workspace --locked`.
+
+| Prompt | Implementation | Passed | Failed | Ignored |
+| --- | --- | ---: | ---: | ---: |
+| 25a | `0f1f968` | 471 | 0 | 6 |
+| 26 | `8824e5e` | 474 | 0 | 6 |
+| 27 | `c8294b8` | 477 | 0 | 6 |
+| 28 | `38f8fb7` | 480 | 0 | 6 |
+
+Filtered helper subprocess runs are excluded. The six existing ignored
+tests require FFmpeg. `scripts/check` stops because Nix is unavailable.
+The tests used synthetic PipeWire input and fake tools. Claude owns
+`scripts/check`, live PipeWire and target VM validation. Architect
+review remains pending.
+
+### Block U check against main at `5493094`
+
+Merged `main` into the Trace branch and carried the merge through Patch
+and Recall. The Block U implementation matched the original stack after
+the merges. Formatting, locked workspace Clippy with warnings denied,
+and locked workspace tests passed on every branch.
+
+| Prompt | Merge commit | Passed | Failed | Ignored |
+| --- | --- | ---: | ---: | ---: |
+| 26 | `25b53a6` | 489 | 0 | 7 |
+| 27 | `ff35348` | 492 | 0 | 7 |
+| 28 | `6872e98` | 495 | 0 | 7 |
+
+The ignored tests are six FFmpeg-dependent tests and the daemon lifecycle
+fixture's subprocess entry point. `scripts/check` still requires Nix.
+Live PipeWire and VM validation remain with Claude.
+
+Carried Trace's shared Cargo and Nix fixture commit `9ae8800` through
+Patch and Recall. Formatting, focused Trace, Patch and Recall tests, and
+final workspace Clippy passed with the shared fixture.
+
+### Block V review fixes
+
+- 25b defers authorization EOF until launcher exit, after draining stderr. A typed setup stage takes precedence. All 33 scanner supervisor tests passed.
+- 26a uses private restart test directories and publishes each complete graph batch in wire order. A single read and split reads produced identical diffs.
+- 27a drains queued monitor batches within a bound before dispatch, compares route validation inputs separately from observed rates, and expects absence after a confirmed removal. The queued-conflict, incomplete-batch, active-format and replacement tests failed before the fix and passed after it.
