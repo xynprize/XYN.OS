@@ -601,18 +601,24 @@ Block X2 (high) ran prompt 47 on `codex/c2-wiring-proof` in
 starts at `e09f35b`, which contains both prompt 44 and pattern playback. The route
 registry exposes `service.paths` to the CLI, XynScript, TUI and MCP. The
 read-only route keeps the browser's existing local WAV staging and returns
-the configured store and its `Samples` directory. The scan queue continues
-on its existing batch schedule and reports whether the current budget is
-spent. The CLI prints recovery warnings and the TUI reports take imports.
+the configured store and its `Samples` directory. With a configured scanner,
+the scan queue reports whether the current budget is spent. The CLI prints
+recovery warnings and the TUI reports take imports.
 
 Review follow-up `eae9f7e` keeps startup warnings visible to later readers,
 adds transaction and preview support to the TUI's mixer route prompt, and
-gives recording warnings priority over successful takes. Tests cover
-multiple readers, a socket-backed preview, commit and undo, a mixed batch
-of recording events, and scan responses with an exhausted budget. Scanner
-submission and progress in the shipped service still need the host
-supervisor and approved candidate inventory. Standard daemon startup only
-loads the installed plug-in registry.
+gives track-specific recording warnings priority over successful takes. It
+also restricts the route prompt to the mixer and updates the Maolan support
+table. Tests cover a background snapshot followed by `xyn get`, a
+socket-backed preview, commit and undo, a mixed batch of recording events,
+and scan responses with an exhausted budget.
+
+The December 10 review check confirmed those fixes on #142. The remaining
+finding is shipped scanner startup. Both daemon entry points load the
+installed plug-in registry, and `plugin.scan` returns `UNSUPPORTED` with
+`Plugin scanner is not configured`. Live submission, candidate progress and
+socket verification of budget renewal are pending the host-approved inventory
+and sandboxed supervisor from the scanner and OS owners.
 
 ### What the window can use now
 
@@ -637,23 +643,33 @@ loads the installed plug-in registry.
 - Code head `8a46d6e` updates the daemon regression to check that a second
   socket client sees the same startup warning. The previous workspace run
   failed on the old one-read assertion.
-- GitHub Actions passed `scripts/check` on `8a46d6e`, including Nix
-  evaluation and lint, Rust formatting and Clippy, fixtures, and 594 locked
-  workspace tests with 7 ignored. The Maolan job passed 72 adapter tests,
-  31 plug-in host tests and 5 Xyn Sampler CLAP tests. The shell job passed
-  129 tests. [CI run](https://github.com/xynprize/XYN.OS/actions/runs/48574298075)
+- GitHub Actions passed `scripts/check` on `8a46d6e` and `d2a2564`, including
+  Nix evaluation and lint, Rust formatting and Clippy, fixtures, and 594
+  locked workspace tests with 7 ignored. The Maolan job passed 72 adapter
+  tests, 31 plug-in host tests and 5 Xyn Sampler CLAP tests. The shell job
+  passed 129 tests. [Code CI](https://github.com/xynprize/XYN.OS/actions/runs/48574298075),
+  [updated branch CI](https://github.com/xynprize/XYN.OS/actions/runs/48576577780)
 - Windows Rust 1.99.1 passed `cargo fmt --all --check` and
   `cargo test -p xyn-model -p xyn-protocol --locked --offline` with 20 tests
   passing. Locked offline Clippy passed with warnings denied for all model
   and protocol targets and the XynScript library. The XynScript library also
   passed `cargo check -p xyn-script --locked --offline`. Its Windows test
-  build stops in the Linux-only `seccompiler` dependency. WSL returned
-  `Wsl/Service/E_UNEXPECTED` before it could start a command.
+  build stops in the Linux-only `seccompiler` dependency. Windows formatting,
+  the 20 model and protocol tests, and those Clippy checks also passed on
+  `d2a2564`.
+- WSL `cargo fmt --all --check` passed on `d2a2564`. The local `scripts/check`
+  retry stopped at `nix flake check --no-build` because the Nix daemon socket
+  refused the connection.
 - The DAOS preflight parsed the embedded Python and passed three SoX
   statistic checks for zero, nonzero and missing values.
+- The manual GitHub VM workflow on `54c9378` passed `audio-smoke`,
+  `control-preview` and `daos-smoke`. The DAOS log confirms the hard-left
+  channel check, silence after removing a stopped clip, and playback after
+  undo. The DAOS test file is identical at `d2a2564`.
+  [VM job](https://github.com/xynprize/XYN.OS/actions/runs/48518781159/job/149064059872)
 
 No dependencies, licences or project schema changes. Revert `8a46d6e`,
 `eae9f7e` and `54c9378` in that order to roll back prompt 47.
-Block X2 code is complete. VM test pending. Run the CI workflow with
-`vm_test=true` to exercise hard-left stereo output and silence after removing
-a stopped clip, then continue Ethan's manual window testing.
+Blocks X and X2 are complete. The table on PR #104 predates those runs.
+Ethan's manual window testing is next. Claude writes the follow-up prompts
+from those results.
