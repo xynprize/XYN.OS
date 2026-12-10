@@ -198,3 +198,40 @@ fn salvage_keeps_originals_and_recovers_only_complete_unambiguous_frames() {
             .all(|report| matches!(report, Salvaged::Unrecoverable { .. }))
     );
 }
+
+#[test]
+fn salvage_stops_at_the_fact_boundary_before_valid_trailing_chunks() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("take.wav");
+    let mut bytes = b"RIFF\0\0\0\0WAVEfmt ".to_vec();
+    bytes.extend(16_u32.to_le_bytes());
+    bytes.extend([3, 0, 1, 0]);
+    bytes.extend(48_000_u32.to_le_bytes());
+    bytes.extend(192_000_u32.to_le_bytes());
+    bytes.extend([4, 0, 32, 0]);
+    bytes.extend(b"fact");
+    bytes.extend(4_u32.to_le_bytes());
+    bytes.extend(480_u32.to_le_bytes());
+    bytes.extend(b"data\0\0\0\0");
+    let data_offset = bytes.len();
+    for sample in 0..480 {
+        bytes.extend((sample as f32 / 480.0).to_le_bytes());
+    }
+    let data_end = bytes.len();
+    bytes.extend(b"JUNK\0\0\0\0");
+    fs::write(&path, &bytes).unwrap();
+
+    let reports = salvage(dir.path());
+    let [
+        Salvaged::Recovered {
+            copy, frames: 480, ..
+        },
+    ] = reports.as_slice()
+    else {
+        panic!("expected only the 480 capture frames: {reports:?}");
+    };
+    let repaired = fs::read(copy).unwrap();
+    assert_eq!(repaired.len(), data_end);
+    assert_eq!(&repaired[data_offset..], &bytes[data_offset..data_end]);
+    assert_eq!(fs::read(path).unwrap(), bytes);
+}

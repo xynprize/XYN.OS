@@ -56,11 +56,23 @@ impl Project {
         }
     }
 
-    /// O(instances), emitting stable track and instance identifiers.
+    /// O(tracks + effects), emitting stable identifiers.
     pub(crate) fn missing_plugins(&self) -> impl Iterator<Item = Value> + '_ {
         self.tracks.iter().flat_map(|(track, model)| {
-            model.effects.iter().filter(|(_,effect)| effect.missing).map(move |(instance, effect)|
-                json!({"trackId":track,"instanceId":instance,"pluginId":effect.plugin_id}))
+            let instrument = model
+                .plugin_id
+                .as_ref()
+                .filter(|_| model.plugin_missing)
+                .map(|plugin| json!({"trackId":track,"pluginId":plugin}));
+            instrument.into_iter().chain(
+                model
+                    .effects
+                    .iter()
+                    .filter(|(_, effect)| effect.missing)
+                    .map(move |(instance, effect)| {
+                        json!({"trackId":track,"instanceId":instance,"pluginId":effect.plugin_id})
+                    }),
+            )
         })
     }
 

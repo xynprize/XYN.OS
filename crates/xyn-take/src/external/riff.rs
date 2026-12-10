@@ -142,10 +142,14 @@ impl Wave {
         {
             return Err(Error::MalformedWave("inconsistent fact length"));
         }
-        let mut pos = tail;
+        self.check_trailing_chunks(file, tail)?;
+        Ok(frames)
+    }
+
+    fn check_trailing_chunks(self, file: &mut File, mut pos: u64) -> Result<()> {
         for _ in 0..MAX_CHUNKS {
             if pos == self.physical_bytes {
-                return Ok(frames);
+                return Ok(());
             }
             let header = at::<8>(file, pos, self.physical_bytes)?;
             if matches!(&header[..4], b"data" | b"fmt ")
@@ -175,6 +179,16 @@ impl Wave {
             ) && 8 + padded(u64::from(le32(&header, 4))) <= available
             {
                 return Err(Error::AmbiguousRecovery);
+            }
+        }
+        if self.data_bytes == 0
+            && let Some((_, frames)) = self.fact
+            && frames != 0
+        {
+            let bytes = u64::from(frames) * u64::from(self.block);
+            let end = self.data_offset + padded(bytes);
+            if end < self.physical_bytes && self.check_trailing_chunks(file, end).is_ok() {
+                return Ok(bytes);
             }
         }
         let known = if padded(self.data_bytes) == available && self.data_bytes != 0 {

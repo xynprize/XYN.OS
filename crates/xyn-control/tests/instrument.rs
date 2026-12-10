@@ -216,7 +216,7 @@ fn the_sampler_survives_save_open_and_track_clone() {
     apply(&mut session, "project.save", json!({"path":"song.json"}));
     let file: Value =
         serde_json::from_slice(&fs::read(folder.0.join("song.json")).unwrap()).unwrap();
-    assert_eq!(file["schemaVersion"], 15);
+    assert_eq!(file["schemaVersion"], 16);
     apply(&mut session, "project.new", json!({}));
     assert!(sampler(&mut session).is_null());
     apply(&mut session, "project.open", json!({"path":"song.json"}));

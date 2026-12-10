@@ -184,6 +184,11 @@ pub const XYNOS: &[(&str, &str)] = &[
     ("Down", "view:note.down"),
     // Not in any preset yet: the Settings window, on F10 as FL Studio has it.
     ("F10", "view:settings"),
+    // Not in any preset yet: FL Studio's L switches pattern and song; its picker's keys are the numpad's minus and
+    // plus, which the shell's keys do not tell apart, so the comma and period the TUI uses step the picker.
+    ("L", "view:transport.mode"),
+    (".", "view:pattern.next"),
+    (",", "view:pattern.previous"),
 ];
 
 /// Where a binding acts: everywhere, or only with the pointer over one part, so that the same wheel turn scrolls
@@ -199,7 +204,9 @@ pub mod scope {
     pub const LIGHT: &str = "light";
     /// A window's title bar.
     pub const TITLE: &str = "title";
-    pub const ALL: [&str; 7] = [
+    /// The pattern picker in the toolbar.
+    pub const PICKER: &str = "pattern-picker";
+    pub const ALL: [&str; 8] = [
         GLOBAL,
         PLAYLIST,
         PIANO_ROLL,
@@ -207,6 +214,7 @@ pub mod scope {
         CONTROL,
         LIGHT,
         TITLE,
+        PICKER,
     ];
 }
 
@@ -232,6 +240,7 @@ pub const XYNOS_MOUSE: &[(&str, &str, &str)] = &[
     (scope::CONTROL, "MiddleClick", "control:reset"),
     (scope::LIGHT, "RightClick", "control:solo"),
     (scope::TITLE, "DoubleClick", "view:window.fill"),
+    (scope::PICKER, "Wheel", "view:pattern.next"),
 ];
 
 /// Chords and the actions they do, each in a scope ([`scope`]).

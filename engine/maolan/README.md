@@ -5,7 +5,7 @@ so the session, and every client on the control socket, can make sound. Lifted f
 (`spikes/maolan/src/maolan.rs`). Wiring plan task C2.
 
 The engine is patched: `vendor/maolan-engine` is 0.4.29 from crates.io plus the XynOS patches listed
-in its `XYN-PATCHES.md` (so far J, track stereo width and channel swap), offered upstream first.
+in its `XYN-PATCHES.md` (stereo width, channel swap, and muted recording taps). The patch ledger tracks upstream submission.
 
 It is its own Cargo workspace with its own `Cargo.lock`: Maolan needs ALSA and JACK headers, which
 Codex Cloud does not have, so it stays out of the main workspace.
@@ -22,9 +22,9 @@ cd engine/maolan && nix develop ../.. -c cargo test  # iterate locally
 | Area | First slice |
 |---|---|
 | Tracks | `track.create` (audio), `track.remove`; stereo tracks routed to the device's first two outputs |
-| Mixer | `track.set` gain, mute, arm, input monitor (`off`, `on`, `auto` = while armed); the master track's gain and mute act on Maolan's hardware output |
+| Mixer | `track.set` gain, mute, pan, phase, swap, stereo separation, solo, arm and input monitor. The master track's gain and mute act on Maolan's hardware output. |
 | Recording | `transport.record` records every armed track from the device's input; the stop hands each take to the session, which places it as a clip with undo (below) |
-| Audio | `asset.register`, `audioClip.place`, `audioClip.trim`, `audioClip.split`, for WAV sources (below) |
+| Audio | `asset.register`, `audioClip.place`, `audioClip.move`, `audioClip.remove`, `audioClip.trim`, `audioClip.split`, for WAV sources |
 | Transport | play, stop (reports the stopped position), seek (ticks to samples through the tempo map), tempo |
 | Project | `restore_project` for open, new, undo, redo and snapshots; transactions are validated whole, then applied, and rolled back if the engine refuses part-way |
 | No sound to make | markers, scene names and order, tempo and meter edits, pattern contents, clearing loop, automation or slots |
@@ -131,10 +131,17 @@ runs at `SCHED_FIFO` with its memory locked; `daos-smoke` checks both.
 
 ## Known gaps
 
-- **Bundles.** `project.saveAs` writes a portable `.xyn` bundle with assets copied inside it. The
-  engine interface does not carry the bundle's location, so opening a bundle with audio is refused.
-  Plain projects (`project.save`, and older ones without scoped asset paths) open fine. Fix: the
-  engine payload names its asset base (Codex 2, next block).
+- **Bundles.** `project.saveAs` writes a portable `.xyn` bundle with assets copied by hash.
+  The adapter uses the engine's session directory for temporary `.wav` links to verified bundled
+  sources. It removes links when the graph releases them and restores the same engine filenames
+  on undo, so Maolan can reuse its cached streams. Live edits and history use the same
+  project context and verify the source as needed.
+- **Meters.** The Maolan client exposes output peaks. Full Xyn meter frames need pre- and post-fader
+  sample peak, RMS, true peak and clip count. Upstream must expose these values or a control-thread
+  audio view before the adapter can provide that stream.
+- **Strip controls.** Pan matches offline export, with centre about 3.01 dB below the previous live
+  level. FX off is held for future live inserts. Maolan applies width and swap after its inserts,
+  whereas export applies the image stage before them.
 - **Sources.** WAV only, at the device rate (48 kHz in XynOS). Maolan resamples, but the model's
   clip offsets are source samples while Maolan's are timeline samples, and its compressed decoder
   ignores a clip's offset on the first read (an upstream fix to offer, task C5).

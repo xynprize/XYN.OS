@@ -18,13 +18,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use xyn_model::GainDb;
 use xyn_protocol::{
-    BusKind, Command, Error, ErrorCode, FxAdd, FxSetParam, InputMonitor, InputPort, OutputPort,
-    PluginInstance, RouteConnect, SendAdd, SourceTrackKind, TrackClone, TrackSet,
+    BusKind, Command, Error, ErrorCode, FxAdd, FxSetParam, InputMonitor, InputPort, MAX_TRACKS,
+    OutputPort, PluginInstance, RouteConnect, SendAdd, SourceTrackKind, TrackClone, TrackInput,
+    TrackSet,
 };
 
 pub(crate) use xyn_protocol::MAX_LABEL_CHARS;
 
-const MAX_TRACKS: usize = 128;
 const MAX_EFFECTS_PER_TRACK: usize = 32;
 const MAX_ROUTES: usize = 512;
 pub(crate) const MAX_PARAMETERS_PER_EFFECT: usize = 128;
@@ -66,6 +66,8 @@ struct Track {
     pan: Option<f32>,
     #[serde(default, skip_serializing_if = "InputMonitor::is_default")]
     input_monitor: InputMonitor,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    input: Option<TrackInput>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     colour: Option<String>,
     #[serde(default, skip_serializing_if = "automatic_order")]
@@ -274,9 +276,10 @@ impl Project {
                 let kind = args.kind.into();
                 validate_instrument_plugin(kind, args.plugin_id.as_deref())?;
                 self.add_track(&args.track_id, &args.name, kind)?;
-                self.track_mut(&args.track_id)?
-                    .plugin_id
-                    .clone_from(&args.plugin_id);
+                let track = self.track_mut(&args.track_id)?;
+                track.set_colour(&args.colour)?;
+                track.display_order = args.display_order.unwrap_or_default();
+                track.plugin_id.clone_from(&args.plugin_id);
             }
             Command::BusCreate(args) => {
                 self.add_track(&args.track_id, &args.name, TrackKind::Bus)?;
@@ -292,6 +295,10 @@ impl Project {
                 }
             }
             Command::TrackClone(args) => self.clone_track(args)?,
+            Command::TrackReorder(args) => self.reorder_tracks(&args.track_ids)?,
+            Command::TrackSetInput(args) => {
+                self.track_mut(&args.track_id)?.set_input(args.input)?
+            }
             Command::TrackRemove(args) => {
                 if self.track_mut(&args.track_id)?.kind == TrackKind::Master {
                     return Err(invalid("the master track cannot be removed"));
@@ -491,8 +498,12 @@ impl Project {
                     zones: vec![xyn_protocol::InstrumentZone::whole(args.asset.clone())],
                 }),
             )?,
+            Command::ClipMove(args) => self.move_pattern_clip(args)?,
+            Command::ClipResize(args) => self.resize_pattern_clip(args)?,
+            Command::ClipRemove(args) => self.remove_pattern_clip(&args.clip_id)?,
             Command::AssetRegister(args) => self.register_asset(args)?,
             Command::AudioClipPlace(args) => self.place_audio(args)?,
+            Command::AudioClipMove(args) => self.move_audio_clip(args)?,
             Command::AudioClipRemove(args) => self.remove_audio(&args.clip_id)?,
             Command::AudioClipTrim(args) => self.trim_audio(args)?,
             Command::AudioClipSplit(args) => self.split_audio(args)?,
@@ -611,11 +622,13 @@ impl Project {
         let plugin_id = source.plugin_id.clone();
         let plugin_missing = source.plugin_missing;
         let sampler = source.sampler.clone();
+        let input = source.input;
         self.add_track(&args.new_track_id, &name, kind)?;
         let clone = self.track_mut(&args.new_track_id)?;
         clone.plugin_id = plugin_id;
         clone.plugin_missing = plugin_missing;
         clone.sampler = sampler;
+        clone.input = input;
         for (id, effect) in effects {
             self.apply(&Command::FxAdd(xyn_protocol::FxAdd {
                 track_id: args.new_track_id.clone(),
@@ -664,7 +677,11 @@ impl Project {
             validate_instrument_plugin(track.kind, track.plugin_id.as_deref())?;
             checked.add_track(&track_id, &track.name, track.kind)?;
             checked.apply(&Command::TrackSet(track.mixer_edit(track_id.clone())))?;
-            checked.track_mut(&track_id)?.plugin_id = track.plugin_id;
+            let restored = checked.track_mut(&track_id)?;
+            restored.plugin_id = track.plugin_id;
+            if track.input.is_some() {
+                restored.set_input(track.input)?;
+            }
             if let Some(target) = track.main_output {
                 main_outputs.push((track_id.clone(), target));
             }
@@ -796,6 +813,7 @@ impl Track {
             solo_safe: false,
             pan: None,
             input_monitor: InputMonitor::Off,
+            input: None,
             colour: None,
             display_order: 0,
             row_height: DEFAULT_ROW_HEIGHT,

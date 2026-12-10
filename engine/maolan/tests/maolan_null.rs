@@ -180,24 +180,20 @@ fn session_edits_and_undo_reach_the_real_engine() {
     call("project.new", json!({}));
     call("project.open", json!({"path": "song.json"}));
 
-    // `project.saveAs` publishes a portable bundle with the asset copied inside, under its hash
-    // and without a `.wav` name, which Maolan cannot open by type. Refused, not guessed
-    // (README, "Known gaps").
+    // Open the same hash-named source by its verified engine WAV alias.
     call("project.saveAs", json!({"path": "song.xyn"}));
     call("project.new", json!({}));
-    let response = session.dispatch(tool_request(
-        "bundle".into(),
-        "project.open".into(),
-        json!({"path": "song.xyn"}),
-        None,
-    ));
-    let err = response.error.expect("bundle assets are refused");
-    assert_eq!(err.code, ErrorCode::Unsupported);
-    assert!(
-        err.message.contains("bundle") || err.message.contains(".wav"),
-        "{}",
-        err.message
+    call("project.open", json!({"path": "song.xyn"}));
+    call(
+        "track.set",
+        json!({"trackId": A, "pan": -0.5, "swapLR": true, "stereoSeparation": 0.5,
+               "phaseInvert": true, "solo": true}),
     );
+    call("audioClip.move", json!({"clipId": CLIP,"startSample": 0}));
+    call("transport.play", json!({}));
+    call("transport.stop", json!({}));
+    call("audioClip.remove", json!({"clipId": CLIP}));
+    call("project.undo", json!({}));
 }
 
 /// Maolan records an armed track (silence, on the null device), writes the take as it stops,

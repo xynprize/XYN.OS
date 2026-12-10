@@ -28,6 +28,10 @@ impl EngineControl for Engine {
         self.edits.borrow_mut().push(command.clone());
         Ok(())
     }
+    fn apply_transaction(&mut self, commands: &[Command]) -> Result<(), (Option<usize>, Error)> {
+        self.edits.borrow_mut().extend_from_slice(commands);
+        Ok(())
+    }
     fn restore_project(&mut self, snapshot: &Value) -> Result<(), Error> {
         self.restores.borrow_mut().push(snapshot.clone());
         Ok(())
@@ -172,7 +176,7 @@ fn save_as_copies_assets_and_keeps_missing_plugin_state_on_reopen_and_save() {
     );
     let env = folder.json("Song.xyn/environment.lock.json");
     assert_eq!(env["sampleRate"], 48000);
-    assert_eq!(env["schemaVersion"], 15);
+    assert_eq!(env["schemaVersion"], 16);
     assert_eq!(env["assets"], json!([hash]));
     assert_eq!(
         env["plugins"][0],
@@ -610,7 +614,7 @@ fn root_asset_registration_with_a_legacy_bundle_replays_and_reexports() {
         json!({"path":"Song.xyn"}),
     );
     let saved = folder.json("Song.xyn/project.json");
-    assert_eq!(saved["schemaVersion"], 15);
+    assert_eq!(saved["schemaVersion"], 16);
     assert_eq!(saved["project"]["assets"][&linked]["rootRelative"], true);
     apply(
         &mut resumed,
@@ -916,4 +920,569 @@ fn installed_registry_lookups_precede_engine_edits_and_restore_missing_placehold
     assert_eq!(model["tracks"][TRACK]["effects"][MISSING]["bypass"], true);
     assert_eq!(model["tracks"][TRACK]["effects"][MISSING]["missing"], true);
     assert_eq!(model["tracks"][MISSING]["pluginId"], "fixture:available");
+}
+fn fixture_id(number: u32) -> String {
+    format!("00000000-0000-4000-8000-{number:012}")
+}
+
+#[test]
+fn clip_edits_preserve_geometry_across_undo_redo_and_journal_replay() {
+    let folder = Folder::new();
+    let engine = Engine::default();
+    let edits = engine.edits.clone();
+    let mut session = folder.session(engine);
+    let pattern = fixture_id(60);
+    let clip = fixture_id(61);
+    let second = fixture_id(62);
+    let audio = fixture_id(63);
+    let other_audio = fixture_id(64);
+    for (i, (id, kind)) in [
+        (TRACK, "audio"),
+        (&other_audio, "audio"),
+        (AVAILABLE, "instrument"),
+        (MISSING, "instrument"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(
+            &mut session,
+            &format!("track-{i}"),
+            "track.create",
+            json!({"trackId":id,"name":"Track","kind":kind}),
+        );
+    }
+    let asset_hash = asset(
+        &folder,
+        &mut session,
+        "clip-source.raw",
+        b"clip edit source",
+    );
+    apply(
+        &mut session,
+        "pattern",
+        "pattern.create",
+        json!({"patternId":pattern,"name":"Pattern","lengthSteps":4}),
+    );
+    apply(
+        &mut session,
+        "place",
+        "clip.place",
+        json!({"clipId":clip,"trackId":AVAILABLE,"patternId":pattern,"startTick":1000,"offsetTicks":60,"lengthTicks":300}),
+    );
+    apply(
+        &mut session,
+        "second",
+        "clip.place",
+        json!({"clipId":second,"trackId":MISSING,"patternId":pattern,"startTick":5000}),
+    );
+    apply(
+        &mut session,
+        "audio",
+        "audioClip.place",
+        json!({"clipId":audio,"trackId":TRACK,"assetSha256":asset_hash,"startSample":5,"offsetSamples":1,"lengthSamples":12,
+        "fades":{"startSample":1,"endSample":13,"fadeIn":{"lengthSamples":2,"curve":"linear"}}}),
+    );
+    apply(
+        &mut session,
+        "save",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+
+    let invalid = [
+        (
+            "clip.move",
+            json!({"clipId":clip,"startTick":5000,"trackId":MISSING}),
+        ),
+        (
+            "clip.move",
+            json!({"clipId":clip,"startTick":1500,"trackId":TRACK}),
+        ),
+        ("clip.resize", json!({"clipId":clip,"lengthTicks":0})),
+        ("clip.resize", json!({"clipId":clip,"offsetTicks":-1})),
+        ("clip.resize", json!({"clipId":clip})),
+        (
+            "audioClip.move",
+            json!({"clipId":audio,"startSample":30,"trackId":MISSING}),
+        ),
+    ];
+    let initial_edits = edits.borrow().len();
+    for (i, (route, params)) in invalid.into_iter().enumerate() {
+        fail(
+            &mut session,
+            &format!("invalid-{i}"),
+            route,
+            params,
+            ErrorCode::InvalidArgument,
+        );
+    }
+    for (route, params) in [
+        ("clip.move", json!({"clipId":fixture_id(99),"startTick":0})),
+        (
+            "clip.resize",
+            json!({"clipId":fixture_id(99),"lengthTicks":null}),
+        ),
+        ("clip.remove", json!({"clipId":fixture_id(99)})),
+        (
+            "audioClip.move",
+            json!({"clipId":fixture_id(99),"startSample":0}),
+        ),
+    ] {
+        fail(&mut session, route, route, params, ErrorCode::NotFound);
+    }
+    assert_eq!(edits.borrow().len(), initial_edits);
+
+    let snapshot = |session: &mut Session<Engine>| {
+        let model = apply(session, "get", "project.get", json!({}));
+        (model["clips"].clone(), model["audioClips"].clone())
+    };
+    let steps = [
+        (
+            "clip.move",
+            json!({"clipId":clip,"startTick":1200,"trackId":MISSING}),
+        ),
+        ("clip.resize", json!({"clipId":clip,"offsetTicks":100})),
+        ("clip.resize", json!({"clipId":clip,"lengthTicks":null})),
+        ("clip.remove", json!({"clipId":clip})),
+        (
+            "audioClip.move",
+            json!({"clipId":audio,"startSample":30,"trackId":other_audio}),
+        ),
+    ];
+    for (i, (route, args)) in steps.into_iter().enumerate() {
+        let before = snapshot(&mut session);
+        apply(&mut session, &format!("change-{i}"), route, args);
+        assert_eq!(
+            edits.borrow().last().unwrap().to_route().unwrap().command,
+            route
+        );
+        let after = snapshot(&mut session);
+        match i {
+            0 => {
+                assert_eq!(after.0[&clip]["startTick"], 1200);
+                assert_eq!(after.0[&clip]["trackId"], MISSING);
+            }
+            1 => {
+                assert_eq!(after.0[&clip]["startTick"], 1240);
+                assert_eq!(after.0[&clip]["offsetTicks"], 100);
+                assert_eq!(after.0[&clip]["lengthTicks"], 260);
+            }
+            2 => {
+                assert_eq!(after.0[&clip]["startTick"], 1240);
+                assert!(after.0[&clip].get("lengthTicks").is_none());
+            }
+            3 => assert!(after.0.get(&clip).is_none()),
+            4 => {
+                let mut expected = before.1[&audio].clone();
+                expected["startSample"] = 30.into();
+                expected["trackId"] = other_audio.clone().into();
+                assert_eq!(after.1[&audio], expected);
+            }
+            _ => unreachable!(),
+        }
+        apply(
+            &mut session,
+            &format!("undo-{i}"),
+            "project.undo",
+            json!({}),
+        );
+        assert_eq!(snapshot(&mut session), before);
+        apply(
+            &mut session,
+            &format!("redo-{i}"),
+            "project.redo",
+            json!({}),
+        );
+        assert_eq!(snapshot(&mut session), after);
+    }
+    let expected = snapshot(&mut session);
+    drop(session);
+    let mut session = folder.session(Engine::default());
+    apply(
+        &mut session,
+        "replay",
+        "project.open",
+        json!({"path":"Song.json"}),
+    );
+    assert_eq!(snapshot(&mut session), expected);
+}
+
+#[test]
+fn three_clip_moves_commit_and_undo_as_one_transaction() {
+    let folder = Folder::new();
+    let engine = Engine::default();
+    let edits = engine.edits.clone();
+    let mut session = folder.session(engine);
+    let pattern = fixture_id(70);
+    apply(
+        &mut session,
+        "track",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Keys","kind":"instrument"}),
+    );
+    apply(
+        &mut session,
+        "pattern",
+        "pattern.create",
+        json!({"patternId":pattern,"name":"Notes","lengthSteps":4}),
+    );
+    let clips = [fixture_id(71), fixture_id(72), fixture_id(73)];
+    for (i, clip) in clips.iter().enumerate() {
+        apply(
+            &mut session,
+            clip,
+            "clip.place",
+            json!({"clipId":clip,"trackId":TRACK,"patternId":pattern,"startTick":i*960}),
+        );
+    }
+    let before = apply(&mut session, "before", "project.get", json!({}));
+    let commands = clips.iter().enumerate().map(|(i, clip)| {
+        json!({"command":"clip.move","args":{"clipId":clip,"startTick":5000+i*960}})
+    }).collect::<Vec<_>>();
+    let mut request = tool_request(
+        "bulk".into(),
+        "project.transaction".into(),
+        json!({"commands":commands}),
+        None,
+    );
+    request.transaction_id = Some("three-clips".into());
+    let response = session.dispatch(request);
+    assert_eq!(response.status, Status::Applied, "{response:?}");
+    assert_eq!(
+        edits
+            .borrow()
+            .iter()
+            .filter(|command| matches!(command, Command::ClipMove(_)))
+            .count(),
+        3
+    );
+    let moved = apply(&mut session, "moved", "project.get", json!({}));
+    assert_eq!(
+        moved["undoDepth"].as_u64().unwrap(),
+        before["undoDepth"].as_u64().unwrap() + 1
+    );
+    for (i, clip) in clips.iter().enumerate() {
+        assert_eq!(moved["clips"][clip]["startTick"], 5000 + i * 960);
+    }
+    apply(&mut session, "undo", "project.undo", json!({}));
+    assert_eq!(
+        apply(&mut session, "undone", "project.get", json!({}))["clips"],
+        before["clips"]
+    );
+    apply(&mut session, "redo", "project.redo", json!({}));
+    assert_eq!(
+        apply(&mut session, "redone", "project.get", json!({}))["clips"],
+        moved["clips"]
+    );
+}
+
+#[test]
+fn audit_reports_an_unavailable_instrument_without_an_effect_instance() {
+    let folder = Folder::new();
+    let mut session = folder.session(Engine::default());
+    apply(
+        &mut session,
+        "instrument",
+        "track.create",
+        json!({"trackId":TRACK,"kind":"instrument","name":"Keys","pluginId":"fixture:absent"}),
+    );
+    apply(
+        &mut session,
+        "save",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    apply(
+        &mut session,
+        "open",
+        "project.open",
+        json!({"path":"Song.json"}),
+    );
+    let audit = apply(&mut session, "audit", "project.audit", json!({}));
+    assert_eq!(
+        audit["missingPlugins"],
+        json!([{"trackId":TRACK,"pluginId":"fixture:absent"}])
+    );
+}
+
+fn assert_strip_defaults(track: &Value) {
+    for (field, value) in [
+        ("pan", json!(0.0)),
+        ("stereoSeparation", json!(0.0)),
+        ("phaseInvert", json!(false)),
+        ("swapLR", json!(false)),
+        ("fxOff", json!(false)),
+        ("solo", json!(false)),
+        ("soloSafe", json!(false)),
+        ("colour", Value::Null),
+        ("displayOrder", json!(0)),
+        ("meterTap", json!("postFader")),
+        ("input", Value::Null),
+    ] {
+        assert_eq!(track.get(field), Some(&value), "{field}");
+    }
+}
+
+#[test]
+fn client_reads_neutral_strip_values_for_fresh_and_migrated_projects() {
+    let folder = Folder::new();
+    let mut session = folder.session(Engine::default());
+    let initial = apply(&mut session, "initial", "project.get", json!({}));
+    let master = initial["masterTrackId"].as_str().unwrap();
+    assert_strip_defaults(&initial["tracks"][master]);
+    apply(
+        &mut session,
+        "track",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Drums"}),
+    );
+    let fresh = apply(&mut session, "fresh", "project.get", json!({}));
+    assert_strip_defaults(&fresh["tracks"][TRACK]);
+    apply(
+        &mut session,
+        "save-current",
+        "project.save",
+        json!({"path":"Current.json"}),
+    );
+    let current = folder.json("Current.json");
+    for version in [13, 15] {
+        let path = format!("Legacy-{version}.json");
+        let mut legacy = current.clone();
+        legacy["schemaVersion"] = json!(version);
+        fs::write(folder.0.join(&path), serde_json::to_vec(&legacy).unwrap()).unwrap();
+        apply(
+            &mut session,
+            &format!("open-{version}"),
+            "project.open",
+            json!({"path":path}),
+        );
+        let view = apply(
+            &mut session,
+            &format!("view-{version}"),
+            "project.get",
+            json!({}),
+        );
+        assert_strip_defaults(&view["tracks"][master]);
+        assert_strip_defaults(&view["tracks"][TRACK]);
+        apply(
+            &mut session,
+            &format!("save-{version}"),
+            "project.save",
+            json!({"path":path}),
+        );
+        assert_eq!(folder.json(&path)["schemaVersion"], 16);
+        assert_eq!(folder.json(&path)["project"], legacy["project"]);
+    }
+}
+
+#[test]
+fn track_creation_reorder_and_input_share_undo_and_journal_rules() {
+    let folder = Folder::new();
+    let engine = Engine::default();
+    let edits = engine.edits.clone();
+    let restores = engine.restores.clone();
+    let mut session = folder.session(engine);
+    fail(
+        &mut session,
+        "invalid-color",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Invalid","colour":"blue"}),
+        ErrorCode::InvalidArgument,
+    );
+    apply(
+        &mut session,
+        "audio",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Audio","colour":"#A1b2C3","displayOrder":-3}),
+    );
+    let created = apply(&mut session, "created", "project.get", json!({}));
+    assert_eq!(created["undoDepth"], 1);
+    assert_eq!(created["tracks"][TRACK]["colour"], "#A1b2C3");
+    assert_eq!(created["tracks"][TRACK]["displayOrder"], -3);
+    apply(&mut session, "undo-create", "project.undo", json!({}));
+    assert!(
+        apply(&mut session, "gone", "project.get", json!({}))["tracks"]
+            .get(TRACK)
+            .is_none()
+    );
+    apply(&mut session, "redo-create", "project.redo", json!({}));
+    apply(
+        &mut session,
+        "instrument",
+        "track.create",
+        json!({"trackId":AVAILABLE,"name":"Keys","kind":"instrument"}),
+    );
+    apply(
+        &mut session,
+        "bus",
+        "bus.create",
+        json!({"trackId":MISSING,"name":"Audition"}),
+    );
+    let master = created["masterTrackId"].as_str().unwrap();
+    for (index, order) in [
+        json!([MISSING, TRACK]),
+        json!([MISSING, TRACK, TRACK]),
+        json!([MISSING, TRACK, master]),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        fail(
+            &mut session,
+            &format!("bad-order-{index}"),
+            "track.reorder",
+            json!({"trackIds":order}),
+            ErrorCode::InvalidArgument,
+        );
+    }
+    apply(
+        &mut session,
+        "save",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    edits.borrow_mut().clear();
+    apply(
+        &mut session,
+        "reorder",
+        "track.reorder",
+        json!({"trackIds":[MISSING, AVAILABLE, TRACK]}),
+    );
+    let reordered = apply(&mut session, "reordered", "project.get", json!({}));
+    for (position, id) in [MISSING, AVAILABLE, TRACK].into_iter().enumerate() {
+        assert_eq!(reordered["tracks"][id]["displayOrder"], position);
+    }
+    assert_eq!(reordered["tracks"][master]["displayOrder"], 0);
+    apply(&mut session, "undo-order", "project.undo", json!({}));
+    assert_eq!(
+        apply(&mut session, "previous", "project.get", json!({}))["tracks"][TRACK]["displayOrder"],
+        -3
+    );
+    apply(&mut session, "redo-order", "project.redo", json!({}));
+
+    let input = json!({"kind":"hardware","channels":[2,3]});
+    for (id, track) in [("instrument-input", AVAILABLE), ("bus-input", MISSING)] {
+        fail(
+            &mut session,
+            id,
+            "track.setInput",
+            json!({"trackId":track,"input":input}),
+            ErrorCode::InvalidArgument,
+        );
+    }
+    fail(
+        &mut session,
+        "missing-input",
+        "track.setInput",
+        json!({"trackId":TRACK}),
+        ErrorCode::InvalidArgument,
+    );
+    apply(
+        &mut session,
+        "set-input",
+        "track.setInput",
+        json!({"trackId":TRACK,"input":input}),
+    );
+    let before = apply(&mut session, "assigned", "project.get", json!({}));
+    assert_eq!(before["tracks"][TRACK]["input"], input);
+    assert_eq!(before["tracks"][AVAILABLE]["input"], Value::Null);
+    assert!(edits.borrow().is_empty());
+    apply(
+        &mut session,
+        "clear-input",
+        "track.setInput",
+        json!({"trackId":TRACK,"input":null}),
+    );
+    assert_eq!(
+        apply(&mut session, "cleared", "project.get", json!({}))["tracks"][TRACK]["input"],
+        Value::Null
+    );
+    apply(&mut session, "undo-clear", "project.undo", json!({}));
+    assert!(
+        restores.borrow().last().unwrap()["tracks"][TRACK]
+            .get("input")
+            .is_none()
+    );
+    drop(session);
+
+    let mut recovered = folder.session(Engine::default());
+    apply(
+        &mut recovered,
+        "reopen",
+        "project.open",
+        json!({"path":"Song.json"}),
+    );
+    let view = apply(&mut recovered, "recovered", "project.get", json!({}));
+    assert_eq!(view["tracks"][TRACK]["input"], input);
+    assert_eq!(view["tracks"][TRACK]["displayOrder"], 2);
+    apply(
+        &mut recovered,
+        "checkpoint",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    assert_eq!(
+        folder.json("Song.json")["project"]["tracks"][TRACK]["input"],
+        input
+    );
+}
+
+#[test]
+fn effect_display_names_use_the_manifest_then_the_registry_then_the_descriptor() {
+    let folder = Folder::new();
+    let mut session = folder.session(Engine::default());
+    let registry = folder.0.join("registry.json");
+    fs::write(
+        &registry,
+        json!({"schemaVersion":1,"plugins":[
+            {"pluginId":"fixture:manifest","name":"Registry name for the same descriptor"},
+            {"pluginId":"fixture:registry","name":"Registry name"}
+        ]})
+        .to_string(),
+    )
+    .unwrap();
+    session.libraries_mut().load_registry(&registry).unwrap();
+    let manifest = serde_json::from_value(json!({
+        "schemaVersion":1,"pluginId":"fixture:manifest","displayName":"Manifest name",
+        "compatiblePluginVersions":["1"],"parameters":{},"inputs":[],
+        "role":"other","instanceScope":"track","mcpParameterControl":false
+    }))
+    .unwrap();
+    session.register_plugin_manifest(manifest, "1").unwrap();
+    apply(
+        &mut session,
+        "track",
+        "track.create",
+        json!({"trackId":TRACK,"name":"Audio"}),
+    );
+    for (id, descriptor, name) in [
+        (AVAILABLE, "fixture:manifest", "Manifest name"),
+        (MISSING, "fixture:registry", "Registry name"),
+        (
+            "00000000-0000-4000-8000-000000000010",
+            "fixture:literal",
+            "fixture:literal",
+        ),
+    ] {
+        apply(
+            &mut session,
+            id,
+            "fx.add",
+            json!({"trackId":TRACK,"instanceId":id,"pluginId":descriptor}),
+        );
+        let view = apply(&mut session, name, "project.get", json!({}));
+        assert_eq!(view["tracks"][TRACK]["effects"][id]["displayName"], name);
+    }
+    apply(
+        &mut session,
+        "save",
+        "project.save",
+        json!({"path":"Song.json"}),
+    );
+    assert!(
+        folder.json("Song.json")["project"]["tracks"][TRACK]["effects"][AVAILABLE]
+            .get("displayName")
+            .is_none()
+    );
 }

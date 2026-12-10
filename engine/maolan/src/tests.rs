@@ -19,7 +19,7 @@ use crate::{
     adapter::Adapter,
     backend::{BackendError, ClipKind, MASTER_OUTPUT},
     fake::{Fake, FakeTrack, Shared},
-    state::DEFAULT_MASTER_ID,
+    state::{DEFAULT_MASTER_ID, EngineMix, TrackKind, TrackState},
 };
 
 const A: &str = "00000000-0000-4000-8000-00000000000a";
@@ -147,10 +147,34 @@ impl Rig {
         let model = self.model();
         let mut tracks = BTreeMap::new();
         let mut master = None;
+        let any_solo = model["tracks"]
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|track| track["solo"] == true);
         for (id, track) in model["tracks"].as_object().unwrap() {
+            let flag = |field| track[field].as_bool().unwrap_or(false);
+            let kind = match track["kind"].as_str().unwrap() {
+                "master" => TrackKind::Master,
+                "instrument" => TrackKind::Instrument,
+                _ => TrackKind::Audio,
+            };
+            let logical = TrackState {
+                gain_db: track["gainDb"].as_f64().unwrap() as f32,
+                pan: (kind != TrackKind::Master).then(|| track["pan"].as_f64().unwrap() as f32),
+                muted: flag("muted"),
+                solo: flag("solo"),
+                solo_safe: flag("soloSafe"),
+                ..TrackState::new(kind)
+            };
+            let mix = EngineMix::of(&logical);
             let state = FakeTrack {
-                level: track["gainDb"].as_f64().unwrap() as f32,
-                muted: track["muted"].as_bool().unwrap_or(false),
+                level: mix.level_db,
+                balance: mix.balance,
+                phase_inverted: flag("phaseInvert"),
+                swapped: flag("swapLR"),
+                separation: 1.0 - (1.0 - track["stereoSeparation"].as_f64().unwrap() as f32),
+                muted: logical.effectively_muted(any_solo),
                 armed: track["armed"].as_bool().unwrap(),
                 monitoring: match track["inputMonitor"].as_str().unwrap_or("off") {
                     "on" => true,
@@ -178,15 +202,20 @@ impl Rig {
         };
         for (id, clip) in &playlist {
             let asset = &model["assets"][clip["assetSha256"].as_str().unwrap()];
+            let bundle = model["projectPath"]
+                .as_str()
+                .map(|name| self.root.join(name))
+                .filter(|dir| dir.is_dir() && asset["rootRelative"] != true);
+            let source = bundle
+                .as_deref()
+                .unwrap_or(&self.root)
+                .join(asset["path"].as_str().unwrap());
             clips
                 .entry(format!("xyn-{}", clip["trackId"].as_str().unwrap()))
                 .or_default()
                 .push((
                     id.clone(),
-                    self.root
-                        .join(asset["path"].as_str().unwrap())
-                        .display()
-                        .to_string(),
+                    canonical_test_path(&source),
                     clip["startSample"].as_u64().unwrap(),
                     clip["offsetSamples"].as_u64().unwrap(),
                     clip["lengthSamples"].as_u64().unwrap(),
@@ -222,7 +251,7 @@ impl Rig {
                 .map(|c| {
                     (
                         c.clip_id.clone(),
-                        c.path.display().to_string(),
+                        canonical_test_path(&c.path),
                         c.start,
                         c.offset,
                         c.length,
@@ -329,6 +358,21 @@ impl Rig {
     }
 }
 
+fn canonical_test_path(path: &Path) -> String {
+    path.canonicalize()
+        .unwrap_or_else(|_| path.to_owned())
+        .display()
+        .to_string()
+}
+
+fn audio_level(gain_db: f32) -> f32 {
+    EngineMix::of(&TrackState {
+        gain_db,
+        ..TrackState::new(TrackKind::Audio)
+    })
+    .level_db
+}
+
 fn create(id: &str) -> Value {
     json!({"trackId": id, "name": "Track"})
 }
@@ -345,7 +389,11 @@ fn track_edits_reach_the_engine_once() {
     rig.ok("track.create", create(A));
     assert_eq!(
         rig.calls(),
-        [format!("add_track xyn-{A}"), format!("route xyn-{A}")]
+        [
+            format!("add_track xyn-{A}"),
+            format!("route xyn-{A}"),
+            format!("level xyn-{A} {}", audio_level(0.0)),
+        ]
     );
     rig.ok("track.set", json!({"trackId": A, "gainDb": -6.0}));
     rig.ok("track.set", json!({"trackId": A, "muted": true}));
@@ -528,11 +576,14 @@ fn a_timeout_moves_the_project_to_a_fresh_engine() {
     assert_eq!(
         rig.calls(),
         [
-            format!("level xyn-{A} -3 -> engine did not answer in time (level)"),
+            format!(
+                "level xyn-{A} {} -> engine did not answer in time (level)",
+                audio_level(-3.0)
+            ),
             "restart".into(),
             format!("add_track xyn-{A}"),
             format!("route xyn-{A}"),
-            format!("level xyn-{A} -6"),
+            format!("level xyn-{A} {}", audio_level(-6.0)),
             format!("add_clip xyn-{A} {CLIP}"),
             "tempo 90".into(),
             format!("seek {sample}"),
@@ -836,6 +887,7 @@ fn input_monitor_plays_the_input_always_never_or_while_armed() {
             "restart".to_owned(),
             format!("add_track xyn-{A}"),
             format!("route xyn-{A}"),
+            format!("level xyn-{A} {}", audio_level(0.0)),
             format!("monitor xyn-{A}")
         ]
     );
@@ -898,7 +950,7 @@ fn restore_refuses_projects_it_cannot_play() {
     with("somethingNew", json!([1]));
     with(
         "tracks",
-        json!({DEFAULT_MASTER_ID: master.clone(), A: audio(json!({"pan": 0.5}))}),
+        json!({DEFAULT_MASTER_ID: master.clone(), A: audio(json!({"mainOutput": "another bus"}))}),
     );
     with(
         "tracks",
@@ -925,7 +977,10 @@ fn restore_refuses_projects_it_cannot_play() {
     let mut snapshot = base.clone();
     snapshot["tracks"][A] = audio(json!({"colour": null}));
     adapter.restore_project(&snapshot).unwrap();
-    assert_eq!(fake.borrow().tracks[&format!("xyn-{A}")].level, -1.0);
+    assert_eq!(
+        fake.borrow().tracks[&format!("xyn-{A}")].level,
+        audio_level(-1.0)
+    );
     assert_eq!(adapter.live_mirror().tracks.len(), 2);
 }
 
@@ -1122,13 +1177,15 @@ fn strip_controls_the_engine_cannot_play_are_refused_before_commit() {
     rig.calls();
     for (field, value) in [
         ("pan", json!(0.3)),
-        ("solo", json!(true)),
         ("phaseInvert", json!(true)),
         ("swapLR", json!(true)),
         ("stereoSeparation", json!(0.5)),
         ("fxOff", json!(true)),
     ] {
-        let err = rig.refused("track.set", json!({"trackId": A, field: value}));
+        let err = rig.refused(
+            "track.set",
+            json!({"trackId": DEFAULT_MASTER_ID, field: value}),
+        );
         assert_eq!(err.code, ErrorCode::Unsupported, "{field}: {err:?}");
         assert!(err.message.contains(field), "{field}: {}", err.message);
     }
@@ -1149,16 +1206,16 @@ fn strip_controls_the_engine_cannot_play_are_refused_before_commit() {
 fn engine_restart_recovers_a_stopped_engine() {
     let mut rig = Rig::new();
     rig.ok("track.create", create(A));
-    rig.fake
-        .borrow_mut()
-        .fail_on("level", BackendError::Timeout("level"));
+    {
+        let mut fake = rig.fake.borrow_mut();
+        fake.fail_on("level", BackendError::Timeout("level"));
+        fake.fail_on("restart", BackendError::Timeout("session path"));
+    }
     let err = rig.call("track.set", json!({"trackId": A, "gainDb": -6.0}));
     assert_eq!(err.error.unwrap().code, ErrorCode::RtBusy);
-    // The timeout already moved the project to a fresh engine (#105); a restart asked for
-    // still starts another.
-    assert_eq!(rig.fake.borrow().restarts, 1);
+    assert_eq!(rig.fake.borrow().restarts, 0);
     rig.ok("engine.restart", json!({}));
-    assert_eq!(rig.fake.borrow().restarts, 2);
+    assert_eq!(rig.fake.borrow().restarts, 1);
     rig.ok("track.set", json!({"trackId": A, "gainDb": -3.0}));
 }
 
@@ -1352,7 +1409,8 @@ fn an_instrument_track_loads_its_sound_and_reloads_on_change() {
         rig.calls(),
         [
             format!("add_instrument_track xyn-{KEYS}"),
-            format!("route xyn-{KEYS}")
+            format!("route xyn-{KEYS}"),
+            format!("level xyn-{KEYS} {}", audio_level(0.0)),
         ]
     );
     let kick = rig.tone("kick.wav", 48_000, 4_800);
@@ -1865,4 +1923,321 @@ fn a_bundle_with_a_saved_sound_reopens_and_plays_the_copy_inside_it() {
     )
     .unwrap();
     assert_eq!(state["zones"][0]["asset"], json!(path));
+}
+
+#[test]
+fn live_pan_phase_swap_and_width_match_the_export() {
+    let mut rig = Rig::new();
+    rig.ok("track.create", create(A));
+    const STEREO: [f32; 2] = [0.2, -0.4];
+    for (gain_db, pan, phase, swap, separation) in [
+        (0.0, 0.0, false, false, 0.0),
+        (-6.0, -1.0, false, true, 0.0),
+        (-6.0, -0.5, true, false, 0.5),
+        (3.0, 0.3, true, true, -1.0),
+        (-12.0, 0.9, false, false, 1.0),
+        (0.0, 1.0, false, true, 0.0),
+    ] {
+        rig.ok(
+            "track.set",
+            json!({
+                "trackId":A,"gainDb":gain_db,"pan":pan,"phaseInvert":phase,
+                "swapLR":swap,"stereoSeparation":separation
+            }),
+        );
+        let mut plan = xyn_render::RenderPlan::new(48_000, 1, 1);
+        plan.sources.insert(
+            "signal".into(),
+            xyn_render::Source {
+                channels: 2,
+                samples: Vec::from(STEREO).into(),
+            },
+        );
+        let mut track = xyn_render::Track::audio("strip");
+        track.gain = 10_f32.powf(gain_db / 20.0);
+        track.pan = Some(pan);
+        track.phase_invert = phase;
+        track.swap_lr = swap;
+        track.stereo_separation = separation;
+        track.clips.push(xyn_render::Clip::new("signal", 0, 1));
+        plan.tracks.push(track);
+        let export = plan.prepare().unwrap().next_block()[0];
+        let fake = rig.fake.borrow();
+        let live = &fake.tracks[&format!("xyn-{A}")];
+        let [left, right] = if live.swapped {
+            [STEREO[1], STEREO[0]]
+        } else {
+            STEREO
+        };
+        let mid = (left + right) * 0.5;
+        let side = (left - right) * (0.5 * (1.0 - live.separation));
+        let sign = if live.phase_inverted { -1.0 } else { 1.0 };
+        let level = 10_f32.powf(live.level / 20.0) * sign;
+        let left = (mid + side) * level * (1.0 - live.balance).clamp(0.0, 1.0);
+        let right = (mid - side) * level * (1.0 + live.balance).clamp(0.0, 1.0);
+        assert!(
+            (left - export[0]).abs() <= 1e-5 && (right - export[1]).abs() <= 1e-5,
+            "gain {gain_db}, pan {pan}, phase {phase}, swap {swap}, separation {separation}: [{left}, {right}] vs {export:?}"
+        );
+    }
+}
+
+#[test]
+fn strip_replays_after_history_open_restart_and_takeover() {
+    let mut rig = Rig::new();
+    rig.ok("track.create", create(A));
+    let edit = json!({"trackId":A,"pan":-0.25,"phaseInvert":true,
+        "swapLR":true,"stereoSeparation":0.5,"fxOff":true});
+    let phase = format!("phase xyn-{A}");
+    let count_phase = |calls: Vec<String>| calls.iter().filter(|call| **call == phase).count();
+    rig.calls();
+    rig.ok("track.set", edit.clone());
+    assert_eq!(count_phase(rig.calls()), 1);
+    rig.ok("track.set", edit);
+    assert!(rig.calls().is_empty());
+    rig.ok("project.undo", json!({}));
+    rig.ok("project.undo", json!({}));
+    assert_eq!(count_phase(rig.calls()), 1);
+    rig.ok("project.redo", json!({}));
+    rig.ok("project.redo", json!({}));
+    assert_eq!(count_phase(rig.calls()), 1);
+    assert_eq!(rig.model()["tracks"][A]["fxOff"], true);
+
+    rig.ok("project.save", json!({"path":"Strip.json"}));
+    rig.ok("project.new", json!({}));
+    rig.calls();
+    rig.ok("project.open", json!({"path":"Strip.json"}));
+    assert_eq!(count_phase(rig.calls()), 1);
+    rig.ok("engine.restart", json!({}));
+    assert_eq!(count_phase(rig.calls()), 1);
+
+    rig.fake
+        .borrow_mut()
+        .fail_on("level", BackendError::Timeout("level"));
+    let err = rig.refused("track.set", json!({"trackId":A,"gainDb":-12}));
+    assert_eq!(err.code, ErrorCode::RtBusy);
+    assert_eq!(count_phase(rig.calls()), 1);
+}
+
+#[test]
+fn a_refused_balance_rolls_back_the_confirmed_level() {
+    let mut rig = Rig::new();
+    rig.ok("track.create", create(A));
+    rig.calls();
+    rig.fake
+        .borrow_mut()
+        .fail_on("balance", BackendError::Rejected("balance refused".into()));
+    let err = rig.refused("track.set", json!({"trackId":A,"gainDb":-9,"pan":0.5}));
+    assert_eq!(err.code, ErrorCode::LoadFailed);
+    let calls = rig.calls();
+    assert_eq!(calls.len(), 3, "{calls:?}");
+    assert!(calls[1].contains("balance refused"), "{calls:?}");
+    assert_eq!(calls[2], format!("level xyn-{A} {}", audio_level(0.0)));
+}
+
+#[test]
+fn solo_gates_tracks_without_overwriting_their_mutes_or_the_master() {
+    let mut rig = Rig::new();
+    rig.ok("track.create", create(A));
+    rig.ok("track.create", create(B));
+    rig.ok("track.set", json!({"trackId":A,"solo":true}));
+    assert!(rig.fake.borrow().tracks[&format!("xyn-{B}")].muted);
+    assert!(!rig.fake.borrow().master.muted);
+    assert_eq!(rig.model()["tracks"][B].get("muted"), None);
+    rig.ok("track.set", json!({"trackId":B,"muted":true}));
+    rig.ok("track.set", json!({"trackId":A,"solo":false}));
+    assert!(rig.fake.borrow().tracks[&format!("xyn-{B}")].muted);
+    rig.ok("track.set", json!({"trackId":B,"muted":false}));
+
+    // Solo-safe exists in the strip mirror even though the model currently gives it to buses.
+    let safe = TrackState {
+        solo_safe: true,
+        ..TrackState::new(TrackKind::Audio)
+    };
+    assert!(!safe.effectively_muted(true));
+    let muted_safe = TrackState {
+        muted: true,
+        ..safe
+    };
+    assert!(muted_safe.effectively_muted(true));
+}
+
+#[test]
+fn audio_clip_move_between_tracks_and_remove_preserve_engine_order() {
+    let mut rig = Rig::new();
+    tone_track(&mut rig);
+    rig.ok("track.create", create(B));
+    rig.calls();
+    rig.ok(
+        "audioClip.move",
+        json!({"clipId":CLIP,"trackId":B,"startSample":24_000}),
+    );
+    assert_eq!(
+        rig.calls(),
+        [
+            format!("remove_clip xyn-{A} 0"),
+            format!("add_clip xyn-{B} {CLIP}")
+        ]
+    );
+    rig.ok("audioClip.remove", json!({"clipId":CLIP}));
+    assert_eq!(rig.calls(), [format!("remove_clip xyn-{B} 0")]);
+    rig.ok("project.undo", json!({}));
+    assert_eq!(
+        rig.fake.borrow().tracks[&format!("xyn-{B}")].clips[0].start,
+        24_000
+    );
+}
+
+#[test]
+fn legacy_bundle_and_root_relative_wavs_use_the_context_roots() {
+    let host = scratch();
+    let root = scratch();
+    let bundle = root.join("Song.xyn");
+    std::fs::create_dir(&bundle).unwrap();
+    let bundle_hash = write_tone(&bundle.join("bundle.wav"), 48_000, 480);
+    let root_hash = write_sine(&root.join("root.wav"), 48_000, 480, 200.0);
+    let mut snapshot = snapshot_with_clip(
+        DEFAULT_MASTER_ID,
+        A,
+        &bundle_hash,
+        json!({"path":"bundle.wav","sampleRate":48000,"frames":480}),
+    );
+    snapshot["assets"][&root_hash] =
+        json!({"path":"root.wav","rootRelative":true,"sampleRate":48000,"frames":480});
+    snapshot["audioClips"][LEFT] = json!({"trackId":A,"assetSha256":root_hash,
+        "offsetSamples":0,"startSample":480,"lengthSamples":480});
+    let fake: Shared = Rc::new(RefCell::new(Fake::default()));
+    let mut adapter = Adapter::new(fake.clone(), host);
+    let context = xyn_control::ProjectContext {
+        project_root: Some(root.clone()),
+        asset_root: Some(bundle.clone()),
+        bundle: true,
+        project_generation: 1,
+    };
+    adapter
+        .restore_project_with_context(&snapshot, &context, true)
+        .unwrap();
+    let held = adapter.clip_order();
+    let paths = held[&format!("xyn-{A}")]
+        .iter()
+        .map(|clip| clip.path.clone())
+        .collect::<Vec<_>>();
+    let paths = paths.into_iter().collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(
+        paths,
+        [bundle.join("bundle.wav"), root.join("root.wav")].into()
+    );
+}
+
+#[test]
+fn a_portable_audio_bundle_uses_a_private_verified_wav_alias() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let mut rig = Rig::new();
+    tone_track(&mut rig);
+    let project = rig.model();
+    let hash = project["audioClips"][CLIP]["assetSha256"].as_str().unwrap();
+    rig.ok("project.saveAs", json!({"path":"Copy.xyn"}));
+    rig.ok("project.new", json!({}));
+    rig.ok("project.open", json!({"path":"Copy.xyn"}));
+    let link = rig.fake.borrow().tracks[&format!("xyn-{A}")].clips[0]
+        .path
+        .clone();
+    let source = rig.root.join("Copy.xyn/assets").join(hash);
+    assert_eq!(link.file_name().unwrap(), format!("{hash}.wav").as_str());
+    assert_eq!(std::fs::read_link(&link).unwrap(), source);
+    assert_eq!(
+        std::fs::metadata(link.parent().unwrap())
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o700
+    );
+    for _ in 0..3 {
+        rig.ok("audioClip.remove", json!({"clipId":CLIP}));
+        assert!(link.symlink_metadata().is_err());
+        rig.ok("project.undo", json!({}));
+        // Maolan's surviving track caches streams by this engine filename.
+        assert_eq!(
+            rig.fake.borrow().tracks[&format!("xyn-{A}")].clips[0].path,
+            link
+        );
+    }
+    rig.ok("project.new", json!({}));
+    assert!(link.symlink_metadata().is_err());
+    write_sine(&source, 48_000, 4_800, 180.0);
+    let error = rig.refused("project.open", json!({"path":"Copy.xyn"}));
+    assert_eq!(error.code, ErrorCode::LoadFailed);
+    assert!(error.message.contains("SHA-256 differs"), "{error:?}");
+}
+
+#[test]
+fn queued_take_after_failed_stop_and_restart_stays_with_the_original_project() {
+    let mut rig = recording_rig();
+    rig.ok("track.create", create(A));
+    rig.ok("track.create", create(B));
+    rig.ok("track.set", json!({"trackId":A,"arm":true}));
+    rig.ok("track.set", json!({"trackId":B,"arm":true}));
+    rig.ok("project.save", json!({"path":"Original.json"}));
+    rig.ok("transport.record", json!({}));
+    {
+        let mut fake = rig.fake.borrow_mut();
+        fake.fail_on(
+            &format!("remove_clip xyn-{B}"),
+            BackendError::Timeout("remove clip"),
+        );
+        fake.fail_on("restart", BackendError::Timeout("session path"));
+    }
+    assert_eq!(rig.call("transport.stop", json!({})).status, Status::Failed);
+    rig.ok("engine.restart", json!({}));
+    rig.ok("project.saveAs", json!({"path":"Copy.xyn"}));
+    let error = rig.refused("project.open", json!({"path":"Copy.xyn"}));
+    assert_eq!(error.code, ErrorCode::Busy);
+    rig.ok("transport.stop", json!({}));
+    let original = rig.model();
+    assert_eq!(original["projectPath"], "Original.json");
+    assert_eq!(audio_clips(&mut rig).len(), 1);
+    assert_eq!(audio_clips(&mut rig)[0].1["trackId"], A);
+    rig.ok("project.open", json!({"path":"Copy.xyn"}));
+    assert!(audio_clips(&mut rig).is_empty());
+    rig.ok("project.open", json!({"path":"Original.json"}));
+    assert_eq!(audio_clips(&mut rig).len(), 1);
+}
+
+#[test]
+fn a_refused_bundle_switch_restores_the_previous_live_wav_aliases() {
+    let mut rig = Rig::new();
+    tone_track(&mut rig);
+    let model = rig.model();
+    let hash = &model["audioClips"][CLIP]["assetSha256"];
+    rig.ok(
+        "audioClip.place",
+        json!({"clipId":LEFT,"trackId":A,"assetSha256":hash,
+        "startSample":4800,"offsetSamples":0,"lengthSamples":480}),
+    );
+    rig.ok("project.saveAs", json!({"path":"Original.xyn"}));
+    rig.ok("project.saveAs", json!({"path":"Copy.xyn"}));
+    rig.ok("project.open", json!({"path":"Original.xyn"}));
+    rig.fake.borrow_mut().fail_on(
+        &format!("add_clip xyn-{A} {LEFT}"),
+        BackendError::Rejected("clip refused".into()),
+    );
+    let error = rig.refused("project.open", json!({"path":"Copy.xyn"}));
+    assert_eq!(error.code, ErrorCode::LoadFailed);
+    assert_eq!(rig.model()["projectPath"], "Original.xyn");
+    for clip in &rig.fake.borrow().tracks[&format!("xyn-{A}")].clips {
+        let resolved = std::fs::read_link(&clip.path).unwrap();
+        assert!(
+            resolved.starts_with(rig.root.join("Original.xyn/assets")),
+            "{resolved:?}"
+        );
+    }
+}
+
+#[test]
+fn peak_only_maolan_does_not_advertise_a_full_meter_stream() {
+    let mut adapter = Adapter::new(Fake::default(), scratch());
+    assert!(adapter.meter_bus().is_none());
+    assert!(adapter.meter_track(0).is_none());
 }

@@ -45,7 +45,7 @@ use iced::{
 use xyn_shell_core::channel::Channel;
 use xyn_shell_core::chrome::{self, Chrome, Facts, Press};
 use xyn_shell_core::desk::Desk;
-use xyn_shell_core::hint::{Line, Now, Over, action, describe};
+use xyn_shell_core::hint::{Button, Line, Now, Over, action, describe};
 use xyn_shell_core::keys::{Chord, Key as KeyName, Keys, scope};
 use xyn_shell_core::mixer::{Kind, Mixer, Refresh, db_to_fader, fader_to_db};
 use xyn_shell_core::paint::{
@@ -99,6 +99,12 @@ enum Message {
     Stop,
     /// Space: plays if stopped, stops if playing.
     Toggle,
+    /// FL Studio's PAT and SONG, and its L that switches between them.
+    PatternMode,
+    SongMode,
+    SwitchMode,
+    /// The picker's pattern, stepped by this many.
+    StepPattern(i32),
     /// The ruler was pressed at this tick.
     Seek(u64),
     /// An empty part of a track's row was pressed, in the bar that starts at this tick: a pattern goes there.
@@ -114,8 +120,8 @@ enum Message {
     StripsScrolled(f32),
     /// Starts recording on the armed tracks.
     Record,
-    /// The window's size changed: the page is scaled to fill it.
-    Resized(Size),
+    /// The window was laid out at this size, at this scale of the page: the page is scaled to fill it.
+    Fit(Size, f32),
     /// The pointer came onto a control: the hint line names it.
     Hover(Over),
     /// The pointer left a control: the hint line forgets it, if it is still the one named.
@@ -171,6 +177,12 @@ struct Shell {
     /// The transport as last read, and when.
     transport: Transport,
     heard: Instant,
+    /// The mixer's play mode switches the playhead last started from.
+    switches: u64,
+    /// The transport as the session last reported it; `transport` may run from a later point of the same loop.
+    reported: Transport,
+    /// The pattern and track the session last reported looping.
+    looped: Option<(String, String)>,
     sprites: HashMap<(Sheet, u32, u32), image::Handle>,
     /// The part that does not move, cut into layers, and a cache for each layer.
     layers: Vec<Vec<Shape>>,
@@ -294,6 +306,7 @@ impl Shell {
         let layout = Layout::of(&mixer);
         let arrangement = Arrangement::of(&mixer);
         let transport = Transport::of(mixer.project());
+        let (looped, switches) = (mixer.play_mode(), mixer.switches());
         let shape = mixer.shape();
         let rack = Rack::of(&mixer, None);
         let sheet = Notes::of(&mixer, &rack);
@@ -327,6 +340,9 @@ impl Shell {
             arrangement,
             transport,
             heard: Instant::now(),
+            switches,
+            reported: transport,
+            looped,
             sprites,
             layers: Vec::new(),
             caches: Vec::new(),
@@ -771,16 +787,23 @@ impl Shell {
             },
             Message::Play => self.mixer.play(),
             Message::Record => self.mixer.record(),
-            Message::Resized(size) => {
-                // The size is in the window's logical pixels at the current scale: the screen's own pixels are
-                // that times the scale, and the page fits them whole.
-                let (wide, high) = (size.width * self.scale, size.height * self.scale);
-                self.scale = (wide / chrome::WIDTH).min(high / chrome::HEIGHT).max(0.25);
+            Message::Fit(size, at) => {
+                // A size laid out at another scale is old: the layout at this one reports its own.
+                if at == self.scale
+                    && let Some(scale) = fitted(at, size)
+                {
+                    self.scale = scale;
+                }
                 return Task::none();
             }
             Message::Stop => self.mixer.stop(),
             Message::Toggle if self.transport.playing => self.mixer.stop(),
             Message::Toggle => self.mixer.play(),
+            Message::PatternMode => self.mixer.play_pattern(),
+            Message::SongMode => self.mixer.play_song(),
+            Message::SwitchMode if self.mixer.play_mode().is_some() => self.mixer.play_song(),
+            Message::SwitchMode => self.mixer.play_pattern(),
+            Message::StepPattern(step) => self.mixer.step_brush(step),
             Message::Seek(tick) => self.mixer.seek(tick),
             Message::Place(index, tick) => {
                 self.mixer.select(index);
@@ -885,6 +908,9 @@ impl Shell {
             action::NOTE_UP => Some(Message::Roll(Edit::Transpose(1))),
             action::NOTE_DOWN => Some(Message::Roll(Edit::Transpose(-1))),
             action::SETTINGS => Some(Message::Show(Window::Settings)),
+            action::PLAY_MODE => Some(Message::SwitchMode),
+            action::PATTERN_NEXT => Some(Message::StepPattern(1)),
+            action::PATTERN_PREVIOUS => Some(Message::StepPattern(-1)),
             _ => None,
         }
     }
@@ -909,10 +935,38 @@ impl Shell {
     /// Takes the transport the session last reported; the playhead runs on from it while playing.
     fn listen(&mut self) {
         let transport = Transport::of(self.mixer.project());
-        if transport != self.transport {
-            self.transport = transport;
-            self.heard = Instant::now();
+        let looped = self.mixer.play_mode();
+        // A switch made here, or one made elsewhere (another pattern or track in what the session reports).
+        let switched = self.mixer.switches() != self.switches || looped != self.looped;
+        if transport == self.reported && !switched {
+            return;
         }
+        // A pattern that grows or shrinks while it loops changes only where the loop ends: the engine plays on
+        // from where it is, so the playhead does too, from where it is now in the new loop.
+        let resized = !switched
+            && transport.playing
+            && self.transport.playing
+            && transport.wrap > 0
+            && self.transport.wrap > 0
+            && Transport {
+                wrap: self.reported.wrap,
+                ..transport
+            } == self.reported;
+        let phase = self.playhead() as u64;
+        self.reported = transport;
+        self.looped = looped;
+        self.switches = self.mixer.switches();
+        self.transport = if resized {
+            // Past the new end, the engine starts the loop again from its start.
+            Transport {
+                position: if phase < transport.wrap { phase } else { 0 },
+                ..transport
+            }
+        } else {
+            // A switch of play mode starts the playhead again from 0, though the transport may read the same.
+            transport
+        };
+        self.heard = Instant::now();
     }
 
     /// Where the playhead is now, in ticks.
@@ -928,16 +982,10 @@ impl Shell {
             }
             _ => None,
         });
-        let sizes = window::events().filter_map(|(_, event)| match event {
-            window::Event::Opened { size, .. } | window::Event::Resized(size) => {
-                Some(Message::Resized(size))
-            }
-            _ => None,
-        });
         if self.editor {
-            Subscription::batch([keys, sizes, window::open_events().map(Message::Opened)])
+            Subscription::batch([keys, window::open_events().map(Message::Opened)])
         } else {
-            Subscription::batch([keys, sizes])
+            keys
         }
     }
 
@@ -1031,13 +1079,21 @@ impl Shell {
             hint::line(self.hint(), self.mixer.status()),
             chrome::HINT,
         ));
-        container(page)
+        let page = container(page)
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_| container::Style {
                 background: Some(Background::Color(colour(Design::get().chassis))),
                 ..container::Style::default()
-            })
+            });
+        // Under the page, the gauge that measures the window as it is laid out, at the scale it is laid out at.
+        Stack::new()
+            .push(
+                Canvas::new(Gauge { scale: self.scale })
+                    .width(Length::Fill)
+                    .height(Length::Fill),
+            )
+            .push(page)
             .into()
     }
 
@@ -1539,6 +1595,74 @@ pub(crate) fn turn(shell: &Shell, index: usize, delta: &mouse::ScrollDelta) -> O
     Some(Message::Turn(index, up * step))
 }
 
+/// What a wheel turn over the pattern picker does, as the keymap's picker scope binds it: a turn down steps to
+/// the next pattern for `view:pattern.next`, and to the one before for `view:pattern.previous`.
+fn pick(shell: &Shell, delta: &mouse::ScrollDelta) -> Option<Message> {
+    let up = match delta {
+        mouse::ScrollDelta::Lines { y, .. } => *y,
+        mouse::ScrollDelta::Pixels { y, .. } => *y,
+    };
+    if up == 0.0 {
+        return None;
+    }
+    let down = if up < 0.0 { 1 } else { -1 };
+    match shell
+        .keys
+        .target_in(scope::PICKER, gesture(KeyName::Wheel))?
+    {
+        action::PATTERN_NEXT => Some(Message::StepPattern(down)),
+        action::PATTERN_PREVIOUS => Some(Message::StepPattern(-down)),
+        _ => None,
+    }
+}
+
+/// The scale that fits the 1920 by 1080 page whole in a window laid out at `size` with the page at `scale`, or
+/// None if `scale` fits it already. The size is in the page's units at that scale, so the screen's own pixels are
+/// the size times the scale.
+fn fitted(scale: f32, size: Size) -> Option<f32> {
+    if size.width <= 0.0 || size.height <= 0.0 {
+        return None;
+    }
+    let fit = (size.width * scale / chrome::WIDTH)
+        .min(size.height * scale / chrome::HEIGHT)
+        .max(0.25);
+    ((fit - scale).abs() > scale * 0.002).then_some(fit)
+}
+
+/// Draws nothing and fills the window: on any event it measures the window as laid out, and asks for the scale
+/// that fits the page if this one does not. The window manager's own resize events are not used, since each
+/// gives the size at the scale of when it was sent, which may be older than the scale it is read at: a window
+/// opened and maximized at once could be left with the page small in a corner until it was resized again.
+struct Gauge {
+    scale: f32,
+}
+
+impl canvas::Program<Message> for Gauge {
+    type State = ();
+
+    fn update(
+        &self,
+        _state: &mut (),
+        _event: &Event,
+        bounds: Rectangle,
+        _cursor: mouse::Cursor,
+    ) -> Option<canvas::Action<Message>> {
+        fitted(self.scale, bounds.size())
+            .map(|_| canvas::Action::publish(Message::Fit(bounds.size(), self.scale)))
+    }
+
+    fn draw(
+        &self,
+        _state: &(),
+        _renderer: &Renderer,
+        _theme: &Theme,
+        _bounds: Rectangle,
+        _cursor: mouse::Cursor,
+    ) -> Vec<canvas::Geometry> {
+        Vec::new()
+    }
+}
+
 /// What a right or middle press on a fader or knob does.
 pub(crate) fn control_press(shell: &Shell, index: usize, key: KeyName) -> Option<Message> {
     (shell.keys.target_in(scope::CONTROL, gesture(key)) == Some(action::RESET))
@@ -1611,6 +1735,13 @@ impl canvas::Program<Message> for Framed<'_> {
                     .and_then(|at| shell.chrome.over(at.x, at.y))
                     .map(Over::Bar);
                 hover(&mut state.over, now)
+            }
+            (Part::Presses, Event::Mouse(mouse::Event::WheelScrolled { delta })) => {
+                let at = cursor.position_in(bounds)?;
+                (shell.chrome.over(at.x, at.y)? == Button::Picker)
+                    .then(|| pick(shell, delta))
+                    .flatten()
+                    .map(|message| canvas::Action::publish(message).and_capture())
             }
             (Part::Presses, Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))) => {
                 let at = cursor.position_in(bounds)?;
@@ -1743,6 +1874,8 @@ fn press(press: Press) -> Message {
         Press::Browser => Message::Browser,
         Press::Settings => Message::Settings(settings::Message::Open(settings::Tab::Audio)),
         Press::Tell(words) => Message::Told(words),
+        Press::Pattern => Message::PatternMode,
+        Press::Song => Message::SongMode,
     }
 }
 
@@ -2145,7 +2278,6 @@ mod tests {
     use iced_test::Simulator;
     use serde_json::json;
     use xyn_control::unix::LocalListener;
-    use xyn_shell_core::hint::Button;
     use xyn_shell_core::mixer::seed_with;
     use xyn_shell_core::paint::Column;
 
@@ -2886,6 +3018,199 @@ mod tests {
         assert_eq!(shell.hint().unwrap().shortcut.as_deref(), Some("Enter"));
         // A key with nothing bound does nothing.
         let _ = shell.update(Message::Key(Chord::parse("Q").unwrap()));
+    }
+
+    #[test]
+    fn pat_and_song_switch_the_engine_and_the_picker_takes_the_wheel_and_keys() {
+        let mut shell = Shell::new();
+        let size = chrome_size();
+        // The picker starts at the first pattern, so that the wheel has a next one to go to (the demo's last by
+        // id, which the picker otherwise starts on, may be the last in its order).
+        let order = shell.mixer.pattern_order();
+        let _ = shell.update(Message::StepPattern(-(order.len() as i32)));
+        let first = shell.mixer.brush().expect("the demo has patterns");
+        assert_eq!(first, order[0]);
+        // Pointed at PAT, the hint names it and L; a press loops the picked pattern.
+        let mut ui = Simulator::with_size(settings(), size, shell.view());
+        let pat = Point::new(336.0, 43.5);
+        ui.point_at(pat);
+        let _ = ui.simulate([
+            Event::Mouse(mouse::Event::CursorMoved { position: pat }),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
+        ]);
+        let sent: Vec<Message> = ui.into_messages().collect();
+        assert_eq!(
+            sent,
+            [
+                Message::Hover(Over::Bar(Button::Pattern)),
+                Message::PatternMode
+            ]
+        );
+        let _ = shell.update(sent[0].clone());
+        let line = shell.hint().unwrap();
+        assert_eq!(
+            (line.name.as_str(), line.shortcut.as_deref()),
+            ("Pattern mode", Some("L"))
+        );
+        assert!(line.rest.starts_with("Off"), "{}", line.rest);
+        // Playing five seconds into the song, a switch starts the playhead again from 0, though the transport the
+        // session reports reads the same as at Play; looping, it comes back round within the pattern.
+        let _ = shell.update(Message::Play);
+        shell.heard -= std::time::Duration::from_secs(5);
+        assert!(shell.playhead() > 9000.0);
+        let _ = shell.update(sent[1].clone());
+        assert!(shell.playhead() < 960.0, "{}", shell.playhead());
+        assert!(shell.transport.wrap > 0);
+        shell.heard -= std::time::Duration::from_secs(60);
+        assert!(shell.playhead() < shell.transport.wrap as f64);
+        // The looped pattern made twice as long while it plays: the playhead goes on from where it was.
+        let before = shell.playhead();
+        let wrap = shell.transport.wrap;
+        let steps = shell.mixer.project()["patterns"][&first]["steps"]
+            .as_array()
+            .unwrap()
+            .clone();
+        let doubled: Vec<_> = steps.iter().chain(steps.iter()).cloned().collect();
+        shell
+            .mixer
+            .edit(
+                "pattern.setSteps",
+                json!({"patternId": first, "steps": doubled}),
+            )
+            .unwrap();
+        let _ = shell.update(Message::Poll);
+        assert_eq!(shell.transport.wrap, wrap * 2);
+        assert!(
+            (shell.playhead() - before).abs() < 240.0,
+            "{before} {}",
+            shell.playhead()
+        );
+        // Cut back to its length while the playhead is in the part cut off, the loop starts again from 0, as the
+        // engine's does.
+        let beats = wrap as f64 / 960.0;
+        shell.heard -=
+            std::time::Duration::from_secs_f64(beats * 60.0 / f64::from(shell.transport.bpm));
+        assert!(shell.playhead() >= wrap as f64, "{}", shell.playhead());
+        shell
+            .mixer
+            .edit(
+                "pattern.setSteps",
+                json!({"patternId": first, "steps": steps}),
+            )
+            .unwrap();
+        let _ = shell.update(Message::Poll);
+        assert_eq!(shell.transport.wrap, wrap);
+        assert!(shell.playhead() < 240.0, "{}", shell.playhead());
+        // A switch to another pattern made elsewhere starts from 0 too, though no switch was made here.
+        shell.heard -= std::time::Duration::from_millis(500);
+        let other = order[1].clone();
+        let track = shell.mixer.pattern_track(&other).unwrap();
+        shell
+            .mixer
+            .edit(
+                "transport.setPlayMode",
+                json!({"mode": "pattern", "patternId": other, "trackId": track}),
+            )
+            .unwrap();
+        let _ = shell.update(Message::Poll);
+        assert!(shell.playhead() < 240.0, "{}", shell.playhead());
+        let _ = shell.update(Message::StepPattern(-1));
+        let _ = shell.update(Message::Stop);
+        assert_eq!(
+            shell.mixer.play_mode().map(|(id, _)| id),
+            Some(first.clone())
+        );
+        assert!(shell.hint().unwrap().rest.starts_with("On"));
+        // The wheel turned down over the picker steps to the next pattern, and pattern mode follows it.
+        let mut ui = Simulator::with_size(settings(), size, shell.view());
+        let picker = Point::new(960.0, 43.5);
+        ui.point_at(picker);
+        let _ = ui.simulate([
+            Event::Mouse(mouse::Event::CursorMoved { position: picker }),
+            Event::Mouse(mouse::Event::WheelScrolled {
+                delta: mouse::ScrollDelta::Lines { x: 0.0, y: -1.0 },
+            }),
+        ]);
+        let sent: Vec<Message> = ui.into_messages().collect();
+        assert_eq!(
+            sent,
+            [
+                Message::Hover(Over::Bar(Button::Picker)),
+                Message::StepPattern(1)
+            ]
+        );
+        for message in sent {
+            let _ = shell.update(message);
+        }
+        let line = shell.hint().unwrap();
+        assert_eq!(line.name, "Pattern");
+        assert_eq!(line.shortcut.as_deref(), Some(". or Wheel"));
+        let second = shell.mixer.brush().unwrap();
+        assert_ne!(second, first);
+        assert_eq!(shell.mixer.play_mode().map(|(id, _)| id), Some(second));
+        // Comma steps back; L goes to song mode; a press on SONG keeps it there.
+        let _ = shell.update(Message::Key(Chord::parse(",").unwrap()));
+        assert_eq!(shell.mixer.brush(), Some(first.clone()));
+        let _ = shell.update(Message::Key(Chord::parse("L").unwrap()));
+        assert_eq!(shell.mixer.play_mode(), None);
+        let _ = shell.update(Message::Key(Chord::parse("L").unwrap()));
+        assert!(shell.mixer.play_mode().is_some());
+        let mut ui = Simulator::with_size(settings(), size, shell.view());
+        let song = Point::new(373.0, 43.5);
+        ui.point_at(song);
+        let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonPressed(
+            mouse::Button::Left,
+        ))]);
+        for message in ui.into_messages().collect::<Vec<_>>() {
+            let _ = shell.update(message);
+        }
+        assert_eq!(shell.mixer.play_mode(), None);
+    }
+
+    #[test]
+    fn a_shell_opened_on_a_looping_pattern_keeps_its_playhead_running() {
+        let mut mixer = Mixer::demo();
+        mixer.play_pattern().unwrap();
+        mixer.play().unwrap();
+        let mut shell = Shell::with(mixer);
+        shell.heard -= std::time::Duration::from_millis(250);
+        let before = shell.playhead();
+        assert!(before > 0.0);
+        let _ = shell.update(Message::Poll);
+        assert!(shell.playhead() >= before, "{before} {}", shell.playhead());
+    }
+
+    #[test]
+    fn the_page_fits_the_window_as_it_is_laid_out_and_an_old_size_is_ignored() {
+        // A window half the page's size, laid out at scale 1: the gauge asks for half.
+        let mut shell = Shell::new();
+        assert_eq!(shell.scale, 1.0);
+        let half = Size::new(chrome::WIDTH / 2.0, chrome::HEIGHT / 2.0);
+        let mut ui = Simulator::with_size(settings(), half, shell.view());
+        let _ = ui.simulate([Event::Mouse(mouse::Event::CursorMoved {
+            position: Point::new(10.0, 10.0),
+        })]);
+        let sent: Vec<Message> = ui
+            .into_messages()
+            .filter(|message| matches!(message, Message::Fit(..)))
+            .collect();
+        assert_eq!(sent.first(), Some(&Message::Fit(half, 1.0)));
+        for message in sent {
+            let _ = shell.update(message);
+        }
+        assert_eq!(shell.scale, 0.5);
+        // At that scale the same window is laid out page-sized: nothing more is asked.
+        let page = Size::new(chrome::WIDTH, chrome::HEIGHT);
+        assert_eq!(fitted(0.5, page), None);
+        // A size measured at the old scale, read after the new one: it would shrink the page again, so it is left.
+        let _ = shell.update(Message::Fit(half, 1.0));
+        assert_eq!(shell.scale, 0.5);
+        // A wider window fits by its height; an empty one asks nothing.
+        assert_eq!(fitted(1.0, Size::new(3840.0, 1080.0)), None);
+        assert_eq!(fitted(1.0, Size::new(3840.0, 2160.0)), Some(2.0));
+        assert_eq!(fitted(1.0, Size::new(0.0, 0.0)), None);
+        assert_eq!(fitted(1.0, Size::new(100.0, 100.0)), Some(0.25));
+        assert_eq!(fitted(0.25, Size::new(400.0, 400.0)), None);
     }
 
     #[test]

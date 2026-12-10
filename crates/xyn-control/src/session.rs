@@ -47,6 +47,8 @@ pub struct ProjectContext {
     pub bundle: bool,
     /// Base for assets marked rootRelative in the snapshot.
     pub project_root: Option<PathBuf>,
+    /// Runtime project identity. Saving or restarting keeps it; replacing the model changes it.
+    pub project_generation: u64,
 }
 
 /// Engine adapter called exclusively on the control thread.
@@ -152,6 +154,11 @@ pub trait EngineControl {
         ))
     }
 
+    /// Whether a completed take still belongs to the attached project after an engine restart.
+    fn has_pending_takes(&self) -> bool {
+        false
+    }
+
     /// Return closed files from the recording that just stopped. Hand off
     /// trusted frame counts and capture geometry from the recording operation.
     fn recording_finished(&mut self) -> Vec<FinishedTake> {
@@ -239,6 +246,7 @@ struct ActiveFile {
     read_only: bool,
     files: Box<dyn ProjectFileAccess>,
     journal: Option<Journal>,
+    checkpoint_cleanup_pending: bool,
 }
 
 /// The single writer for one active project and its versioned Control API.
@@ -257,6 +265,8 @@ pub struct Session<E> {
     revision: u64,
     history: History,
     transport: Option<TransportState>,
+    recording_pending: bool,
+    project_generation: u64,
     /// FL Studio's pattern/song switch; outside undo and the saved project.
     play_mode: xyn_protocol::PlayMode,
     receipts: VecDeque<(Request, Response)>,
@@ -286,6 +296,8 @@ impl<E: EngineControl> Session<E> {
             revision: 0,
             history: History::default(),
             transport: None,
+            recording_pending: false,
+            project_generation: 0,
             play_mode: xyn_protocol::PlayMode::Song,
             receipts: VecDeque::new(),
             events: Events::default(),
@@ -396,6 +408,13 @@ impl<E: EngineControl> Session<E> {
             .filter(|active| !active.read_only)
             .and_then(|active| active.journal.as_ref())
             .map_or(0, Journal::record_count)
+    }
+
+    /// A published checkpoint still needs its old journal cleared.
+    pub fn attached_checkpoint_cleanup_pending(&self) -> bool {
+        self.active_file
+            .as_ref()
+            .is_some_and(|active| active.checkpoint_cleanup_pending)
     }
 
     /// Notify the existing project event feed without advancing the revision.
@@ -720,6 +739,11 @@ impl<E: EngineControl> Session<E> {
             }
             let mut snapshot = project_payload(&self.project)?;
             self.project.decorate_missing_plugins(&mut snapshot, false);
+            self.project.decorate_track_view(&mut snapshot, |id| {
+                self.manifests
+                    .display_name(id)
+                    .or_else(|| self.libraries.display_name(id))
+            });
             let (undo, redo) = self.history.depth();
             snapshot["undoDepth"] = undo.into();
             snapshot["redoDepth"] = redo.into();
@@ -820,6 +844,19 @@ impl<E: EngineControl> Session<E> {
             return Ok(outcome);
         }
 
+        if (self.recording_pending || self.engine.has_pending_takes())
+            && matches!(
+                command,
+                Command::ProjectOpen(_)
+                    | Command::ProjectNew(_)
+                    | Command::ProjectSnapshotRestore(_)
+            )
+        {
+            return Err(error(
+                ErrorCode::Busy,
+                "stop recording before replacing the project",
+            ));
+        }
         self.require_engine()?;
         let next = self.next_revision()?;
         if let Command::ProjectSnapshotRestore(args) = command {
@@ -831,12 +868,16 @@ impl<E: EngineControl> Session<E> {
         if matches!(command, Command::ProjectNew(_)) {
             let project = Project::default();
             let payload = project_payload(&project)?;
-            let context = self.project_context(None);
+            let context = ProjectContext {
+                project_generation: next,
+                ..self.project_context(None)
+            };
             self.call_engine(|engine| {
                 engine.restore_project_with_context(&payload, &context, true)
             })?;
             self.launches = launch::LaunchSchedule::default();
             self.project = project;
+            self.project_generation = next;
             self.active_file = None;
             self.bundle_origin = None;
             self.history = History::default();
@@ -891,17 +932,19 @@ impl<E: EngineControl> Session<E> {
                     ));
                 }
             }
-            let ending_recording = action == TransportCommand::Stop
-                && self
-                    .transport
-                    .is_some_and(|state| state.mode == TransportMode::Recording);
             let acknowledged = self.call_engine(|engine| engine.transport(action))?;
+            if acknowledged.mode == TransportMode::Recording {
+                self.recording_pending = true;
+            }
             self.transport = Some(acknowledged);
             self.revision = next;
             let mut state = serde_json::json!(acknowledged);
             self.publish_transport(next);
-            if ending_recording && acknowledged.mode == TransportMode::Stopped {
+            if action == TransportCommand::Stop {
                 self.finish_recording(&mut state);
+                if acknowledged.mode == TransportMode::Stopped {
+                    self.recording_pending = false;
+                }
             }
             return Ok(Some(state));
         }
@@ -960,21 +1003,7 @@ impl<E: EngineControl> Session<E> {
         self.check_asset(command, None)?;
         checkpoint::check_history_size(&staged)?;
         let (record, delta) = self.prepare_commands(next, std::slice::from_ref(command))?;
-        let location = self.plugin_location_for(command)?;
-        let after = if self.engine.wants_project(std::slice::from_ref(command)) {
-            Some(bundle::engine_payload(&staged)?)
-        } else {
-            None
-        };
-        self.call_engine(|engine| {
-            if let Some(location) = &location {
-                engine.resolve_plugin(location);
-            }
-            match &after {
-                Some(project) => engine.apply_with_project(command, project),
-                None => engine.apply(command),
-            }
-        })?;
+        self.apply_engine_edit(command, &staged)?;
         let changed = staged.transport_metadata_changed(&self.project);
         self.commit_edit(
             staged,
@@ -1070,6 +1099,14 @@ impl<E: EngineControl> Session<E> {
             options.take_over_stale_lock,
             ErrorCode::LoadFailed,
             |session, active| {
+                if active.checkpoint_cleanup_pending
+                    && let Some(warning) = active.clear_checkpoint_journal()
+                {
+                    return Err(error(
+                        ErrorCode::IoError,
+                        warning["journalWarning"].as_str().expect("journal warning"),
+                    ));
+                }
                 let (checkpoint, bytes) = active.read_recovery_input()?;
                 let saved = checkpoint::decode(&checkpoint)?;
                 checkpoint::check_open_model_size(&saved.project)?;
@@ -1082,7 +1119,10 @@ impl<E: EngineControl> Session<E> {
                 let origin = active.files.is_bundle().then_some(active.path.as_str());
                 let payload = bundle::engine_payload(&recovered.project)?;
                 let locations = session.restore_plugin_locations(&recovered.project);
-                let context = session.project_context(origin);
+                let context = ProjectContext {
+                    project_generation: next,
+                    ..session.project_context(origin)
+                };
                 let offline = match session.call_engine(|engine| {
                     plugins::restore_with_plugins(engine, &payload, &context, &locations, true)
                 }) {
@@ -1104,6 +1144,7 @@ impl<E: EngineControl> Session<E> {
                 }
                 let count = journal.record_count();
                 session.project = recovered.project;
+                session.project_generation = next;
                 session.history = History::default();
                 session.revision = next.max(journal.revision());
                 active.journal = Some(journal);
@@ -1137,6 +1178,9 @@ impl<E: EngineControl> Session<E> {
     /// O(model bytes) serialization plus atomic replacement and journal I/O.
     /// An existing destination also requires bounded checkpoint parsing and model validation.
     fn save_project(&mut self, active: &mut ActiveFile) -> Result<Option<Value>, Error> {
+        if active.checkpoint_cleanup_pending {
+            return Ok(active.clear_checkpoint_journal());
+        }
         if active.files.is_bundle() && active.journal.is_none() {
             return Err(error(
                 ErrorCode::PermissionDenied,
@@ -1193,17 +1237,8 @@ impl<E: EngineControl> Session<E> {
             return Err(file_error(err, ErrorCode::IoError));
         }
 
-        let mut journal = Journal::for_checkpoint(&bytes, self.revision);
-        let result = if let Err(err) = active.files.truncate_journal(0) {
-            journal.mark_write_failed();
-            Some(journal_warning(format!(
-                "checkpoint saved; could not clear journal: {err}"
-            )))
-        } else {
-            None
-        };
-        active.journal = Some(journal);
-        Ok(result)
+        active.journal = Some(Journal::for_checkpoint(&bytes, self.revision));
+        Ok(active.clear_checkpoint_journal())
     }
 
     /// Verify newly supplied assets on the control thread, before engine application.
@@ -1259,6 +1294,7 @@ impl<E: EngineControl> Session<E> {
                 read_only,
                 files,
                 journal: None,
+                checkpoint_cleanup_pending: false,
             }
         };
         let result = operation(self, &mut file);
@@ -1419,6 +1455,25 @@ impl<E: EngineControl> Session<E> {
 }
 
 impl ActiveFile {
+    /// Retry against the published checkpoint without replacing it.
+    fn clear_checkpoint_journal(&mut self) -> Option<Value> {
+        let journal = self.journal.as_mut().expect("published checkpoint journal");
+        match self.files.truncate_journal(0) {
+            Ok(()) => {
+                self.checkpoint_cleanup_pending = false;
+                journal.resume_after_checkpoint_cleanup();
+                None
+            }
+            Err(err) => {
+                self.checkpoint_cleanup_pending = true;
+                journal.mark_write_failed();
+                Some(journal_warning(format!(
+                    "checkpoint saved; could not clear journal: {err}"
+                )))
+            }
+        }
+    }
+
     /// Read a coherent checkpoint and journal pair. A read-only client may
     /// race a cooperating writer's save, so verify the checkpoint again.
     fn read_recovery_input(&self) -> Result<(Vec<u8>, Vec<u8>), Error> {
@@ -1792,7 +1847,25 @@ mod tests {
         let migrated = snapshot.result.unwrap();
         project["tracks"][TRACK]["kind"] = "audio".into();
         project["tracks"][TRACK]["armed"] = true.into();
-        assert_eq!(migrated["tracks"][TRACK], project["tracks"][TRACK]);
+        let mut expected_view = project["tracks"][TRACK].clone();
+        expected_view.as_object_mut().unwrap().extend(
+            json!({
+                "pan":0.0,"stereoSeparation":0.0,"phaseInvert":false,"swapLR":false,
+                "fxOff":false,"solo":false,"soloSafe":false,"colour":null,"displayOrder":0,
+                "meterTap":"postFader","input":null
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        for effect in expected_view["effects"]
+            .as_object_mut()
+            .unwrap()
+            .values_mut()
+        {
+            effect["displayName"] = json!("fixture");
+        }
+        assert_eq!(migrated["tracks"][TRACK], expected_view);
         assert_eq!(migrated["tracks"].as_object().unwrap().len(), 2);
         let save = session.dispatch(request(
             "save",
@@ -1803,7 +1876,8 @@ mod tests {
         let saved: Value =
             serde_json::from_slice(&std::fs::read(dir.0.join("saved.json")).unwrap()).unwrap();
         assert_eq!(saved["schemaVersion"], checkpoint::SCHEMA_VERSION);
-        assert_eq!(saved["project"]["tracks"], migrated["tracks"]);
+        assert_eq!(saved["project"]["tracks"][TRACK], project["tracks"][TRACK]);
+        assert_eq!(saved["project"]["tracks"].as_object().unwrap().len(), 2);
         for key in ["patterns", "clips", "routes"] {
             assert_eq!(saved["project"][key], project[key]);
         }

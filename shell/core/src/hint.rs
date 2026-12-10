@@ -73,6 +73,11 @@ pub enum Button {
     Grip(Window),
     /// Opens the Settings window.
     Settings,
+    /// The PAT and SONG keys.
+    Pattern,
+    Song,
+    /// The pattern picker.
+    Picker,
 }
 
 /// What the hint line says of a control.
@@ -191,6 +196,12 @@ pub mod action {
     pub const NOTE_DOWN: &str = "view:note.down";
     /// Not in any preset yet: FL Studio opens its settings with F10.
     pub const SETTINGS: &str = "view:settings";
+    /// Not in any preset yet: FL Studio's L switches between pattern and song.
+    pub const PLAY_MODE: &str = "view:transport.mode";
+    /// Not in any preset yet: the picker's next and previous pattern. On the wheel over the picker, a turn down is
+    /// the next pattern and a turn up the one before.
+    pub const PATTERN_NEXT: &str = "view:pattern.next";
+    pub const PATTERN_PREVIOUS: &str = "view:pattern.previous";
 }
 
 fn kind(strip: &Strip) -> &'static str {
@@ -310,6 +321,37 @@ pub fn describe(over: Over, now: Now<'_>) -> Option<Hint> {
             Button::Settings => Hint::named("Settings")
                 .does("audio device, MIDI inputs, folders, plug-ins and scaling")
                 .action(action::SETTINGS),
+            Button::Pattern => Hint::named("Pattern mode")
+                .value(if now.mixer.play_mode().is_some() {
+                    "On"
+                } else {
+                    "Off"
+                })
+                .does("loops the picked pattern on its instrument track")
+                .action(action::PLAY_MODE),
+            Button::Song => Hint::named("Song mode")
+                .value(if now.mixer.play_mode().is_none() {
+                    "On"
+                } else {
+                    "Off"
+                })
+                .does("plays the playlist")
+                .action(action::PLAY_MODE),
+            Button::Picker => {
+                let value = now.mixer.brush().map_or_else(
+                    || "No patterns".to_owned(),
+                    |id| {
+                        now.mixer.project()["patterns"][&id]["name"]
+                            .as_str()
+                            .unwrap_or(&id)
+                            .to_owned()
+                    },
+                );
+                Hint::named("Pattern")
+                    .value(value)
+                    .does("turn the wheel to pick; a press on an empty bar places it")
+                    .action(action::PATTERN_NEXT)
+            }
             Button::Undo => Hint::named("Undo")
                 .does("takes back the last change")
                 .action(action::UNDO),
