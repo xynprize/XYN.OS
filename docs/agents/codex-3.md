@@ -583,3 +583,7 @@ The version 3 launcher and supervisor exchange a private authorization byte befo
 ## Prompt 26 — done (Block U)
 
 `codex/c3-live-trace` adds a bounded, supervised monitor with stable graph diffs and stale/restart state. Three focused tests passed, including the synthetic engine-stream replay, child restart and overflow bounds. The crate reuses locked rustix 1.1.4 (Apache-2.0 with LLVM exception, Apache-2.0, or MIT). Claude owns real VM replay and scripts/check. Revert the live Trace commit to roll back.
+
+## Prompt 27 — done (Block U)
+
+`codex/c3-patch-apply` adds exact command previews, ordered application, live observation and reverse rollback of confirmed named edits. Three fake-tool tests passed for dry run/order, rollback and stale/recording refusal. PipeWire CLI operations have no atomic compare-and-swap against concurrent external changes. The adapter checks observed identities and reports uncertain state or rollback failure. No dependency changes. Revert the Patch commit to roll back.

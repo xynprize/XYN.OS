@@ -3,6 +3,7 @@ use std::{
     io::{self, Read},
     path::PathBuf,
     process::{Child, ChildStdout, Command, Stdio},
+    thread,
     time::{Duration, Instant},
 };
 
@@ -43,6 +44,7 @@ impl Snapshot {
 pub enum Error {
     Io(io::ErrorKind),
     Exited,
+    DrainBudget,
     LineLimit,
     BatchLimit,
     RegistryLimit,
@@ -303,5 +305,27 @@ impl Default for Monitor {
 impl Drop for Monitor {
     fn drop(&mut self) {
         self.stop_child();
+    }
+}
+
+impl Monitor {
+    /// Read through the last queued batch before control-plane graph edits.
+    /// At most 128 reads (1 MiB), also bounded by the caller's wait budget.
+    pub(crate) fn drain(&mut self, budget: Duration) -> Result<(), Error> {
+        let start = Instant::now();
+        for _ in 0..128 {
+            let read = self.poll_step(|_, _| {})?;
+            if !read && self.replay.frame.is_empty() {
+                return Ok(());
+            }
+            let remaining = budget.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                return Err(Error::DrainBudget);
+            }
+            if !read {
+                thread::sleep(remaining.min(Duration::from_millis(1)));
+            }
+        }
+        Err(Error::DrainBudget)
     }
 }
