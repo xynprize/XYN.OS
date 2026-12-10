@@ -33,6 +33,13 @@ payloads. Publish `input.notesReleased` before `input.modeChanged` whenever a
 transition queues releases. These are control-side events. The audio callback
 drains the queued notes using its own block timestamps.
 
+Require an explicit `kinds` entry for each input event in `events.subscribe`.
+Apply the same opt-in rule to retained replay and live delivery, including when
+an existing native or MCP client omits `kinds`. Adopt the input event kinds and
+subscription filter together. Verify that legacy unfiltered readers receive
+their existing events across replay and live delivery and that subscribed
+clients receive the requested input events in both paths.
+
 `input.modeChanged` reports effective `from` and `to` modes (`off`, `studio`,
 `piano`, `typing`). `cause` is `togglePiano`, `toggleOff`, `textFocus`,
 `windowFocus`, `deviceDisconnected`, `readerError`, or `userSet` for the proposed
@@ -45,6 +52,12 @@ explicit mode setter.
 `input.notesReleased` reports a positive integer `count` of distinct pitches
 whose note-offs were queued. `cause` follows the mode-change values or is
 `keymapChanged` on map replacement.
+
+Use `InputUpdate::notes_released` for a mode transition from
+`PianoInput::handle`, or `InputFailure::notes_released` for an open or poll
+failure. `PianoInput::replace_keymap` returns the count for a successful map
+swap. Publish only for nonzero counts. Several held keys can share a pitch,
+so the input owner counts the queued note-offs directly.
 
 ```json
 {"count":2,"cause":"textFocus"}
@@ -65,16 +78,31 @@ keymap data.
 | --- | --- | --- |
 | `input.mode.get` | `{}` | `read`. Return the effective mode and the user-selected layer. |
 | `input.mode.set` | `{ "mode": "off" \| "studio" \| "piano" }` | `edit`. Select the user layer. Focus still determines the effective mode. |
-| `input.focus.report` | `{ "textField": bool, "windowFocused": bool }` | `edit` and authenticated shell identity. Apply both focus values together. Agents can never call this route, even with `edit`. |
+| `input.focus.report` | `{ "textField": bool, "windowFocused": bool }` | `edit` on a daemon-authenticated shell attachment. Apply both focus values together. |
 | `input.keymap.load` | `{ "preset": "xynos" \| "fl-studio" \| "pro-tools", "userFile"?: string }` | `edit`. Resolve the optional user override through host configuration, validate the entire map, release held notes, install the map and publish gaps. |
 | `input.keymap.describe` | `{}` | `read`. Return effective bindings with mode, chord, target, label and source. |
 | `macro.record.start` | `{ "name": string }` | `edit`. Start recording dispatched registry actions against the current project snapshot. |
 | `macro.record.stop` | `{ "save": bool, "overwrite": bool }` | `edit`. End recording. Verify and save the XynScript when requested. Require explicit overwrite for an existing script. |
 
-The shell is the source of focus. On attach or reconnect, it reports the current
-window and text-field focus before enabling the raw reader. The daemon should
-clear trusted focus when the shell session disconnects. Codex 2 owns route and
-event registration, capability enforcement, and the registry adapter.
+Focus reporting requires a durable shell attachment that the daemon authenticates
+as the integrated shell and binds to the reporting channel. The per-user socket
+and `edit` capability alone do not establish that identity. Reject focus reports
+from ordinary native requests and all MCP clients, and test that denial with
+`edit` granted. Start each attachment unfocused. On attach or reconnect, the
+shell reports its current window and text-field focus before the raw reader can
+open. On attachment disconnect or revocation, clear both focus values, close
+the reader and queue held-note releases before reporting the mode change.
+Test that cleanup with a held note. Closing an ordinary one-response request
+does not end the attachment. Codex 2 owns attachment authentication, route
+and event registration, capability enforcement, and the registry adapter.
+
+After `macro.record.stop` saves a verified script, return the saved name to
+the shell. The shell prompts for a shortcut and asks the host to bind it in
+the active preset's user TOML override. The host keeps the verified macro for
+this follow-up and uses `VerifiedMacro::bind` to validate and publish the
+override. Reload the user keymap only after the override is published. If
+binding or reload fails, report the saved script by name and the binding or
+reload error so the user can retry. The user can also keep the script unbound.
 
 ## Shell action IDs (proposal)
 
