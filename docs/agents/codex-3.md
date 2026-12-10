@@ -746,3 +746,90 @@ No dependency changes. The unedited VM fixtures retain their CC0-1.0
 dedication and provenance. Live recording inputs and `scripts/check`
 remain with Claude. Roll back by reverting `e4fe3fe` and merging the
 revert forward. Architect review is pending.
+
+## Prompt 35 — done (Block Z)
+
+`7fd524d` on `codex/c3-chain5-contracts` documents discovery exclusions,
+pre-load and state validation, Trace follow-mode cleanup, ambiguous
+observations, recording inputs and the VM capture. The scanner and Trace
+crate READMEs link to the contracts and test entry points.
+
+Rust 1.99.1 with umask 022 passed `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings` and
+`cargo test --workspace --locked`. Relative document links were checked.
+
+| Prompt | Tested commit | Passed | Failed | Ignored |
+| --- | --- | ---: | ---: | ---: |
+| 32 | `34af777` | 508 | 0 | 7 |
+| 33 | `046f165` | 515 | 0 | 7 |
+| 34 | `e4fe3fe` | 524 | 0 | 7 |
+| 35 | `7fd524d` | 524 | 0 | 7 |
+
+Counts exclude filtered fixture subprocess runs. Six ignored tests depend
+on FFmpeg and one is the daemon lifecycle subprocess entry point.
+No dependencies or licenses changed in prompt 35. `scripts/check`
+stops at the missing Nix executable. Claude owns the deployed CLAP load
+and state restore in Maolan and live input discovery and replug checks
+on PipeWire. Architect review is pending. Roll back by reverting the
+relevant implementation and merging the revert forward.
+
+### Block Z draft handoff on 2026-12-10
+
+- Prompt 34 uses `codex/c3-input-sources` at `ea35fa7`, stacked on prompt
+  33. The branch contains the recordings from PR #105, now on `main`.
+  [Draft PR #144](https://github.com/xynprize/XYN.OS/pull/144)
+- Prompt 35 uses `codex/c3-chain5-contracts`, stacked on prompt 34. The
+  fixture README now records the availability of the VM capture consistently.
+  [Draft PR #145](https://github.com/xynprize/XYN.OS/pull/145)
+
+The draft CI runs reproduced the failure in
+`preauthorization_failure_reports_typed_stage_after_control_eof` from
+prompts 32 and 33. The Nix job returned `SandboxSetup` where the fixture
+expects `SandboxStage { stage: Paths }`. Address that failure on the
+branch that owns the scanner fixture before integrating the stack.
+[Prompt 34 CI](https://github.com/xynprize/XYN.OS/actions/runs/48520209422/job/149060688573)
+[Prompt 35 initial CI](https://github.com/xynprize/XYN.OS/actions/runs/48520678901/job/149062272417)
+
+### Draft review follow-up, 2026-12-10
+
+The queue in PR #104 still lists Blocks Y and Z as pending. Prompts 32–35
+already have completion entries and stacked drafts. The queue ends at prompt
+35. This session addressed reviews on those drafts and the earlier drafts in
+the same stack.
+
+| Draft | Reviewed branch | WSL regression coverage |
+| --- | --- | --- |
+| [#101](https://github.com/xynprize/XYN.OS/pull/101) | `codex/c3-live-trace` at `64bfb31` | 3 live Trace tests |
+| [#102](https://github.com/xynprize/XYN.OS/pull/102) | `codex/c3-patch-apply` at `f38431f` | 10 live Trace and Patch tests |
+| [#103](https://github.com/xynprize/XYN.OS/pull/103) | `codex/c3-live-recall` at `7458461` | 33 scanner supervisor tests on `5a1206d`. The follow-up changes only Trace, whose monitor source matches #102 |
+| [#111](https://github.com/xynprize/XYN.OS/pull/111) | `codex/c3-plugin-paths` at `030a5af` | 36 installation and supervisor tests |
+| [#112](https://github.com/xynprize/XYN.OS/pull/112) | `codex/c3-helper-binaries` at `009f64e` | 41 scanner and Trace helper, installation, and supervisor tests |
+| [#140](https://github.com/xynprize/XYN.OS/pull/140) | `codex/c3-review-fixes-4` at `1cc08e6` | 41 scanner and Trace helper, installation, and supervisor tests. Workspace formatting and Clippy passed |
+| [#141](https://github.com/xynprize/XYN.OS/pull/141) | `codex/c3-load-plan` at `9b6796a` | 10 load-plan tests |
+| [#144](https://github.com/xynprize/XYN.OS/pull/144) | `codex/c3-input-sources` at `100936a` | 16 live Trace, helper, recording input, and recorded-stream tests |
+| [#145](https://github.com/xynprize/XYN.OS/pull/145) | `codex/c3-chain5-contracts` | Rust sources match #144. Workspace formatting and Clippy passed |
+
+Counts exclude the scanner supervisor's two helper subprocess runs. The
+tests used Rust 1.99.1 under umask 022. The WSL workspace run on #140
+encountered a socket timeout in the CLI integration suite. VM verification
+still requires Maolan plug-in load and state restoration and live PipeWire
+recording inputs. The WSL account lacks access to `/dev/kvm`.
+
+Trace now reports every completed monitor batch, waits within a bounded
+budget before Patch commands, and permits link replacement and expected
+sample-rate negotiation. The helper uses signal direction for ambiguous
+connections. Idle stdout shutdown is verified on Linux. The scanner
+continues past candidate-local failures and preserves the previous registry
+when destination staging fails. A native launcher fixture exercises control
+EOF and a typed setup failure without relying on shell commands.
+
+The Maolan adapter should call `load_selected` with the Control API's exact
+selection, pass the staged path to the host, and hold the plan through
+unload. The tests cover source replacement, duplicate UID selection,
+stale selections, and configured file limits. The staging policy copies
+one CLAP module, so module-relative siblings can affect compatibility.
+The fixes reuse the locked workspace dependencies.
+
+To roll back, revert the follow-up commits on the corresponding draft
+branches in reverse order. Keep the scanner launcher and supervisor
+versions paired for deployment.
