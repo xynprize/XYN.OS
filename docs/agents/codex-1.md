@@ -391,6 +391,7 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   Seven locked tests passed, including the randomized focus and
   release check. Checked all 119 named keys against the Linux UAPI
   header. Proptest is a previously locked development dependency.
+  [Draft #115](https://github.com/xynprize/XYN.OS/pull/115)
 
 ### Prompt 38 done
 
@@ -419,6 +420,7 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   Confirm that the audio adapter uses the same monotonic clock epoch
   and that leaving Piano releases notes in the live instrument.
   No live device was opened in this block.
+  [Draft #116](https://github.com/xynprize/XYN.OS/pull/116)
 - Block K stops here. To roll back Piano, drop the second branch from
   the stack. The input-mode branch is independent of the audio chain.
 
@@ -472,8 +474,9 @@ passed `scripts/check` at this head. Live shell verification is pending.
   Workspace builds hit Linux-only landlock/seccompiler.
   `toml_edit` 0.20.7 is MIT OR Apache-2.0 and preserves keymap comments.
 - Daemon dispatch, the live registry and VM checks remain for the adapter
-  owners. Prompt 47a was completed on the separate `codex/c1-click-fixes`
-  branch at `9961fb5`.
+  owners. [Draft #148](https://github.com/xynprize/XYN.OS/pull/148)
+- Prompt 47a was completed on the separate `codex/c1-click-fixes` branch
+  at `9961fb5`. [Draft #147](https://github.com/xynprize/XYN.OS/pull/147)
 
 ### Prompt 41 done
 
