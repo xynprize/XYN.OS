@@ -391,10 +391,11 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   Seven locked tests passed, including the randomized focus and
   release check. Checked all 119 named keys against the Linux UAPI
   header. Proptest is a previously locked development dependency.
+  [Draft #115](https://github.com/xynprize/XYN.OS/pull/115)
 
 ### Prompt 38 done
 
-- `codex/c1-input-piano` implementation `399d124`, stacked on
+- `codex/c1-input-piano` head `48e0c59`, implementation `399d124`, stacked on
   `233a25a`. Added 64-bit evdev record reading and a fixture source.
   Piano owns the descriptor only while focused and closes it before
   reporting an exit. The input side preserves each pressed pitch
@@ -419,12 +420,13 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   Confirm that the audio adapter uses the same monotonic clock epoch
   and that leaving Piano releases notes in the live instrument.
   No live device was opened in this block.
+  [Draft #116](https://github.com/xynprize/XYN.OS/pull/116)
 - Block K stops here. To roll back Piano, drop the second branch from
   the stack. The input-mode branch is independent of the audio chain.
 
 ### Prompt 39 done
 
-- `codex/c1-input-keymaps`, implementation `7f58e38`, stacked on
+- `codex/c1-input-keymaps` head `100da18`, implementation `7f58e38`, stacked on
   `48e0c59` with `origin/main` at `59cd516` merged in. XynOS, FL
   Studio and Pro Tools TOMLs use source comments. XynOS and FL bind
   Space and F5–F9 in Studio, and Ctrl+S through a shell save action
@@ -447,14 +449,14 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 
 `Ctrl+Space` follows the requested Pro Tools preset mapping and is marked
 unverified in the file. The target IDs are proposals for the shell
-session and prompt 41. No Control API routes were added. Prompt 40 is next.
-Full-workspace Clippy and tests were blocked on macOS by the Linux-only
-`landlock` and `seccompiler` crates. Linux `scripts/check` and live
-shell verification remain pending.
+session and prompt 41. No Control API routes were added.
+The earlier macOS workspace run stopped at Linux-only dependencies.
+The Linux CI run for [draft #117](https://github.com/xynprize/XYN.OS/pull/117)
+passed `scripts/check` at this head. Live shell verification is pending.
 
 ### Prompt 40 done
 
-- `codex/c1-input-macros` implementation `8cb3a62`, from prompt 39 at
+- `codex/c1-input-macros` head `db7ffd2`, implementation `8cb3a62`, from prompt 39 at
   `100da18`. Script and macro bindings resolve to sandboxed XynScript
   names. The script runner pins the host's directory, rejects paths and
   symlink files, and caps reads at 64 KiB. It caches unchanged source
@@ -472,8 +474,9 @@ shell verification remain pending.
   Workspace builds hit Linux-only landlock/seccompiler.
   `toml_edit` 0.20.7 is MIT OR Apache-2.0 and preserves keymap comments.
 - Daemon dispatch, the live registry and VM checks remain for the adapter
-  owners. Prompt 47a was completed on the separate `codex/c1-click-fixes`
-  branch at `9961fb5`.
+  owners. [Draft #148](https://github.com/xynprize/XYN.OS/pull/148)
+- Prompt 47a was completed on the separate `codex/c1-click-fixes` branch
+  at `9961fb5`. [Draft #147](https://github.com/xynprize/XYN.OS/pull/147)
 
 ### Prompt 41 review follow-up (2026-12-10)
 
@@ -498,10 +501,12 @@ shell verification remain pending.
 
 ### Prompt 41 done
 
-- `codex/c1-input-contract` implementation `b00aa0c`, stacked on prompt 40
-  at `db7ffd2` as specified in prompt 41. The contract proposes the wire
-  events, routes and capability checks and lists all 37 preset view actions
-  with the fixture-catalog gaps. The Control API and shell teams own adoption.
+- `codex/c1-input-contract` head `b363b3a`, implementation `b00aa0c`,
+  stacked on prompt 40 at `db7ffd2`. The review fix `1fdfc82` preserves
+  all 66 events in the dense replay fixture and exposes release counts.
+  The contract proposes routes, capabilities, opt-in events, authenticated
+  shell attachment and macro binding. It lists all 37 preset view actions
+  and the fixture-catalog gaps. The Control API and shell teams own adoption.
 - The `replay` example feeds generated shell events and raw key records to
   `PianoInput` and drains its `LiveNotes` consumer. The fixture produces note
   60 at frame 6, its Typing-triggered release at frame 12, note 62 at frame 8
@@ -514,3 +519,59 @@ shell verification remain pending.
   `cargo test --workspace --locked` and `scripts/check` were still running
   on the shared WSL host. VM, device permission and live shell/engine
   validation are pending.
+- Draft [#143](https://github.com/xynprize/XYN.OS/pull/143) at `1934e06`
+  passed the GitHub Actions `check`, `engine-maolan` and `shell-look` jobs.
+  [CI run](https://github.com/xynprize/XYN.OS/actions/runs/48478812771)
+- At review head `b363b3a`, WSL passed formatting, all 38 focused tests
+  (`cargo +1.99.1 test --offline --locked -p xyn-input --all-targets`),
+  and the replay command. The pinned-shell Cargo test timed out locally.
+  [Review head CI](https://github.com/xynprize/XYN.OS/actions/runs/48634673759)
+
+### Prompt 42 done
+
+- `codex/c1-input-benches` implementation `aa752a1`, stacked on prompt 41
+  at `1934e06`. The harness exercises the production input path. Criterion
+  0.8.2 was already locked and is added only as a development dependency.
+  The README covers keyboard layers, keymaps, scripts and macros, raw input
+  privacy, fixture replay and integration responsibilities.
+  [Draft #146](https://github.com/xynprize/XYN.OS/pull/146)
+- WSL passed `cargo fmt --all --check`, 36 focused tests and 10
+  benchmark smoke cases (`cargo +1.99.1 test --offline --locked -p
+  xyn-input --all-targets`). Local `scripts/check` timed out during
+  flake evaluation on both drafts. The PR checks show the separate
+  Linux CI results. VM and live keyboard checks are pending.
+
+#### WSL benchmark measurements
+
+Ubuntu in WSL2 (kernel `6.6.87.2-microsoft-standard-WSL2`), AMD Ryzen 7 9700X,
+16 visible logical CPUs, Rust 1.99.1 optimized, Criterion 0.8.2. Ran
+`cargo +1.99.1 bench --offline --locked -p xyn-input --bench keyboard -- --warm-up-time 0.5 --measurement-time 1 --sample-size 20 --noplot`.
+All ten synthetic cases completed. These are point estimates from this
+shared WSL host. Device-to-audio latency requires a separate hardware test.
+
+The resolved Studio press/release pair took 13.17 ns. Preset load took
+37.27 µs for XynOS, 37.35 µs for FL Studio and 52.32 µs for Pro Tools.
+
+| Timed drain at 48 kHz | 0 events | 8 events | 128 events |
+| --- | ---: | ---: | ---: |
+| 64 frames | 20.18 ns | 67.45 ns | 721.07 ns |
+| 1,024 frames | 21.30 ns | 61.99 ns | 729.59 ns |
+
+Queue refill runs outside the measured interval, with all events generated
+in memory. Each drain has an individual timer measurement, which contributes
+to the empty-block result.
+
+#### Input integration decisions
+
+- Ethan and the OS owner choose which keyboard is authorized for raw input
+  and how the NixOS session gets access only to the approved device.
+- The Control API and shell owners review the proposed routes and view action
+  IDs, including how the daemon authenticates the shell's focus reports and
+  which preset gaps it can resolve. The engine owner confirms the shared
+  monotonic clock and note-off delivery to the live sampler.
+- Review the input stack alongside the separate prompt 40a branch
+  `codex/c1-input-fixes` at `ecab962` ([draft #149](https://github.com/xynprize/XYN.OS/pull/149),
+  37 focused tests). The modifier and desktop key fixes are reviewed there
+  because prompt 41 branches from prompt 40.
+
+Block M ends here. Prompts 37 to 42 have draft PRs and verification records.
