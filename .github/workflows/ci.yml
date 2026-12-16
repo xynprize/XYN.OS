@@ -53,12 +53,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: cachix/install-nix-action@v31
-      - name: Maolan adapter build, tests on the ALSA null device, clippy, fmt
+      - name: Maolan adapter build, tests on the ALSA null device, clippy, fmt; its plug-in host and the Xyn Sampler CLAP
         run: |
           nix build --no-link -L \
             .#checks.x86_64-linux.engine-maolan \
             .#checks.x86_64-linux.engine-maolan-clippy \
-            .#checks.x86_64-linux.engine-maolan-fmt
+            .#checks.x86_64-linux.engine-maolan-fmt \
+            .#checks.x86_64-linux.maolan-plugin-host \
+            .#checks.x86_64-linux.sampler-clap
 
   shell-look:
     runs-on: ubuntu-latest
@@ -100,7 +102,14 @@ jobs:
       - name: Control preview test
         run: nix build --no-link -L .#checks.x86_64-linux.control-preview
       - name: DAOS smoke test (a tone through the Control API, Maolan and PipeWire)
-        run: nix build --no-link -L .#checks.x86_64-linux.daos-smoke
+        run: nix build -L --out-link daos-smoke .#checks.x86_64-linux.daos-smoke
+      # The audio takes and the PipeWire recordings (monitor stream, pw-top, profiler) for Trace.
+      - name: Keep the DAOS smoke evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: daos-smoke-evidence
+          path: daos-smoke/evidence.tgz
+          retention-days: 14
 
   look-vm:
     if: github.event_name == 'workflow_dispatch' && inputs.look_test
@@ -134,7 +143,7 @@ jobs:
         if: always()
         run: |
           shopt -s nullglob
-          shots=(look-vm/login.png look-vm/desktop.png look-vm/shell-track.png look-vm/playlist.png look-vm/playing.png)
+          shots=(look-vm/login.png look-vm/desktop.png look-vm/shell-track.png look-vm/playlist.png look-vm/playing.png look-vm/hint.png look-vm/hint-play.png look-vm/rack.png look-vm/roll.png look-vm/moved.png look-vm/mixer-closed.png)
           for n in 00 03 06 09 12 15 18 21 24 27 30 33 36 39; do shots+=("look-vm/boot-$n.png"); done
           for shot in "${shots[@]}"; do
             [ -f "$shot" ] || continue
