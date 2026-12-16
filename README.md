@@ -45,6 +45,7 @@ How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [11 References & upstream catalogue](docs/11-references.md) | Repositories, official docs, design references and verification status |
 | [12 Roadmap & dependency plan](docs/12-roadmap.md) | Schedule, agent ownership, critical path, risk and scope fallback |
 | [13 Rust engineering & TUI](docs/13-rust-tui.md) | Cargo workspace, safety, terminal interaction and toolkit evaluation |
+| [Design system](docs/design/README.md) | Visual principles, tokens, components, shell layout and the asset pipeline (proposed) |
 | [Contracts](contracts/control-api.md) | Proposed stable API contract / command semantics |
 | [Example scripts](examples/beat.xyn) | Illustrative language samples; not executable yet |
 | [December](phases/01-december.md) | Foundation and engine selection |

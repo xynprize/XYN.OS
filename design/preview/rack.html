@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS channel rack close-up</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 640px; padding: 20px 24px; background-color: var(--xyn-color-grid-lane);
+  background-image: repeating-linear-gradient(to right, var(--xyn-color-grid-bar) 0 1px, transparent 1px 80px), repeating-linear-gradient(to bottom, transparent 0 35px, var(--xyn-color-grid-beat) 35px 36px); }
+h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .02em; color: var(--xyn-color-text-secondary); margin: 0 0 8px; }
+.win { width: max-content; margin-bottom: 22px; box-shadow: var(--xyn-shadow-floating); }
+</style></head><body>
+<h2>Channel rack with Blender-rendered step buttons and lights</h2><div class="win hw skin" id="a"></div>
+<h2>The same rack drawn as vectors only (fallback when sprites are missing)</h2><div class="win hw" id="b"></div>
+<script src="preview.js"></script>
+<script>
+SKIN = true; document.getElementById("a").innerHTML = rack();
+SKIN = false; document.getElementById("b").innerHTML = rack(RACK_DEMO.slice(0, 4));
+</script></body></html>
