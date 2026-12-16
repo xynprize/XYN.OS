@@ -68,7 +68,7 @@ actually do anything"):
 - **The playlist:** a row for each track in the mixer's order with the master last, the project's pattern and audio
   clips on a timeline of bars, a ruler that moves the playhead, and the playhead, which runs on at the tempo
   between reads. A press on an empty part of a row places a pattern there: the last one placed, or a new one-bar
-  pattern with a beat on each quarter if the project has none (the new pattern and its clip are one transaction,
+  pattern if the project has none, left empty (the shell writes no steps of its own) (the new pattern and its clip are one transaction,
   so a refusal leaves nothing behind and Undo takes both back). **On Maolan this is refused for now:** its adapter
   cannot place a pattern on the timeline yet, so the bar says so; the preview service places them. The grid
   follows the project's opening meter (3/4, 6/8), and audio clips follow every tempo change. The light in a row's
@@ -78,8 +78,29 @@ actually do anything"):
   column after the tracks adds one. Pan, stereo separation, invert phase, swap and the effects key still have no
   engine call (08, "What the engine cannot hold yet"): a press on one says so in the bar instead of doing nothing.
 
+**Closer to the mockups (2026-12-01, the founder: "our DAW shouldn't show any fake or sample data"):**
+
+- Nothing in the window is made up for a real project. The meters stay empty and the selected track's PEAK reads
+  `—`, since the engine reports no levels yet (the master used to show the demo's -8.4). Pan and width knobs rest in
+  the middle. Tracks are numbered as the mockups number them: `M`, `B1`.., `1`.. (no more `N1`). An audio clip
+  shows no wave until the session reports the file's peaks. Only `--demo` draws the mockup's made-up look, and
+  even the demo's plug-ins, sends and routes are now made in its session, so they too are what the session holds.
+- **The bar** has the mockup's transport tray (drawn play, stop and record keys, lit while running; record is
+  `transport.record`), the tempo in a sunk display and the counter as bar:beat:tick (`001:01:000`).
+- **The playlist header** is the track's strip laid along its row (08): a tag in the track's colour with the number
+  plate, name, light, arm key and meter wells, then INSERTS (two slots across, two lines, a socket with a plus for
+  the next, `+N` when the chain is longer) and SENDS (the bus's colour, name and level), all from `project.get`'s
+  `effectChain`, `effects` and `sends`. A bypassed plug-in has its light out and its name dimmed.
+- **The mixer** has its title bar (`Mixer · 7 808`) and the selected track's panel: its plug-ins, its sends and
+  where it plays into (a route's destination, or the master, as the session sums it). The panel leaves out what the
+  session cannot hold yet (input, EQ, stereo width, latency) rather than drawing made-up values. A strip's receive
+  key is lit from the session's routes and sends, no longer from the demo's numbers.
+
 Not yet: moving, stretching or deleting clips (the API has no call to remove a clip; Undo takes one back), the
-channel rack and piano roll, plug-in slots, and a picture of an audio clip's samples.
+channel rack and piano roll, choosing a plug-in (it comes with the browser), the browser and the status bar, and a
+picture of an audio clip's samples. Missing from the control API for the rest of the mockups: meter levels, pan,
+stereo width, phase, swap, a track's colour, the order of tracks (strips of a real project follow their ids), and a
+track's input.
 
 ## Evidence
 

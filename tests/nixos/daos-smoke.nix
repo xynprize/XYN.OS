@@ -6,7 +6,7 @@
 # engine, the engine plays through PipeWire's ALSA device into a null sink, and the test records
 # that sink's monitor. Then the same clip is played 12 dB quieter and muted, to show that
 # `track.set` reaches the engine audibly, and a clip trimmed into its source is checked to start
-# at its offset. The engine captures from ALSA's `null` PCM (no microphone is opened). The test
+# at its offset. No microphone is opened until a track is armed. The test
 # also checks that the audio thread runs real-time, and that a restarted service recovers the
 # saved project into a fresh engine that plays it again. Two faults first seen in the VirtualBox
 # VM follow: the sink vanishing mid-play (a stop must still answer, and the sound come back with
@@ -253,6 +253,19 @@ pkgs.testers.runNixOSTest {
         print(f"gain change {change:.2f} dB")
         assert abs(change + 12) <= 1.5, f"expected -12 dB, measured {change:.2f} dB"
 
+    with subtest("hard-left pan reaches the live stereo output"):
+        xyn("track.set", {"trackId": TRACK, "pan": -1.0})
+        capture("hard-left")
+        def peak_of_channel(channel):
+            stats = as_dev(f"sox /tmp/hard-left.wav -n remix {channel} stat 2>&1")
+            return float(re.search(r"Maximum\s+amplitude:\s+(\S+)", stats).group(1))
+        left = peak_of_channel(1)
+        right = peak_of_channel(2)
+        assert left > 0.01 and right < 0.001, f"hard-left output: left={left} right={right}"
+        change = 20 * math.log10(left / quiet["peak"])
+        assert abs(change - 3.01) <= 1.5, f"hard left vs centred: {change:.2f} dB"
+        xyn("track.set", {"trackId": TRACK, "pan": 0.0})
+
     with subtest("muting the track silences it"):
         xyn("track.set", {"trackId": TRACK, "muted": True})
         muted = capture("muted")
@@ -279,15 +292,27 @@ pkgs.testers.runNixOSTest {
         assert trimmed["rms"] > 0.01, f"trimmed clip is silent: {trimmed}"
         assert trimmed["peak"] <= 0.25, f"the part before the trim played: {trimmed}"
 
-    with subtest("recording is refused, not faked"):
+    with subtest("arming opens the input; a take is placed, or recording is refused, not faked"):
+        # No microphone is open until a track is armed; then a fresh engine opens the device's
+        # capture side (PipeWire's default source), or stays silent if there is none.
         xyn("track.set", {"trackId": TRACK, "arm": True})
+        before = len(json.loads(as_dev("xyn get"))["result"]["audioClips"])
         # A failed call exits non-zero and reports `CODE at revision N: message` on stderr.
         status, out = machine.execute(
             "runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c "
             + shlex.quote("xyn call transport.record '{}' 2>&1")
         )
         print(status, out)
-        assert status != 0 and out.startswith("xyn: UNSUPPORTED") and "recording" in out, out
+        if status == 0:
+            machine.sleep(1)
+            xyn("transport.stop", {})
+            clips = json.loads(as_dev("xyn get"))["result"]["audioClips"]
+            assert len(clips) == before + 1, clips
+            # One undo takes the take off again, so the later checks see the project as it was.
+            xyn("project.undo", {})
+        else:
+            assert out.startswith("xyn: UNSUPPORTED") and "no audio input" in out, out
+        xyn("track.set", {"trackId": TRACK, "arm": False})
 
     with subtest("a restarted service recovers the project into a fresh engine"):
         # SIGTERM saves the attached project; the new process reopens it and rebuilds the engine.
@@ -364,7 +389,7 @@ pkgs.testers.runNixOSTest {
     # The recordings are a by-product for Trace; only an empty monitor stream fails the test.
     machine.succeed("grep -q 'PipeWire:Interface:Node' /tmp/pw-monitor.json")
     machine.succeed(
-        "cd /tmp && tar czf /tmp/evidence.tgz tone.wav quiet.wav muted.wav trimmed.wav recovered.wav"
+        "cd /tmp && tar czf /tmp/evidence.tgz tone.wav quiet.wav hard-left.wav muted.wav trimmed.wav recovered.wav"
         + " device-back.wav device-late.wav"
         + " *.log pw-*.json* pw-top.txt"
     )

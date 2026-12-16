@@ -30,8 +30,40 @@ fn the_mixer_shows_the_services_project_as_the_demo_shows_its_own() {
     let linked = Mixer::attach(Desk::connect(&socket)).unwrap();
     let own = Mixer::demo();
     assert!(linked.linked() && !own.linked());
-    assert_eq!(linked.strips(), own.strips());
-    assert_eq!(linked.selected(), own.selected());
+    // The same tracks in the same order, holding the same values. Only the demo draws the mockup's made-up look
+    // (meters, pan, colours); a project from a service shows nothing the service did not report.
+    let held = |mixer: &Mixer| {
+        mixer
+            .strips()
+            .iter()
+            .map(|strip| {
+                let held = &strip.held;
+                let inserts: Vec<_> = held
+                    .inserts
+                    .iter()
+                    .map(|i| (i.name.clone(), i.bypassed))
+                    .collect();
+                let sends: Vec<_> = held
+                    .sends
+                    .iter()
+                    .map(|s| (s.target.clone(), s.post, s.gain_db))
+                    .collect();
+                (
+                    strip.id.clone(),
+                    held.name.clone(),
+                    held.gain_db,
+                    held.armed,
+                    held.muted,
+                    inserts,
+                    sends,
+                    held.output.clone(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(held(&linked), held(&own));
+    assert!(linked.strips().iter().all(|strip| strip.look.level == 0.0));
+    assert!(own.is_demo() && !linked.is_demo());
 }
 
 #[test]
@@ -85,7 +117,7 @@ fn a_track_made_elsewhere_gets_a_strip_of_its_own() {
     let vox = mixer.strips().last().unwrap();
     assert_eq!(
         (vox.held.name.as_str(), vox.look.number.as_str()),
-        ("Vox", "N1")
+        ("Vox", "12")
     );
     assert_eq!(
         mixer.strips()[mixer.selected()].id,
