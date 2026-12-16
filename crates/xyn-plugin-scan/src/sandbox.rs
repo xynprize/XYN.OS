@@ -1,5 +1,7 @@
-//! Linux scanner sandbox protocol. The supervisor starts a trusted single-threaded
-//! launcher, which configures its own process and then replaces itself with the scanner.
+//! Linux scanner sandbox protocol. A single-threaded launcher starts a trusted
+//! namespace init, which reaps the configured worker and any adopted children.
+
+mod process_isolation;
 
 use std::{
     ffi::{OsStr, OsString},
@@ -7,10 +9,14 @@ use std::{
     io::{self, Read, Write},
     os::{
         fd::{IntoRawFd, OwnedFd, RawFd},
-        unix::{fs::MetadataExt, net::UnixStream, process::CommandExt},
+        unix::{
+            fs::MetadataExt,
+            net::UnixStream,
+            process::{CommandExt, ExitStatusExt},
+        },
     },
     path::{Path, PathBuf},
-    process::{Child, Command, ExitCode, Stdio},
+    process::{Child, Command, ExitCode, ExitStatus, Stdio},
 };
 
 use landlock::{
@@ -25,8 +31,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Failure, discovery::open_directory, valid_path};
 
-pub(crate) const PREFIX: &[u8] = b"xyn-sandbox-v1 ";
+pub(crate) const PREFIX: &[u8] = b"xyn-sandbox-v3 ";
 pub(crate) const MAX_REPORT_BYTES: usize = 768;
+const LAUNCH: &str = "--xyn-sandbox-v3";
+const EXEC_ERROR: u8 = b'E';
+const WORKER_STATUS: u8 = b'S';
+pub use process_isolation::ProcessIsolation;
 
 // Carry a private launcher channel as fd 0. The launcher transfers it to a
 // CLOEXEC descriptor, then gives the scanner ordinary null stdin.
@@ -41,24 +51,66 @@ pub(crate) fn spawn(mut command: Command) -> Result<(Child, UnixStream), Failure
     Ok((child, reader))
 }
 
-// Only the trusted launcher can write to this channel. Read after exit, when
-// both successful exec and launcher termination have closed all writers.
-pub(crate) fn exec_error(mut reader: &UnixStream) -> Result<(), Failure> {
-    let mut errno = [0; 4];
-    loop {
-        match reader.read(&mut errno[..1]) {
-            Ok(0) => return Ok(()),
-            Ok(_) => break,
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) => return Err(Failure::ProcessIo(error.kind())),
+// O(1). Authorize the same launcher only after it announces this protocol.
+pub(crate) fn authorize(mut channel: &UnixStream) -> Result<bool, Failure> {
+    let mut version = [0];
+    match channel.read(&mut version) {
+        Ok(1) if version == [3] => {
+            channel
+                .write_all(&[3])
+                .map_err(|e| Failure::ProcessIo(e.kind()))?;
+            Ok(true)
         }
+        Err(e)
+            if matches!(
+                e.kind(),
+                io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+            ) =>
+        {
+            Ok(false)
+        }
+        _ => Err(Failure::SandboxSetup),
     }
-    reader
-        .read_exact(&mut errno[1..])
-        .map_err(|error| Failure::ProcessIo(error.kind()))?;
-    Err(Failure::Exec {
-        errno: i32::from_ne_bytes(errno),
-    })
+}
+
+fn handshake() -> io::Result<()> {
+    let mut channel = File::from(rustix::io::fcntl_dupfd_cloexec(io::stdin(), 3)?);
+    channel.write_all(&[3])?;
+    let mut version = [0];
+    channel.read_exact(&mut version)?;
+    if version != [3] {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    Ok(())
+}
+
+// O(1). Only the launcher and reaper can write here. An exec errno precedes
+// the reaper's wait status, which is available even if exec failed.
+pub(crate) fn worker_status(mut reader: &UnixStream) -> Result<(ExitStatus, Option<i32>), Failure> {
+    let mut read = || {
+        let mut record = [0; 5];
+        reader
+            .read_exact(&mut record)
+            .map_err(|_| Failure::SandboxSetup)?;
+        Ok((
+            record[0],
+            i32::from_ne_bytes(record[1..].try_into().unwrap()),
+        ))
+    };
+    match read()? {
+        (WORKER_STATUS, raw) => Ok((ExitStatus::from_raw(raw), None)),
+        (EXEC_ERROR, errno) => match read()? {
+            (WORKER_STATUS, raw) => Ok((ExitStatus::from_raw(raw), Some(errno))),
+            _ => Err(Failure::SandboxSetup),
+        },
+        _ => Err(Failure::SandboxSetup),
+    }
+}
+
+fn send_control(mut control: File, kind: u8, value: i32) -> io::Result<()> {
+    let mut record = [kind; 5];
+    record[1..].copy_from_slice(&value.to_ne_bytes());
+    control.write_all(&record)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -149,6 +201,7 @@ impl Config {
         command
             .env_clear()
             .current_dir(work)
+            .arg(LAUNCH)
             .args(self.resources.as_values().map(|value| value.to_string()))
             .arg(scanner)
             .arg(plugin.map_or(OsStr::new(""), Path::as_os_str))
@@ -177,6 +230,9 @@ pub enum Stage {
     CoreDumps,
     Resources,
     Filesystem,
+    ProcessIsolation,
+    Seccomp,
+    Protocol,
 }
 
 /// Applied soft/hard limits, in the units of ResourceLimits. Earlier platform hard
@@ -193,6 +249,8 @@ pub struct AppliedLimits {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Report {
+    #[serde(default)]
+    pub process_isolation: ProcessIsolation,
     pub filesystem: Enforcement,
     pub landlock_abi: Option<i32>,
     pub network: Enforcement,
@@ -217,8 +275,7 @@ struct Launch {
 }
 
 impl Launch {
-    fn read() -> Result<Self, Stage> {
-        let mut args = std::env::args_os().skip(1);
+    fn read(mut args: impl Iterator<Item = OsString>) -> Result<Self, Stage> {
         let mut next = || {
             args.next()
                 .and_then(|value| value.to_str()?.parse::<u64>().ok())
@@ -280,7 +337,9 @@ impl Launch {
 
         // Pin paths and prepare kernel policies before lowering descriptor and
         // address-space limits. The loaded scanner inherits all resulting limits.
-        report.network = block_sockets();
+        report.network = Enforcement::Unavailable;
+        install_seccomp()?;
+        report.network = Enforcement::Applied;
         (report.filesystem, report.landlock_abi) =
             filesystem(self).map_err(|_| Stage::Filesystem)?;
         let caps = self.resources;
@@ -340,11 +399,11 @@ fn close_inherited() -> io::Result<()> {
     Ok(())
 }
 
-fn block_sockets() -> Enforcement {
+fn install_seccomp() -> Result<(), Stage> {
     use seccompiler::{BpfProgram, SeccompAction, SeccompFilter};
-    let Ok(arch) = std::env::consts::ARCH.try_into() else {
-        return Enforcement::Unavailable;
-    };
+    let arch = std::env::consts::ARCH
+        .try_into()
+        .map_err(|_| Stage::Seccomp)?;
     let calls = [
         libc::SYS_socket,
         libc::SYS_socketpair,
@@ -365,22 +424,15 @@ fn block_sockets() -> Enforcement {
             .into_iter()
             .map(|number| (number | 0x40000000, Vec::new())),
     );
-    let Ok(filter) = SeccompFilter::new(
+    let filter = SeccompFilter::new(
         rules,
         SeccompAction::Allow,
         SeccompAction::Errno(libc::EPERM as u32),
         arch,
-    ) else {
-        return Enforcement::Unavailable;
-    };
-    let Ok(program): Result<BpfProgram, _> = filter.try_into() else {
-        return Enforcement::Unavailable;
-    };
-    if seccompiler::apply_filter(&program).is_ok() {
-        Enforcement::Applied
-    } else {
-        Enforcement::Unavailable
-    }
+    )
+    .map_err(|_| Stage::Seccomp)?;
+    let program: BpfProgram = filter.try_into().map_err(|_| Stage::Seccomp)?;
+    seccompiler::apply_filter(&program).map_err(|_| Stage::Seccomp)
 }
 
 fn plugin_rule(path: &Path) -> io::Result<(OwnedFd, bool)> {
@@ -469,33 +521,28 @@ fn send_report(report: &Report) -> io::Result<()> {
     stderr.flush()
 }
 
-/// Entrypoint for the bundled xyn-scan-sandbox executable.
-#[doc(hidden)]
-pub fn launcher_main() -> ExitCode {
-    let mut report = Report {
-        environment_scrubbed: std::env::vars_os().next().is_none(),
-        ..Report::default()
-    };
-    let launch = Launch::read().and_then(|launch| {
-        report.private_working_directory = true;
-        close_inherited().map_err(|_| Stage::Descriptors)?;
-        report.descriptors_closed = true;
+fn setup_failed(mut report: Report, stage: Stage) -> ExitCode {
+    report.setup_error = Some(stage);
+    let _ = send_report(&report);
+    ExitCode::from(125)
+}
+
+fn launch_worker(launch: Launch, mut report: Report) -> ExitCode {
+    let prepared = (|| {
         let control = rustix::io::fcntl_dupfd_cloexec(io::stdin(), 3)
             .map(File::from)
             .map_err(|_| Stage::Descriptors)?;
         let null = File::open("/dev/null").map_err(|_| Stage::Descriptors)?;
         launch.confine(&mut report)?;
-        Ok((launch, control, null))
-    });
-    if let Err(stage) = &launch {
-        report.setup_error = Some(*stage);
-    }
+        Ok((control, null))
+    })();
+    let (control, null) = match prepared {
+        Ok(prepared) => prepared,
+        Err(stage) => return setup_failed(report, stage),
+    };
     if send_report(&report).is_err() {
         return ExitCode::from(125);
     }
-    let Ok((launch, mut control, null)) = launch else {
-        return ExitCode::from(125);
-    };
     let error = Command::new(launch.scanner)
         .args(launch.args)
         .stdin(Stdio::from(null))
@@ -505,6 +552,59 @@ pub fn launcher_main() -> ExitCode {
         .env("TMPDIR", ".")
         .exec();
     let errno = error.raw_os_error().unwrap_or(libc::EIO);
-    let _ = control.write_all(&errno.to_ne_bytes());
+    let _ = send_control(control, EXEC_ERROR, errno);
     ExitCode::from(126)
+}
+
+/// Entrypoint for the bundled xyn-scan-sandbox executable. The scanner launcher
+/// parses O(argument bytes) and closes O(inherited descriptors) before setup.
+#[doc(hidden)]
+pub fn launcher_main() -> ExitCode {
+    let mut args = std::env::args_os().skip(1).peekable();
+    let mut report = Report {
+        environment_scrubbed: std::env::vars_os().next().is_none(),
+        ..Report::default()
+    };
+    if args
+        .peek()
+        .is_some_and(|arg| arg == process_isolation::INIT)
+    {
+        args.next();
+        return process_isolation::reap(args, report);
+    }
+    let is_worker = args
+        .peek()
+        .is_some_and(|arg| arg == process_isolation::WORKER);
+    if is_worker {
+        args.next();
+        if rustix::process::getppid() != Some(rustix::process::Pid::INIT) {
+            return process_isolation::failed(report, libc::EINVAL);
+        }
+        report.process_isolation = ProcessIsolation::Applied;
+    } else if !args.next().is_some_and(|arg| arg == LAUNCH) {
+        return setup_failed(report, Stage::Arguments);
+    }
+    let args: Vec<_> = args.collect();
+    let launch = match Launch::read(args.iter().cloned()) {
+        Ok(launch) => launch,
+        Err(stage) => return setup_failed(report, stage),
+    };
+    report.private_working_directory = true;
+    if close_inherited().is_err() {
+        return setup_failed(report, Stage::Descriptors);
+    }
+    report.descriptors_closed = true;
+    if is_worker {
+        return launch_worker(launch, report);
+    }
+    if handshake().is_err() {
+        return setup_failed(report, Stage::Protocol);
+    }
+    match process_isolation::start(&args) {
+        Ok(exit) => exit,
+        Err(isolation) => {
+            report.process_isolation = isolation;
+            setup_failed(report, Stage::ProcessIsolation)
+        }
+    }
 }

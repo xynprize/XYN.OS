@@ -11,8 +11,8 @@ use std::{
 };
 
 use xyn_plugin_scan::{
-    Completion, Failure, Format, Limits, Output, StartError, Status, Supervisor,
-    sandbox::{Config, Enforcement, ResourceLimits},
+    Completion, Failure, Format, Limits, Output, StartError, Status, Supervisor, run_sandboxed,
+    sandbox::{Config, Enforcement, ProcessIsolation, ResourceLimits, Stage},
 };
 
 struct Directory(PathBuf);
@@ -576,17 +576,9 @@ fn sandbox_limits_environment_and_network_and_reports_all_caps() {
     assert_eq!(report.resources.open_files, Some(64));
     assert_eq!(report.resources.file_size_bytes, Some(32 << 20));
     assert_eq!(report.resources.processes, Some(32));
-    match report.network {
-        Enforcement::Applied => {
-            assert!(!values["udp_socket"]);
-            assert!(!values["unix_socket"]);
-            eprintln!("Network: UDP and Unix socket creation denied.");
-        }
-        Enforcement::Unavailable => {
-            eprintln!("Network socket-denial checks skipped: seccomp unavailable.")
-        }
-        state => panic!("unexpected network report: {state:?}"),
-    }
+    assert_eq!(report.network, Enforcement::Applied);
+    assert!(!values["udp_socket"]);
+    assert!(!values["unix_socket"]);
 }
 
 #[test]
@@ -653,22 +645,177 @@ fn sandbox_closes_an_inherited_descriptor_before_scanner_exec() {
     use rustix::io::{FdFlags, fcntl_dupfd_cloexec, fcntl_setfd};
     use std::os::fd::AsRawFd;
     let dir = Directory::new();
-    let path = dir.fixture("hang");
+    let path = dir.fixture("sandbox-descriptor");
     let file = fs::File::open(&path).unwrap();
     let inherited = fcntl_dupfd_cloexec(&file, 100).unwrap();
     fcntl_setfd(&inherited, FdFlags::empty()).unwrap();
-    let supervisor = supervisor(Duration::from_secs(5));
-    supervisor.scan(&path).unwrap();
-    let pid = child_pid(&supervisor, &path);
-    eventually(|| {
-        let exe = fs::read_link(format!("/proc/{pid}/exe")).ok()?;
-        (exe == scanner()).then_some(())
+    fs::write(
+        &path,
+        format!("sandbox-descriptor\n{}", inherited.as_raw_fd()),
+    )
+    .unwrap();
+    let mut policy = sandbox();
+    policy.library_paths.push("/proc".into());
+    let supervisor =
+        Supervisor::new_with_sandbox(scanner().to_owned(), Limits::default(), policy).unwrap();
+    let (result, values) = probes(&supervisor, &path);
+    assert!(result.sandbox.descriptors_closed);
+    assert!(!values["descriptor_inherited"]);
+}
+
+#[test]
+fn namespace_hides_the_supervisor_and_reaps_a_worker_descendant() {
+    let kill = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|directory| directory.join("kill"))
+        .find(|path| path.is_file())
+        .unwrap()
+        .canonicalize()
+        .unwrap();
+    let mut policy = sandbox();
+    policy.resources.processes = 256;
+    policy
+        .library_paths
+        .extend([PathBuf::from("/proc"), kill.clone()]);
+    let execution = run_sandboxed(
+        scanner(),
+        &policy,
+        Limits::default(),
+        &[
+            "--sandbox-fixture-lifecycle".into(),
+            std::process::id().to_string().into(),
+            kill.into_os_string(),
+        ],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        execution.sandbox.process_isolation,
+        ProcessIsolation::Applied,
+        "{execution:?}"
+    );
+    assert_eq!(execution.failure, None, "{execution:?}");
+    let output = std::str::from_utf8(&execution.stdout).unwrap();
+    let mut fields = output.split_whitespace();
+    let descendant = fields.next().unwrap();
+    assert_eq!(fields.next(), Some("false"));
+    assert_eq!(
+        fields.next(),
+        Some("true"),
+        "worker must own its process group"
+    );
+    assert_reaped(descendant.parse().unwrap());
+}
+
+// Apply an inherited test-only filter in a separate process. Production has
+// no switches for injecting or bypassing sandbox failures.
+fn with_denied_syscall(test: &str, syscall: libc::c_long) -> bool {
+    use seccompiler::{BpfProgram, SeccompAction, SeccompFilter, apply_filter};
+    const CHILD: &str = "XYN_SANDBOX_FILTER_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        assert!(
+            Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", test, "--nocapture"])
+                .env(CHILD, "1")
+                .status()
+                .unwrap()
+                .success()
+        );
+        return false;
+    }
+    let filter = SeccompFilter::new(
+        [(syscall, Vec::new())].into_iter().collect(),
+        SeccompAction::Allow,
+        SeccompAction::Errno(libc::EPERM as u32),
+        std::env::consts::ARCH.try_into().unwrap(),
+    )
+    .unwrap();
+    let program: BpfProgram = filter.try_into().unwrap();
+    apply_filter(&program).unwrap();
+    true
+}
+
+#[test]
+fn unavailable_namespace_stops_the_scan_before_seccomp() {
+    if !with_denied_syscall(
+        "unavailable_namespace_stops_the_scan_before_seccomp",
+        libc::SYS_unshare,
+    ) {
+        return;
+    }
+    let execution = run_sandboxed(
+        scanner(),
+        &sandbox(),
+        Limits::default(),
+        &["--sandbox-fixture-marker".into()],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        execution.sandbox.process_isolation,
+        ProcessIsolation::Unavailable { errno: libc::EPERM }
+    );
+    assert_eq!(execution.sandbox.network, Enforcement::Unverified);
+    assert_eq!(execution.sandbox.setup_error, Some(Stage::ProcessIsolation));
+    assert_eq!(
+        execution.failure,
+        Some(Failure::SandboxStage {
+            stage: Stage::ProcessIsolation
+        })
+    );
+    assert!(execution.status.is_none());
+    assert!(execution.stdout.is_empty());
+}
+
+#[test]
+fn seccomp_install_failure_keeps_the_plugin_unscanned() {
+    use xyn_plugin_scan::queue::{QueueStatus, Submit};
+
+    if !with_denied_syscall(
+        "seccomp_install_failure_keeps_the_plugin_unscanned",
+        libc::SYS_seccomp,
+    ) {
+        return;
+    }
+    let failure = Failure::SandboxStage {
+        stage: Stage::Seccomp,
+    };
+    let execution = run_sandboxed(
+        scanner(),
+        &sandbox(),
+        Limits::default(),
+        &["--sandbox-fixture-marker".into()],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        execution.sandbox.process_isolation,
+        ProcessIsolation::Applied
+    );
+    assert_eq!(execution.sandbox.network, Enforcement::Unavailable);
+    assert_eq!(execution.sandbox.setup_error, Some(Stage::Seccomp));
+    assert_eq!(execution.failure, Some(failure.clone()));
+    assert!(execution.status.is_none());
+    assert!(execution.stdout.is_empty());
+
+    let directory = Directory::new();
+    let path = directory.fixture("success");
+    let mut queue = review_queue();
+    assert_eq!(queue.submit(path.clone(), hash(&path)), Submit::Accepted);
+    let status = eventually(|| {
+        queue.poll(1);
+        match queue.status(&path) {
+            None | Some(QueueStatus::Waiting { .. } | QueueStatus::Running { .. }) => None,
+            status => status.cloned(),
+        }
     });
-    assert!(!Path::new(&format!("/proc/{pid}/fd/{}", inherited.as_raw_fd())).exists());
-    assert!(supervisor.cancel(&path));
-    assert_eq!(done(&supervisor, &path), Status::Cancelled);
-    assert!(supervisor.result(&path).unwrap().sandbox.descriptors_closed);
-    assert_reaped(pid);
+    assert_eq!(
+        status,
+        QueueStatus::StartFailed(StartError::Stage(failure.clone()))
+    );
+    let scan = queue.scan_result(&path).unwrap();
+    assert_eq!(scan.status, Status::PreparationFailed(failure));
+    assert_eq!(scan.sandbox.setup_error, Some(Stage::Seccomp));
+    assert!(queue.snapshot().entries.is_empty());
 }
 
 #[test]
@@ -1044,4 +1191,46 @@ fn oversized_vst3_does_not_hide_unrelated_candidates() {
     assert_eq!(report.candidates.len(), 1);
     assert_eq!(report.candidates[0].path, clap);
     assert_eq!(report.oversized_bundles, [bundle]);
+}
+
+#[test]
+fn older_launcher_is_refused_before_dispatch() {
+    use std::os::unix::fs::PermissionsExt;
+    let directory = Directory::new();
+    let old = directory.0.join("old-launcher");
+    let marker = directory.0.join("worker-ran");
+    fs::write(
+        &old,
+        format!(
+            "#!/bin/sh\nif [ \"$1\" = --xyn-sandbox-v2 ]; then printf yes > '{}' ; fi\n",
+            marker.display()
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(&old, fs::Permissions::from_mode(0o700)).unwrap();
+    let execution = run_sandboxed(
+        scanner(),
+        &Config::system(old),
+        Limits::default(),
+        &[],
+        None,
+    )
+    .unwrap();
+    assert_eq!(execution.failure, Some(Failure::SandboxSetup));
+    assert!(!marker.exists());
+}
+
+#[test]
+fn exec_errno_retains_the_workers_exit_status() {
+    let directory = Directory::new();
+    let non_executable = directory.fixture("non-executable");
+    let execution =
+        run_sandboxed(&non_executable, &sandbox(), Limits::default(), &[], None).unwrap();
+    assert_eq!(
+        execution.failure,
+        Some(Failure::Exec {
+            errno: libc::EACCES
+        })
+    );
+    assert_eq!(execution.status.and_then(|status| status.code()), Some(126));
 }

@@ -890,3 +890,28 @@ fn a_clipping_render_reports_beside_an_unmarked_legacy_pair() {
         b"{\"legacy\":true}"
     );
 }
+
+#[test]
+fn renders_a_plan_named_compare_and_keeps_compare_help() {
+    let fixture = Fixture::new(128, 0.25);
+    let root = fixture.plan.parent().unwrap();
+    fs::copy(&fixture.plan, root.join("compare")).unwrap();
+    let command = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_xyn-render"))
+            .current_dir(root)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    for args in [
+        &["compare", "out.wav"][..],
+        &["compare", "float.wav", "--format", "32"],
+    ] {
+        let output = command(args);
+        assert!(output.status.success(), "{:?}", output);
+        assert!(root.join(args[1]).is_file());
+    }
+    let help = command(&["compare", "--help"]);
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("REFERENCE CANDIDATE"));
+}

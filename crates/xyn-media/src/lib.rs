@@ -16,7 +16,8 @@ use std::path::Path;
 use sha2::{Digest, Sha256};
 
 pub use audio::{
-    AudioFormat, AudioInfo, AudioSpec, MAX_CHANNELS, decode_file, decode_verified_file,
+    AudioFormat, AudioInfo, AudioSpec, MAX_CHANNELS, decode_file, decode_file_from,
+    decode_verified_file,
 };
 pub use resample::{resample_file, resample_pcm};
 pub use slices::{Onset, OnsetSettings, detect_onsets, grid_starts, snap_slices};

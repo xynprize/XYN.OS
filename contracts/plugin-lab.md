@@ -149,7 +149,9 @@ under the sandbox's available filesystem policy.
 
 `Validator::validate` runs up to three supervised processes through the
 scanner's launcher, applies its wall and kernel limits, and attaches the
-latest `Report` by `build` and `kind`. It uses
+latest `Report` by `build` and `kind`. Every invocation requires the
+launcher PID namespace and seccomp policy. A refused setup reports
+`Failure::SandboxStage { stage }` and starts no validator process. It uses
 O(bundle bytes + entries log entries + captured output). `Registry::validation`
 queries that report in O(log builds). Reports include `version`, `outcome`,
 `tests`, `warnings`, `exit_code`, `signal`, `sandbox` and raw

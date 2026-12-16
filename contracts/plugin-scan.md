@@ -24,9 +24,11 @@ its own worker. These operations belong off the audio callback.
   cancellation or process exit, the worker terminates the process group
   before reaping the direct child. `child_pid` exposes the active child ID
   for diagnostics.
-- `Status` is Running, Cancelling, Succeeded, Cancelled or Quarantined.
+- `Status` includes Running, Cancelling, Succeeded, Cancelled and
+  Quarantined. Sandbox setup failures are `PreparationFailed`.
   `Failure` reports `Timeout`, `Crash`, `BadExit`, `OutputOverflow`
   (`Output::Stdout` or `Stderr`), `BadManifest`, `SandboxSetup`,
+  `SandboxStage { stage }`,
   `Changed`, `Exec`, `StagingLimit`, `StagingInvalid`, `StagingIo`,
   `StartChild` or `ProcessIo`. The child prints exactly one
   JSON `Manifest` with `vendor`, `name`, `Format` (`Vst3`, `Clap`,
@@ -41,9 +43,17 @@ an empty environment. The mode is explicit under an ordinary umask. It closes in
 sets no-new-privileges and disables core dumps. The scanner receives null
 stdin, the manifest pipe on stdout and a bounded diagnostics pipe on stderr.
 Only fixed `LANG=C`, `LC_ALL=C` and `TMPDIR=.` values enter the scanner
-environment. The launcher replaces itself with the scanner after setup. A private
-close-on-exec channel reports the launcher errno through `Failure::Exec`
-and `Status::LaunchFailed`. That outcome leaves plugin quarantine alone.
+environment. The outer launcher creates a user namespace mapped to the
+calling account and a PID namespace for its children. A trusted PID 1
+reaps the worker and adopted children. Its exit makes the kernel kill
+and reap any remaining members before the outer launcher returns. The
+supervisor stays outside the namespace and owns the launcher process group.
+Use a matching `xyn-scan-sandbox` binary. The launcher checks the protocol
+version before starting the worker.
+
+A private close-on-exec channel carries the worker's exit status and
+reports the launcher errno through `Failure::Exec` and
+`Status::LaunchFailed`. That outcome leaves plugin quarantine alone.
 Plugin exits 126 and 127 remain ordinary `BadExit` results.
 
 `sandbox::Config` holds the `launcher`, trusted `library_paths` and
@@ -59,21 +69,30 @@ plugin and read/execute access for the scanner and supplied library paths.
 Write access is granted to the working directory. A partial policy is
 reported for an older ABI lacking some requested rights. If Landlock is
 unavailable, the scanner runs with the remaining safeguards and a clear
-Unavailable filesystem status. A seccomp filter denies socket creation
-and reports whether it was applied. It also prevents the child from changing
-its process group or session. Each capability has an `Enforcement`
-state of `Unverified`, `Applied`, `Partial` or `Unavailable`.
+Unavailable filesystem status. The seccomp filter denies socket creation
+and prevents the child from changing its process group or session. Worker
+launch requires both user and PID namespaces and successful installation of
+the seccomp filter. An unsupported deployment refuses scanner and validator
+invocations before tool execution. Filesystem and network reports use
+`Enforcement` states `Unverified`, `Applied`, `Partial` and `Unavailable`.
 
 `Supervisor::result` returns a `Completion` with the terminal status and a
 `sandbox::Report`. The report carries `AppliedLimits`, the `landlock_abi`
-when known, `Enforcement` for `filesystem` and
-`network`, and `setup_error` for a failed `Stage`. It also reports
+when known, `Enforcement` for `filesystem` and `network`, independent
+`process_isolation` and `setup_error` for a failed `Stage`. Process isolation
+is `Applied`, `Unavailable { errno }`, `Failed { errno }` or `Unverified`.
+An unavailable namespace or a failure after namespace creation stops setup
+at `Stage::ProcessIsolation`. Filter installation failure stops setup at
+`Stage::Seccomp` and records `network: Unavailable`. The report also carries
 `no_new_privileges`, `descriptors_closed`, `environment_scrubbed`,
 `private_working_directory`, `core_dumps_disabled` and
 `process_limit_enforced`. Setup `Stage` values are `Arguments`, `Paths`,
 `Descriptors`, `NoNewPrivileges`, `CoreDumps`, `Resources` and
-`Filesystem`. An early launch failure or cancellation may leave
-capabilities Unverified.
+`Filesystem`, `ProcessIsolation` and `Seccomp`. An early launch failure or
+cancellation may leave capabilities Unverified. A sandbox stage failure
+becomes `Failure::SandboxStage { stage }` and `Status::PreparationFailed`.
+The queue exposes `StartFailed(StartError::Stage(...))`. The attempt leaves
+the plug-in unscanned, with no known-good or quarantine snapshot entry.
 `ScanQueue::scan_result` exposes live completions and `child_pid` exposes
 the running child, when present. Previously persisted queue results have
 no live sandbox report. Setup work scales with the descriptors and
@@ -83,7 +102,8 @@ configured paths. No sandbox work runs on the audio callback.
 with host-constructed OS arguments. An optional path and hash cause a
 verified artifact to be staged outside the working directory and appended
 as one argv item. It returns `Execution` with bounded `stdout` and `stderr`,
-exit `status`, `failure` and the `sandbox` report. This call blocks and
+exit `status`, `failure` and the `sandbox` report. A refused setup has no
+worker exit status. This call blocks and
 takes O(arguments + artifact inspection + captured output).
 
 ## Discovery and queue

@@ -112,3 +112,62 @@ device timing and subjective listening await separate tests.
 and how should the export job publish progress, cancellation and clipping
 results? What timing convention should the live engine use for reported
 latency and render tails?
+
+## Engine bounce comparison
+
+`xyn-render compare REFERENCE CANDIDATE [--profile bit-exact|float|resampled]
+[--max-offset-frames N]` prints one JSON object to stdout. Exit 0 means the
+aligned audio meets the profile, 1 means it differs, and 2 means invalid
+arguments, files, or incompatible geometry. The latter prints an error to
+stderr. The library entry point is `xyn_render::compare::compare_files`.
+
+Profiles apply to decoded audio samples in full-scale units:
+
+- `bit-exact` requires equal f32 bits at every aligned sample, including
+  signed zero. Its peak and RMS limits are both zero.
+- `float` (default) permits peak difference ≤ 0.00001 and RMS difference
+  ≤ 0.000001. Sample rates must agree for this profile and `bit-exact`.
+- `resampled` permits peak difference ≤ 0.002 and RMS difference ≤ 0.0002.
+  If the rates differ, the existing offline resampler converts only the
+  candidate to the reference rate before alignment.
+
+Channel counts must match. The search is ±1024 reference-rate frames by
+default (0 disables it, 8192 maximum). It takes the most energetic reference
+window of up to 4096 frames from block-spaced windows (including the final
+full window) and maximizes absolute normalized correlation within the bound.
+Ties prefer the smaller absolute shift, then positive. An alignment can be
+ambiguous for silent or periodic inputs. The residual is measured at the
+selected offset without gain or polarity correction. Alignment never crops
+nonoverlapping audio. Both sides are zero-padded over the union of their
+aligned extents.
+
+JSON schema version 1:
+
+- `schemaVersion` is 1. `profile` is a profile name.
+- `sampleRate`, `candidateSampleRate` and `channels` describe the inputs.
+  `referenceFrames` and `candidateFrames` are the original lengths.
+  `candidateFramesAtReferenceRate` is the candidate length after any
+  rate conversion. `comparedFrames` is the zero-padded union length.
+- `offsetFrames` is signed. Positive means the candidate was late, so
+  reference frame n is compared with candidate frame n + offset.
+  `maxOffsetFrames` is the search bound. `alignmentScore` is the absolute
+  normalized correlation (or null when the anchor has no usable energy).
+- `bitExact` requires equal rates, lengths and decoded PCM bits before
+  alignment. `alignedBitExact` compares the bits after alignment and zero
+  padding. Use `offsetFrames` and the lengths to gate timing independently.
+- `peakTolerance`, `rmsTolerance`, `peakDifference` and `rmsDifference`
+  are nonnegative full-scale amplitudes. RMS averages all union frames and
+  channels. `nullDepthDb` is 20 log10(residual RMS / reference RMS), or null
+  for a perfect null or a silent reference.
+- `firstFrameOverTolerance` is null or an object with signed
+  `referenceFrame`, zero-based `channel`, and the `reference` and
+  `candidate` sample values. A candidate lead-in may have a negative frame.
+  This field reports the first sample above the peak limit (or the first bit
+  difference for `bit-exact`). A failure due only to the RMS limit can leave
+  it null. `withinTolerance` applies both gates.
+
+The comparison is O(decoded samples + search width × anchor frames ×
+channels), plus any resampling. Working storage is linear in decoded input
+size, bounded to 256 MiB of samples per input or converted candidate. CI
+fixtures check identical audio, positive and negative shift, gain, polarity,
+one-sample glitch location, a non-silent tail and JSON and exit status.

@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: CC0-1.0
 use std::{io::{self, Write}, path::Path, process, thread, time::Duration};
 
+
+// A crash fixture must not wait for the host's core-dump handler: on NixOS that
+// is systemd-coredump, which can take seconds on a loaded VM and trip the
+// caller's timeout before the signal is seen. A non-dumpable process skips it.
+fn abort_without_core_dump() -> ! {
+    unsafe extern "C" {
+        fn prctl(option: i32, ...) -> i32;
+    }
+    const PR_SET_DUMPABLE: i32 = 4;
+    // SAFETY: PR_SET_DUMPABLE takes one integer argument and touches no memory.
+    unsafe { prctl(PR_SET_DUMPABLE, 0u64) };
+    process::abort()
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let exe = std::env::current_exe().unwrap();
@@ -58,7 +72,7 @@ fn main() {
             println!("[Succeeded]");
             println!("Result: 1 tests passed, 0 tests failed");
         }
-        "crash" => process::abort(),
+        "crash" => abort_without_core_dump(),
         "hang" => {
             println!("waiting");
             thread::sleep(Duration::from_secs(10));

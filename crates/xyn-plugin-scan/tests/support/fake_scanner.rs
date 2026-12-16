@@ -1,4 +1,4 @@
-use std::{env, fs, io::{self, Write}, path::PathBuf, process, thread, time::Duration};
+use std::{env, fs, io::{self, BufRead, BufReader, Write}, path::PathBuf, process, thread, time::Duration};
 
 const MANIFEST: &str = r#"{"vendor":"Fixture Audio","name":"Gain fixture","format":"VST3","uid":"fixture.gain","version":"1.2","parameters":[{"id":"gain","name":"Gain","min":0,"max":1,"default":0.5}]}"#;
 
@@ -9,9 +9,53 @@ fn flood(mut stream: impl Write) {
     }
 }
 
+
+// A crash fixture must not wait for the host's core-dump handler: on NixOS that
+// is systemd-coredump, which can take seconds on a loaded VM and trip the
+// caller's timeout before the signal is seen. A non-dumpable process skips it.
+fn abort_without_core_dump() -> ! {
+    unsafe extern "C" {
+        fn prctl(option: i32, ...) -> i32;
+    }
+    const PR_SET_DUMPABLE: i32 = 4;
+    // SAFETY: PR_SET_DUMPABLE takes one integer argument and touches no memory.
+    unsafe { prctl(PR_SET_DUMPABLE, 0u64) };
+    process::abort()
+}
+
 fn main() {
     let path = PathBuf::from(env::args_os().nth(1).expect("fixture path"));
     if path == std::path::Path::new("--sandbox-fixture-noop") {
+        return;
+    }
+    if path == std::path::Path::new("--sandbox-fixture-marker") {
+        println!("fixture ran");
+        return;
+    }
+    if path == std::path::Path::new("--sandbox-fixture-hold") {
+        let status = fs::read_to_string("/proc/self/status").unwrap();
+        let pid = status.lines().find_map(|line| line.strip_prefix("NSpid:")).unwrap();
+        println!("{}", pid.split_whitespace().next().unwrap());
+        io::stdout().flush().unwrap();
+        thread::sleep(Duration::from_secs(15));
+        return;
+    }
+    if path == std::path::Path::new("--sandbox-fixture-lifecycle") {
+        let supervisor = env::args_os().nth(2).unwrap();
+        let kill = env::args_os().nth(3).unwrap();
+        // Landlock leaves /dev/null closed to the worker, so take kill's complaint in a pipe.
+        let visible = process::Command::new(kill).arg("-0").arg(supervisor)
+            .stderr(process::Stdio::piped()).spawn().unwrap()
+            .wait_with_output().unwrap().status.success();
+        let mut child = process::Command::new(env::current_exe().unwrap())
+            .arg("--sandbox-fixture-hold").stdout(process::Stdio::piped()).spawn().unwrap();
+        let mut host_pid = String::new();
+        BufReader::new(child.stdout.take().unwrap()).read_line(&mut host_pid).unwrap();
+        assert!(child.try_wait().unwrap().is_none());
+        let status = fs::read_to_string("/proc/self/status").unwrap();
+        let group = status.lines().find_map(|line| line.strip_prefix("NSpgid:")).unwrap();
+        let group = group.split_whitespace().last().unwrap();
+        println!("{} {visible} {}", host_pid.trim(), group == process::id().to_string());
         return;
     }
     let mode = fs::read_to_string(&path).expect("fixture mode");
@@ -45,7 +89,12 @@ fn main() {
             let result = process::Command::new(env::current_exe().unwrap()).arg("--sandbox-fixture-noop").status();
             report_probes(&[("child_started",result.is_ok()),("process_limit",result.err().is_some_and(|e|e.kind() == io::ErrorKind::WouldBlock))]);
         }
-        "crash" => process::abort(),
+        "sandbox-descriptor" => {
+            let fd = mode.lines().nth(1).unwrap().parse::<i32>().unwrap();
+            let inherited = fs::read_link(format!("/proc/self/fd/{fd}")).is_ok();
+            report_probes(&[("descriptor_inherited", inherited)]);
+        }
+        "crash" => abort_without_core_dump(),
         "bad-exit" => process::exit(17),
         "exit-126" => process::exit(126),
         "exit-127" => process::exit(127),

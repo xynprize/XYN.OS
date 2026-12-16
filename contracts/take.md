@@ -59,9 +59,11 @@ exact frames. Import checks RIFF and data extents, frame alignment and PCM
 geometry, then builds or opens the existing hash-keyed waveform cache using
 the same file descriptor. Source files must be regular, within the project
 root, and at most 1 GiB. Relative path components may not traverse symlinks.
-The source remains in place. The returned `TakeImport::commands()` contains
-`asset.register` followed by `audioClip.place`; submit both in a single
-`project.transaction` against an existing track. The timeline's pattern
+The source remains in place. Call `TakeImport::commands(is_registered)` with
+the asset registry from the project revision used for the transaction. For
+a new hash it returns `asset.register` and `audioClip.place`; for an existing
+hash it returns only `audioClip.place`. Submit the returned commands in a
+single `project.transaction` with that expected revision and an existing track. The timeline's pattern
 `clip.place` route cannot place a WAV asset.
 
 `capture_offset_frames` is a signed correction in the asset's frame units.
@@ -77,7 +79,9 @@ It scans ordinary `.wav` files and writes a synced, no-clobber
 fields or data truncated at EOF. It keeps whole frames, repairs RIFF, data
 and fact lengths, checks Float32 PCM for finite samples, and reports
 unrecoverable candidates with the reason. Short or unsupported headers and
-ambiguous trailing bytes remain for manual inspection. A byte-identical
+ambiguous trailing bytes remain for manual inspection. With a missing data
+size and an in-bounds fact frame count, the remaining bytes must form complete
+RIFF chunks after the indicated PCM and its padding. A byte-identical
 recovery already present is a no-op. Originals are kept byte for byte.
 This API is separate from the checkpointed Xyn writer's existing
 `xyn_take::salvage`; an RF64 writer staging directory still uses that path.

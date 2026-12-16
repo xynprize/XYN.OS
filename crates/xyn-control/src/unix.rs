@@ -80,7 +80,13 @@ impl LocalListener {
         &self.path
     }
 
-    /// Serve one client on the control thread. Callers can distinguish an accept failure
+    /// Switch the listener to nonblocking accepts. Accepted streams still use
+    /// the native framing deadlines.
+    pub fn set_nonblocking(&self, enabled: bool) -> io::Result<()> {
+        self.listener.set_nonblocking(enabled)
+    }
+
+    /// Accept one client. Callers can distinguish an accept failure
     /// from a terminated or malformed client and decide whether to keep serving.
     pub fn accept(&self) -> io::Result<UnixStream> {
         self.listener.accept().map(|(stream, _)| stream)
@@ -98,8 +104,121 @@ impl Drop for LocalListener {
     }
 }
 
-/// O(frame size) control-thread framing, plus dispatch. Malformed frames get
-/// one structured response and the caller can keep accepting clients.
+/// Dispatch validated native frames on the session owner. A daemon may
+/// implement this interface with a bounded cross-thread handoff.
+pub trait ClientDispatch {
+    fn revision(&self) -> u64;
+
+    fn dispatch_request(&mut self, request: Request, capabilities: &Capabilities) -> ClientReply;
+}
+
+/// One native response, optionally switching to a narrowed scope or event delivery.
+#[derive(Debug)]
+pub struct ClientReply {
+    response: Response,
+    narrowed: Option<Capabilities>,
+    subscription: Option<Subscription>,
+}
+
+impl ClientReply {
+    fn new(response: Response) -> Self {
+        Self {
+            response,
+            narrowed: None,
+            subscription: None,
+        }
+    }
+
+    pub fn was_applied(&self) -> bool {
+        self.response.status == Status::Applied
+    }
+
+    /// Report a daemon durability warning without changing an applied status.
+    pub fn add_journal_warning(&mut self, warning: &str) {
+        if self.response.status != Status::Applied || self.subscription.is_some() {
+            return;
+        }
+        let result = self
+            .response
+            .result
+            .get_or_insert_with(|| serde_json::json!({}));
+        if let Some(fields) = result.as_object_mut() {
+            let message = fields
+                .get("journalWarning")
+                .and_then(serde_json::Value::as_str)
+                .map_or_else(
+                    || warning.to_owned(),
+                    |previous| format!("{previous}; {warning}"),
+                );
+            fields.insert("journalWarning".into(), message.into());
+        }
+    }
+
+    /// Reject an unqueued request without executing it or recording its receipt.
+    pub fn failed(
+        request_id: String,
+        revision: u64,
+        code: ErrorCode,
+        message: &'static str,
+    ) -> Self {
+        let request_id = if request_id.len() <= 128 {
+            request_id
+        } else {
+            String::new()
+        };
+        Self::new(Response {
+            request_id,
+            revision,
+            status: Status::Failed,
+            result: None,
+            error: Some(error(code, message)),
+        })
+    }
+}
+
+impl<E: EngineControl> ClientDispatch for Session<E> {
+    fn revision(&self) -> u64 {
+        self.revision()
+    }
+
+    fn dispatch_request(&mut self, request: Request, capabilities: &Capabilities) -> ClientReply {
+        if request.command == "session.restrict" {
+            return match self.restrict(&request, capabilities) {
+                Ok((response, narrowed)) => ClientReply {
+                    response,
+                    narrowed: Some(narrowed),
+                    subscription: None,
+                },
+                Err(err) => ClientReply::new(self.failed(request.request_id, err)),
+            };
+        }
+        if let Some(capability) = required_capability(&request.command)
+            && !capabilities.allows(capability)
+        {
+            return ClientReply::new(self.failed(
+                request.request_id,
+                error(
+                    ErrorCode::PermissionDenied,
+                    format!("missing capability: {capability}"),
+                ),
+            ));
+        }
+        if request.command == "events.subscribe" {
+            return match self.subscribe(&request) {
+                Ok((response, subscription)) => ClientReply {
+                    response,
+                    narrowed: None,
+                    subscription: Some(subscription),
+                },
+                Err(err) => ClientReply::new(self.failed(request.request_id, err)),
+            };
+        }
+        ClientReply::new(self.dispatch(request))
+    }
+}
+
+/// O(frame size) framing and dispatch for callers that own a session on the
+/// same thread. Event delivery is handed off to an independent writer.
 pub fn serve_client<E: EngineControl>(
     stream: UnixStream,
     session: &mut Session<E>,
@@ -107,23 +226,56 @@ pub fn serve_client<E: EngineControl>(
     serve_client_before(stream, session, Instant::now() + IO_TIMEOUT)
 }
 
+/// O(frame size) framing on a dedicated reader. This thread also handles an
+/// accepted subscription, so the session owner never performs client I/O.
+pub fn serve_client_via(
+    stream: UnixStream,
+    capabilities: Capabilities,
+    dispatcher: &mut impl ClientDispatch,
+) -> io::Result<()> {
+    if let Some((stream, reply)) = serve_requests(
+        stream,
+        capabilities,
+        dispatcher,
+        Instant::now() + IO_TIMEOUT,
+    )? {
+        deliver_subscription(stream, reply);
+    }
+    Ok(())
+}
+
 fn serve_client_before<E: EngineControl>(
-    mut stream: UnixStream,
+    stream: UnixStream,
     session: &mut Session<E>,
     deadline: Instant,
 ) -> io::Result<()> {
-    let mut capabilities = Capabilities::full();
+    if let Some((stream, reply)) = serve_requests(stream, Capabilities::full(), session, deadline)?
+    {
+        std::thread::Builder::new()
+            .name("xyn-events".into())
+            .spawn(move || deliver_subscription(stream, reply))?;
+    }
+    Ok(())
+}
+
+fn serve_requests(
+    mut stream: UnixStream,
+    mut capabilities: Capabilities,
+    dispatcher: &mut impl ClientDispatch,
+    deadline: Instant,
+) -> io::Result<Option<(UnixStream, ClientReply)>> {
     let mut restrictions = 0;
     loop {
         let frame = match read_frame_before(&mut stream, deadline) {
             Ok(frame) => frame,
-            Err(err) if restrictions != 0 && err.kind() == io::ErrorKind::UnexpectedEof => {
-                return Ok(());
+            Err(err)
+                if restrictions != 0
+                    && (err.kind() == io::ErrorKind::UnexpectedEof
+                        || Instant::now() >= deadline) =>
+            {
+                return Ok(None);
             }
             Err(err) => {
-                if restrictions != 0 && Instant::now() >= deadline {
-                    return Ok(());
-                }
                 let code = match err.kind() {
                     io::ErrorKind::InvalidData => ErrorCode::ResourceLimit,
                     io::ErrorKind::UnexpectedEof
@@ -131,11 +283,15 @@ fn serve_client_before<E: EngineControl>(
                     | io::ErrorKind::WouldBlock => ErrorCode::InvalidArgument,
                     _ => return Err(err),
                 };
-                let response = session.failed(
+                let response = ClientReply::failed(
                     String::new(),
-                    error(code, "invalid or incomplete request frame"),
-                );
-                return write_frame(&mut stream, &response);
+                    dispatcher.revision(),
+                    code,
+                    "invalid or incomplete request frame",
+                )
+                .response;
+                write_frame(&mut stream, &response)?;
+                return Ok(None);
             }
         };
         let request = match decode_request(&frame) {
@@ -148,94 +304,100 @@ fn serve_client_before<E: EngineControl>(
                     DecodeError::Malformed(_) => ErrorCode::InvalidArgument,
                     DecodeError::UnsupportedVersion(_) => ErrorCode::Unsupported,
                 };
-                let response = session.failed(String::new(), error(code, err.to_string()));
-                return write_frame(&mut stream, &response);
+                let mut message = err.to_string();
+                message
+                    .truncate(message.floor_char_boundary(crate::session::MAX_ERROR_MESSAGE_BYTES));
+                let response = Response {
+                    request_id: String::new(),
+                    revision: dispatcher.revision(),
+                    status: Status::Failed,
+                    result: None,
+                    error: Some(error(code, message)),
+                };
+                write_frame(&mut stream, &response)?;
+                return Ok(None);
             }
         };
         if request.command == "session.restrict" {
             if restrictions == MAX_RESTRICTIONS {
-                let response = session.failed(
+                let response = ClientReply::failed(
                     request.request_id,
-                    error(
-                        ErrorCode::ResourceLimit,
-                        "connection scope frame limit reached",
-                    ),
-                );
-                return write_frame_before(&mut stream, &response, deadline);
+                    dispatcher.revision(),
+                    ErrorCode::ResourceLimit,
+                    "connection scope frame limit reached",
+                )
+                .response;
+                write_frame_before(&mut stream, &response, deadline)?;
+                return Ok(None);
             }
-            let response = match session.restrict(&request, &capabilities) {
-                Ok((response, narrowed)) => {
-                    capabilities = narrowed;
-                    response
-                }
-                Err(err) => session.failed(request.request_id, err),
-            };
-            write_frame_before(&mut stream, &response, deadline)?;
-            if restrictions == 0 && response.status == Status::Failed {
-                return Ok(());
+            let reply = dispatcher.dispatch_request(request, &capabilities);
+            if let Some(narrowed) = reply.narrowed {
+                capabilities = narrowed;
+            }
+            write_frame_before(&mut stream, &reply.response, deadline)?;
+            if restrictions == 0 && reply.response.status == Status::Failed {
+                return Ok(None);
             }
             restrictions += 1;
             continue;
         }
-        if let Some(capability) = required_capability(&request.command)
-            && !capabilities.allows(capability)
-        {
-            let response = session.failed(
-                request.request_id,
-                error(
-                    ErrorCode::PermissionDenied,
-                    format!("missing capability: {capability}"),
-                ),
-            );
-            return write_frame(&mut stream, &response);
+        let reply = dispatcher.dispatch_request(request, &capabilities);
+        if reply.subscription.is_some() {
+            return Ok(Some((stream, reply)));
         }
-        if request.command == "events.subscribe" {
-            return match session.subscribe(&request) {
-                Ok((response, subscription)) => spawn_subscription(stream, response, subscription),
-                Err(err) => write_frame(&mut stream, &session.failed(request.request_id, err)),
-            };
-        }
-        return write_frame(&mut stream, &session.dispatch(request));
+        write_frame(&mut stream, &reply.response)?;
+        return Ok(None);
     }
 }
 
-fn spawn_subscription(
-    mut stream: UnixStream,
-    response: Response,
-    mut subscription: Subscription,
-) -> io::Result<()> {
-    std::thread::Builder::new()
-        .name("xyn-events".into())
-        .spawn(move || {
-            if write_frame(&mut stream, &response).is_err() {
-                return;
-            }
-            loop {
-                match subscription.next() {
-                    Delivery::Event(event) => {
-                        if write_frame(&mut stream, event.as_ref()).is_err() {
-                            return;
-                        }
-                    }
-                    Delivery::Closed => return,
-                    Delivery::Pending => {
-                        let mut peer = [PollFd::new(&stream, PollFlags::IN)];
-                        match poll(
-                            &mut peer,
-                            Some(&Timespec {
-                                tv_sec: 0,
-                                tv_nsec: 0,
-                            }),
-                        ) {
-                            Ok(0) => subscription.wait(Duration::from_millis(100)),
-                            Err(rustix::io::Errno::INTR) => continue,
-                            _ => return,
-                        }
-                    }
+fn deliver_subscription(mut stream: UnixStream, reply: ClientReply) {
+    let mut subscription = reply.subscription.expect("accepted subscription");
+    if write_frame(&mut stream, &reply.response).is_err() {
+        return;
+    }
+    loop {
+        match subscription.next() {
+            Delivery::Event(event) => {
+                if write_frame(&mut stream, event.as_ref()).is_err() {
+                    return;
                 }
             }
-        })
-        .map(|_| ())
+            Delivery::Closed => return,
+            Delivery::Pending => {
+                let flags = if subscription.meter_due() {
+                    PollFlags::IN | PollFlags::OUT
+                } else {
+                    PollFlags::IN
+                };
+                let mut peer = [PollFd::new(&stream, flags)];
+                match poll(
+                    &mut peer,
+                    Some(&Timespec {
+                        tv_sec: 0,
+                        tv_nsec: 0,
+                    }),
+                ) {
+                    Ok(_) => {
+                        let observed = peer[0].revents();
+                        if !(observed - PollFlags::OUT).is_empty() {
+                            return;
+                        }
+                        if observed.contains(PollFlags::OUT)
+                            && let Some(event) = subscription.next_meter()
+                        {
+                            if write_frame(&mut stream, event.as_ref()).is_err() {
+                                return;
+                            }
+                            continue;
+                        }
+                        subscription.wait(Duration::from_millis(100));
+                    }
+                    Err(rustix::io::Errno::INTR) => continue,
+                    Err(_) => return,
+                }
+            }
+        }
+    }
 }
 
 /// Open a local socket and perform a native request.

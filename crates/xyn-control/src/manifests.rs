@@ -91,6 +91,12 @@ impl Manifests {
         Ok(())
     }
 
+    pub(crate) fn display_name(&self, id: &str) -> Option<&str> {
+        self.manifests
+            .get(id)
+            .map(|manifest| manifest.display_name.as_str())
+    }
+
     pub(crate) fn has_descriptor(&self, id: &str) -> bool {
         self.manifests.contains_key(id)
     }

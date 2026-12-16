@@ -79,6 +79,19 @@ pub fn decode_file(
     decode(File::open(path)?, on_block)
 }
 
+/// Decode from a caller-opened descriptor with the same streaming complexity
+/// as `decode_file`. The descriptor is rewound before reading.
+pub fn decode_file_from(
+    mut file: File,
+    on_block: impl FnMut(AudioSpec, &[f32]) -> io::Result<()>,
+) -> Result<AudioInfo, Error> {
+    file.rewind()?;
+    let initial = file.metadata()?;
+    let info = decode(file.try_clone()?, on_block)?;
+    crate::ensure_unchanged(&file, &initial)?;
+    Ok(info)
+}
+
 /// Verify the encoded bytes in O(file bytes), then decode from the same
 /// open descriptor. The callback may receive blocks before a late error.
 pub fn decode_verified_file(

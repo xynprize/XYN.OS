@@ -1,8 +1,17 @@
 mod export;
 
-use std::{env, error::Error, ffi::OsString, ops::Range, path::PathBuf, process::ExitCode};
+use std::{
+    env,
+    error::Error,
+    ffi::OsString,
+    io::{self, Write},
+    ops::Range,
+    path::PathBuf,
+    process::ExitCode,
+};
 
 use xyn_media::WavEncoding;
+use xyn_render::compare::{self, Profile};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -97,14 +106,70 @@ fn options(mut args: impl Iterator<Item = OsString>) -> Result<Options> {
     Ok(options)
 }
 
+const COMPARE_USAGE: &str = "Usage: xyn-render compare REFERENCE CANDIDATE [--profile bit-exact|float|resampled] [--max-offset-frames N]";
+
+fn run_compare(mut args: impl Iterator<Item = OsString>) -> Result<ExitCode> {
+    let reference = args.next().ok_or(COMPARE_USAGE)?;
+    if reference == "--help" || reference == "-h" {
+        println!("{COMPARE_USAGE}");
+        return Ok(ExitCode::SUCCESS);
+    }
+    let candidate = args.next().ok_or(COMPARE_USAGE)?;
+    let mut options = compare::Options::default();
+    while let Some(flag) = args.next() {
+        match flag.to_str() {
+            Some("--profile") => {
+                options.profile = match argument(args.next())?.as_str() {
+                    "bit-exact" => Profile::BitExact,
+                    "float" => Profile::Float,
+                    "resampled" => Profile::Resampled,
+                    _ => return Err(COMPARE_USAGE.into()),
+                };
+            }
+            Some("--max-offset-frames") => {
+                options.max_offset_frames = argument(args.next())?.parse()?
+            }
+            _ => return Err(COMPARE_USAGE.into()),
+        }
+    }
+    let report =
+        compare::compare_files(PathBuf::from(reference), PathBuf::from(candidate), options)?;
+    let mut out = io::stdout().lock();
+    serde_json::to_writer(&mut out, &report)?;
+    writeln!(out)?;
+    Ok(if report.within_tolerance {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
+
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1).peekable();
+    let tokens: Vec<_> = env::args_os().skip(1).collect();
+    let mut args = tokens.iter().cloned().peekable();
     if args
         .peek()
         .is_some_and(|arg| arg == "--help" || arg == "-h")
     {
-        println!("{USAGE}");
+        println!("{USAGE}\n{COMPARE_USAGE}");
         return ExitCode::SUCCESS;
+    }
+    let compare_command = match tokens.as_slice() {
+        [verb, flag, ..] if verb == "compare" && (flag == "--help" || flag == "-h") => true,
+        [verb, _, candidate, ..] if verb == "compare" => {
+            !candidate.as_encoded_bytes().starts_with(b"-")
+        }
+        _ => false,
+    };
+    if compare_command {
+        args.next();
+        return match run_compare(args) {
+            Ok(status) => status,
+            Err(error) => {
+                eprintln!("xyn-render compare: {error}");
+                ExitCode::from(2)
+            }
+        };
     }
     match options(args).and_then(export::run) {
         Ok(()) => ExitCode::SUCCESS,

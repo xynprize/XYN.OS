@@ -104,6 +104,7 @@ pub enum Failure {
     BadManifest,
     Exec { errno: i32 },
     SandboxSetup,
+    SandboxStage { stage: sandbox::Stage },
     Changed,
     StagingLimit,
     StagingInvalid,
@@ -391,7 +392,11 @@ fn publish(
             Err(Failure::Changed) => Status::Changed,
             Err(Failure::Exec { errno }) => Status::LaunchFailed { errno },
             Err(
-                failure @ (Failure::StagingLimit | Failure::StagingInvalid | Failure::StagingIo(_)),
+                failure @ (Failure::SandboxSetup
+                | Failure::SandboxStage { .. }
+                | Failure::StagingLimit
+                | Failure::StagingInvalid
+                | Failure::StagingIo(_)),
             ) => Status::PreparationFailed(failure),
             Err(failure) => {
                 state.quarantine.insert(path.clone(), failure.clone());
@@ -410,7 +415,7 @@ fn publish(
     state.active = None;
 }
 
-fn valid_path(path: &Path) -> bool {
+pub fn valid_path(path: &Path) -> bool {
     path.is_absolute()
         && path.file_name().is_some()
         && !path.components().any(|part| part == Component::ParentDir)
@@ -661,15 +666,18 @@ fn run_command(
     nonblocking(&stderr)?;
     let (mut out, mut err) = (0, 0);
     let mut header_len = None;
+    let mut authorized = false;
     let result = loop {
         let was_cancelled = cancelled.load(Ordering::Acquire);
         let timed_out = Instant::now() >= deadline;
-        if !was_cancelled && !timed_out {
+        let launcher_status = if !was_cancelled && !timed_out {
             match child.poll_exit() {
-                Ok(status) => execution.status = status,
+                Ok(status) => status,
                 Err(error) => break Err(error),
             }
-        }
+        } else {
+            None
+        };
         let err_read = read_available(
             &mut stderr,
             Output::Stderr,
@@ -695,8 +703,14 @@ fn run_command(
         if timed_out {
             break Err(Failure::Timeout);
         }
-        if execution.sandbox.setup_error.is_some() {
-            break Err(Failure::SandboxSetup);
+        if !authorized {
+            match sandbox::authorize(&exec_channel) {
+                Ok(ready) => authorized = ready,
+                Err(error) => break Err(error),
+            }
+        }
+        if let Some(stage) = execution.sandbox.setup_error {
+            break Err(Failure::SandboxStage { stage });
         }
         if header_len.is_some_and(|len| err - len > limits.output_bytes)
             || matches!(err_read, Err(Failure::OutputOverflow { .. }))
@@ -718,11 +732,22 @@ fn run_command(
         ) {
             break Err(error);
         }
-        if let Some(status) = execution.status {
-            break if header_len.is_none() {
-                Err(Failure::SandboxSetup)
-            } else if let Err(error) = sandbox::exec_error(&exec_channel) {
-                Err(error)
+        if let Some(launcher_status) = launcher_status {
+            if !authorized
+                || header_len.is_none()
+                || execution.sandbox.process_isolation != sandbox::ProcessIsolation::Applied
+                || execution.sandbox.network != sandbox::Enforcement::Applied
+                || !launcher_status.success()
+            {
+                break Err(Failure::SandboxSetup);
+            }
+            let (status, errno) = match sandbox::worker_status(&exec_channel) {
+                Ok(status) => status,
+                Err(error) => break Err(error),
+            };
+            execution.status = Some(status);
+            break if let Some(errno) = errno {
+                Err(Failure::Exec { errno })
             } else if let Some(signal) = status.signal() {
                 Err(Failure::Crash { signal })
             } else if let Some(code) = status.code().filter(|code| *code != 0) {
@@ -784,7 +809,7 @@ fn decode_manifest(bytes: &[u8]) -> Result<Manifest, Failure> {
         .ok_or(Failure::BadManifest)
 }
 
-fn valid_manifest(manifest: &Manifest) -> bool {
+pub fn valid_manifest(manifest: &Manifest) -> bool {
     let valid_text =
         |s: &str| !s.trim().is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control);
     let strings = [

@@ -55,6 +55,20 @@ impl TakeImport {
             serde_json::json!({"command":"audioClip.place","args":self.clip}),
         ]
     }
+
+    /// Build the transaction against the registry at the caller's expected
+    /// revision. O(argument bytes) plus one registry lookup.
+    pub fn commands_with_registry(
+        &self,
+        is_registered: impl FnOnce(&str) -> bool,
+    ) -> Vec<serde_json::Value> {
+        let [register, place] = self.commands();
+        if is_registered(&self.asset.sha256) {
+            vec![place]
+        } else {
+            vec![register, place]
+        }
+    }
 }
 
 #[derive(Debug)]

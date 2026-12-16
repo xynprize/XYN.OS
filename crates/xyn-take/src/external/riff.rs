@@ -142,10 +142,15 @@ impl Wave {
         {
             return Err(Error::MalformedWave("inconsistent fact length"));
         }
+        self.validate_tail(file, tail)?;
+        Ok(frames)
+    }
+
+    fn validate_tail(self, file: &mut File, tail: u64) -> Result<()> {
         let mut pos = tail;
         for _ in 0..MAX_CHUNKS {
             if pos == self.physical_bytes {
-                return Ok(frames);
+                return Ok(());
             }
             let header = at::<8>(file, pos, self.physical_bytes)?;
             if matches!(&header[..4], b"data" | b"fmt ")
@@ -175,6 +180,20 @@ impl Wave {
             ) && 8 + padded(u64::from(le32(&header, 4))) <= available
             {
                 return Err(Error::AmbiguousRecovery);
+            }
+        }
+        if self.data_bytes == 0
+            && let Some((_, count)) = self.fact
+            && count > 0
+        {
+            let bytes = u64::from(count) * u64::from(self.block);
+            if bytes <= available {
+                let tail = self.data_offset + padded(bytes);
+                self.validate_tail(file, tail).map_err(|err| match err {
+                    Error::Io(_) => err,
+                    _ => Error::AmbiguousRecovery,
+                })?;
+                return Ok(bytes);
             }
         }
         let known = if padded(self.data_bytes) == available && self.data_bytes != 0 {

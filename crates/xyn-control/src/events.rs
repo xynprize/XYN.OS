@@ -1,4 +1,8 @@
 //! Control-thread event replay and delivery. Socket I/O belongs to each subscription worker.
+mod meter_feed;
+
+use meter_feed::{LatestMeters, MeterFeed, MeterSnapshot};
+
 use std::{
     collections::VecDeque,
     sync::{
@@ -11,7 +15,7 @@ use std::{
 
 use rtrb::{Consumer, Producer, RingBuffer};
 use serde_json::Value;
-use xyn_protocol::{Error, ErrorCode, Event, EventKind, Subscribe};
+use xyn_protocol::{Error, ErrorCode, Event, EventKind, SUBSCRIBABLE_EVENT_KINDS, Subscribe};
 
 use crate::{history::Gesture, project::error};
 
@@ -64,14 +68,18 @@ pub(crate) struct Events {
     subscribers: Vec<Subscriber>,
     position: Arc<Position>,
     previous_gain: Option<Gesture>,
+    meters: LatestMeters,
+    meter_version: u64,
 }
 
 #[derive(Debug)]
 struct Outbox {
     kinds: Option<Vec<EventKind>>,
     overflow: AtomicBool,
+    wants_meters: bool,
     closed: AtomicBool,
     opening: OnceLock<[Arc<Event>; 2]>,
+    shutdown: OnceLock<Arc<Event>>,
     wake: SyncSender<()>,
 }
 
@@ -141,7 +149,8 @@ impl Outbox {
 }
 
 fn accepts(filter: Option<&[EventKind]>, kind: EventKind) -> bool {
-    kind == EventKind::Resync || filter.is_none_or(|kinds| kinds.contains(&kind))
+    matches!(kind, EventKind::Resync | EventKind::Shutdown)
+        || filter.is_none_or(|kinds| kinds.contains(&kind))
 }
 
 #[derive(Debug)]
@@ -153,6 +162,8 @@ pub(crate) struct Subscription {
     replay: VecDeque<Arc<Event>>,
     delivered: Option<u64>,
     closing: bool,
+    shutdown_sent: bool,
+    meters: Option<MeterFeed>,
 }
 
 #[derive(Debug)]
@@ -214,6 +225,7 @@ impl Events {
     /// the old streams. Ordinary publication and resubscription use the new revision.
     pub fn opened(&mut self, revision: u64, payload: Value) {
         self.previous_gain = None;
+        self.meters = LatestMeters::default();
         let project = self.push(revision, EventKind::Project, payload);
         let boundary = self.push(revision, EventKind::Resync, Value::Null);
         for outbox in self
@@ -231,19 +243,80 @@ impl Events {
         self.position.set(&boundary);
     }
 
+    /// O(subscribers). Terminal delivery bypasses the normal bounded deltas.
+    pub fn shutdown(&mut self, revision: u64) {
+        let event = self.push(revision, EventKind::Shutdown, Value::Null);
+        for target in self
+            .subscribers
+            .iter()
+            .filter_map(|subscriber| subscriber.outbox.upgrade())
+        {
+            let _ = target.shutdown.set(event.clone());
+            target.notify();
+        }
+    }
+
+    /// O(subscribers). Meter readers are opt-in and use a single overwrite
+    /// slot outside replay and reliable event queues.
+    pub fn has_meter_subscribers(&self) -> bool {
+        self.subscribers
+            .iter()
+            .filter_map(|subscriber| subscriber.outbox.upgrade())
+            .any(|outbox| outbox.wants_meters && outbox.opening.get().is_none())
+    }
+
+    /// O(subscribers). Never waits for a meter reader holding the slot.
+    pub fn publish_meters(&mut self, revision: u64, payload: Value) -> bool {
+        let Ok(mut latest) = self.meters.try_lock() else {
+            return false;
+        };
+        self.meter_version = self.meter_version.wrapping_add(1);
+        *latest = Some(MeterSnapshot {
+            version: self.meter_version,
+            event: Arc::new(Event {
+                sequence: self.sequence,
+                revision,
+                kind: EventKind::Meters,
+                payload,
+            }),
+        });
+        drop(latest);
+        for reader in self
+            .subscribers
+            .iter()
+            .filter_map(|subscriber| subscriber.outbox.upgrade())
+        {
+            if reader.wants_meters {
+                reader.notify();
+            }
+        }
+        true
+    }
+
     /// O(replay length + subscribers). Registration and replay capture happen
     /// on the same single publisher, so live events cannot overtake the replay.
     pub fn subscribe(&mut self, args: Subscribe, revision: u64) -> Result<Subscription, Error> {
+        let wants_meters = args
+            .kinds
+            .as_ref()
+            .is_some_and(|kinds| kinds.contains(&EventKind::Meters));
+        if let Some(rate) = args.meters_hz
+            && (!wants_meters || !(1..=60).contains(&rate))
+        {
+            return Err(error(
+                ErrorCode::InvalidArgument,
+                "metersHz requires the meters kind and a rate of 1–60",
+            ));
+        }
         if args.kinds.as_ref().is_some_and(|kinds| {
-            kinds.len() > 4
-                || kinds
-                    .iter()
-                    .enumerate()
-                    .any(|(idx, kind)| *kind == EventKind::Resync || kinds[..idx].contains(kind))
+            kinds.len() > SUBSCRIBABLE_EVENT_KINDS.len()
+                || kinds.iter().enumerate().any(|(idx, kind)| {
+                    !SUBSCRIBABLE_EVENT_KINDS.contains(kind) || kinds[..idx].contains(kind)
+                })
         }) {
             return Err(error(
                 ErrorCode::InvalidArgument,
-                "expected unique model, transport, history or project kinds",
+                "expected unique model, transport, history, project, engine, render, meters, record.take or record.warning kinds",
             ));
         }
         self.subscribers
@@ -272,9 +345,11 @@ impl Events {
         let (signal, wake) = mpsc::sync_channel(1);
         let outbox = Arc::new(Outbox {
             kinds: args.kinds,
+            wants_meters,
             overflow: AtomicBool::new(false),
             closed: AtomicBool::new(false),
             opening: OnceLock::new(),
+            shutdown: OnceLock::new(),
             wake: signal,
         });
         let (producer, queue) = RingBuffer::new(QUEUE_LIMIT);
@@ -291,6 +366,9 @@ impl Events {
             replay,
             delivered: None,
             closing: false,
+            shutdown_sent: false,
+            meters: wants_meters
+                .then(|| MeterFeed::new(self.meters.clone(), args.meters_hz.unwrap_or(30))),
         })
     }
 }
@@ -310,13 +388,38 @@ impl Drop for Events {
 }
 
 impl Subscription {
+    pub fn meter_due(&self) -> bool {
+        self.meters.as_ref().is_some_and(MeterFeed::is_due)
+    }
+
+    pub fn next_meter(&mut self) -> Option<Arc<Event>> {
+        if self.outbox.closed.load(SeqCst)
+            || self.outbox.opening.get().is_some()
+            || self.outbox.shutdown.get().is_some()
+        {
+            return None;
+        }
+        self.meters.as_mut().and_then(MeterFeed::next)
+    }
+
     pub fn wait(&self, timeout: Duration) {
+        let timeout = self
+            .meters
+            .as_ref()
+            .map_or(timeout, |meters| meters.wait_timeout(timeout));
         let _ = self.wake.recv_timeout(timeout);
     }
 
     /// O(1) normally, O(discarded events) on overflow or a project boundary.
     pub fn next(&mut self) -> Delivery {
         loop {
+            if let Some(shutdown) = self.outbox.shutdown.get() {
+                return if std::mem::replace(&mut self.shutdown_sent, true) {
+                    Delivery::Closed
+                } else {
+                    Delivery::Event(shutdown.clone())
+                };
+            }
             if !self.closing
                 && let Some(pair) = self.outbox.opening.get()
             {
@@ -330,6 +433,9 @@ impl Subscription {
                     .map_or(Delivery::Closed, Delivery::Event);
             }
             if self.outbox.closed.load(SeqCst) {
+                if self.outbox.shutdown.get().is_some() {
+                    continue;
+                }
                 return Delivery::Closed;
             }
             let event = if self.outbox.overflow.load(SeqCst) {
@@ -343,7 +449,7 @@ impl Subscription {
                     .pop_front()
                     .or_else(|| self.queue.pop().ok().and_then(PendingEvent::take))
             };
-            if self.outbox.opening.get().is_some() {
+            if self.outbox.opening.get().is_some() || self.outbox.shutdown.get().is_some() {
                 continue;
             }
             match event {
@@ -379,9 +485,24 @@ mod tests {
         }
     }
 
+    #[test]
+    fn contended_meter_slot_leaves_reliable_events_available() {
+        let mut events = Events::default();
+        let slot = events.meters.clone();
+        let guard = slot.lock().unwrap();
+        assert!(!events.publish_meters(0, json!({"tracks":{}})));
+        events.publish(1, EventKind::Model, json!({}), None);
+        assert_eq!(events.sequence(), 1);
+        drop(guard);
+        assert!(events.publish_meters(1, json!({"tracks":{}})));
+        assert_eq!(events.sequence(), 1);
+        assert_eq!(events.ring.len(), 1);
+    }
+
     fn args(from_sequence: Option<u64>) -> Subscribe {
         Subscribe {
             from_sequence,
+            meters_hz: None,
             kinds: None,
         }
     }
@@ -462,6 +583,7 @@ mod tests {
                     .subscribe(
                         Subscribe {
                             from_sequence: None,
+                            meters_hz: None,
                             kinds: Some(vec![EventKind::Transport]),
                         },
                         0,
