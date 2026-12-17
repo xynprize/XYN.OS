@@ -21,6 +21,7 @@ in
     enable = lib.mkEnableOption "the Xyn command-line and terminal programs" // {
       default = true;
     };
+    score = lib.mkEnableOption "xyn-score, the offline Haskell song and pattern compiler";
     previewService = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -69,6 +70,7 @@ in
     environment.systemPackages = [
       workspace
     ]
+    ++ lib.optional cfg.score (pkgs.callPackage ../../packages/xyn-score { })
     ++ lib.optionals cfg.engineService [
       engine
       plugin-host

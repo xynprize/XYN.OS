@@ -1,0 +1,83 @@
+cabal-version:      3.0
+name:               xyn-score
+version:            0.1.0.0
+synopsis:           A tiny declarative music pattern language compiling to timed events and MIDI
+license:            AGPL-3.0-or-later
+author:             Ethan Risden
+build-type:         Simple
+extra-source-files: LANGUAGE.md, examples/*.xyn, test/golden/*.golden
+
+common warnings
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wpartial-fields
+    -Wredundant-constraints
+
+library
+  import:           warnings
+  exposed-modules:
+    XynScore.AST
+    XynScore.Checker
+    XynScore.Eval
+    XynScore.Midi
+    XynScore.Parser
+    XynScore.Pretty
+  build-depends:
+    , base        >=4.16 && <5
+    , bytestring  >=0.11
+    , containers  >=0.6
+    , megaparsec  >=9.0
+    , mtl         >=2.2
+    , text        >=2.0
+    , zmidi-core  >=0.9
+  hs-source-dirs:   src
+  default-language: GHC2021
+  default-extensions:
+    DeriveFoldable
+    DeriveFunctor
+    DeriveTraversable
+    OverloadedStrings
+    RecordWildCards
+
+executable xyn-score
+  import:           warnings
+  main-is:          Main.hs
+  build-depends:
+    , base                  >=4.16 && <5
+    , bytestring            >=0.11
+    , optparse-applicative  >=0.17
+    , text                  >=2.0
+    , xyn-score
+  hs-source-dirs:   app
+  default-language: GHC2021
+  default-extensions:
+    OverloadedStrings
+    RecordWildCards
+
+test-suite xyn-score-test
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  main-is:          Main.hs
+  build-depends:
+    , base              >=4.16 && <5
+    , bytestring        >=0.11
+    , containers        >=0.6
+    , megaparsec        >=9.0
+    , QuickCheck        >=2.14
+    , tasty             >=1.4
+    , tasty-golden      >=2.3
+    , tasty-hunit       >=0.10
+    , tasty-quickcheck  >=0.10
+    , temporary         >=1.3
+    , text              >=2.0
+    , xyn-score
+    , zmidi-core        >=0.9
+  hs-source-dirs:   test
+  default-language: GHC2021
+  default-extensions:
+    OverloadedStrings
+    RecordWildCards

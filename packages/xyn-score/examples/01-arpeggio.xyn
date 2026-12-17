@@ -1,0 +1,24 @@
+-- Example 1: Arpeggio & Bassline
+tempo 120
+
+pattern motif = {
+  C4:1/8 E4:1/8 G4:1/8 B4:1/8
+  C5:1/8 B4:1/8 G4:1/8 E4:1/8
+}
+
+pattern bass = {
+  C2:1/2 G2:1/2
+}
+
+track "lead" channel 1 program 81 {
+  repeat 4 {
+    every 4 (transpose +12) { @motif }
+  }
+}
+
+track "bass" channel 2 program 38 {
+  repeat 2 {
+    @bass
+    transpose -2 { @bass }
+  }
+}
