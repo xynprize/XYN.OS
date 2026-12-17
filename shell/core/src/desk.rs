@@ -9,15 +9,21 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 use xyn_control::storage::{ProjectFileAccess, ProjectStore};
 use xyn_control::{EngineControl, Session, unix};
-use xyn_protocol::{API_VERSION, Command, Error, ErrorCode, Request, Response, Status};
+use xyn_protocol::{
+    API_VERSION, Command, Error, ErrorCode, Request, Response, Status, TransportCommand,
+    TransportMode, TransportState,
+};
 
 /// The project file the desk keeps, by the name the session knows it.
 const FILE: &str = "demo.xyn";
 
 /// An engine that accepts every command and plays nothing. The session in front of it still validates
-/// each request and keeps the project, which is all the shell sees of an engine.
+/// each request and keeps the project, which is all the shell sees of an engine. Its transport is a state that
+/// plays, stops and seeks as the silent preview service's does (`crates/xyn-preview`), without moving.
 #[derive(Debug, Default)]
-pub struct QuietEngine;
+pub struct QuietEngine {
+    transport: TransportState,
+}
 
 impl EngineControl for QuietEngine {
     fn apply(&mut self, _command: &Command) -> Result<(), Error> {
@@ -29,8 +35,35 @@ impl EngineControl for QuietEngine {
         Ok(())
     }
 
+    fn transport(&mut self, command: TransportCommand) -> Result<TransportState, Error> {
+        match command {
+            TransportCommand::Play => self.transport.mode = TransportMode::Playing,
+            TransportCommand::Stop => self.transport.mode = TransportMode::Stopped,
+            TransportCommand::Record => {
+                return Err(Error {
+                    code: ErrorCode::Unsupported,
+                    message: "the shell's own session has no engine to record with".into(),
+                    cycle_path: Vec::new(),
+                });
+            }
+            TransportCommand::Seek(tick) => self.transport.position_ticks = tick,
+            TransportCommand::SetTempo(bpm) => self.transport.bpm = bpm,
+        }
+        Ok(self.transport)
+    }
+
     fn restore_project(&mut self, _snapshot: &Value) -> Result<(), Error> {
         Ok(())
+    }
+
+    /// Silent in either mode; the switch moves the playhead to the start, as the engines' does.
+    fn set_play_mode(
+        &mut self,
+        _mode: &xyn_protocol::PlayMode,
+        _project: &Value,
+    ) -> Result<TransportState, Error> {
+        self.transport.position_ticks = 0;
+        Ok(self.transport)
     }
 }
 
@@ -155,7 +188,7 @@ impl Desk {
     pub fn new() -> Self {
         Self {
             link: Link::Here(Box::new(
-                Session::new(QuietEngine).with_project_store(Memory::default()),
+                Session::new(QuietEngine::default()).with_project_store(Memory::default()),
             )),
             sent: 0,
             revision: 0,
@@ -184,11 +217,57 @@ impl Desk {
     /// Sends one command and returns the session's answer. A service that cannot be reached gives an answer
     /// that failed, with the reason.
     pub fn send(&mut self, command: &str, args: Value) -> Response {
-        self.send_at(command, args, None)
+        self.send_at(command, args, None, None)
+    }
+
+    /// Sends edits as one transaction: the session applies all of them or none, and Undo takes them back
+    /// together. `label` names the transaction in the session's history.
+    pub fn send_together(&mut self, label: &str, edits: &[(&str, Value)]) -> Response {
+        let commands: Vec<Value> = edits
+            .iter()
+            .map(|(command, args)| json!({"command": command, "args": args}))
+            .collect();
+        self.send_at(
+            "project.transaction",
+            json!({"commands": commands}),
+            None,
+            Some(label.to_owned()),
+        )
+    }
+
+    /// As [`Desk::send`], applied only if the session is still at `expected`: for an edit that replaces a whole
+    /// list read at that revision, so that a change made since by someone else is not overwritten.
+    pub fn send_expecting(&mut self, command: &str, args: Value, expected: u64) -> Response {
+        self.send_at(command, args, Some(expected), None)
+    }
+
+    /// As [`Desk::send_together`], applied only if the session is still at `expected`.
+    pub fn send_together_expecting(
+        &mut self,
+        label: &str,
+        edits: &[(&str, Value)],
+        expected: u64,
+    ) -> Response {
+        let commands: Vec<Value> = edits
+            .iter()
+            .map(|(command, args)| json!({"command": command, "args": args}))
+            .collect();
+        self.send_at(
+            "project.transaction",
+            json!({"commands": commands}),
+            Some(expected),
+            Some(label.to_owned()),
+        )
     }
 
     /// As [`Desk::send`], for a session still at `expected` (a page of a project that does not fit one answer).
-    fn send_at(&mut self, command: &str, args: Value, expected: Option<u64>) -> Response {
+    fn send_at(
+        &mut self,
+        command: &str,
+        args: Value,
+        expected: Option<u64>,
+        transaction: Option<String>,
+    ) -> Response {
         self.sent += 1;
         let request = Request {
             api_version: API_VERSION,
@@ -196,7 +275,7 @@ impl Desk {
             expected_revision: expected,
             command: command.to_owned(),
             args,
-            transaction_id: None,
+            transaction_id: transaction,
         };
         let answer = match &mut self.link {
             Link::Here(session) => session.dispatch(request),
@@ -280,7 +359,7 @@ impl Desk {
     }
 
     fn page(&mut self, args: Value, expected: Option<u64>) -> Result<Value, Error> {
-        let answer = self.send_at("project.get", args, expected);
+        let answer = self.send_at("project.get", args, expected, None);
         match (answer.status, answer.result, answer.error) {
             (Status::Applied, Some(result), _) => Ok(result),
             (_, _, Some(error)) => Err(error),

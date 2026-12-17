@@ -37,26 +37,46 @@ impl Keys {
         Self::new(overrides)
     }
 
-    /// O(actions² + overrides log overrides) with a bounded action registry.
-    fn new(mut overrides: BTreeMap<String, String>) -> Result<Self> {
+    /// O(actions × bindings + overrides log overrides) with a bounded registry.
+    fn new(overrides: BTreeMap<String, String>) -> Result<Self> {
         let mut bindings = Vec::new();
         for action in TERMINAL_ACTIONS {
-            let custom = overrides.remove(action.id);
-            let custom = custom.as_deref();
-            let names = custom.as_ref().map_or(action.keys, std::slice::from_ref);
-            for &name in names {
-                let key = key_code(name)
-                    .ok_or_else(|| format!("invalid or reserved key {name:?} for {}", action.id))?;
-                if let Some((other, _, _)) = bindings.iter().find(|(_, code, _)| *code == key) {
-                    return Err(
-                        format!("key {name} conflicts between {other} and {}", action.id).into(),
-                    );
+            let Some(name) = overrides.get(action.id) else {
+                continue;
+            };
+            let key = key_code(name)
+                .ok_or_else(|| format!("invalid or reserved key {name:?} for {}", action.id))?;
+            if let Some((other, _, _)) = bindings.iter().find(|(_, code, _)| *code == key) {
+                return Err(
+                    format!("key {name} conflicts between {other} and {}", action.id).into(),
+                );
+            }
+            bindings.push((action.id, key, name.clone()));
+        }
+        if let Some(id) = overrides.keys().find(|id| {
+            !TERMINAL_ACTIONS
+                .iter()
+                .any(|action| action.id == id.as_str())
+        }) {
+            return Err(format!("unknown keyboard action {id}").into());
+        }
+        for action in TERMINAL_ACTIONS {
+            if overrides.contains_key(action.id) {
+                continue;
+            }
+            for &name in action.keys {
+                let key = key_code(name).expect("registered default key");
+                if !bindings.iter().any(|(_, code, _)| *code == key) {
+                    bindings.push((action.id, key, name.to_owned()));
                 }
-                bindings.push((action.id, key, name.to_owned()));
             }
         }
-        if let Some((id, _)) = overrides.first_key_value() {
-            return Err(format!("unknown keyboard action {id}").into());
+        if !bindings.iter().any(|(id, _, _)| *id == "panel") {
+            let (other, _, _) = bindings
+                .iter()
+                .find(|(_, code, _)| *code == KeyCode::Tab)
+                .expect("an override displaced the panel default");
+            return Err(format!("key Tab conflicts between {other} and panel").into());
         }
         Ok(Self(bindings))
     }
@@ -73,12 +93,11 @@ impl Keys {
             .iter()
             .find(|action| action.id == id)
             .expect("registered key action");
-        let key = self
-            .0
-            .iter()
-            .find(|(candidate, _, _)| *candidate == id)
-            .expect("bound action");
-        format!("{} {}", key.2, action.label)
+        let key = self.0.iter().find(|(candidate, _, _)| *candidate == id);
+        match key {
+            Some((_, _, name)) => format!("{name} {}", action.label),
+            None => format!("{} (unbound)", action.label),
+        }
     }
 }
 
@@ -103,11 +122,14 @@ fn key_code(name: &str) -> Option<KeyCode> {
 }
 
 #[test]
-fn collision_names_both_actions() {
-    let err = Keys::new(BTreeMap::from([("mute".into(), "a".into())]))
-        .err()
-        .unwrap()
-        .to_string();
+fn explicit_collision_names_both_actions() {
+    let err = Keys::new(BTreeMap::from([
+        ("mute".into(), "a".into()),
+        ("arm".into(), "a".into()),
+    ]))
+    .err()
+    .unwrap()
+    .to_string();
     assert_eq!(err, "key a conflicts between mute and arm");
 }
 
@@ -116,4 +138,32 @@ fn a_literal_space_binds_like_the_named_key() {
     let keys = Keys::new(BTreeMap::from([("step.toggle".into(), " ".into())])).unwrap();
     assert_eq!(keys.action(KeyCode::Char(' ')), Some("step.toggle"));
     assert!(key_code("\t").is_none());
+}
+
+#[test]
+fn existing_mute_override_displaces_the_new_output_default() {
+    let overrides = serde_json::from_str(r#"{"mute":"o"}"#).unwrap();
+    let keys = Keys::new(overrides).unwrap();
+    assert_eq!(keys.action(KeyCode::Char('o')), Some("mute"));
+    let output = TERMINAL_ACTIONS
+        .iter()
+        .find(|action| action.keys == ["o"])
+        .unwrap();
+    assert_eq!(keys.label(output.id), format!("{} (unbound)", output.label));
+}
+
+#[test]
+fn tab_override_requires_a_panel_binding() {
+    let overrides = BTreeMap::from([("mute".into(), "Tab".into())]);
+    let error = Keys::new(overrides.clone()).err().unwrap();
+    assert_eq!(
+        error.to_string(),
+        "key Tab conflicts between mute and panel"
+    );
+
+    let mut rebound = overrides;
+    rebound.insert("panel".into(), "p".into());
+    let keys = Keys::new(rebound).unwrap();
+    assert_eq!(keys.action(KeyCode::Tab), Some("mute"));
+    assert_eq!(keys.action(KeyCode::Char('p')), Some("panel"));
 }

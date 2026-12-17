@@ -18,6 +18,12 @@ The default user toggles are Ctrl+T for Studio/Piano and Ctrl+Shift+T for Off/re
 An input normally resolves once per press. Held bindings suppress repeat actions and
 retire on release. Desktop-reserved keys, including Super chords, pass through.
 
+Forward shell modifier releases even while Piano is active. A modifier held
+during activation may be released before the reader opens or on a different
+keyboard. A shell release clears that initial state. Once the selected device
+reports a press or release for the physical key, its state takes precedence
+over delayed shell releases until the reader closes.
+
 On leaving Piano, queue one note-off for each held MIDI pitch with an admitted
 onset before reporting the mode change. A keymap swap queues the same releases
 before installing the new map and keeps held raw keys from sounding again until
