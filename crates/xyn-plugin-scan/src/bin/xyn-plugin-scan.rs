@@ -86,12 +86,14 @@ fn scan(
                 }));
             }
             Some(Status::PreparationFailed(
-                Failure::SandboxSetup | Failure::SandboxStage { .. },
+                Failure::SandboxSetup
+                | Failure::SandboxStage { .. }
+                | Failure::StagingDestinationIo(_),
             ))
             | Some(Status::Quarantined(Failure::StartChild(_)))
             | Some(Status::LaunchFailed { .. }) => {
                 return Err(format!(
-                    "launcher refused scan: {:?}",
+                    "scan infrastructure failed: {:?}",
                     supervisor.status(&candidate.path)
                 ));
             }
@@ -115,7 +117,14 @@ fn run(options: Options) -> Result<ExitCode, String> {
         .map_err(|error| format!("plug-in search path: {error}"))?;
     let discovered = discovery::discover_installation(&paths, discovery::Limits::default())
         .map_err(|error| format!("plug-in discovery: {error:?}"))?;
-    let mut partial = !discovered.oversized_bundles.is_empty();
+    let mut partial = !discovered.exclusions.is_empty();
+    for exclusion in discovered.exclusions {
+        eprintln!(
+            "omitted {} ({:?})",
+            exclusion.path.display(),
+            exclusion.reason
+        );
+    }
     let mut registry = Registry::default();
     for candidate in discovered.candidates {
         match scan(&supervisor, candidate, limits)? {

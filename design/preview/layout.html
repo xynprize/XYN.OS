@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS shell layout preview</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1920px; height: 1080px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--xyn-size-top-bar) 1fr var(--xyn-size-status-bar); }
+/* Top bar: a dark menu row over the grey transport row. Controls sit in sunk bays, readouts in dark displays. */
+#top { background: var(--xyn-color-bg-chassis); border-bottom: 1px solid var(--xyn-color-border-strong); }
+#menu { height: var(--xyn-size-menu-row); display: flex; align-items: center; gap: 14px; padding: 0 10px; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); font: 600 12px var(--xyn-font-family-label); letter-spacing: .08em; color: var(--xyn-color-text-secondary); }
+#menu .logo { font-weight: 700; font-size: 14px; letter-spacing: .16em; color: var(--xyn-color-accent-base); margin-right: 4px; }
+#menu .plain { font: 500 11px var(--xyn-font-family-ui); letter-spacing: 0; }
+#hint { display: flex; align-items: center; gap: 6px; height: 18px; padding: 0 8px; margin-left: 10px; min-width: 430px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 3px; font: 500 11px var(--xyn-font-family-ui); letter-spacing: 0; color: var(--xyn-color-text-secondary); }
+#hint b { color: var(--xyn-color-text-primary); font-weight: 600; }
+#transport { height: 39px; display: flex; align-items: center; gap: 6px; padding: 0 6px; box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light); }
+#transport .micro { color: var(--xyn-color-text-secondary); }
+#transport .grp { display: flex; align-items: center; gap: 4px; }
+.bay { height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 3px; background: #00000033; border: 1px solid var(--xyn-color-border-strong); border-radius: 6px; box-shadow: inset 0 1px 3px #00000066, 0 1px 0 var(--xyn-color-bevel-light); }
+.bay .tools { border: 0; box-shadow: none; background: none; }
+.well { display: flex; align-items: baseline; gap: 6px; height: 32px; padding: 0 8px; background: var(--xyn-color-bg-well); border: 1px solid var(--xyn-color-border-strong); border-radius: 5px; box-shadow: inset 0 1px 3px #000000b3, 0 1px 0 var(--xyn-color-bevel-light); line-height: 30px; white-space: nowrap; }
+.well .big { font: 500 21px/30px var(--xyn-font-family-mono); font-variant-numeric: tabular-nums; }
+#main { display: grid; grid-template-columns: var(--xyn-size-browser-list) minmax(0, 1fr); min-height: 0; }
+#browser { background: var(--xyn-color-bg-panel); border-right: 1px solid var(--xyn-color-border-strong); display: flex; flex-direction: column; min-height: 0; }
+#tabs { height: var(--xyn-size-browser-tabs); display: flex; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); }
+#tabs span { flex: auto; display: flex; align-items: center; justify-content: center; font: 600 12px var(--xyn-font-family-label); letter-spacing: .06em; color: var(--xyn-color-text-muted); }
+#tabs span.on { color: var(--xyn-color-text-primary); box-shadow: inset 0 -2px 0 var(--xyn-color-accent-base); }
+#tree { flex: 1; overflow: hidden; padding-top: 2px; }
+#tree .row { height: var(--xyn-size-browser-row); display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; color: var(--xyn-color-text-secondary); }
+#tree .row.dir { color: var(--xyn-color-text-primary); font-weight: 500; }
+#tree .row.sel { background: var(--xyn-color-select-fill); color: var(--xyn-color-text-primary); }
+#tree .row .ico { width: 14px; height: 14px; }
+#info { height: var(--xyn-size-browser-info); border-top: 1px solid var(--xyn-color-border-strong); background: var(--xyn-color-bg-raised); padding: 6px 8px; font-size: 11px; color: var(--xyn-color-text-secondary); }
+#work { position: relative; padding: 4px; min-width: 0; display: flex; }
+#playlist { flex: 1; }
+#plbody { flex: 1; display: grid; grid-template-columns: var(--xyn-size-picker) max-content minmax(0, 1fr); grid-template-rows: 22px 1fr; min-height: 0; }
+#picker { grid-row: 1 / 3; border-right: 1px solid var(--xyn-color-border-strong); background: var(--xyn-color-bg-panel); overflow: hidden; }
+#picker .p { height: 20px; display: flex; align-items: center; gap: 6px; padding-right: 6px; margin: 2px 3px; border-radius: 3px; background: var(--xyn-color-bg-raised); box-shadow: inset 0 1px 0 var(--xyn-color-bevel-light); white-space: nowrap; overflow: hidden; }
+#picker .p.sel { background: var(--xyn-color-select-fill); box-shadow: inset 0 0 0 1px var(--xyn-color-select-base); }
+#picker .h { padding: 6px 6px 2px; }
+#corner { display: flex; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); border-right: 1px solid var(--xyn-color-border-strong); }
+#corner span { display: flex; align-items: center; padding-left: 6px; border-right: 1px solid var(--xyn-color-border-strong); color: var(--xyn-color-text-secondary); } #corner span:last-child { border-right: 0; }
+#ruler { position: relative; background: var(--xyn-color-bg-raised); border-bottom: 1px solid var(--xyn-color-border-strong); overflow: hidden; }
+#ruler span { position: absolute; top: 0; height: 22px; padding: 4px 0 0 4px; font: 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); border-left: 1px solid var(--xyn-color-grid-bar); }
+#ruler span.sec { color: var(--xyn-color-text-on-accent); font: 600 10px/10px var(--xyn-font-family-label); top: auto; bottom: 0; height: 10px; padding: 0 4px; border: 0; border-radius: 2px 2px 0 0; }
+#loop { position: absolute; top: 0; height: 4px; background: var(--xyn-color-select-base); border-radius: 0 0 2px 2px; }
+#heads { border-right: 1px solid var(--xyn-color-border-strong); overflow: hidden; background: var(--xyn-color-bg-base); }
+/* The track headers are drawn by trackHead() in preview.js. Under the last track: the place where a new one starts. */
+#addtrk { height: var(--xyn-size-track-row-small); display: flex; align-items: center; gap: 8px; padding: 0 6px; border-bottom: 1px dashed var(--xyn-color-border-strong); font: 500 11px var(--xyn-font-family-ui); color: var(--xyn-color-text-muted); }
+#addtrk b { font: 600 12px var(--xyn-font-family-label); color: var(--xyn-color-text-secondary); }
+#lanes { position: relative; overflow: hidden; background-color: var(--xyn-color-grid-lane);
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--xyn-size-track-row-small) - 1px), var(--xyn-color-grid-beat) calc(var(--xyn-size-track-row-small) - 1px) var(--xyn-size-track-row-small)),
+    repeating-linear-gradient(to right, var(--xyn-color-grid-bar) 0 1px, transparent 1px 20px, var(--xyn-color-grid-sub) 20px 21px, transparent 21px 40px, var(--xyn-color-grid-sub) 40px 41px, transparent 41px 60px, var(--xyn-color-grid-sub) 60px 61px, transparent 61px 80px),
+    repeating-linear-gradient(to right, transparent 0 320px, var(--xyn-color-grid-bar-alt) 320px 640px); }
+.clip { position: absolute; height: calc(var(--xyn-size-track-row-small) - 3px); border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #00000080; }
+.clip em { display: block; height: 12px; padding: 0 3px; font: 600 10px/12px var(--xyn-font-family-label); letter-spacing: .02em; font-style: normal; color: var(--xyn-color-text-on-accent); white-space: nowrap; overflow: hidden; }
+.clip .in { height: calc(100% - 12px); padding: 1px 0; }
+.clip.sel { box-shadow: inset 0 0 0 2px var(--xyn-color-text-primary); }
+/* A part: one track's share of a pattern placed on the folder row above. No name bar of its own. */
+.clip.part { border-top: 2px solid var(--f); } .clip.part .in { height: 100%; padding: 3px 0; }
+#playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--xyn-color-accent-base); z-index: 5; }
+#status { display: flex; align-items: center; gap: 16px; padding: 0 10px; background: var(--xyn-color-bg-raised); border-top: 1px solid var(--xyn-color-border-strong); font-size: 11px; color: var(--xyn-color-text-secondary); }
+#status b { font-weight: 600; color: var(--xyn-color-state-ok); }
+</style></head><body class="skin">
+<header id="top">
+  <div id="menu"><span class="logo">XYN</span><span>FILE</span><span>EDIT</span><span>ADD</span><span>PATTERNS</span><span>VIEW</span><span>AUDIO</span><span>TOOLS</span><span>HELP</span>
+    <span id="hint"></span><span class="grow"></span><span class="plain">Low latency · 48 kHz / 128 · Scarlett 2i2</span><span class="plain" style="color:var(--xyn-color-text-muted)">late_night_140.xyn</span></div>
+  <div id="transport">
+    <div class="grp" id="knobs"></div>
+    <div class="bay"><span class="seg"><span class="on">PAT</span><span>SONG</span></span><span id="tbtns" style="display:flex;gap:3px"></span></div>
+    <div class="well"><span class="big">140.000</span><span class="micro">BPM</span></div><span class="btn">TAP</span>
+    <div class="well"><span class="big">009:02:048</span><span class="seg" style="align-self:center;font-size:10px"><span class="on" style="height:16px;padding:0 5px">B:S:T</span><span style="height:16px;padding:0 5px">M:S</span></span></div>
+    <div class="well" style="align-items:center;gap:8px;width:136px;flex:none"><span class="chip" style="background:var(--xyn-color-track-red);height:16px;align-self:center"></span><span class="lbl" style="font-size:13px;line-height:1">Pattern 1 · Drums</span><span class="grow"></span><span style="color:var(--xyn-color-text-muted);font-size:10px">▾</span></div>
+    <span class="btn sq" id="addpat"></span>
+    <div class="bay" id="snap" style="padding:0 6px;gap:6px"></div>
+    <div class="bay"><span class="tools" id="views"></span></div>
+    <div class="bay"><span class="tools" id="opts"></span></div>
+    <span class="grow"></span>
+    <div class="well" style="align-items:center;gap:8px;padding:0 6px"><svg width="52" height="24" id="scope"></svg><div style="display:flex;flex-direction:column;gap:2px" id="peak"></div><span class="mono" style="font-size:10px;color:var(--xyn-color-text-secondary)">-3.2</span></div>
+    <div class="well" style="align-items:center;gap:7px"><span class="micro">CPU</span><svg width="46" height="18" id="cpu"></svg><span class="mono" style="font-size:12px">12%</span><span class="micro">Mem</span><span class="mono" style="font-size:12px">412 MB</span><span class="micro">Xruns</span><span class="mono" style="font-size:12px">0</span></div>
+  </div>
+</header>
+<main id="main">
+  <aside id="browser"><div id="tabs"><span>ALL</span><span class="on">SEEDS</span><span>PLUGINS</span><span>PROJECT</span><span>RECALL</span></div>
+    <div style="padding:5px 6px"><div class="field" style="width:100%;height:22px;color:var(--xyn-color-text-muted)" id="search"></div></div>
+    <div id="tree"></div>
+    <div id="info"><div style="height:30px;color:var(--xyn-color-track-teal);margin-bottom:4px" id="pv"></div><div class="lbl" style="color:var(--xyn-color-text-primary)">808 Punch F.wav</div><div class="mono" style="font-size:10px">0:02.41 · 48 kHz · 24-bit · F1</div><div style="font-size:10px;color:var(--xyn-color-text-muted)">Seeds / Drums / 808s</div></div></aside>
+  <section id="work">
+    <div class="win" id="playlist"><div class="bar"><span id="plicon" style="display:flex"></span>Playlist<span class="dim">· Arrangement · Late night</span><span style="width:8px"></span><span id="pltools"></span><span id="plsnap"></span><span style="width:6px"></span><span class="seg small"><span class="on">INSERTS</span><span class="on">SENDS</span><span>I/O</span></span><span class="dd">Rows: small</span><span class="grow"></span><span class="hint">Drop a plug-in on a track's inserts to add it · the light on a slot bypasses it</span></div>
+      <div id="plbody"><div id="picker"></div><div id="corner"></div><div id="ruler"></div><div id="heads"></div><div id="lanes"></div></div></div>
+    <div class="win hw float" id="rack" style="left:276px;bottom:4px"></div>
+    <div class="win hw float" id="mixer" style="right:14px;bottom:4px"></div>
+  </section>
+</main>
+<footer id="status"><b>● Engine running</b><span>Saved 7:45 AM</span><span>48 000 Hz</span><span>5.3 ms round trip</span><span class="grow"></span><span>Recall buffering 5 min</span><span>No warnings</span></footer>
+<script src="preview.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), BAR = 80, ROW = tok("size-track-row-small");
+$("hint").innerHTML = `${icon("paint", 12)}<b>Paint</b> Pattern 1 · Drums at bar 9 — right-click deletes, Shift keeps the length`;
+$("knobs").innerHTML = [["Master", .75], ["Monitor", .6], ["Pitch", .5, 1], ["Swing", .2], ["Macro 1", .45], ["Macro 2", .8], ["Macro 3", .3]].map(([l, x, b]) => knob(24, x, l, b ? { bipolar: true, color: v("color-select-base") } : {})).join("");
+$("tbtns").innerHTML = `<span class="tbtn playing">${icon("play")}</span><span class="tbtn">${icon("stop")}</span><span class="tbtn" style="color:var(--xyn-color-state-record)">${icon("rec")}</span>`;
+$("addpat").innerHTML = icon("plus", 12);
+$("snap").innerHTML = `<span style="color:var(--xyn-color-accent-base);display:flex">${icon("magnet")}</span><span class="dd" style="height:22px;width:70px">1/4 beat</span>`;
+$("views").innerHTML = ["browser", "playlist", "pianoroll", "rack", "mixer"].map((n, i) => `<span class="tool${i !== 2 ? " lit" : ""}" style="height:26px">${icon(n)}</span>`).join("");
+$("opts").innerHTML = [["metro", 1], ["clock", 0], ["wait", 0], ["overdub", 1], ["loop", 1]].map(([n, on]) => `<span class="tool${on ? " lit" : ""}" style="height:26px">${icon(n)}</span>`).join("");
+$("scope").innerHTML = `<path d="M0 12 ${Array.from({ length: 26 }, (_, i) => `L${i * 2 + 2} ${12 + Math.sin(i * 0.42) * 7 * Math.exp(-i / 40) + Math.sin(i * 1.9) * 2}`).join(" ")}" stroke="${v("color-state-play")}" fill="none" stroke-width="1.2"/>`;
+$("peak").innerHTML = [.78, .72].map(l => `<div style="width:56px;height:4px;border-radius:1px;background:${v("color-bg-raised")};overflow:hidden"><div style="width:${l * 100}%;height:100%;background:linear-gradient(to right, ${v("color-meter-low")} 0 45px, ${v("color-meter-mid")} 45px 53px, ${v("color-meter-high")} 53px)"></div></div>`).join("");
+$("cpu").innerHTML = Array.from({ length: 16 }, (_, i) => { const h = 3 + ((i * 37) % 9); return `<rect x="${i * 3}" y="${18 - h}" width="2" height="${h}" fill="${v("color-meter-low")}"/>`; }).join("");
+$("search").innerHTML = `${icon("zoom", 12)} Search seeds…`;
+$("pv").innerHTML = wave(11, 110, "currentColor", 110);
+// Browser icons are coloured by kind, so a folder, a sound and a pattern can be told apart at a glance.
+const KIND = { folder: "amber", wave: "green", pattern: "sky", plug: "violet", mixer: "orange", clock: "pink" };
+const T = [[0, "folder", "Current project", 1], [0, "folder", "Recent", 1], [0, "folder", "Starred", 1], [0, "folder", "Seeds", 2], [1, "folder", "Drums", 2], [2, "folder", "808s", 2], [3, "wave", "808 Long C.wav"], [3, "wave", "808 Punch F.wav", 3], [3, "wave", "808 Dist G.wav"], [3, "wave", "808 Glide A.wav"], [2, "folder", "Kicks", 2], [3, "wave", "Kick Thump.wav"], [3, "wave", "Kick Short.wav"], [2, "folder", "Claps", 1], [2, "folder", "Snares", 1], [2, "folder", "Hats", 2], [3, "wave", "Hat Closed 01.wav"], [3, "wave", "Hat Closed 02.wav"], [3, "wave", "Open Hat Sizzle.wav"], [2, "folder", "Percs", 1], [2, "folder", "Rims and snaps", 1], [1, "folder", "Loops", 1], [1, "folder", "Melodies", 1], [1, "folder", "Vox", 1], [1, "folder", "FX and risers", 1], [0, "pattern", "Patterns", 1], [0, "plug", "Plugin presets", 1], [0, "mixer", "Channel strips", 1], [0, "clock", "Recall captures", 1], [0, "folder", "Rendered", 1], [0, "folder", "Sliced audio", 1], [0, "folder", "Templates", 1]];
+$("tree").innerHTML = T.map(([d, ic, n, f]) => `<div class="row${f && f < 3 ? " dir" : ""}${f === 3 ? " sel" : ""}" style="padding-left:${8 + d * 14}px"><span style="width:8px;font-size:8px;color:var(--xyn-color-text-muted)">${f === 2 ? "▾" : f === 1 ? "▸" : ""}</span><span style="display:flex;color:${tc(KIND[ic])}">${icon(ic, 14)}</span>${n}</div>`).join("");
+$("plicon").innerHTML = icon("playlist", 14);
+$("pltools").innerHTML = tools("paint"); $("plsnap").innerHTML = `<span class="dd">Snap: line</span>`;
+const P = [["Pattern 1 · Drums", "red", 1], ["Pattern 2 · Drums fill", "red"], ["Hats A", "amber"], ["Hats roll", "amber"], ["808 main", "teal"], ["808 bounce", "teal"], ["Counter melody", "blue"], ["Perc", "lime"]], A = [["Melody loop 140.wav", "violet"], ["Vox chop.wav", "pink"], ["Riser 4 bar.wav", "sky"], ["Impact.wav", "sky"]], AU = [["Master filter", "magenta"]];
+const pk = ([n, c, s], ic) => `<div class="p lbl"><span class="chip" style="background:${tc(c)}"></span><span style="color:${tc(c)};display:flex">${icon(ic, 12)}</span>${n}</div>`.replace('class="p lbl"', `class="p lbl${s ? " sel" : ""}"`);
+$("picker").innerHTML = `<div class="micro h">Patterns</div>${P.map(p => pk(p, "pattern")).join("")}<div class="micro h">Audio</div>${A.map(p => pk(p, "wave")).join("")}<div class="micro h">Automation</div>${AU.map(p => pk(p, "graph")).join("")}`;
+let r = ""; for (let b = 0; b < 19; b++) r += `<span style="left:${b * BAR}px">${b + 1}</span>`;
+$("ruler").innerHTML = r + [["Intro", 0, 4, "sky"], ["Hook", 4, 8, "amber"], ["Verse", 12, 8, "teal"]].map(([n, s, l, c]) => `<span class="sec" style="left:${s * BAR + 22}px;background:${tc(c)}">${n}</span>`).join("") + `<div id="loop" style="left:${4 * BAR}px;width:${8 * BAR}px"></div>`;
+const hits = (n, c, k) => `<svg viewBox="0 0 ${n * 4} 10" preserveAspectRatio="none" style="display:block;width:100%;height:100%">${Array.from({ length: n * 4 }, (_, i) => (i * k + (i >> 2)) % 5 < 2 ? `<rect x="${i}" y="${1 + (i * 3) % 3 * 3}" width=".7" height="2" fill="${c}"/>` : "").join("")}</svg>`;
+const notes = (n, c, k) => `<svg viewBox="0 0 ${n * 8} 10" preserveAspectRatio="none" style="display:block;width:100%;height:100%">${Array.from({ length: n * 2 }, (_, i) => `<rect x="${i * 4 + 0.2}" y="${1 + (i * k) % 7}" width="${3 + (i % 2)}" height="1.4" fill="${c}"/>`).join("")}</svg>`;
+const env = (c) => `<svg viewBox="0 0 100 10" preserveAspectRatio="none" style="display:block;width:100%;height:100%"><path d="M0 9 C40 9 60 1 100 1 L100 10 L0 10z" fill="${c}" opacity=".5"/><path d="M0 9 C40 9 60 1 100 1" stroke="${c}" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+// The part each drum plays in a pattern is the row the channel rack shows for it, so the two pictures agree.
+const STEP = Object.fromEntries(RACK_DEMO.filter((r) => typeof r[3] === "string").map((r) => [String(r[0]), r[3]]));
+const FILL = { 1: "x..x..x...x.x...", 2: "....x.......x.xx", 4: "..x...x...x...x.", 5: "........x.xxxxxx" };
+const GROUP = ["1", "2", "4", "5"]; // the tracks that have a part in "Pattern 1 · Drums"
+const ticks = (rows, bars, c) => `<svg viewBox="0 0 ${bars * 16} 10" preserveAspectRatio="none" style="display:block;width:100%;height:100%">${rows.map((p, r) => Array.from({ length: bars * 16 }, (_, i) => p[i % 16] === "." ? "" : `<rect x="${i + 0.15}" y="${rows.length === 1 ? 2.5 : 0.6 + r * 2.4}" width=".7" height="${rows.length === 1 ? 5 : 1.6}" fill="${c}" opacity="${p[i % 16] === "o" ? 0.55 : 1}"/>`).join("")).join("")}</svg>`;
+// Clips by track number: [startBar, lengthBars, label, kind, selected]. Kinds: g pattern group, f its fill, h hits, n notes, w audio, e automation.
+const DRUMS = [[4, 4, "Pattern 1 · Drums", "g"], [8, 3, "Pattern 1 · Drums", "g", 1], [11, 1, "Drums fill", "f"], [12, 4, "Pattern 1 · Drums", "g"], [16, 3, "Pattern 1 · Drums", "g"]];
+const CLIPS = {
+  B1: DRUMS,
+  3: [[4, 2, "Hats A", "h2"], [6, 2, "Hats roll", "h4"], [8, 2, "Hats A", "h2"], [10, 2, "Hats roll", "h4"], [12, 2, "Hats A", "h2"], [14, 2, "Hats roll", "h4"], [16, 2, "Hats A", "h2"]],
+  6: [[8, 4, "Perc", "h1"], [16, 3, "Perc", "h1"]],
+  7: [[4, 4, "808 main", "n3"], [8, 4, "808 bounce", "n5"], [12, 4, "808 main", "n3"], [16, 3, "808 main", "n3"]],
+  8: [[8, 4, "Counter melody", "n2"], [16, 3, "Counter melody", "n2"]],
+  9: [[0, 4, "Melody loop 140", "w"], [4, 4, "Melody loop 140", "w"], [8, 4, "Melody loop 140", "w"], [12, 4, "Melody loop 140", "w"], [16, 3, "Melody loop 140", "w"]],
+  10: [[6.5, 1.5, "Vox chop", "w"], [10.5, 1.5, "Vox chop", "w"], [14.5, 1.5, "Vox chop", "w"]],
+  11: [[2, 2, "Riser 4 bar", "w"], [4, 1, "Impact", "w"], [10, 2, "Riser 4 bar", "w"], [12, 1, "Impact", "w"]],
+  M: [[0, 4, "Master filter", "e"]],
+};
+for (const n of GROUP) CLIPS[n] = DRUMS.map(([s, l, name, kind, sel]) => [s, l, name, kind === "f" ? "F" : "p", sel]); // each drum's part of the group
+let clips = "";
+TRACKS.forEach((t, i) => {
+  const muted = (t.flags || "").includes("m"), c = tc(t.color);
+  for (const [s, l, n, kind, sel] of CLIPS[t.num] || []) {
+    const part = kind === "p" || kind === "F";
+    const inner = kind === "w" ? wave(s * 13 + i, l * 40, c, 20) : kind === "e" ? env(c) : kind === "g" ? ticks(GROUP.map((g) => STEP[g]), l, c) : kind === "f" ? ticks(GROUP.map((g) => FILL[g]), l, c)
+      : part ? ticks([(kind === "F" ? FILL : STEP)[t.num]], l, c) : kind[0] === "h" ? hits(l * 16, c, +kind[1]) : notes(l * 8, c, +kind[1]);
+    clips += `<div class="clip${sel ? " sel" : ""}${part ? " part" : ""}" style="--f:${c};left:${s * BAR + 1}px;top:${i * ROW + 1}px;width:${l * BAR - 2}px;background:${muted ? v("color-bg-raised") : `color-mix(in srgb, ${tc(t.color, 1)} 88%, transparent)`}${muted ? ";opacity:.75" : ""}">${part ? "" : `<em style="background:${muted ? v("color-bg-hover") : c};${muted ? "color:" + v("color-text-secondary") : ""}">${n}</em>`}<div class="in">${inner}</div></div>`;
+  }
+});
+$("corner").innerHTML = `<span class="micro" style="width:${tok("size-track-header-tag")}px">Track</span><span class="micro" style="width:${tok("size-track-header-inserts")}px">Inserts</span><span class="micro" style="width:${tok("size-track-header-sends")}px">Sends</span>`;
+$("heads").innerHTML = TRACKS.map((t) => trackHead(t)).join("") + `<div id="addtrk"><span class="btn sq" style="height:20px;width:20px;min-width:20px">${icon("plus", 12)}</span><b>Add track</b>or drop a seed here</div>`;
+$("lanes").innerHTML = clips + `<div id="playhead" style="left:${8.3 * BAR}px"></div>`;
+$("rack").innerHTML = rack();
+$("mixer").innerHTML = mixer();
+</script></body></html>

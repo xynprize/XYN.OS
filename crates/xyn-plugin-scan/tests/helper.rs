@@ -2,7 +2,20 @@ use std::{fs, os::unix::fs::PermissionsExt, path::Path, process::Command};
 use xyn_plugin_scan::registry::Registry;
 
 fn invoke(root: &Path, scanner: &Path, launcher: &Path) -> std::process::Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_xyn-plugin-scan"));
+    invoke_with(
+        Command::new(env!("CARGO_BIN_EXE_xyn-plugin-scan")),
+        root,
+        scanner,
+        launcher,
+    )
+}
+
+fn invoke_with(
+    mut command: Command,
+    root: &Path,
+    scanner: &Path,
+    launcher: &Path,
+) -> std::process::Output {
     command
         .args(["--scanner"])
         .arg(scanner)
@@ -73,7 +86,38 @@ fn scanner_helper_publishes_complete_and_partial_results_and_preserves_refusals(
     assert_eq!(partial.status.code(), Some(1), "{partial:?}");
     assert_eq!(Registry::load(&registry).unwrap(), complete);
 
+    fs::remove_file(inputs.join("bad.clap")).unwrap();
+    let unreadable = inputs.join("unreadable.clap");
+    fs::write(&unreadable, b"unreadable fixture").unwrap();
+    fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o000)).unwrap();
+    if !rustix::process::geteuid().is_root() {
+        let result = invoke(root, &scanner, launcher);
+        assert_eq!(result.status.code(), Some(1), "{result:?}");
+        assert!(String::from_utf8_lossy(&result.stderr).contains("UnreadableArtifact"));
+        assert_eq!(Registry::load(&registry).unwrap(), complete);
+    }
+    fs::remove_file(unreadable).unwrap();
+    fs::create_dir(inputs.join("broken.lv2")).unwrap();
+    let broken = invoke(root, &scanner, launcher);
+    assert_eq!(broken.status.code(), Some(1), "{broken:?}");
+    assert_eq!(Registry::load(&registry).unwrap(), complete);
+
     let previous = fs::read(&registry).unwrap();
+    fs::write(&installed, [0; 64 * 1024]).unwrap();
+    // Let the helper create its staging file, then make its first large write
+    // fail. The previous registry is small enough to overwrite under this limit.
+    let mut limited = Command::new("/bin/sh");
+    limited.args([
+        "-c",
+        "ulimit -f 8 && trap '' XFSZ && exec \"$@\"",
+        "xyn-scan-write-limit",
+        helper,
+    ]);
+    let staging = invoke_with(limited, root, &scanner, launcher);
+    assert_eq!(staging.status.code(), Some(2), "{staging:?}");
+    assert!(String::from_utf8_lossy(&staging.stderr).contains("StagingDestinationIo"));
+    assert_eq!(fs::read(&registry).unwrap(), previous);
+
     let refused = invoke(root, &scanner, &root.join("absent"));
     assert_eq!(refused.status.code(), Some(2));
     assert_eq!(fs::read(&registry).unwrap(), previous);

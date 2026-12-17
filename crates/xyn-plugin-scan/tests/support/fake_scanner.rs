@@ -9,8 +9,25 @@ fn flood(mut stream: impl Write) {
     }
 }
 
+
+// A crash fixture must not wait for the host's core-dump handler: on NixOS that
+// is systemd-coredump, which can take seconds on a loaded VM and trip the
+// caller's timeout before the signal is seen. A non-dumpable process skips it.
+fn abort_without_core_dump() -> ! {
+    unsafe extern "C" {
+        fn prctl(option: i32, ...) -> i32;
+    }
+    const PR_SET_DUMPABLE: i32 = 4;
+    // SAFETY: PR_SET_DUMPABLE takes one integer argument and touches no memory.
+    unsafe { prctl(PR_SET_DUMPABLE, 0u64) };
+    process::abort()
+}
+
 fn main() {
     let path = PathBuf::from(env::args_os().nth(1).expect("fixture path"));
+    if path == std::path::Path::new("--xyn-sandbox-v3") {
+        report_failed_launch();
+    }
     if path == std::path::Path::new("--sandbox-fixture-noop") {
         return;
     }
@@ -80,7 +97,7 @@ fn main() {
             let inherited = fs::read_link(format!("/proc/self/fd/{fd}")).is_ok();
             report_probes(&[("descriptor_inherited", inherited)]);
         }
-        "crash" => process::abort(),
+        "crash" => abort_without_core_dump(),
         "bad-exit" => process::exit(17),
         "exit-126" => process::exit(126),
         "exit-127" => process::exit(127),
@@ -94,6 +111,24 @@ fn main() {
         "array-parameter" => println!("{}", MANIFEST.replace("{\"id\":\"gain\",\"name\":\"Gain\",\"min\":0,\"max\":1,\"default\":0.5}", "[\"gain\",\"Gain\",0,1,0.5]")),
         _ => panic!("unknown fixture mode"),
     }
+}
+
+fn report_failed_launch() -> ! {
+    use std::{ffi::OsStr, net::Shutdown, os::fd::AsFd, os::unix::net::UnixStream};
+
+    let mut args = env::args_os().skip_while(|arg| arg != "--").skip(1);
+    assert_eq!(
+        args.next().as_deref(),
+        Some(OsStr::new("--fixture-path-setup-failure"))
+    );
+    let report = args.next().expect("fixture setup report");
+
+    // Deliver EOF on the control socket while the launcher remains alive.
+    let control = UnixStream::from(io::stdin().as_fd().try_clone_to_owned().unwrap());
+    control.shutdown(Shutdown::Write).unwrap();
+    thread::sleep(Duration::from_millis(40));
+    eprintln!("xyn-sandbox-v3 {}", report.to_str().unwrap());
+    process::exit(125);
 }
 
 fn report_probes(values: &[(&str,bool)]) {

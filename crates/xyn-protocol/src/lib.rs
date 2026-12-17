@@ -9,14 +9,24 @@ mod arrangement;
 pub use arrangement::*;
 mod automation;
 pub use automation::*;
+mod engine;
+pub use engine::*;
 mod events;
 pub use events::*;
+mod instrument;
+pub use instrument::*;
 mod json_limits;
 pub use json_limits::*;
+mod libraries;
+pub use libraries::*;
+mod mixer;
+pub use mixer::*;
 mod notes;
 pub use notes::*;
 mod manifest;
 pub use manifest::*;
+mod render;
+pub use render::*;
 mod routes;
 pub use routes::*;
 mod scope;
@@ -70,6 +80,7 @@ pub enum ErrorCode {
     Unsupported,
     PermissionDenied,
     RtBusy,
+    EngineUnavailable,
     Busy,
     LoadFailed,
     ProjectLocked,

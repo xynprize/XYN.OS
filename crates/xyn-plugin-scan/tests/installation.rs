@@ -89,3 +89,109 @@ fn ordered_roots_deduplicate_profiles_and_only_follow_store_entries() {
         home.join(".local/share/xyn/plugins.json")
     );
 }
+
+fn installation(root: &std::path::Path) -> SearchPaths {
+    SearchPaths::resolve(
+        &Environment {
+            clap_path: Some(root.as_os_str().into()),
+            ..Default::default()
+        },
+        &root.join("store"),
+    )
+    .unwrap()
+}
+
+#[test]
+fn discovery_keeps_healthy_artifacts_beside_invalid_ones() {
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    fs::write(root.join("good.clap"), b"good").unwrap();
+    let oversized = fs::File::create(root.join("oversized.clap")).unwrap();
+    oversized.set_len(2048).unwrap();
+    let missing_manifest = root.join("missing.lv2");
+    fs::create_dir(&missing_manifest).unwrap();
+    let unsafe_bundle = root.join("unsafe.lv2");
+    fs::create_dir(&unsafe_bundle).unwrap();
+    symlink(root.join("good.clap"), unsafe_bundle.join("manifest.ttl")).unwrap();
+    let vst3 = root.join("invalid.vst3/Contents");
+    fs::create_dir_all(vst3.join("x86_64-linux")).unwrap();
+    fs::write(vst3.join("x86_64-linux/invalid.so"), b"module").unwrap();
+    fs::write(vst3.join("moduleinfo.json"), b"not JSON").unwrap();
+    fs::create_dir_all(root.join("empty.vst3/Contents/x86_64-linux")).unwrap();
+
+    let report = discover_installation(
+        &installation(root),
+        Limits {
+            max_file_bytes: 1024,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    use xyn_plugin_scan::discovery::ExclusionReason;
+    assert_eq!(
+        report
+            .exclusions
+            .iter()
+            .map(|item| (
+                item.path.file_name().unwrap().to_str().unwrap(),
+                item.reason
+            ))
+            .collect::<Vec<_>>(),
+        [
+            ("empty.vst3", ExclusionReason::IncompleteBundle),
+            ("invalid.vst3", ExclusionReason::InvalidModuleInfo),
+            ("missing.lv2", ExclusionReason::IncompleteBundle),
+            ("oversized.clap", ExclusionReason::TooLarge),
+            ("unsafe.lv2", ExclusionReason::UnsafeBundleEntry),
+        ]
+    );
+    assert_eq!(report.candidates.len(), 1);
+    assert_eq!(report.candidates[0].path, root.join("good.clap"));
+}
+
+#[test]
+fn lv2_members_count_toward_installation_entry_and_depth_limits() {
+    use xyn_plugin_scan::discovery::Error;
+
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    for name in ["first.lv2", "second.lv2"] {
+        fs::create_dir(root.join(name)).unwrap();
+        fs::write(root.join(name).join("manifest.ttl"), b"manifest").unwrap();
+    }
+    let paths = installation(root);
+    assert!(matches!(
+        discover_installation(
+            &paths,
+            Limits {
+                max_entries: 3,
+                ..Limits::default()
+            }
+        ),
+        Err(Error::Entries)
+    ));
+    assert!(matches!(
+        discover_installation(
+            &paths,
+            Limits {
+                max_depth: 1,
+                ..Limits::default()
+            }
+        ),
+        Err(Error::Depth(_))
+    ));
+    assert_eq!(
+        discover_installation(
+            &paths,
+            Limits {
+                max_entries: 4,
+                max_depth: 2,
+                ..Limits::default()
+            }
+        )
+        .unwrap()
+        .candidates
+        .len(),
+        2
+    );
+}
