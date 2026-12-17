@@ -19,12 +19,23 @@ fn unavailable(message: &str) -> Error {
 }
 
 impl EngineControl for NullEngine {
+    /// Silent anyway: nothing to switch.
+    fn set_play_mode(
+        &mut self,
+        _mode: &xyn_protocol::PlayMode,
+        _project: &serde_json::Value,
+    ) -> Result<TransportState, Error> {
+        self.transport.position_ticks = 0;
+        Ok(self.transport)
+    }
+
     fn apply(&mut self, command: &Command) -> Result<(), Error> {
         if matches!(
             command,
             Command::FxAdd(_)
                 | Command::FxSetParam(_)
                 | Command::FxBypass(_)
+                | Command::FxSetMix(_)
                 | Command::FxSetParamValue(_)
         ) {
             return Err(unavailable("xynd has no plugin host"));

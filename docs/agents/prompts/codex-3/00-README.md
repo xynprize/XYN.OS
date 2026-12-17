@@ -71,7 +71,7 @@ The effort is also the first line of each prompt file.
 ## Blockers and workarounds
 
 - No PipeWire, audio device or MIDI device in Codex Cloud. Everything is a pure library or a process supervisor tested with fixtures and fake inputs. Never claim live capture, live graph observation or real plugin scanning works.
-- Engine: Maolan 0.4.29 with patches is the lead (ADR 004, Claude, due 15 Dec). Claude builds the adapter in `engine/maolan/`, outside this workspace, because it needs Nix and audio headers that Codex Cloud lacks. Never depend on Maolan, `engine/` or `spikes/maolan`; everything goes through the `EngineControl` trait and mock engines.
+- Engine: Maolan 0.4.29, patched upstream-first, is the engine (ADR 004, accepted 30 Nov 2026). Claude builds the adapter in `engine/maolan/`, outside this workspace, because it needs Nix and audio headers that Codex Cloud lacks. Never depend on Maolan, `engine/` or `spikes/maolan`; everything goes through the `EngineControl` trait and mock engines.
 - No RXLA or third-party plugin binaries. Never obtain, download or imitate them. Scanner and validator tests use fake binaries built from this workspace. Never download pluginval or the VST3 SDK validator.
 - No Nix in Codex Cloud. Report `scripts/check`, lint and VM tests as "pending: Claude runs scripts/check". Never claim they passed.
 - Codex Cloud can't open pull requests (api.github.com is blocked). Push and move on; Claude opens the draft PR for each branch, stacked on the previous one. Don't retry api.github.com or look for another route.
