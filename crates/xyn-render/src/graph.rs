@@ -49,6 +49,35 @@ struct Input {
     delay: DelayLine,
 }
 
+/// The strip's input stage: polarity, channel swap and side scale.
+#[derive(Debug, Clone, Copy)]
+struct StereoImage {
+    polarity: f32,
+    swap: bool,
+    side_scale: f32,
+}
+
+impl StereoImage {
+    fn new(phase_invert: bool, swap: bool, separation: f32) -> Option<Self> {
+        (phase_invert || swap || separation != 0.0).then_some(Self {
+            polarity: if phase_invert { -1.0 } else { 1.0 },
+            swap,
+            side_scale: 1.0 - separation,
+        })
+    }
+
+    fn apply(self, [left, right]: Frame) -> Frame {
+        let (a, b) = if self.swap {
+            (right * self.polarity, left * self.polarity)
+        } else {
+            (left * self.polarity, right * self.polarity)
+        };
+        let mid = (a + b) * 0.5;
+        let side = (a - b) * 0.5 * self.side_scale;
+        [mid + side, mid - side]
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct Node {
     clips: Clips,
@@ -56,6 +85,7 @@ pub(crate) struct Node {
     local_delay: DelayLine,
     play_local: bool,
     inputs: Vec<Input>,
+    image: Option<StereoImage>,
     inserts: Vec<Box<dyn Processor>>,
     mute: bool,
     gain: Lane,
@@ -83,6 +113,9 @@ impl Node {
                 Tap::PostFader => source.post,
             };
             add(&mut mixed, input.delay.push(signal), input.gain);
+        }
+        if let Some(image) = self.image {
+            mixed = image.apply(mixed);
         }
         for insert in &mut self.inserts {
             mixed = insert.process(mixed);
@@ -372,6 +405,9 @@ fn prepare_node(
         gain_automation,
         pan_automation,
         mute,
+        phase_invert,
+        swap_lr,
+        stereo_separation,
         inserts,
         ..
     } = track;
@@ -382,6 +418,13 @@ fn prepare_node(
             reason: "expected finite nonnegative gain and pan in [-1, 1]",
         });
     }
+    if !(-1.0..=1.0).contains(&stereo_separation) {
+        return Err(Error::InvalidTrack {
+            id,
+            reason: "expected stereo separation in [-1, 1]",
+        });
+    }
+    let image = StereoImage::new(phase_invert, swap_lr, stereo_separation);
     let gain = Lane::new(gain_automation, gain, valid_gain, &id)?;
     let pan = if pan.is_some() || !pan_automation.is_empty() {
         Some(Lane::new(
@@ -417,6 +460,7 @@ fn prepare_node(
         local_delay,
         play_local,
         inputs,
+        image,
         inserts,
         mute,
         gain,
@@ -485,14 +529,16 @@ impl Solo {
         let enabled = downstream.contains(&true);
         let mut upstream = downstream.clone();
         for &node in order {
-            if downstream[node] {
+            if downstream[node] && !tracks[node].mute {
                 for &target in &outgoing[node] {
                     downstream[target] = true;
                 }
             }
         }
         for &node in order.iter().rev() {
-            upstream[node] |= outgoing[node].iter().any(|&target| upstream[target]);
+            upstream[node] |= outgoing[node]
+                .iter()
+                .any(|&target| upstream[target] && !tracks[target].mute);
         }
         Self {
             enabled,
@@ -507,5 +553,22 @@ impl Solo {
 
     fn route(&self, from: usize, to: usize) -> bool {
         !self.enabled || self.downstream[from] || self.upstream[to]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_muted_solo_bus_does_not_open_its_sources_for_stems() {
+        let source = Track::audio("source");
+        let mut bus = Track::bus("bus");
+        bus.solo = true;
+        bus.mute = true;
+        let tracks = [source, bus, Track::bus("master")];
+        let solo = Solo::new(&tracks, &[vec![1], vec![2], vec![]], &[0, 1, 2]);
+        assert!(!solo.local(0));
+        assert!(!solo.downstream[2]);
     }
 }

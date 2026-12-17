@@ -1,0 +1,111 @@
+# The tools that build and check the boot sequence on Windows, where Blender renders on the RTX 5070:
+# Python 3.13 with CairoSVG, Pillow and numpy, and ffmpeg. They go into a folder of their own and nothing is
+# installed in Windows. How to use the list is in docs/design/11-boot-sequence.md, under "Run it".
+#
+# 98 conda-forge packages for win-64, each named with its SHA-256, as conda-forge resolved on 2026-11-30:
+#     python=3.13.18 numpy=2.5.5 pillow=13.0.0 cairosvg=2.9.1 ffmpeg=9.1.0 "libblas=*=*openblas"
+# Those five versions are the ones the pictures in this repository were built with on Linux, but for ffmpeg (6.1.1
+# there). micromamba 2.10.0 reads the list and refuses a file whose SHA-256 is not the one given here:
+#     https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-win-64.exe
+#     SHA-256 f8b4284bd4eb1134122eaf93b3ea6c7be567e596de5829e1a6f478e34e41974a
+#     micromamba create -y --no-rc -r ROOT -p PREFIX --file design/tools/windows-tools.txt
+# platform: win-64
+@EXPLICIT
+https://conda.anaconda.org/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda#sha256:3821f2020adeeb3f9f43d25a160f97f062b75406cc66e651af62620eaeccd53b
+https://conda.anaconda.org/conda-forge/win-64/ucrt-10.0.26100.0-h57928b3_0.conda#sha256:3005729dce6f3d3f5ec91dfc49fc75a0095f9cd23bab49efb899657297ac91a5
+https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.52.37029-h54d7a3b_45.conda#sha256:8307d1893da5f6b56bac3c8068e775c08875f3569a97ab9219d33eb3c4015d36
+https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda#sha256:fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b
+https://conda.anaconda.org/conda-forge/win-64/vc-14.5-h17caf24_45.conda#sha256:e83597d881e95543a990396fb619a622c722f05e1e3c3371d248c74950659233
+https://conda.anaconda.org/conda-forge/win-64/graphite2-1.3.15-h5112557_1.conda#sha256:93a59bdf944fb6f947bd7ad2f293d5d80db3a90f8ff8dfabc591e3752141e46f
+https://conda.anaconda.org/conda-forge/win-64/x264-1%21164.3095-pl5321h71a6e3e_3.conda#sha256:e43f0cd29479ec1b53f62986b59cd6213953ab22ca6335fca7a5fcc63463f58e
+https://conda.anaconda.org/conda-forge/win-64/mpg123-1.33.7-ha58212f_1.conda#sha256:c8a4c4580179383855c826b57720ecd10b4f526f19a7da63645cef50769069ba
+https://conda.anaconda.org/conda-forge/win-64/libusb-1.0.30-h6a83c73_1.conda#sha256:b6a4af4d521c5494b5deffdc846823bf3ee18b4d6cb0dd60b1ff5505f8ff6d13
+https://conda.anaconda.org/conda-forge/win-64/fribidi-1.0.18-hfd05255_0.conda#sha256:beb4dad871f0e1fcfb088698ec08898bca9f4b0b385053aafafe4eee352654b5
+https://conda.anaconda.org/conda-forge/win-64/pixman-0.46.4-h5112557_3.conda#sha256:cad8b94c2b00264a15d469eed6dc53aac1c59c6d46f27ad1d91bfaf227cf136a
+https://conda.anaconda.org/conda-forge/win-64/libogg-1.3.5-h2466b09_1.conda#sha256:c63e5fb169dbd192aacdcee6e37235407f106b8ca9c9036942a25e0366cbc73c
+https://conda.anaconda.org/conda-forge/win-64/libvulkan-loader-1.4.363.0-h477610d_0.conda#sha256:058eff01ef821a297f1c4c418890c652f91cd7e10f7a422a3fe09d8c57de97ee
+https://conda.anaconda.org/conda-forge/win-64/libwebp-base-1.6.0-h4d5522a_1.conda#sha256:4470d98d3178b0d45492eed4808afe421d2e7808352b8d06c2dc29166b75d94d
+https://conda.anaconda.org/conda-forge/win-64/libopus-1.6.1-h6a83c73_1.conda#sha256:0ca8a5f9c6505344d3c57068b50d2cfffe497e3ce1aa697deb46d8ab502d3cfa
+https://conda.anaconda.org/conda-forge/win-64/x265-3.5-h3ee6617_4.conda#sha256:684d28d37d808e4cefbcc87e8039f8f0cc3a6ed16c91d05731f6e1f0bf79a3eb
+https://conda.anaconda.org/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda#sha256:04767466ee9227c9c57ab2c6503e0149177d34111c7418d2f420297acb1eb229
+https://conda.anaconda.org/conda-forge/win-64/libsqlite-3.54.1-hf5d6505_101.conda#sha256:1f7ddd7d9383cf6ab6ee5a3a84e07a679a8539edc0ddd05fe476ff08142bf742
+https://conda.anaconda.org/conda-forge/win-64/libmpdec-4.0.0-hfd05255_2.conda#sha256:f07e451de3db1836b87f7aedf95c8e65cdb06c0e6105329ba24bb5f7b5c75e2a
+https://conda.anaconda.org/conda-forge/win-64/liblzma-5.8.3-hfd05255_1.conda#sha256:d36c4a1e1f80fd08e18a407e03622ff2f34dfdd022da6488ad19603dea19e6d5
+https://conda.anaconda.org/conda-forge/win-64/tk-8.6.13-h967ab96_4.conda#sha256:f19618a3a82cc483dacf1c70a30367ee7b0c7e71b90f1f80e14feff44fbd3688
+https://conda.anaconda.org/conda-forge/win-64/libopenblas-0.3.34-pthreads_h952cde7_2.conda#sha256:138056f68cf8f92cb1830fe1ed950d70856cc840f5f4b2569f9e849cb109bf7e
+https://conda.anaconda.org/conda-forge/win-64/libffi-3.7.0-h3d046cb_1.conda#sha256:613e8077c5cca5df7fe84ade7d5050301bee3c6c4c450ffe61d34a349ab4f11c
+https://conda.anaconda.org/conda-forge/win-64/icu-79.1-h5112557_0.conda#sha256:f5ffc5548ff51e7fb8949eca909b919ff465401f8d8a79f5fec1d11f9d27b832
+https://conda.anaconda.org/conda-forge/win-64/libdeflate-1.26-h1a1d4e4_0.conda#sha256:f51f28e894579387a531c53d97e058642ecfb232c4cb156c43c9121a9044f3d8
+https://conda.anaconda.org/conda-forge/win-64/lerc-4.3.0-hd936e49_0.conda#sha256:e96230bcb2e65df55c14c52ef2cbd5b688482fbb8760de59688879edcdfa3679
+https://conda.anaconda.org/conda-forge/win-64/libzlib-1.3.2-hfd05255_3.conda#sha256:0629c2cc0404d3bb29d6baa7b4ba62da80797015e86de050db81ea5a07050527
+https://conda.anaconda.org/conda-forge/win-64/libiconv-1.18-hc1393d2_3.conda#sha256:35e04e3ddac7720fc7c550a1c9f998604299d6a7bd1f3ec9b2825d825061daa2
+https://conda.anaconda.org/conda-forge/win-64/libbrotlicommon-1.2.1-hf02afa3_1.conda#sha256:ed187235399123ab072168af25ecf8be23f6d1e513a007c35b8bd2942d12eb8d
+https://conda.anaconda.org/conda-forge/win-64/libhwy-1.4.0-h2419aca_2.conda#sha256:1025cfd41fde07c7b99020ac0e177bf20b2b95c9268b0d27a6b016677333ec36
+https://conda.anaconda.org/conda-forge/win-64/libpython-3.13.18-h33ed8cb_101_cp313.conda#sha256:76230b40050fdf1ae91f30d78ab40516a1de7a7a46c3bc12b0f127edbd37f75b
+https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda#sha256:71332532332d13b5dbe57074ddcf82ae711bdc132affa5a2982a29ffa06dc234
+https://conda.anaconda.org/conda-forge/win-64/libjpeg-turbo-3.2.1-hfd05255_0.conda#sha256:195be7b2ff1eeff02b31cf366437a38d84560c2f6c4facd56b2969024f50957f
+https://conda.anaconda.org/conda-forge/win-64/libdav1d7-1.5.5-h7a3f0e1_0.conda#sha256:51e0bb208b7a2209b74e3169eb28fd3c2ccc7748f9c8e636769f0e509180f23f
+https://conda.anaconda.org/conda-forge/win-64/openh264-2.7.0-h1eab103_0.conda#sha256:02ff6d4dc7aa89f1a23e8cd0699f01074e4383ef5ebcaa20f430cb8dc888e82d
+https://conda.anaconda.org/conda-forge/win-64/aom-3.15.3-pl5321h06fc181_0.conda#sha256:302f726d93ad4c113a8f7b8d72b5d1bcf1ad3ff10950ee6161b99787025458da
+https://conda.anaconda.org/conda-forge/win-64/svt-av1-4.3.0-hac47afa_0.conda#sha256:a5575c389ee81a33401dbc359087a8a527adc11225488d2a8b811a1cfe0869a1
+https://conda.anaconda.org/conda-forge/win-64/lame-4.0-h0c5f640_1.conda#sha256:c1df9067381c938f819639a3c1b151a28bd1880c044951b5e14785a89fd91cf5
+https://conda.anaconda.org/conda-forge/win-64/libvorbis-1.3.7-h5112557_2.conda#sha256:429124709c73b2e8fae5570bdc6b42f5418a7551ba72e591bb960b752e87b365
+https://conda.anaconda.org/conda-forge/win-64/sdl3-3.4.20-h5112557_2.conda#sha256:4e483f8d745770cc57e39c25c4d9d09066f5515e8d4f3343930ef534dd559e54
+https://conda.anaconda.org/conda-forge/win-64/libblas-3.11.0-12_h0adab6e_openblas.conda#sha256:e019adbf481a7b84de39b535a9dd4beafcb2afad772a5f34d7bf6b360d90e9ee
+https://conda.anaconda.org/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda#sha256:5a0b55df66ff07b4342e04967cef69f8bf348f6a0fb1cc1eca741c7b015dfe77
+https://conda.anaconda.org/conda-forge/win-64/pcre2-10.49-h8466c1e_0.conda#sha256:78f6df5c499f668989dc8967c6ab24af3e2529d0bf53ce983c7a8d713c39239f
+https://conda.anaconda.org/conda-forge/win-64/libpng-1.6.59-hdc8cecf_0.conda#sha256:36050852deae6edc98d7b71489b8d07254e2753c69bd524bf5784927cd1f0b2c
+https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda#sha256:695ba7625e42c1daf7d8bc1182ffa323c3792c56bda054bf29a2a4536b40b039
+https://conda.anaconda.org/conda-forge/win-64/libxml2-16-2.15.4-hff74698_2.conda#sha256:644c4dacc70fdeba91fb073789d9efbcdb2442d389c0489764f0dede226a8849
+https://conda.anaconda.org/conda-forge/win-64/libintl-0.22.5-h5728263_4.conda#sha256:85b50be2209f3b8a873830ec9894477d260f4c7ba9540e65959f5812bf7219f8
+https://conda.anaconda.org/conda-forge/win-64/libbrotlidec-1.2.1-h84f9c24_1.conda#sha256:55a5c6ed5b70f92abee4761462b79179ddfd8aed79594bcc7dfd1e7eb6db6be3
+https://conda.anaconda.org/conda-forge/win-64/libbrotlienc-1.2.1-he2a975b_1.conda#sha256:09fb371c65cea8a0b81870dd08d012b5280ce85ef614293641dd0c748897bdc1
+https://conda.anaconda.org/conda-forge/win-64/libdav1d-1.5.5-h11686cb_0.conda#sha256:7fc991114ecb0201408c5cc111e84544d9762d6fffdd226b16b1948fb0685a5a
+https://conda.anaconda.org/conda-forge/win-64/sdl2-2.32.56-h5112557_1.conda#sha256:6613d26a1bf328aab0e01eacac35425f063dab4dd3fa81cc9c12af5cc7f383a3
+https://conda.anaconda.org/conda-forge/win-64/libcblas-3.11.0-12_h2a8eebe_openblas.conda#sha256:b9557316891f401956e2fd643c249550683dd3bfabcf7a331f41ce7d7a5d4cb6
+https://conda.anaconda.org/conda-forge/win-64/liblapack-3.11.0-12_hd232482_openblas.conda#sha256:2cd61d177472f91a50087c07a44609086fc3aa5f18b7b4c49f3bb487117fa2b9
+https://conda.anaconda.org/conda-forge/win-64/libfreetype6-2.14.3-hdbac1cb_2.conda#sha256:cbc650854003e434d4ff6c7b1a2667e38a4242ad8a391a1c5ff89721624065ce
+https://conda.anaconda.org/conda-forge/win-64/libtiff-4.7.2-hddd6eee_3.conda#sha256:5cfff0cfabd5d28956958aa6f0479d5ee3e471bbcf681c2f52ff2ebe1b3086fb
+https://conda.anaconda.org/conda-forge/win-64/libxml2-2.15.4-hf08daa0_2.conda#sha256:0679c5b2c00c2f11ce416de0e88a4bfb5a9f8a511cff30d9d33d442b3d55cea9
+https://conda.anaconda.org/conda-forge/win-64/libintl-devel-0.22.5-h5728263_4.conda#sha256:b8d12a5661331ff91da2faff3d62bec2703317b5c4630685a67d657d1570931b
+https://conda.anaconda.org/conda-forge/win-64/libglib-2.90.2-h7c262e9_0.conda#sha256:fc6f663f0d366f80b0bd6c6f9bfec74620892c9c1ad327d874f3bbfb9229d70b
+https://conda.anaconda.org/conda-forge/win-64/libjxl-0.13.0-h932607e_0.conda#sha256:70ab2aa13da58f8071708b8c277066f7f11cb23c7478e0a9846e140176bdfc20
+https://conda.anaconda.org/conda-forge/win-64/libfreetype-2.14.3-h57928b3_2.conda#sha256:d794d7fddb6eea50e18a62fa27ab3819f40d51bad00b90cf4ca591fb0d4006c2
+https://conda.anaconda.org/conda-forge/win-64/openjpeg-2.5.4-h90fa87c_2.conda#sha256:d1c630ccd9ae0898b48d84e986f4c330f66a25e535f99efe8cbf03f042b33da5
+https://conda.anaconda.org/conda-forge/win-64/lcms2-2.20-hf2c6c5f_0.conda#sha256:7389c5b7fafa0ff27466df34fdadb70c726ad4377f0d97aed8edbc7d0a948155
+https://conda.anaconda.org/conda-forge/win-64/glib-tools-2.90.2-h56b7753_0.conda#sha256:8524262c2afff86b1c4dd661c2445de1acad2ab8cd1b95d5d50dd6ccf21de6b1
+https://conda.anaconda.org/conda-forge/win-64/gdk-pixbuf-2.44.8-h0db38d4_3.conda#sha256:d8e70c20055962f3a74bd23beb3768f061c9eb459d3cacb6d2d05a8191d73117
+https://conda.anaconda.org/conda-forge/win-64/freetype-2.14.3-h57928b3_2.conda#sha256:32f7dd8ffe62fd485e9e6570e871f5be45af74c84fde62241a2417046a373efd
+https://conda.anaconda.org/conda-forge/win-64/fontconfig-2.18.4-hbf4c354_0.conda#sha256:6c74dfe9537e0b310979a0b7501b0518debb40dccee267ef696d66c3bac8b7eb
+https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda#sha256:9dc0cb6a20ebc7e9bcd8c6868f2bec083c114b0ba20b7118405c036533d5c522
+https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda#sha256:2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf
+https://conda.anaconda.org/conda-forge/noarch/font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2#sha256:58d7f40d2940dd0a8aa28651239adbf5613254df0f75789919c4e6762054403b
+https://conda.anaconda.org/conda-forge/noarch/font-ttf-inconsolata-3.000-h77eed37_0.tar.bz2#sha256:c52a29fdac682c20d252facc50f01e7c2e7ceac52aa9817aaf0bb83f7559ec5c
+https://conda.anaconda.org/conda-forge/noarch/font-ttf-source-code-pro-2.038-h77eed37_0.tar.bz2#sha256:00925c8c055a2275614b4d983e1df637245e19058d79fc7dd1a93b8d9fb4b139
+https://conda.anaconda.org/conda-forge/noarch/font-ttf-ubuntu-0.83-h77eed37_4.conda#sha256:a7384ac883b1acf492fd1aef27431f0f1a647bbb8b5709a1bfab11b0a765f5e5
+https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda#sha256:9e92b9ee484d3042c22db7d6b731f57e821c96f793c05531b37fd714c6041d48
+https://conda.anaconda.org/conda-forge/noarch/fonts-conda-forge-1-hc364b38_1.conda#sha256:54eea8469786bc2291cc40bca5f46438d3e062a399e8f53f013b6a9f50e98333
+https://conda.anaconda.org/conda-forge/noarch/fonts-conda-ecosystem-1-0.tar.bz2#sha256:a997f2f1921bb9c9d76e6fa2f6b408b7fa549edd349a77639c9fe7a23ea93e61
+https://conda.anaconda.org/conda-forge/win-64/openssl-3.6.5-hf411b9b_0.conda#sha256:bc44625e0c6d83f3e02b5f6adc01e0e3ca7001d3d94e24959591a57f5a011b9a
+https://conda.anaconda.org/conda-forge/win-64/cairo-1.18.6-h26ed7c7_2.conda#sha256:394f90c7d11dc67dcac461690f5043961c04df9189a600d12489f0e31002d13a
+https://conda.anaconda.org/conda-forge/win-64/python-3.13.18-h749f706_101_cp313.conda#sha256:00eedbe88625925181052786c0af8237430436889b75bd0d3a696286c813b967
+https://conda.anaconda.org/conda-forge/win-64/libharfbuzz-15.2.0-h9acc90c_0.conda#sha256:d983b5b23249d4465872001070c561e70c4da259f80c1d6b0f3852d3a5109130
+https://conda.anaconda.org/conda-forge/win-64/pillow-13.0.0-py313h8a2f7de_1.conda#sha256:64f386d92956f98f36eae3ed9d9a4c7d872767a0834f74efd51e156aec4060ea
+https://conda.anaconda.org/conda-forge/win-64/numpy-2.5.5-py313ha8dc839_1.conda#sha256:109c9a3f838bfe33142e064d28b7aa96ea899abcbc58aaa43385d08a6d288e9e
+https://conda.anaconda.org/conda-forge/win-64/libpango-1.58.2-h02b4fad_3.conda#sha256:ebd53d4f4f7887f0c613952610f3a9e2040f4f323570d4e3bc5b51d298c0c23e
+https://conda.anaconda.org/conda-forge/noarch/pycparser-3.12-pyh5ded981_1.conda#sha256:eefb1b2140c1a6c33a85186f954e857e1a824365deeda4e11db9b99c1b5950aa
+https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda#sha256:d8e064037320c57907bf53b485e54c4446184fdc7862cccd0ebe4f19f63e8e7b
+https://conda.anaconda.org/conda-forge/noarch/defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2#sha256:9717a059677553562a8f38ff07f3b9f61727bd614f505658b0a5ecbcf8df89be
+https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda#sha256:168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31
+https://conda.anaconda.org/conda-forge/noarch/pip-26.2.2-pyh145f28c_2.conda#sha256:05d34ae3b49973c05c0f2f0f742e202acc6145f733460a0798944b231efd5c1a
+https://conda.anaconda.org/conda-forge/noarch/tinycss2-1.5.1-pyhcf101f3_0.conda#sha256:7c803480dbfb8b536b9bf6287fa2aa0a4f970f8c09075694174eb4550a4524cd
+https://conda.anaconda.org/conda-forge/noarch/cssselect2-0.10.1-pyhd8ed1ab_0.conda#sha256:7ce8ea2a40a821ac4b35347518b224301dbcbf2ed443708728a03563158e2e31
+https://conda.anaconda.org/conda-forge/win-64/cffi-2.1.1-py313h5ea7bf4_4.conda#sha256:d2a18fe2824a3a663bf52b3d79cd4363a782bde243c72d0091c0f02fa444db65
+https://conda.anaconda.org/conda-forge/win-64/glib-2.90.2-h1b50a59_0.conda#sha256:1f4d307d064b0508a18fef8ecc2079425baa902d8f42014dcfdccf36d0a19db4
+https://conda.anaconda.org/conda-forge/win-64/libharfbuzz-devel-15.2.0-h9acc90c_0.conda#sha256:5d42dee28072662a0c43df34ece05c7049c416ba6caaa0d41f817ab5a11a8f62
+https://conda.anaconda.org/conda-forge/win-64/libpango-devel-1.58.2-h7637d1b_3.conda#sha256:f8a1a809d34871fea3108c86a086ec66032cdb5d4765cf60a21d6e559443fd82
+https://conda.anaconda.org/conda-forge/win-64/pango-1.58.2-h4350c2a_3.conda#sha256:b82c512de9f014cd59904bc08c8d9f39af4381b8fd8424939ce32a4707ba1dfe
+https://conda.anaconda.org/conda-forge/win-64/librsvg-2.62.4-h5506a08_0.conda#sha256:ba329e4bd97afd261a44933b599450bead02e519e8ec280a98aae438816fb7f9
+https://conda.anaconda.org/conda-forge/win-64/ffmpeg-9.1.0-gpl_h8daf787_900.conda#sha256:6442af3523333eff79d2a1994a2098acbec64201df6a62ac24d86357081123a9
+https://conda.anaconda.org/conda-forge/noarch/cairocffi-1.7.1-pyhcf101f3_2.conda#sha256:d9b512f68f9d992b57b5e00975865ab96c41cc19c9796fe7e38dbd1967af379d
+https://conda.anaconda.org/conda-forge/noarch/cairosvg-2.9.1-pyh5ded981_0.conda#sha256:113b97eb416d845176dc347f834d419c823e195eabf118263d18bc898b802bd3

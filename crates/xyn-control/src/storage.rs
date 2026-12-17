@@ -1,13 +1,14 @@
 //! Control-thread project storage with descriptor-relative, symlink-free lookup.
 
 mod bundle;
+mod render;
 pub(crate) use bundle::valid_hash;
 pub use bundle::{AssetStatus, BundleAsset, SnapshotInfo};
 
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::unix::fs::MetadataExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use rustix::fs::{
@@ -43,6 +44,19 @@ pub(crate) const MAX_JOURNAL_BYTES: usize = 32 * MAX_MESSAGE_BYTES;
 pub trait ProjectStore: std::fmt::Debug + Send {
     fn read(&mut self, path: &str) -> io::Result<Vec<u8>>;
     fn write_atomic(&mut self, path: &str, bytes: &[u8]) -> io::Result<()>;
+
+    /// Host-selected absolute asset base for the engine's control thread.
+    fn asset_root(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Clone an anchored project root for a background export worker.
+    fn render_store(&self) -> io::Result<RootedProjectStore> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "project storage does not support offline export",
+        ))
+    }
 
     /// Check a registered asset from the configured root.
     fn verify_asset(&self, _path: &str, _sha256: &str) -> io::Result<()> {
@@ -135,6 +149,7 @@ pub trait ProjectFileAccess: std::fmt::Debug + Send {
 #[derive(Debug)]
 pub struct RootedProjectStore {
     root: File,
+    root_path: PathBuf,
 }
 
 impl RootedProjectStore {
@@ -142,6 +157,7 @@ impl RootedProjectStore {
     pub fn new(root: &Path) -> io::Result<Self> {
         Ok(Self {
             root: open(root, DIRECTORY, Mode::empty())?.into(),
+            root_path: root.canonicalize()?,
         })
     }
 
@@ -174,6 +190,16 @@ impl RootedProjectStore {
 }
 
 impl ProjectStore for RootedProjectStore {
+    fn asset_root(&self) -> Option<&Path> {
+        Some(&self.root_path)
+    }
+    fn render_store(&self) -> io::Result<RootedProjectStore> {
+        Ok(Self {
+            root: self.root.try_clone()?,
+            root_path: self.root_path.clone(),
+        })
+    }
+
     /// O(path length + file size) with the checkpoint file limit.
     fn read(&mut self, path: &str) -> io::Result<Vec<u8>> {
         bundle::checkpoint_path(path)?;
