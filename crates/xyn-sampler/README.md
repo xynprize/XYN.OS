@@ -107,3 +107,36 @@ can split its capture block at that offset. The click continues
 through the boundary. The process path uses preallocated state.
 
 [Sampler and click contract and regression tests](../../contracts/sampler.md).
+
+## Channel settings
+
+Each zone also carries the controls of a channel sampler. All of them are
+off or neutral by default, and a default zone renders bit for bit as before.
+
+- **Playback:** `start_offset` (fraction of the trimmed region in playback
+  order), `loop_mode` (`Forward` or `PingPong`), and `declick` per zone:
+  `Generic` uses the configured fade, `Transient` skips the fade-in so attacks
+  stay sharp, `Smooth` fades at least 10 ms, `Off` does not fade.
+- **Precomputed effects** (`SourceEffects`), baked into a new buffer when the
+  sampler is prepared, in this order: remove DC offset, swap stereo, reverse
+  polarity, time stretch, normalize, fade in, fade out, loop crossfade.
+  `trim_silence` and `length` move the trim range. `TimeStretch` takes a
+  pitch in cents, a length multiplier and an optional target time.
+  `Resample` mode is tape-style; `Stretch` mode keeps pitch and length apart
+  with WSOLA (overlap-add aligned by cross-correlation) and resampling.
+  Stretching scales the trim and loop points with the audio.
+- **Envelopes** have a delay and a tension per segment (`-1..=1`, 0 linear;
+  positive starts slowly). The volume envelope is `envelope`.
+- **Modulation** (`Modulation`): a volume LFO (tremolo), and pan, pitch,
+  mod X and mod Y targets, each an envelope and an LFO summed. Pitch is
+  scaled by `pitch_range_semitones`. LFOs restart with each note; tempo sync
+  is not there yet.
+- **Filter** (`Filter`): a trapezoidal state-variable filter per voice,
+  12 or 24 dB low-pass, high-pass, band-pass or notch. Mod X adds to the
+  cutoff (0 to 1, 20 Hz to 20 kHz exponentially), mod Y to the resonance.
+- **Loop tuning:** `tune_loop` keeps a loop's start and moves its end, within
+  a search distance, to where the audio after the end best continues from
+  the start, with a matching level and slope at the seam.
+
+Precomputed effects allocate while preparing, on the control thread. Voices
+allocate nothing while playing, modulated or not.

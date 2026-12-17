@@ -142,6 +142,9 @@ fn sha256(file: &mut File) -> io::Result<String> {
 /// only what its exact-seek path decodes: integer PCM at 8, 16, 24 or 32 bits, or 32-bit float.
 /// The outer `io::Result` is for I/O failures; a file that is not a usable WAV is a
 /// [`WavProblem`].
+/// Larger than any fmt chunk a WAV writer produces (WAVE_FORMAT_EXTENSIBLE is 40 bytes).
+const MAX_FMT_CHUNK: u64 = 1024;
+
 fn wav_layout(file: &mut File, len: u64) -> io::Result<Result<WavLayout, WavProblem>> {
     let unreadable = |why: &str| Ok(Err(WavProblem::Unreadable(why.into())));
     let mut riff = [0u8; 12];
@@ -160,7 +163,9 @@ fn wav_layout(file: &mut File, len: u64) -> io::Result<Result<WavLayout, WavProb
         ]));
         let start = file.stream_position()?;
         if &header[0..4] == b"fmt " {
-            if size < 16 || start + size > len {
+            // A real fmt chunk is 16 to 40 bytes; the cap keeps a crafted size from
+            // allocating up to the file's length.
+            if !(16..=MAX_FMT_CHUNK).contains(&size) || start + size > len {
                 return unreadable("damaged fmt chunk");
             }
             let mut fmt = vec![0u8; size as usize];
@@ -282,6 +287,21 @@ mod tests {
         assert_eq!(
             layout(&alaw_path),
             Err(WavProblem::Encoding("WAV codec 0x0006".into()))
+        );
+    }
+
+    #[test]
+    fn an_oversized_fmt_chunk_is_refused_without_reading_it() {
+        let dir = crate::tests::scratch();
+        // A fmt chunk claiming 1 MiB, inside a file that really is that long.
+        let mut bytes = b"RIFF\0\0\0\0WAVEfmt ".to_vec();
+        bytes.extend_from_slice(&(1u32 << 20).to_le_bytes());
+        bytes.resize(bytes.len() + (1 << 20), 0);
+        let path = dir.join("huge-fmt.wav");
+        std::fs::write(&path, bytes).unwrap();
+        assert_eq!(
+            layout(&path),
+            Err(WavProblem::Unreadable("damaged fmt chunk".into()))
         );
     }
 

@@ -11,14 +11,21 @@ use xyn_protocol::{TICKS_PER_BEAT, TempoMap};
 use crate::mixer::{Kind, Mixer, Strip};
 use crate::paint::{Anchor, Colour, Design, Face, Rect, Shape};
 
-/// The track header column.
-pub const HEAD: f32 = 196.0;
+/// The track header's columns, as the tokens size them (`size.trackHeader`): the tag, then INSERTS and SENDS.
+pub const TAG: f32 = 140.0;
+pub const INSERTS: f32 = 160.0;
+pub const SENDS: f32 = 80.0;
+/// The whole track header.
+pub const HEAD: f32 = TAG + INSERTS + SENDS;
+/// An insert or send slot's height (`size.trackSlot`), and the gap between slots.
+const SLOT: f32 = 16.0;
+const SLOT_GAP: f32 = 2.0;
 /// The bar numbers over the timeline.
 pub const RULER: f32 = 22.0;
 /// One track's row: the mockup's "small" row height.
 pub const ROW: f32 = 36.0;
 /// One bar of 4/4 at the playlist's one zoom.
-pub const BAR_WIDTH: f32 = 64.0;
+pub const BAR_WIDTH: f32 = 80.0;
 /// The row under the tracks that adds one.
 pub const ADD: f32 = 28.0;
 /// The fewest bars the timeline shows.
@@ -44,6 +51,22 @@ pub struct Transport {
     pub recording: bool,
     pub position: u64,
     pub bpm: f32,
+    /// In pattern mode, the pattern's length in ticks: the engine loops it from 0, so the playhead wraps there.
+    /// 0 in song mode.
+    pub wrap: u64,
+}
+
+/// The length in ticks of the pattern pattern mode loops, from the session's `playMode`; 0 in song mode.
+fn pattern_loop(project: &Value) -> u64 {
+    let mode = &project["playMode"];
+    if mode["mode"].as_str() != Some("pattern") {
+        return 0;
+    }
+    let steps = mode["patternId"]
+        .as_str()
+        .and_then(|id| project["patterns"][id]["steps"].as_array())
+        .map_or(1, |steps| steps.len().max(1));
+    steps as u64 * u64::from(TICKS_PER_BEAT / 4)
 }
 
 impl Transport {
@@ -53,11 +76,18 @@ impl Transport {
         let tempo = project["tempoMap"][0]["microsPerQuarter"]
             .as_f64()
             .map_or(120.0, |micros| 60_000_000.0 / micros);
+        let wrap = pattern_loop(project);
         Self {
             playing: mode == "playing" || mode == "recording",
             recording: mode == "recording",
             position: transport["positionTicks"].as_u64().unwrap_or(0),
-            bpm: transport["bpm"].as_f64().unwrap_or(tempo) as f32,
+            // A pattern's loop is timed from the project's tempo map, as the engine times it.
+            bpm: if wrap > 0 {
+                tempo
+            } else {
+                transport["bpm"].as_f64().unwrap_or(tempo)
+            } as f32,
+            wrap,
         }
     }
 
@@ -68,7 +98,22 @@ impl Transport {
         } else {
             0.0
         };
-        self.position as f64 + run
+        let at = self.position as f64 + run;
+        if self.wrap > 0 {
+            at % self.wrap as f64
+        } else {
+            at
+        }
+    }
+
+    /// The playhead as the mockup's counter writes it: bar, beat and tick in the beat, `001:01:000`, the bar and beat
+    /// counted from 1, with beats of `beat_ticks`.
+    pub fn clock(ticks: f64, beats_per_bar: u32, beat_ticks: u32) -> String {
+        let unit = u64::from(beat_ticks.max(1));
+        let ticks = ticks.max(0.0) as u64;
+        let (beats, rest) = (ticks / unit, ticks % unit);
+        let per = u64::from(beats_per_bar.max(1));
+        format!("{:03}:{:02}:{:03}", beats / per + 1, beats % per + 1, rest)
     }
 
     /// The playhead's place in bars and beats, counted from 1 as a DAW's counter shows it, with beats of
@@ -91,6 +136,12 @@ pub struct Arrangement {
     /// changes are not drawn yet.
     pub beats_per_bar: u32,
     pub beat_ticks: u32,
+    /// The session's markers: tick and name, in order.
+    pub markers: Vec<(u32, String)>,
+    /// The session's loop: start and end ticks, and whether it is on.
+    pub loop_region: Option<(u32, u32, bool)>,
+    /// How far it is zoomed across (1 is the mockup's 80 pixels a bar); the shell sets it.
+    pub zoom: f32,
 }
 
 impl Arrangement {
@@ -168,14 +219,60 @@ impl Arrangement {
             .map(|block| block.start + block.length)
             .max()
             .unwrap_or(0);
+        // The markers and the loop count too, so that scrolling reaches them past the last clip.
+        let marked = project["markers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|marker| marker["tick"].as_u64())
+            .chain(project["loop"]["endTick"].as_u64())
+            .max()
+            .unwrap_or(0);
+        let end = end.max(marked);
         let bars = (end.div_ceil(bar) as u32 + 8).max(LEAST_BARS);
+        let mut markers: Vec<(u32, String)> = project["markers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|marker| {
+                Some((
+                    u32::try_from(marker["tick"].as_u64()?).ok()?,
+                    marker["name"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        markers.sort();
+        let held = &project["loop"];
+        let loop_region = held["startTick"]
+            .as_u64()
+            .zip(held["endTick"].as_u64())
+            .map(|(start, end)| {
+                (
+                    start as u32,
+                    end as u32,
+                    held["enabled"].as_bool().unwrap_or(false),
+                )
+            });
         Self {
             rows,
             blocks,
             bars,
             beats_per_bar,
             beat_ticks,
+            markers,
+            loop_region,
+            zoom: 1.0,
         }
+    }
+
+    /// A bar's width at the zoom.
+    pub fn bar_width(&self) -> f32 {
+        BAR_WIDTH * self.zoom
+    }
+
+    /// The tick at a point across the view, at the zoom; for keeping the pointer's place as the zoom changes.
+    pub fn tick_at(&self, view: View, x: f32) -> f64 {
+        f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks()
     }
 
     /// Ticks in one bar of the opening meter.
@@ -184,13 +281,13 @@ impl Arrangement {
     }
 
     fn x_of(&self, ticks: f64) -> f32 {
-        HEAD + (ticks / self.bar_ticks()) as f32 * BAR_WIDTH
+        HEAD + (ticks / self.bar_ticks()) as f32 * self.bar_width()
     }
 
     /// How large the whole playlist is, before scrolling.
     pub fn size(&self) -> (f32, f32) {
         (
-            HEAD + self.bars as f32 * BAR_WIDTH,
+            HEAD + self.bars as f32 * self.bar_width(),
             RULER + self.rows.len() as f32 * ROW + ADD,
         )
     }
@@ -313,9 +410,13 @@ impl View {
     }
 }
 
-const LIGHT_AT: f32 = 34.0;
-const ARM_AT: f32 = 50.0;
+/// The middles of a header's light and arm key, across, and of its second line, down from the row's top.
+pub const LIGHT_AT: f32 = 21.0;
+pub const ARM_AT: f32 = 41.0;
+pub const KEYS_AT: f32 = 26.0;
 const DOT: f32 = 5.0;
+/// A small key on the header's second line, as `.btn.compact` (14 px).
+const KEY: f32 = 14.0;
 
 impl Arrangement {
     /// What is under a point of the view.
@@ -325,7 +426,8 @@ impl Arrangement {
             if x < HEAD {
                 return None;
             }
-            let ticks = f64::from(x + view.left - HEAD) / f64::from(BAR_WIDTH) * self.bar_ticks();
+            let ticks =
+                f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks();
             // The ruler lands on beats.
             let beat = f64::from(self.beat_ticks);
             return Some(Spot::Seek(((ticks / beat).round() * beat).max(0.0) as u64));
@@ -336,10 +438,11 @@ impl Arrangement {
             return (row == self.rows.len() && x < HEAD).then_some(Spot::Add);
         }
         let strip = self.rows[row];
-        let middle = row as f32 * ROW + ROW / 2.0;
+        let keys = row as f32 * ROW + KEYS_AT;
         if x < HEAD {
-            let near =
-                |at: f32| (x - at).abs() <= DOT + 3.0 && (down - (middle + 7.0)).abs() <= DOT + 3.0;
+            let near = |at: f32| {
+                (x - at).abs() <= KEY / 2.0 + 1.0 && (down - keys).abs() <= KEY / 2.0 + 1.0
+            };
             if near(LIGHT_AT) {
                 return Some(Spot::Light(strip));
             }
@@ -348,7 +451,8 @@ impl Arrangement {
             }
             return Some(Spot::Select(strip));
         }
-        let ticks = f64::from(x + view.left - HEAD) / f64::from(BAR_WIDTH) * self.bar_ticks();
+        let ticks =
+            f64::from(x + view.left - HEAD) / f64::from(self.bar_width()) * self.bar_ticks();
         let on_clip = self.blocks.iter().any(|block| {
             block.row == row
                 && ticks >= block.start as f64
@@ -393,7 +497,8 @@ impl Arrangement {
                 up: false,
             });
         };
-        // The timeline's ground, its rows, and the lines of bars and beats.
+        // The timeline's ground as the mockup's lanes: every second run of four bars a shade lighter, a line under
+        // each row, a dark line at each bar and a fainter one at each beat, down to the foot of the view.
         fill(
             &mut out,
             HEAD,
@@ -401,25 +506,29 @@ impl Arrangement {
             view.width - HEAD,
             view.height - RULER,
             0.0,
-            design.base,
+            design.grid_lane,
         );
-        let first_bar = (view.left / BAR_WIDTH) as u32;
-        let last_bar = (((view.left + view.width - HEAD) / BAR_WIDTH).ceil() as u32).min(self.bars);
+        let first_bar = (view.left / self.bar_width()) as u32;
+        let last_bar = ((view.left + view.width - HEAD) / self.bar_width()).ceil() as u32;
+        for bar in first_bar..=last_bar {
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
+            if bar % 8 >= 4 {
+                let left = x.max(HEAD);
+                fill(
+                    &mut out,
+                    left,
+                    RULER,
+                    x + self.bar_width() - left,
+                    view.height - RULER,
+                    0.0,
+                    design.grid_bar_alt,
+                );
+            }
+        }
         for (row, &strip) in self.rows.iter().enumerate() {
             let top = RULER + row as f32 * ROW - view.top;
             if top + ROW < RULER || top > view.height {
                 continue;
-            }
-            if row % 2 == 1 {
-                fill(
-                    &mut out,
-                    HEAD,
-                    top,
-                    view.width - HEAD,
-                    ROW,
-                    0.0,
-                    design.well,
-                );
             }
             if strip == mixer.selected() {
                 fill(
@@ -429,27 +538,43 @@ impl Arrangement {
                     view.width - HEAD,
                     ROW,
                     0.0,
-                    design.select.dimmed(0.18),
+                    Colour::rgba(design.select.r, design.select.g, design.select.b, 22),
                 );
             }
         }
-        let rows_foot = (RULER + self.rows.len() as f32 * ROW - view.top).min(view.height);
-        for bar in first_bar..=last_bar {
-            let x = HEAD + bar as f32 * BAR_WIDTH - view.left;
-            if x < HEAD {
-                continue;
+        let mut line = RULER + ROW - 1.0 - view.top.rem_euclid(ROW);
+        while line < view.height {
+            if line >= RULER {
+                fill(
+                    &mut out,
+                    HEAD,
+                    line,
+                    view.width - HEAD,
+                    1.0,
+                    0.0,
+                    design.grid_beat,
+                );
             }
-            fill(
-                &mut out,
-                x,
-                RULER,
-                1.0,
-                rows_foot - RULER,
-                0.0,
-                design.border,
-            );
+            line += ROW;
+        }
+        let rows_foot = view.height;
+        for bar in first_bar..=last_bar {
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
             for beat in 1..self.beats_per_bar {
-                let x = x + beat as f32 * BAR_WIDTH / self.beats_per_bar as f32;
+                let x = x + beat as f32 * self.bar_width() / self.beats_per_bar as f32;
+                if x >= HEAD {
+                    fill(
+                        &mut out,
+                        x,
+                        RULER,
+                        1.0,
+                        rows_foot - RULER,
+                        0.0,
+                        design.grid_sub,
+                    );
+                }
+            }
+            if x >= HEAD {
                 fill(
                     &mut out,
                     x,
@@ -457,7 +582,7 @@ impl Arrangement {
                     1.0,
                     rows_foot - RULER,
                     0.0,
-                    design.raised,
+                    design.grid_bar,
                 );
             }
         }
@@ -465,7 +590,7 @@ impl Arrangement {
         for block in &self.blocks {
             let top = RULER + block.row as f32 * ROW - view.top + 1.0;
             let left = self.x_of(block.start as f64) - view.left;
-            let wide = (block.length as f64 / self.bar_ticks()) as f32 * BAR_WIDTH;
+            let wide = (block.length as f64 / self.bar_ticks()) as f32 * self.bar_width();
             if left + wide < HEAD || left > view.width || top + ROW < RULER || top > view.height {
                 continue;
             }
@@ -476,7 +601,7 @@ impl Arrangement {
             } else {
                 (left, wide)
             };
-            let high = ROW - 2.0;
+            let high = ROW - 3.0;
             let muted = strip.held.muted;
             let body = if muted {
                 tint.dimmed(0.25)
@@ -518,25 +643,11 @@ impl Arrangement {
                 let y = inner.1 + (1.0 - height) * (inner.3 - 4.0);
                 fill(&mut out, x, y, w, 4.0, 1.0, ink);
             }
-            if block.audio {
-                // A wave of the clip's own length; the file's samples are not read here.
-                let mut x = inner.0;
-                while x < inner.0 + inner.2 {
-                    let swing = ((x * 0.37).sin() * 0.5 + 0.5) * inner.3 * 0.8;
-                    fill(
-                        &mut out,
-                        x,
-                        inner.1 + (inner.3 - swing) / 2.0,
-                        1.0,
-                        swing.max(1.0),
-                        0.0,
-                        ink,
-                    );
-                    x += 2.0;
-                }
-            }
+            // An audio clip shows no wave yet: the session reports no peaks of the file, and the shell draws none it
+            // did not read.
         }
-        // The ruler: bar numbers over the timeline.
+        // The ruler: a raised strip with a dark line at each bar and its number, the session's markers along its
+        // foot and its loop along its top.
         fill(
             &mut out,
             HEAD,
@@ -544,7 +655,7 @@ impl Arrangement {
             view.width - HEAD,
             RULER,
             0.0,
-            design.chassis,
+            design.raised,
         );
         fill(
             &mut out,
@@ -556,20 +667,56 @@ impl Arrangement {
             design.border,
         );
         for bar in first_bar..=last_bar {
-            let x = HEAD + bar as f32 * BAR_WIDTH - view.left;
+            let x = HEAD + bar as f32 * self.bar_width() - view.left;
             if x < HEAD {
                 continue;
             }
-            fill(&mut out, x, 12.0, 1.0, RULER - 12.0, 0.0, design.text_muted);
+            fill(&mut out, x, 0.0, 1.0, RULER - 1.0, 0.0, design.grid_bar);
             text(
                 &mut out,
                 &(bar + 1).to_string(),
                 Face::Mono400,
                 10.0,
                 design.text_secondary,
-                (x + 4.0, 8.0),
+                (x + 5.0, 7.5),
                 Anchor::Start,
             );
+        }
+        const MARKS: [&str; 5] = ["sky", "amber", "teal", "violet", "pink"];
+        for (index, marker) in self.markers.iter().enumerate() {
+            let x = self.x_of(f64::from(marker.0)) - view.left;
+            let wide = marker.1.chars().count() as f32 * 5.4 + 8.0;
+            if x < HEAD || x > view.width {
+                continue;
+            }
+            fill(
+                &mut out,
+                x,
+                RULER - 9.0,
+                wide,
+                9.0,
+                2.0,
+                design.track(MARKS[index % MARKS.len()]),
+            );
+            text(
+                &mut out,
+                &marker.1,
+                Face::Label600,
+                8.5,
+                design.on_accent,
+                (x + 4.0, RULER - 4.5),
+                Anchor::Start,
+            );
+        }
+        if let Some((start, end, enabled)) = self.loop_region {
+            let left = (self.x_of(f64::from(start)) - view.left).max(HEAD);
+            let right = (self.x_of(f64::from(end)) - view.left).min(view.width);
+            let colour = if enabled {
+                design.select
+            } else {
+                design.select.dimmed(0.4)
+            };
+            fill(&mut out, left, 0.0, right - left, 4.0, 2.0, colour);
         }
         // The playhead.
         let x = self.x_of(playhead) - view.left;
@@ -580,129 +727,371 @@ impl Arrangement {
                 colour: design.accent,
             });
         }
-        // The track headers, over everything that scrolls under them.
-        fill(&mut out, 0.0, 0.0, HEAD, view.height, 0.0, design.chassis);
-        text(
-            &mut out,
-            "TRACK",
-            Face::Label600,
-            10.0,
-            design.text_secondary,
-            (8.0, RULER / 2.0),
-            Anchor::Start,
-        );
-        fill(&mut out, 0.0, RULER - 1.0, HEAD, 1.0, 0.0, design.border);
+        // The track headers, over everything that scrolls under them: each is the track's strip laid along its row
+        // (docs/design/08-tracks.md), a tag in the track's colour, then its plug-ins and its sends.
+        self.headers(&mut out, mixer, view);
+        // Words are not cut at the view's edge by every renderer: a row half out of the view leaves its words out
+        // rather than write them over what lies below.
+        out.retain(|shape| match shape {
+            Shape::Text { at, size, .. } => at.1 + size * 0.6 <= view.height,
+            _ => true,
+        });
+        out
+    }
+}
+
+impl Arrangement {
+    fn headers(&self, out: &mut Vec<Shape>, mixer: &Mixer, view: View) {
+        let design = Design::get();
+        let strips = mixer.strips();
+        let mut pen = Pen { out, design };
+        pen.fill(0.0, 0.0, HEAD, view.height, 0.0, design.panel);
+        pen.fill(0.0, 0.0, HEAD, RULER, 0.0, design.chassis);
+        for (words, x) in [
+            ("TRACK", 8.0),
+            ("INSERTS", TAG + 6.0),
+            ("SENDS", TAG + INSERTS + 6.0),
+        ] {
+            pen.text(
+                words,
+                Face::Label600,
+                10.0,
+                design.text_secondary,
+                (x, RULER / 2.0),
+                Anchor::Start,
+            );
+        }
+        for x in [TAG, TAG + INSERTS] {
+            pen.fill(x, 0.0, 1.0, RULER, 0.0, design.border);
+        }
+        pen.fill(0.0, RULER - 1.0, HEAD, 1.0, 0.0, design.border);
         for (row, &index) in self.rows.iter().enumerate() {
             let top = RULER + row as f32 * ROW - view.top;
             if top + ROW < RULER || top > view.height {
                 continue;
             }
             let strip = &strips[index];
-            let tint = design.track(strip.look.colour);
             let selected = index == mixer.selected();
-            fill(
-                &mut out,
-                0.0,
-                top + 1.0,
-                HEAD - 2.0,
-                ROW - 2.0,
-                2.0,
-                if selected {
-                    design.hover
-                } else {
-                    design.raised
-                },
-            );
-            fill(&mut out, 0.0, top + 1.0, 4.0, ROW - 2.0, 0.0, tint);
-            fill(
-                &mut out,
-                9.0,
-                top + 4.0,
-                32.0,
-                14.0,
-                2.0,
-                if selected { design.select } else { design.well },
-            );
-            text(
-                &mut out,
-                &strip.look.number,
-                Face::Mono600,
-                10.0,
-                if selected {
-                    design.on_accent
-                } else {
-                    design.text
-                },
-                (25.0, top + 11.0),
-                Anchor::Middle,
-            );
-            text(
-                &mut out,
-                &strip.held.name,
-                Face::Label600,
-                12.0,
-                if strip.held.muted {
-                    design.text_muted
-                } else {
-                    design.text
-                },
-                (48.0, top + 11.0),
-                Anchor::Start,
-            );
-            let dots = top + ROW / 2.0 + 7.0;
-            out.push(Shape::Disc {
-                centre: (LIGHT_AT, dots),
-                radius: DOT - 1.0,
-                colour: if strip.held.muted {
-                    design.well
-                } else {
-                    design.play
-                },
-            });
-            if records(strip) {
-                out.push(Shape::Disc {
-                    centre: (ARM_AT, dots),
-                    radius: DOT - 1.0,
-                    colour: if strip.held.armed {
-                        design.record
-                    } else {
-                        design.record.dimmed(0.35)
-                    },
-                });
-            }
-            text(
-                &mut out,
-                &crate::mixer::db_text(strip.held.gain_db),
-                Face::Mono400,
-                9.0,
-                design.text_secondary,
-                (HEAD - 10.0, dots),
-                Anchor::End,
-            );
+            pen.row(strip, strips, top, selected);
         }
         let add = RULER + self.rows.len() as f32 * ROW - view.top;
         if add < view.height {
-            text(
-                &mut out,
-                "+  Add track",
+            pen.fill(8.0, add + 6.0, 16.0, 16.0, 3.0, design.control);
+            pen.text(
+                "+",
+                Face::Label700,
+                12.0,
+                design.text,
+                (16.0, add + 14.0),
+                Anchor::Middle,
+            );
+            pen.text(
+                "Add track",
                 Face::Label600,
                 12.0,
-                design.text_secondary,
-                (12.0, add + ADD / 2.0),
+                design.text,
+                (32.0, add + ADD / 2.0),
                 Anchor::Start,
             );
         }
-        fill(
-            &mut out,
-            HEAD - 1.0,
-            0.0,
-            1.0,
-            view.height,
-            0.0,
-            design.border,
-        );
-        out
+        pen.fill(HEAD - 1.0, 0.0, 1.0, view.height, 0.0, design.border);
     }
+}
+
+/// Draws a track header's parts into a list of shapes.
+struct Pen<'a> {
+    out: &'a mut Vec<Shape>,
+    design: &'a Design,
+}
+
+impl Pen<'_> {
+    fn fill(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, colour: Colour) {
+        if w > 0.0 && h > 0.0 {
+            self.out.push(Shape::Fill {
+                rect: Rect::new(x, y, w, h),
+                radius,
+                colour,
+            });
+        }
+    }
+
+    fn text(
+        &mut self,
+        words: &str,
+        face: Face,
+        size: f32,
+        colour: Colour,
+        at: (f32, f32),
+        anchor: Anchor,
+    ) {
+        self.out.push(Shape::Text {
+            text: words.to_owned(),
+            face,
+            size,
+            colour,
+            at,
+            anchor,
+            up: false,
+        });
+    }
+
+    /// A raised key with a bevel: a slot, or a small key on the tag.
+    fn key(&mut self, x: f32, y: f32, w: f32, h: f32, face: Colour) {
+        let design = self.design;
+        self.fill(x, y, w, h, 3.0, design.border);
+        self.fill(x + 1.0, y + 1.0, w - 2.0, h - 2.0, 2.0, face);
+        self.fill(x + 2.0, y + 1.0, w - 4.0, 1.0, 0.0, design.bevel_light);
+        self.fill(x + 2.0, y + h - 2.0, w - 4.0, 1.0, 0.0, design.bevel_dark);
+    }
+
+    /// A sunk socket, as the next free slot and every display are drawn.
+    fn socket(&mut self, x: f32, y: f32, w: f32, h: f32, words: &str) {
+        let design = self.design;
+        self.fill(x, y, w, h, 3.0, design.border);
+        self.fill(x + 1.0, y + 1.0, w - 2.0, h - 2.0, 2.0, design.well);
+        self.fill(
+            x + 1.0,
+            y + 1.0,
+            w - 2.0,
+            1.0,
+            0.0,
+            Colour::rgba(0, 0, 0, 128),
+        );
+        self.text(
+            words,
+            Face::Label600,
+            11.0,
+            design.text_muted,
+            (x + w / 2.0, y + h / 2.0),
+            Anchor::Middle,
+        );
+    }
+
+    fn row(&mut self, strip: &Strip, strips: &[Strip], top: f32, selected: bool) {
+        let design = self.design;
+        let muted = strip.held.muted;
+        let tint = design.track(strip.look.colour);
+        // The row's ground and its line under it.
+        self.fill(
+            0.0,
+            top,
+            HEAD,
+            ROW,
+            0.0,
+            if selected {
+                design.select.dimmed(0.3)
+            } else {
+                design.panel
+            },
+        );
+        // The tag: the track's colour, a sheen at its top, a bevel line, and a line on its right.
+        let tag = if muted {
+            tint.dimmed(0.5)
+        } else {
+            tint.dimmed(0.78)
+        };
+        self.fill(0.0, top, TAG, ROW - 1.0, 0.0, tag);
+        self.fill(0.0, top, TAG, 10.0, 0.0, Colour::rgba(255, 255, 255, 18));
+        self.fill(0.0, top, TAG, 1.0, 0.0, design.bevel_light);
+        self.fill(TAG - 1.0, top, 1.0, ROW, 0.0, design.border);
+        // First line: the number on a sunk plate, then the name.
+        self.fill(6.0, top + 3.0, 24.0, 14.0, 3.0, design.border);
+        self.fill(7.0, top + 4.0, 22.0, 12.0, 2.0, design.well);
+        self.text(
+            &strip.look.number,
+            Face::Mono400,
+            10.0,
+            design.text,
+            (18.0, top + 10.0),
+            Anchor::Middle,
+        );
+        let name_colour = if muted {
+            design.text_muted
+        } else {
+            design.text
+        };
+        let name = fit(&strip.held.name, TAG - 35.0 - 18.0, 12.0);
+        self.text(
+            &name,
+            Face::Label600,
+            12.0,
+            Colour::rgba(0, 0, 0, 128),
+            (35.0, top + 11.0),
+            Anchor::Start,
+        );
+        self.text(
+            &name,
+            Face::Label600,
+            12.0,
+            name_colour,
+            (35.0, top + 10.0),
+            Anchor::Start,
+        );
+        // Second line: the light (lit = unmuted) and, on a track that records, the arm key.
+        let keys = top + KEYS_AT;
+        self.out.push(Shape::Disc {
+            centre: (LIGHT_AT, keys),
+            radius: DOT - 1.0,
+            colour: design.well,
+        });
+        self.out.push(Shape::Disc {
+            centre: (LIGHT_AT, keys),
+            radius: DOT - 2.0,
+            colour: if muted { design.well } else { design.play },
+        });
+        if records(strip) {
+            self.key(
+                ARM_AT - KEY / 2.0,
+                keys - KEY / 2.0,
+                KEY,
+                KEY,
+                design.control,
+            );
+            self.out.push(Shape::Disc {
+                centre: (ARM_AT, keys),
+                radius: 3.5,
+                colour: if strip.held.armed {
+                    design.record
+                } else {
+                    design.record.dimmed(0.4)
+                },
+            });
+        }
+        // The meter's two wells at the tag's right. The engine reports no levels yet, so they stay empty.
+        for x in [TAG - 13.0, TAG - 9.0] {
+            self.fill(x, top + 4.0, 3.0, ROW - 9.0, 0.0, design.well);
+        }
+        // INSERTS: two slots across and two lines; the next free slot is a socket with a plus, and a chain longer
+        // than the row shows ends in a count of the rest.
+        let inserts = &strip.held.inserts;
+        let wide = INSERTS / 2.0 - 4.0;
+        let cells = 4;
+        let shown = if inserts.len() > cells {
+            cells - 1
+        } else {
+            inserts.len()
+        };
+        let used = if inserts.len() > cells {
+            cells
+        } else {
+            cells.min(shown + 1)
+        };
+        for cell in 0..used {
+            let x = TAG + 3.0 + (cell % 2) as f32 * (wide + 2.0);
+            let y = top + 1.0 + (cell / 2) as f32 * (SLOT + SLOT_GAP);
+            match inserts.get(cell) {
+                Some(insert) if cell < shown => {
+                    self.slot(x, y, wide, insert, strip.look.effects_held)
+                }
+                _ if inserts.len() > shown => {
+                    self.socket(x, y, wide, SLOT, &format!("+{}", inserts.len() - shown));
+                }
+                _ => self.socket(x, y, wide, SLOT, "+"),
+            }
+        }
+        self.fill(TAG + INSERTS - 1.0, top, 1.0, ROW, 0.0, design.border);
+        // SENDS: the bus's colour, its name and the level in dB; then a socket for the next.
+        if !matches!(strip.look.kind, Kind::Master) {
+            let x = TAG + INSERTS + 3.0;
+            let wide = SENDS - 6.0;
+            for (line, send) in strip.held.sends.iter().take(2).enumerate() {
+                let y = top + 1.0 + line as f32 * (SLOT + SLOT_GAP);
+                let target = strips.iter().find(|other| other.id == send.target);
+                self.key(x, y, wide, SLOT, design.control);
+                let mark =
+                    target.map_or(design.text_muted, |target| design.track(target.look.colour));
+                self.fill(x + 3.0, y + 3.0, 3.0, 10.0, 1.0, mark);
+                let name = fit(
+                    target.map_or("?", |target| target.held.name.as_str()),
+                    wide - 36.0,
+                    11.0,
+                );
+                self.text(
+                    &name,
+                    Face::Label600,
+                    11.0,
+                    design.text,
+                    (x + 9.0, y + SLOT / 2.0),
+                    Anchor::Start,
+                );
+                self.fill(
+                    x + wide - 26.0,
+                    y + 2.0,
+                    24.0,
+                    SLOT - 4.0,
+                    0.0,
+                    design.control,
+                );
+                self.text(
+                    &format!("{:.0}", send.gain_db),
+                    Face::Mono400,
+                    9.0,
+                    design.text_secondary,
+                    (x + wide - 3.0, y + SLOT / 2.0),
+                    Anchor::End,
+                );
+            }
+            if strip.held.sends.len() < 2 {
+                let y = top + 1.0 + strip.held.sends.len() as f32 * (SLOT + SLOT_GAP);
+                self.socket(x, y, wide, SLOT, "+");
+            }
+        }
+        self.fill(0.0, top + ROW - 1.0, HEAD, 1.0, 0.0, design.border);
+        if selected {
+            for (x, y, w, h) in [
+                (0.0, top, HEAD, 1.0),
+                (0.0, top + ROW - 1.0, HEAD, 1.0),
+                (0.0, top, 1.0, ROW),
+                (HEAD - 1.0, top, 1.0, ROW),
+            ] {
+                self.fill(x, y, w, h, 0.0, design.select);
+            }
+        }
+    }
+
+    /// One plug-in: a raised key with its light and its name. A bypassed one has its light out and its name
+    /// dimmed; with the track's effects off every plug-in is struck through.
+    fn slot(&mut self, x: f32, y: f32, wide: f32, insert: &crate::mixer::Insert, held: bool) {
+        let design = self.design;
+        self.key(x, y, wide, SLOT, design.control);
+        let on = !insert.bypassed && !held;
+        self.out.push(Shape::Disc {
+            centre: (x + 7.0, y + SLOT / 2.0),
+            radius: 3.0,
+            colour: if on { design.play } else { design.well },
+        });
+        let ink = if on { design.text } else { design.text_muted };
+        self.text(
+            &fit(&insert.name, wide - 16.0, 11.0),
+            Face::Label600,
+            11.0,
+            ink,
+            (x + 13.0, y + SLOT / 2.0),
+            Anchor::Start,
+        );
+        if held {
+            self.fill(
+                x + 13.0,
+                y + SLOT / 2.0,
+                wide - 17.0,
+                1.0,
+                0.0,
+                design.text_secondary,
+            );
+        }
+    }
+}
+
+/// A name cut to fit a width, with an ellipsis, by the width of the label face's letters (about half their size).
+/// The canvas does not clip text, so a long name would run over its neighbour.
+pub fn fit(name: &str, width: f32, size: f32) -> String {
+    let most = (width / (size * 0.5)).floor().max(1.0) as usize;
+    if name.chars().count() <= most {
+        return name.to_owned();
+    }
+    let mut cut: String = name.chars().take(most.saturating_sub(1)).collect();
+    cut.push('…');
+    cut
 }
 
 fn records(strip: &Strip) -> bool {
@@ -714,8 +1103,33 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_marker_and_a_loop_past_the_last_clip_can_be_scrolled_to() {
+        let mut desk = crate::desk::Desk::new();
+        let bar = u64::from(TICKS_PER_BEAT) * 4;
+        for (command, args) in [
+            (
+                "marker.add",
+                serde_json::json!({"markerId": crate::mixer::new_id(), "tick": 60 * bar, "name": "Outro"}),
+            ),
+            (
+                "loop.set",
+                serde_json::json!({"startTick": 61 * bar, "endTick": 70 * bar, "enabled": true}),
+            ),
+        ] {
+            assert_eq!(
+                desk.send(command, args).status,
+                xyn_protocol::Status::Applied
+            );
+        }
+        let mixer = Mixer::attach(desk).expect("the session opens");
+        let arrangement = Arrangement::of(&mixer);
+        assert!(arrangement.bars >= 70, "{} bars", arrangement.bars);
+        assert_eq!(arrangement.markers, [(60 * bar as u32, "Outro".to_owned())]);
+    }
+
+    #[test]
     fn the_rows_are_the_mixer_tracks_with_the_master_last() {
-        let mixer = Mixer::demo();
+        let mixer = Mixer::demo_without_clips();
         let arrangement = Arrangement::of(&mixer);
         let names: Vec<&str> = arrangement
             .rows
@@ -776,6 +1190,16 @@ mod tests {
     }
 
     #[test]
+    fn the_clock_writes_bar_beat_and_tick() {
+        assert_eq!(Transport::clock(0.0, 4, 960), "001:01:000");
+        assert_eq!(
+            Transport::clock(8.0 * 3840.0 + 960.0 + 48.0, 4, 960),
+            "009:02:048"
+        );
+        assert_eq!(Transport::clock(3.0 * 480.0, 3, 480), "002:01:000");
+    }
+
+    #[test]
     fn the_counter_and_the_playhead_follow_the_tempo() {
         assert_eq!(Transport::counter(0.0, 4, 960), "1.1");
         assert_eq!(Transport::counter(5.0 * 960.0, 4, 960), "2.2");
@@ -786,9 +1210,26 @@ mod tests {
             recording: false,
             position: 960,
             bpm: 120.0,
+            wrap: 0,
         };
         // Two beats a second at 120.
         assert_eq!(playing.at(1.0), 960.0 * 3.0);
+        // Looping a one-bar pattern, the playhead comes back round to the bar's start.
+        // In pattern mode the loop is timed from the tempo map, as the engine times it.
+        let project = serde_json::json!({
+            "tempoMap": [{"microsPerQuarter": 666_667}],
+            "transport": {"mode": "playing", "positionTicks": 0, "bpm": 120.0},
+            "playMode": {"mode": "pattern", "patternId": "p", "trackId": "t"},
+            "patterns": {"p": {"steps": vec![0; 16]}},
+        });
+        let pattern = Transport::of(&project);
+        assert_eq!((pattern.wrap, pattern.bpm.round()), (3840, 90.0));
+        let looping = Transport {
+            wrap: 3840,
+            ..playing
+        };
+        assert_eq!(looping.at(2.0), 960.0 + 3840.0 - 3840.0);
+        assert_eq!(looping.at(1.5), 960.0 + 2880.0 - 3840.0);
         let stopped = Transport {
             playing: false,
             ..playing

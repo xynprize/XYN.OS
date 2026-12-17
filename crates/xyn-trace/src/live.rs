@@ -231,26 +231,6 @@ impl Monitor {
         self.poll_step(on_batch).map(|_| ())
     }
 
-    /// Read through the last queued batch before control-plane graph edits.
-    /// At most 128 reads (1 MiB), also bounded by the caller's wait budget.
-    pub(crate) fn drain(&mut self, budget: Duration) -> Result<(), Error> {
-        let start = Instant::now();
-        for _ in 0..128 {
-            let read = self.poll_step(|_, _| {})?;
-            if !read && self.replay.frame.is_empty() {
-                return Ok(());
-            }
-            let remaining = budget.saturating_sub(start.elapsed());
-            if remaining.is_zero() {
-                return Err(Error::DrainBudget);
-            }
-            if !read {
-                thread::sleep(remaining.min(Duration::from_millis(1)));
-            }
-        }
-        Err(Error::DrainBudget)
-    }
-
     fn poll_step(&mut self, on_batch: impl FnMut(&Snapshot, GraphDiff)) -> Result<bool, Error> {
         let result = self.read(on_batch);
         if result.is_err() {
@@ -325,5 +305,27 @@ impl Default for Monitor {
 impl Drop for Monitor {
     fn drop(&mut self) {
         self.stop_child();
+    }
+}
+
+impl Monitor {
+    /// Read through the last queued batch before control-plane graph edits.
+    /// At most 128 reads (1 MiB), also bounded by the caller's wait budget.
+    pub(crate) fn drain(&mut self, budget: Duration) -> Result<(), Error> {
+        let start = Instant::now();
+        for _ in 0..128 {
+            let read = self.poll_step(|_, _| {})?;
+            if !read && self.replay.frame.is_empty() {
+                return Ok(());
+            }
+            let remaining = budget.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                return Err(Error::DrainBudget);
+            }
+            if !read {
+                thread::sleep(remaining.min(Duration::from_millis(1)));
+            }
+        }
+        Err(Error::DrainBudget)
     }
 }
