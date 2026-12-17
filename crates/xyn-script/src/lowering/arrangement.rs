@@ -38,6 +38,102 @@ impl<F: FnMut() -> String> Planner<'_, F> {
         )
     }
 
+    pub(super) fn track_action(
+        &mut self,
+        name: &str,
+        args: &[Argument<'_>],
+        span: Span,
+    ) -> Result<String, LowerError> {
+        match name {
+            "create" => self.create_track(args, span),
+            "reorder" => {
+                let mut order = Vec::new();
+                for arg in args {
+                    if arg.name.is_some() {
+                        return Err(at(arg.span, "expected a positional track reference"));
+                    }
+                    order.push(self.track(&arg.value)?);
+                }
+                self.emit(span, "track.reorder", json!({"trackIds":order}))?;
+                Ok("track.reorder".into())
+            }
+            "setInput" => {
+                let (id, input) = if args.len() == 2 {
+                    let [track, clear] = positional(args, span)?;
+                    if !matches!(clear.kind, ExprKind::Identifier("null")) {
+                        return Err(at(clear.span, "expected null or two hardware channels"));
+                    }
+                    (self.track(track)?, Value::Null)
+                } else {
+                    let [track, left, right] = positional(args, span)?;
+                    let channel = |expr: &Expr<'_>| {
+                        u16::try_from(unsigned(expr)?).map_err(|_| {
+                            at(expr.span, "hardware channel must be between 0 and 65535")
+                        })
+                    };
+                    (
+                        self.track(track)?,
+                        json!({"kind":"hardware","channels":[channel(left)?,channel(right)?]}),
+                    )
+                };
+                self.emit(span, "track.setInput", json!({"trackId":id,"input":input}))?;
+                Ok(id)
+            }
+            _ => Err(at(span, "unsupported track action")),
+        }
+    }
+
+    /// O(track options + log tracks) to make the created track visible in the script.
+    fn create_track(&mut self, args: &[Argument<'_>], span: Span) -> Result<String, LowerError> {
+        let Some((label, options)) = args.split_first() else {
+            return Err(at(span, "track.create requires a track name"));
+        };
+        if label.name.is_some() {
+            return Err(at(label.span, "expected a positional track name"));
+        }
+        let label = text(&label.value)?;
+        let id = self.fresh(span)?;
+        let mut data = json!({"trackId":id,"name":label});
+        for option in options {
+            let (key, value) = match option.name {
+                Some("kind") => ("kind", json!(text(&option.value)?)),
+                Some("colour") if matches!(option.value.kind, ExprKind::Identifier("null")) => {
+                    ("colour", Value::Null)
+                }
+                Some("colour") => ("colour", json!(text(&option.value)?)),
+                Some("displayOrder") => {
+                    let number = number(&option.value, None)?;
+                    if number.fract() != 0.0
+                        || !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&number)
+                    {
+                        return Err(at(
+                            option.span,
+                            "displayOrder must be a signed 32-bit integer",
+                        ));
+                    }
+                    ("displayOrder", json!(number as i32))
+                }
+                _ => return Err(at(option.span, "expected kind, colour or displayOrder")),
+            };
+            if data.get(key).is_some() {
+                return Err(at(option.span, "duplicate track creation field"));
+            }
+            data[key] = value;
+        }
+        let kind = data["kind"].as_str().unwrap_or("audio").to_owned();
+        self.emit(span, "track.create", data)?;
+        self.model.tracks.insert(
+            id.clone(),
+            Track {
+                kind: Some(kind),
+                name: label.into(),
+                effects: BTreeMap::new(),
+                effect_chain: Vec::new(),
+            },
+        );
+        Ok(id)
+    }
+
     /// Lower a bounded timeline command using the same editable API as the CLI.
     pub(super) fn timeline_action(
         &mut self,
@@ -60,6 +156,14 @@ impl<F: FnMut() -> String> Planner<'_, F> {
                 _ => return None,
             },
             ExprKind::Identifier("tempoMap") if name == "setMeter" => "tempoMap.setMeter",
+            ExprKind::Identifier("clip") => match name {
+                "move" => "clip.move",
+                "resize" => "clip.resize",
+                "remove" => "clip.remove",
+                _ => return None,
+            },
+            ExprKind::Identifier("audioClip") if name == "move" => "audioClip.move",
+            ExprKind::Identifier("instrument") if name == "setSample" => "instrument.setSample",
             _ if name == "placeInMeter" => "clip.place",
             _ => return None,
         };
@@ -96,6 +200,61 @@ impl<F: FnMut() -> String> Planner<'_, F> {
                     json!({"markerId":text(id)?, "name":text(name)?})
                 }
                 "marker.remove" => json!({"markerId":text(one_arg(args, span)?)?}),
+                "clip.move" | "audioClip.move" => {
+                    let (id, start, track) = if args.len() == 3 {
+                        let [id, start, track] = positional(args, span)?;
+                        (id, start, Some(self.track(track)?))
+                    } else {
+                        let [id, start] = positional(args, span)?;
+                        (id, start, None)
+                    };
+                    let mut payload = json!({"clipId":text(id)?,"trackId":track});
+                    if action == "clip.move" {
+                        payload["startTick"] = unsigned(start)?.into();
+                    } else {
+                        payload["startSample"] = sample(start)?.into();
+                    }
+                    payload
+                }
+                "clip.resize" => {
+                    let Some((id, changes)) = args.split_first() else {
+                        return Err(at(
+                            span,
+                            "clip.resize requires a clip ID and named trim fields",
+                        ));
+                    };
+                    if id.name.is_some() || changes.is_empty() {
+                        return Err(at(
+                            span,
+                            "clip.resize requires a clip ID and named trim fields",
+                        ));
+                    }
+                    let mut payload = json!({"clipId":text(&id.value)?});
+                    for change in changes {
+                        let (key, value) = match change.name {
+                            Some("offsetTicks") => ("offsetTicks", json!(unsigned(&change.value)?)),
+                            Some("lengthTicks")
+                                if matches!(change.value.kind, ExprKind::Identifier("null")) =>
+                            {
+                                ("lengthTicks", Value::Null)
+                            }
+                            Some("lengthTicks") => ("lengthTicks", json!(unsigned(&change.value)?)),
+                            _ => {
+                                return Err(at(change.span, "expected offsetTicks or lengthTicks"));
+                            }
+                        };
+                        if payload.get(key).is_some() {
+                            return Err(at(change.span, "duplicate trim field"));
+                        }
+                        payload[key] = value;
+                    }
+                    payload
+                }
+                "clip.remove" => json!({"clipId":text(one_arg(args, span)?)?}),
+                "instrument.setSample" => {
+                    let [track, asset] = positional(args, span)?;
+                    json!({"trackId":self.track(track)?, "asset":text(asset)?})
+                }
                 "tempoMap.setMeter" => {
                     let [tick, numerator, denominator] = positional(args, span)?;
                     json!({"tick":unsigned(tick)?, "numerator":unsigned(numerator)?, "denominator":unsigned(denominator)?})

@@ -27,9 +27,8 @@
   # `VBoxManage guestcontrol` logs in through the `vbox` PAM service; without it NixOS falls back
   # to `other`, which denies everything, so the host could not run commands in the guest.
   security.pam.services.vbox = { };
-  # Test guest: run the silent preview control service so `xyn` and `xyn-tui` have something to
-  # talk to until the engine adapter and daemon exist.
-  xyn.apps.previewService = true;
+  # Test guest: run `xynd` with the Maolan engine, so `xyn` and `xyn-tui` edit a project you hear.
+  xyn.apps.engineService = true;
   # Disposable guest: let `passwd` changes survive reboot and activation (base default is immutable).
   users.mutableUsers = true;
   # Test guest only; SSH stays key-only. Change after first boot with `passwd`.

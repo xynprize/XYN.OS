@@ -1,0 +1,17 @@
+{
+  "image": "steps@3x.png",
+  "scale": 3,
+  "cellWidth": 20.0,
+  "cellHeight": 30.0,
+  "padding": 3,
+  "stepWidth": 14.0,
+  "stepHeight": 24.0,
+  "states": [
+    "offA",
+    "onA",
+    "softA",
+    "offB",
+    "onB",
+    "softB"
+  ]
+}

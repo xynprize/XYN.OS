@@ -1,5 +1,5 @@
 diff --git a/src/vst3/interfaces.rs b/src/vst3/interfaces.rs
-index 864e0a0..998a5d2 100644
+index 864e0a0..3a9011a 100644
 --- a/src/vst3/interfaces.rs
 +++ b/src/vst3/interfaces.rs
 @@ -117,6 +117,10 @@ impl PluginFactory {
@@ -13,7 +13,7 @@ index 864e0a0..998a5d2 100644
  
          let get_factory: libloading::Symbol<unsafe extern "system" fn() -> *mut c_void> = unsafe {
              library
-@@ -258,10 +262,32 @@ impl Drop for PluginFactory {
+@@ -258,10 +262,34 @@ impl Drop for PluginFactory {
              {
                  let _ = exit_dll();
              }
@@ -32,7 +32,9 @@ index 864e0a0..998a5d2 100644
 +#[cfg(target_os = "linux")]
 +unsafe fn linux_module_entry(library: &libloading::Library, module_path: &Path) -> bool {
 +    use std::os::unix::ffi::OsStrExt;
-+    let Ok(entry) = (unsafe { library.get::<unsafe extern "C" fn(*mut c_void) -> bool>(b"ModuleEntry") }) else {
++    let Ok(entry) =
++        (unsafe { library.get::<unsafe extern "C" fn(*mut c_void) -> bool>(b"ModuleEntry") })
++    else {
 +        return false;
 +    };
 +    let Ok(path) = std::ffi::CString::new(module_path.as_os_str().as_bytes()) else {
@@ -46,7 +48,7 @@ index 864e0a0..998a5d2 100644
  pub struct ClassInfo {
      pub name: String,
      pub category: String,
-@@ -302,10 +328,38 @@ impl HostPlugFrame {
+@@ -302,10 +330,42 @@ impl HostPlugFrame {
      }
  }
  
@@ -74,7 +76,11 @@ index 864e0a0..998a5d2 100644
 +    unsafe fn unregisterEventHandler(&self, handler: *mut Linux::IEventHandler) -> tresult {
 +        unsafe { run_loop_unregister_event_handler(std::ptr::null_mut(), handler) }
 +    }
-+    unsafe fn registerTimer(&self, handler: *mut Linux::ITimerHandler, ms: Linux::TimerInterval) -> tresult {
++    unsafe fn registerTimer(
++        &self,
++        handler: *mut Linux::ITimerHandler,
++        ms: Linux::TimerInterval,
++    ) -> tresult {
 +        unsafe { run_loop_register_timer(std::ptr::null_mut(), handler, ms) }
 +    }
 +    unsafe fn unregisterTimer(&self, handler: *mut Linux::ITimerHandler) -> tresult {

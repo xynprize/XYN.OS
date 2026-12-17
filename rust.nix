@@ -64,6 +64,30 @@ in
     meta.license = lib.licenses.agpl3Plus;
   };
 
+  # Codex 1's Xyn Sampler as a CLAP module (crates/xyn-plugin-wrap), installed where CLAP hosts
+  # look: lib/clap/XynSampler.clap, ID `org.xynos.sampler`. Its own tests run in the check phase,
+  # among them the comparison with xyn-render to 1e-6 per sample.
+  sampler-clap = rustPlatform.buildRustPackage {
+    pname = "xyn-sampler-clap";
+    version = "0.0.0";
+    src = checkedSrc;
+    cargoLock.lockFile = ./Cargo.lock;
+    cargoBuildFlags = [
+      "-p"
+      "xyn-plugin-wrap"
+    ];
+    cargoTestFlags = [
+      "-p"
+      "xyn-plugin-wrap"
+    ];
+    postInstall = ''
+      install -Dm755 $out/lib/libxyn_plugin_wrap.so $out/lib/clap/XynSampler.clap
+      rm -f $out/lib/libxyn_plugin_wrap.*
+    '';
+    meta.description = "Xyn Sampler, the XynOS sampler instrument as a CLAP plug-in";
+    meta.license = lib.licenses.agpl3Plus;
+  };
+
   fmt = cargoCheck "fmt" [ rustfmt ] "cargo fmt --all -- --check";
 
   clippy = cargoCheck "clippy" [

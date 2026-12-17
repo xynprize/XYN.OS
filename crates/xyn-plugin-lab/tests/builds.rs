@@ -589,10 +589,12 @@ fn validates_registered_builds_with_bounded_sandboxed_fixture() {
         let module = bundle.join("Contents/x86_64-linux/module.so");
         fs::write(&module, mode).unwrap();
         let record = register(&mut registry, &bundle, index as u64 * 20);
+        // Generous for quick modes: this test also runs inside the Nix build of
+        // the system, often on a loaded VM.
         if mode == "hang" {
             options.timeout = Duration::from_millis(250);
         } else {
-            options.timeout = Duration::from_secs(2);
+            options.timeout = Duration::from_secs(10);
         }
         if mode == "vst3" {
             validator.kind = Kind::Vst3;
@@ -619,10 +621,14 @@ fn validates_registered_builds_with_bounded_sandboxed_fixture() {
                 assert!(!report.tests[0].passed);
                 assert_eq!(report.exit_code, Some(1));
             }
-            "crash" => assert!(matches!(
-                report.outcome,
-                Outcome::ExecutionFailed(Failure::Crash { .. })
-            )),
+            "crash" => assert!(
+                matches!(
+                    report.outcome,
+                    Outcome::ExecutionFailed(Failure::Crash { .. })
+                ),
+                "crash: {:?}",
+                report.outcome
+            ),
             "hang" => assert_eq!(report.outcome, Outcome::ExecutionFailed(Failure::Timeout)),
             "unknown" => assert_eq!(
                 report.outcome,

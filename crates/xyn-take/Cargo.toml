@@ -16,7 +16,10 @@ sha2 = "0.10"
 tempfile = "3"
 xyn-media = { path = "../xyn-media" }
 
+xyn-protocol = { path = "../xyn-protocol" }
+
 [dev-dependencies]
+xyn-control = { path = "../xyn-control" }
 criterion = { version = "0.8", default-features = false }
 allocation-counter = "0.8"
 
