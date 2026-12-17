@@ -30,7 +30,7 @@ One persistent per-user service owns authoritative project state, commands, engi
 | 001 | Accepted direction | NixOS modules/flakes; do not fork nixpkgs wholesale. Upstream security fixes and reproducible build/rollback. |
 | 002 | Accepted direction | Import Musnix for realtime configuration; not a DAW engine. Verify compatibility with pinned NixOS release. |
 | 003 | Accepted direction | PipeWire + WirePlumber; ALSA devices and JACK compatibility. Avoid independent daemons competing for same hardware. |
-| 004 | Pending spike | Maolan preferred; SoundCraft/Transit related alternatives; Tracktion fallback; Sushi reference/contingency. One primary engine by Dec 15; evidence gates below. |
+| 004 | Accepted (30 Nov 2026) | [Maolan 0.4.29](adr/004-audio-engine.md), pinned, patched upstream-first; engine in the daemon process for 0.1, own process in 0.3. Tracktion fallback; Sushi reference/contingency. Open evidence gates below. |
 | 005 | Accepted direction | Rust-first Xyn-owned core, adapters, shell, TUI, language and services. Evaluate Iced/egui for GUI; Ratatui/Crossterm for TUI. C/C++ compatibility bridges require ADR and safe boundaries. |
 | 006 | Accepted direction | DAW is OS experience, not separate product. KDE/Wayland foundation with integrated Music shell; ordinary supporting app windows available without a separate desktop mode. Custom compositor deferred. |
 | 007 | Proposed | Local versioned control protocol (Unix socket, framed JSON-RPC or protobuf); gRPC only if Sushi selected; no direct remote engine port on LAN. |

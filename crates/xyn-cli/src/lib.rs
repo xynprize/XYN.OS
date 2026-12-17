@@ -1,5 +1,5 @@
 //! Shared, revision-aware Unix socket client for XynOS terminals.
-use std::{env, error::Error, io, path::PathBuf};
+use std::{env, error::Error, path::PathBuf};
 
 use serde_json::{Value, json};
 use xyn_protocol::{Request, Response, Status, tool_request};
@@ -42,6 +42,7 @@ impl SocketClient {
         }
         let mut encoded = String::new();
         let mut page = response.result.take().ok_or("missing project page")?;
+        let warning = page.get("journalWarning").cloned();
         loop {
             let strings = page["projectChunks"]
                 .as_array()
@@ -55,7 +56,11 @@ impl SocketClient {
                 return Err("paged project exceeds client size limit".into());
             }
             if page["nextCursor"].is_null() {
-                response.result = Some(serde_json::from_str(&encoded)?);
+                let mut value: Value = serde_json::from_str(&encoded)?;
+                if let Some(warning) = warning {
+                    value["journalWarning"] = warning;
+                }
+                response.result = Some(value);
                 return Ok(response);
             }
             let cursor = page["nextCursor"]
@@ -164,14 +169,5 @@ impl SocketClient {
         }
     }
 }
-/// Generate a UUID v4 with O(1) work on the client side.
-pub fn fresh_id() -> io::Result<String> {
-    let mut bytes = [0u8; 16];
-    getrandom::fill(&mut bytes).map_err(io::Error::other)?;
-    bytes[6] = bytes[6] & 0x0f | 0x40;
-    bytes[8] = bytes[8] & 0x3f | 0x80;
-    let [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p] = bytes;
-    Ok(format!(
-        "{a:02x}{b:02x}{c:02x}{d:02x}-{e:02x}{f:02x}-{g:02x}{h:02x}-{i:02x}{j:02x}-{k:02x}{l:02x}{m:02x}{n:02x}{o:02x}{p:02x}"
-    ))
-}
+
+pub use xyn_control::fresh_id;

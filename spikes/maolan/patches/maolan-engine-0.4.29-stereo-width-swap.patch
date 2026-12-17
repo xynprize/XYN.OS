@@ -1,0 +1,340 @@
+diff --git a/src/engine/history.rs b/src/engine/history.rs
+index ec5e30c..57c774a 100644
+--- a/src/engine/history.rs
++++ b/src/engine/history.rs
+@@ -1568,6 +1568,8 @@ mod undo_consistency {
+             },
+             Action::TrackLevel("t1".to_string(), -3.0),
+             Action::TrackBalance("t1".to_string(), 0.25),
++            Action::TrackStereoWidth("t1".to_string(), 0.5),
++            Action::TrackSwapChannels("t1".to_string(), true),
+             Action::TrackToggleArm("t1".to_string()),
+             Action::TrackToggleMute("t1".to_string()),
+             Action::TrackTogglePhase("t1".to_string()),
+@@ -2108,6 +2110,8 @@ mod undo_consistency {
+             | Action::RenameTrack { .. }
+             | Action::TrackLevel(_, _)
+             | Action::TrackBalance(_, _)
++            | Action::TrackStereoWidth(_, _)
++            | Action::TrackSwapChannels(_, _)
+             | Action::TrackToggleArm(_)
+             | Action::TrackToggleMute(_)
+             | Action::TrackTogglePhase(_)
+diff --git a/src/engine/runtime.rs b/src/engine/runtime.rs
+index 05718a7..7244051 100644
+--- a/src/engine/runtime.rs
++++ b/src/engine/runtime.rs
+@@ -738,6 +738,8 @@ impl Engine {
+             | Action::RenameTrack { .. }
+             | Action::TrackLevel(..)
+             | Action::TrackBalance(..)
++            | Action::TrackStereoWidth(..)
++            | Action::TrackSwapChannels(..)
+             | Action::TrackToggleMute(..)
+             | Action::TrackTogglePhase(..)
+             | Action::TrackToggleSolo(..)
+diff --git a/src/engine/topology.rs b/src/engine/topology.rs
+index d926f3e..aa5948c 100644
+--- a/src/engine/topology.rs
++++ b/src/engine/topology.rs
+@@ -3360,6 +3360,16 @@ impl Engine {
+                     track.lock().set_balance(balance);
+                 }
+             }
++            Action::TrackStereoWidth(ref name, width) => {
++                if let Some(track) = self.state_snapshot.load_full().tracks.get(name) {
++                    track.lock().set_stereo_width(width);
++                }
++            }
++            Action::TrackSwapChannels(ref name, swapped) => {
++                if let Some(track) = self.state_snapshot.load_full().tracks.get(name) {
++                    track.lock().set_channels_swapped(swapped);
++                }
++            }
+             Action::TrackToggleMute(ref name) => {
+                 if name == "hw:out" {
+                     self.meters.hw_out_muted = !self.meters.hw_out_muted;
+@@ -3677,6 +3687,8 @@ pub(crate) fn undo_should_record(action: &Action) -> bool {
+             | Action::RenameTrack { .. }
+             | Action::TrackLevel(_, _)
+             | Action::TrackBalance(_, _)
++            | Action::TrackStereoWidth(_, _)
++            | Action::TrackSwapChannels(_, _)
+             | Action::TrackToggleArm(_)
+             | Action::TrackToggleMute(_)
+             | Action::TrackTogglePhase(_)
+@@ -3811,6 +3823,24 @@ pub(crate) fn undo_inverse(action: &Action, state: &State) -> Option<Action> {
+             Some(Action::TrackBalance(name.clone(), track_lock.balance()))
+         }
+ 
++        Action::TrackStereoWidth(name, _new_width) => {
++            let track = state.tracks.get(name)?;
++            let track_lock = track.lock();
++            Some(Action::TrackStereoWidth(
++                name.clone(),
++                track_lock.stereo_width(),
++            ))
++        }
++
++        Action::TrackSwapChannels(name, _swapped) => {
++            let track = state.tracks.get(name)?;
++            let track_lock = track.lock();
++            Some(Action::TrackSwapChannels(
++                name.clone(),
++                track_lock.channels_swapped(),
++            ))
++        }
++
+         Action::TrackToggleArm(name) => Some(Action::TrackToggleArm(name.clone())),
+ 
+         Action::TrackToggleMute(name) => Some(Action::TrackToggleMute(name.clone())),
+@@ -4871,6 +4901,13 @@ pub(crate) fn undo_inverse_actions(action: &Action, state: &State) -> Option<Vec
+             if balance != 0.0 {
+                 actions.push(Action::TrackBalance(track.name.clone(), balance));
+             }
++            let stereo_width = track.stereo_width();
++            if stereo_width != 1.0 {
++                actions.push(Action::TrackStereoWidth(track.name.clone(), stereo_width));
++            }
++            if track.channels_swapped() {
++                actions.push(Action::TrackSwapChannels(track.name.clone(), true));
++            }
+             if track.armed() {
+                 actions.push(Action::TrackToggleArm(track.name.clone()));
+             }
+diff --git a/src/message.rs b/src/message.rs
+index 5dc3671..5feb7f7 100644
+--- a/src/message.rs
++++ b/src/message.rs
+@@ -1270,6 +1270,15 @@ pub enum Action {
+     RemoveTrack(String),
+     TrackLevel(String, f32),
+     TrackBalance(String, f32),
++    /// Stereo width of a two-output track. The side signal `(L - R) / 2` is
++    /// scaled by the width after the channel swap and before level, balance
++    /// and phase: 1 leaves the image as it is, 0 folds it to mono, 2 doubles
++    /// the side. Clamped to [0, 2]. Tracks with other output counts ignore it.
++    TrackStereoWidth(String, f32),
++    /// Swap a two-output track's left and right channels, before width,
++    /// level, balance and phase. A setter rather than a toggle, so a client
++    /// can restore a session without tracking the current state.
++    TrackSwapChannels(String, bool),
+     /// Automation level command (GUI fader / OSC). The engine's automation
+     /// *echoes* are `Event::TrackAutomationLevel`.
+     TrackAutomationLevel(String, f32),
+diff --git a/src/track/mod.rs b/src/track/mod.rs
+index 9e0d814..8872f1b 100644
+--- a/src/track/mod.rs
++++ b/src/track/mod.rs
+@@ -992,6 +992,9 @@ pub struct TrackData {
+     // cycle barriers (see LOCKLESS.md).
+     pub level: AtomicU32,
+     pub balance: AtomicU32,
++    /// Stereo width as `f32` bits, 1.0 by default (see `Action::TrackStereoWidth`).
++    pub stereo_width: AtomicU32,
++    pub channels_swapped: AtomicBool,
+     pub armed: AtomicBool,
+     pub muted: AtomicBool,
+     pub phase_inverted: AtomicBool,
+@@ -1443,6 +1446,55 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn swap_and_stereo_width_shape_the_image_before_level_balance_and_phase() {
++        fn render(swap: bool, width: f32, phase: bool, balance: f32) -> [f32; 2] {
++            let mut track = Track::new("t".to_string(), 2, 2, 0, 0, 4, 48_000.0);
++            track.set_input_monitor(vec![true, true]);
++            track.set_level(20.0 * 0.5_f32.log10());
++            track.set_balance(balance);
++            track.set_phase_inverted(phase);
++            track.set_channels_swapped(swap);
++            track.set_stereo_width(width);
++            let left = [0.8; 4];
++            let right = [0.2; 4];
++            track.process_with_audio_input_blocks(&[&left, &right]);
++            let out = track.last_audio_outputs();
++            assert_eq!(out[0][0], out[0][3]);
++            [out[0][0], out[1][0]]
++        }
++        let close = |actual: [f32; 2], expected: [f32; 2]| {
++            for (a, e) in actual.iter().zip(expected) {
++                assert!(
++                    (a - e).abs() < 1e-6,
++                    "expected {expected:?}, got {actual:?}"
++                );
++            }
++        };
++        // Mid 0.5, side 0.3, then the 0.5 level.
++        close(render(false, 1.0, false, 0.0), [0.4, 0.1]);
++        close(render(true, 1.0, false, 0.0), [0.1, 0.4]);
++        close(render(false, 0.0, false, 0.0), [0.25, 0.25]);
++        close(render(false, 2.0, false, 0.0), [0.55, -0.05]);
++        close(render(false, 0.5, false, 0.0), [0.325, 0.175]);
++        close(render(true, 0.5, true, 0.0), [-0.175, -0.325]);
++        // Balance follows the image: swapped, then left at half.
++        close(render(true, 1.0, false, 0.5), [0.05, 0.4]);
++    }
++
++    #[test]
++    fn stereo_width_is_clamped_and_ignores_non_finite_values() {
++        let track = Track::new("t".to_string(), 2, 2, 0, 0, 4, 48_000.0);
++        assert_eq!(track.stereo_width(), 1.0);
++        track.set_stereo_width(3.0);
++        assert_eq!(track.stereo_width(), 2.0);
++        track.set_stereo_width(-1.0);
++        assert_eq!(track.stereo_width(), 0.0);
++        track.set_stereo_width(f32::NAN);
++        assert_eq!(track.stereo_width(), 0.0);
++        assert!(!track.channels_swapped());
++    }
++
+     #[test]
+     fn track_input_passthrough_respects_input_monitor() {
+         let mut track = Track::new("t".to_string(), 1, 1, 0, 0, 8, 48_000.0);
+diff --git a/src/track/process.rs b/src/track/process.rs
+index 4fdf165..c1e435c 100644
+--- a/src/track/process.rs
++++ b/src/track/process.rs
+@@ -35,6 +35,8 @@ impl TrackData {
+             name,
+             level: AtomicU32::new(0.0_f32.to_bits()),
+             balance: AtomicU32::new(0.0_f32.to_bits()),
++            stereo_width: AtomicU32::new(1.0_f32.to_bits()),
++            channels_swapped: AtomicBool::new(false),
+             armed: AtomicBool::new(false),
+             muted: AtomicBool::new(false),
+             phase_inverted: AtomicBool::new(false),
+@@ -1002,6 +1004,14 @@ impl TrackData {
+         let mut delayed = std::mem::take(&mut self.rt.output_delay_scratch);
+         let input_monitor = self.input_monitor();
+         let mut all_outputs_zero = true;
++        // Swap and width mix the two channels, so with either active the
++        // loop writes the unscaled sum, and the image, the per-channel gain
++        // and the meters follow once both channels are written.
++        let swap_channels = self.channels_swapped();
++        let stereo_width = self.stereo_width();
++        let stereo_image = self.audio.outs.len() == 2
++            && audio_outputs.len() >= 2
++            && (swap_channels || stereo_width != 1.0);
+         for out_idx in 0..self.audio.outs.len().min(audio_outputs.len()) {
+             let audio_out = self.audio.outs[out_idx].clone();
+             let out_samples = &mut audio_outputs[out_idx];
+@@ -1023,7 +1033,11 @@ impl TrackData {
+             } else {
+                 1.0
+             };
+-            let output_gain = linear_gain * balance_gain * phase_multiplier;
++            let output_gain = if stereo_image {
++                1.0
++            } else {
++                linear_gain * balance_gain * phase_multiplier
++            };
+             let unity_output_gain = (output_gain - 1.0).abs() <= f32::EPSILON;
+             let sources = output_routes.get(out_idx);
+             let has_sources = sources.is_some_and(|s| !s.is_empty());
+@@ -1141,21 +1155,26 @@ impl TrackData {
+                     tap.fill(0.0);
+                 }
+             }
+-            if self.rt.last_audio_outputs[out_idx].len() != out_samples.len() {
+-                self.rt.last_audio_outputs[out_idx].resize(out_samples.len(), 0.0);
+-            }
+-            self.rt.last_audio_outputs[out_idx].copy_from_slice(out_samples);
+-
+-            let peak_now = crate::simd::peak_abs(out_samples);
+-            if peak_now > 0.0 {
++            if !stereo_image && self.finish_audio_output(out_idx, out_samples, &audio_out) {
+                 all_outputs_zero = false;
+             }
+-
+-            let held = self.rt.meter_peak_hold_linear[out_idx] * 0.92;
+-            let next = peak_now.max(held);
+-            self.rt.meter_peak_hold_linear[out_idx] = next;
+-            self.rt.output_meter_linear_cache[out_idx] = next;
+-            audio_out.finished.store(true, Ordering::Release);
++        }
++        if stereo_image {
++            let (left, right) = audio_outputs.split_at_mut(1);
++            Self::apply_stereo_image(left[0], right[0], swap_channels, stereo_width);
++            for (out_idx, balance_gain) in [left_balance, right_balance].into_iter().enumerate() {
++                let channel_gain = linear_gain * balance_gain * phase_multiplier;
++                let out_samples = &mut *audio_outputs[out_idx];
++                if (channel_gain - 1.0).abs() > f32::EPSILON {
++                    out_samples
++                        .iter_mut()
++                        .for_each(|sample| *sample *= channel_gain);
++                }
++                let audio_out = self.audio.outs[out_idx].clone();
++                if self.finish_audio_output(out_idx, out_samples, &audio_out) {
++                    all_outputs_zero = false;
++                }
++            }
+         }
+ 
+         self.rt.folder_record_tap_input_snapshots = record_tap_input_snapshots;
+@@ -1166,6 +1185,28 @@ impl TrackData {
+         self.audio.set_processing(false);
+     }
+ 
++    /// Keep the output for readers, update its meter and mark it finished.
++    /// Returns whether the block holds any non-zero sample.
++    fn finish_audio_output(
++        &mut self,
++        out_idx: usize,
++        out_samples: &[f32],
++        audio_out: &Arc<AudioIO>,
++    ) -> bool {
++        if self.rt.last_audio_outputs[out_idx].len() != out_samples.len() {
++            self.rt.last_audio_outputs[out_idx].resize(out_samples.len(), 0.0);
++        }
++        self.rt.last_audio_outputs[out_idx].copy_from_slice(out_samples);
++
++        let peak_now = crate::simd::peak_abs(out_samples);
++        let held = self.rt.meter_peak_hold_linear[out_idx] * 0.92;
++        let next = peak_now.max(held);
++        self.rt.meter_peak_hold_linear[out_idx] = next;
++        self.rt.output_meter_linear_cache[out_idx] = next;
++        audio_out.finished.store(true, Ordering::Release);
++        peak_now > 0.0
++    }
++
+     pub fn name(&self) -> String {
+         self.name.clone()
+     }
+@@ -1187,6 +1228,35 @@ impl TrackData {
+             .store(balance.clamp(-1.0, 1.0).to_bits(), Ordering::Relaxed);
+     }
+ 
++    pub fn stereo_width(&self) -> f32 {
++        f32::from_bits(self.stereo_width.load(Ordering::Relaxed))
++    }
++    /// Non-finite widths are ignored; finite ones are clamped to [0, 2].
++    pub fn set_stereo_width(&self, width: f32) {
++        if width.is_finite() {
++            self.stereo_width
++                .store(width.clamp(0.0, 2.0).to_bits(), Ordering::Relaxed);
++        }
++    }
++    pub fn channels_swapped(&self) -> bool {
++        self.channels_swapped.load(Ordering::Relaxed)
++    }
++    pub fn set_channels_swapped(&self, swapped: bool) {
++        self.channels_swapped.store(swapped, Ordering::Relaxed);
++    }
++
++    /// Swap, then scale the side signal by `width`, in place.
++    fn apply_stereo_image(left: &mut [f32], right: &mut [f32], swap: bool, width: f32) {
++        let side_scale = 0.5 * width;
++        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
++            let (a, b) = if swap { (*r, *l) } else { (*l, *r) };
++            let mid = (a + b) * 0.5;
++            let side = (a - b) * side_scale;
++            *l = mid + side;
++            *r = mid - side;
++        }
++    }
++
+     pub fn output_meter_linear(&self) -> Vec<f32> {
+         self.rt.output_meter_linear_cache.clone()
+     }

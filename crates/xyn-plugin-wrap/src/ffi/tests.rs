@@ -204,3 +204,95 @@ fn built_dynamic_plugin_matches_render_and_reloads_state() {
     let entry = unsafe { PluginEntry::load(library) }.unwrap();
     parity_and_state(&entry, false);
 }
+
+/// Hosts such as maolan-plugin-host activate the plug-in first and load its state after, and
+/// ignore `request_restart`. The new sound must still play from the next block, without
+/// allocating on the audio thread.
+#[test]
+fn a_state_load_while_active_plays_from_the_next_block() {
+    let dir = tempfile::tempdir().unwrap();
+    let asset = dir.path().canonicalize().unwrap().join("tone.wav");
+    let pcm: Vec<f32> = (0..512)
+        .map(|i| (i as f32 * std::f32::consts::TAU * 440.0 / 48_000.0).sin() * 0.5)
+        .collect();
+    export_wav(
+        &asset,
+        WavOptions::new(48_000, 1, WavEncoding::Float32),
+        |writer| writer.write(&pcm),
+    )
+    .unwrap();
+    let hash = hash_file(&asset).unwrap().to_string();
+    let state = |keys: [u8; 2]| {
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "zones": [{"asset": asset, "sha256": hash, "gated": true, "keys": keys}]
+        }))
+        .unwrap()
+    };
+
+    // SAFETY: The descriptor is the statically linked Clack export of this crate.
+    let entry = unsafe { PluginEntry::load_from_raw(&clap_entry, c"xyn-sampler.clap") }.unwrap();
+    let mut plugin = instance(&entry);
+    let mut processor = plugin
+        .activate(
+            |_, _| (),
+            PluginAudioConfiguration {
+                sample_rate: 48_000.0,
+                min_frames_count: 1,
+                max_frames_count: FRAMES as u32,
+            },
+        )
+        .unwrap()
+        .start_processing()
+        .unwrap();
+    let block = |processor: &mut clack_host::process::StartedPluginAudioProcessor<()>,
+                 measure: bool| {
+        let mut channels = [[0.0_f32; FRAMES]; 2];
+        let mut outputs = AudioPorts::with_capacity(2, 1);
+        let mut output = outputs.with_output_buffers([AudioPortBuffer {
+            latency: 0,
+            channels: AudioPortBufferType::f32_output_only(
+                channels.iter_mut().map(|c| c.as_mut_slice()),
+            ),
+        }]);
+        let mut events = EventBuffer::new();
+        events.push(&MidiEvent::new(NOTE_FRAME as u32, 0, [0x90, 60, 127]));
+        events.push(&MidiEvent::new(100, 0, [0x80, 60, 0]));
+        let input = events.as_input();
+        let mut output_events = EventBuffer::new();
+        let mut run = || {
+            processor
+                .process(
+                    &InputAudioBuffers::empty(),
+                    &mut output,
+                    &input,
+                    &mut output_events.as_output(),
+                    Some(0),
+                    None,
+                )
+                .unwrap();
+        };
+        if measure {
+            let usage = allocation_counter::measure(&mut run);
+            assert_eq!((usage.count_total, usage.bytes_total), (0, 0), "{usage:?}");
+        } else {
+            run();
+        }
+        channels[0].iter().any(|x| x.abs() > 0.05)
+    };
+
+    assert!(!block(&mut processor, false), "no zones: silent");
+    assert!(load(&mut plugin, &state([0, 127])));
+    assert!(block(&mut processor, true), "the loaded zone plays at once");
+    assert!(load(&mut plugin, &state([61, 127])));
+    assert!(
+        !block(&mut processor, true),
+        "key 60 is outside the new zone"
+    );
+    assert!(!load(&mut plugin, br#"{"version":2,"zones":[]}"#));
+    assert!(
+        !block(&mut processor, false),
+        "a failed load changes nothing"
+    );
+    plugin.deactivate(processor.stop_processing());
+}

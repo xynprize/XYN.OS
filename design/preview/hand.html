@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hand and coins</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1280px; padding: 20px 24px 28px; background: var(--xyn-color-bg-base); }
+h1 { font: 600 20px var(--xyn-font-family-label); margin-bottom: 2px; }
+h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .03em; color: var(--xyn-color-text-secondary); margin: 22px 0 8px; }
+.row { display: flex; gap: 12px; align-items: stretch; }
+.tile { border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-panel); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px 12px; gap: 12px; flex: 1; min-width: 0; }
+.tile.dark { background: var(--xyn-color-bg-well); }
+.tile.light { background: #FFFFFF; }
+.tile img { display: block; max-width: 100%; }
+.tile .note { align-self: flex-start; font: 400 11px var(--xyn-font-family-ui); color: var(--xyn-color-text-muted); }
+.tile.light .note { color: #5B6770; }
+/* A close-up: a window onto the picture drawn at five times its size. --x and --y are the corner of the window, in pixels of the picture. */
+.zoom { width: 384px; height: 270px; overflow: hidden; border-radius: 3px; }
+.zoom img { width: 3320px; max-width: none; margin-left: calc(var(--x) * -5px); margin-top: calc(var(--y) * -5px); }
+.sizes { display: flex; align-items: flex-end; gap: 28px; }
+.sizes figure { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.stack { position: relative; }
+.stack img + img { position: absolute; left: 0; top: 0; }
+.notes { flex: 1.6; font: 400 12px/1.5 var(--xyn-font-family-ui); color: var(--xyn-color-text-secondary); display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.notes b { color: var(--xyn-color-text-primary); font-weight: 600; }
+.layers { display: grid; grid-template-columns: auto auto auto 1fr; gap: 6px 10px; align-items: center; font: 400 11px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.layers i { width: 40px; height: 18px; border-radius: 3px; border: 1px solid var(--xyn-color-border-strong); display: block; }
+.layers span { font: 400 12px var(--xyn-font-family-ui); }
+.layers .head { font: 600 10px var(--xyn-font-family-label); letter-spacing: .04em; color: var(--xyn-color-text-muted); }
+</style></head><body>
+<h1>Hand and coins</h1>
+<div class="label" style="color:var(--xyn-color-text-secondary)">The founder's drawing, traced from his 664 x 800 picture into curves. Every file below is written by design/tools/build_brand.py from design/brand/src/hand-coins.paths.json.</div>
+
+<h2>THREE COLOURINGS — hand-coins.svg, hand-coins-on-dark.svg and hand-coins-white.svg</h2>
+<div class="row">
+  <div class="tile light"><img src="../brand/hand-coins.svg" width="360" alt="Hand and coins in the colours of the founder's picture"><span class="note">As made: the five colours of the founder's picture</span></div>
+  <div class="tile dark"><img src="../brand/hand-coins-on-dark.svg" width="360" alt="Hand and coins in slate and bronze on dark"><span class="note">Chosen for Xyn.OS: slate hand, bronze coins, pale lines, gold lines on the coins</span></div>
+  <div class="tile dark"><img src="../brand/hand-coins-white.svg" width="360" alt="Hand and coins, lines only"><span class="note">Lines only: one colour, for engraving and for the first frames of the boot screen</span></div>
+</div>
+
+<h2>CLOSE UP — the chosen colouring at five times the size of the picture</h2>
+<div class="row">
+  <div class="tile dark"><div class="zoom" style="--x:392;--y:142"><img src="../brand/hand-coins-on-dark.svg" alt=""></div><span class="note">Wrist: the short dashes are one to three pixels tall in the picture</span></div>
+  <div class="tile dark"><div class="zoom" style="--x:343;--y:300"><img src="../brand/hand-coins-on-dark.svg" alt=""></div><span class="note">Coin at the back: the ring of dots and the figure on its face</span></div>
+  <div class="tile dark"><div class="zoom" style="--x:236;--y:42"><img src="../brand/hand-coins-on-dark.svg" alt=""></div><span class="note">Cuff: the hatching, each stroke its own shape</span></div>
+</div>
+
+<h2>SMALL SIZES — by height in pixels</h2>
+<div class="row">
+  <div class="tile dark"><div class="sizes">
+    <figure><img src="../brand/hand-coins-on-dark.svg" height="400" alt="">400</figure>
+    <figure><img src="../brand/hand-coins-on-dark.svg" height="240" alt="">240</figure>
+    <figure><img src="../brand/hand-coins-on-dark.svg" height="160" alt="">160</figure>
+    <figure><img src="../brand/hand-coins-on-dark.svg" height="96" alt="">96</figure>
+    <figure><img src="../brand/hand-coins-on-dark.svg" height="64" alt="">64</figure>
+    <figure><img src="../brand/hand-coins-white.svg" height="240" alt="">240, lines only</figure>
+    <figure><img src="../brand/hand-coins-white.svg" height="96" alt="">96, lines only</figure>
+    <figure><img src="../brand/hand-coins-white.svg" height="64" alt="">64, lines only</figure>
+  </div><span class="note">Under about 160 px tall the hatching closes up and the picture reads as a shape, not as a drawing</span></div>
+</div>
+
+<h2>WHAT IS IN THE FILE — five layers and three coins (hand-coins-guide.svg)</h2>
+<div class="row">
+  <div class="tile dark" style="flex:1"><div class="stack"><img src="../brand/hand-coins-white.svg" width="300" style="opacity:.32" alt=""><img src="../brand/hand-coins-guide.svg" width="300" alt="The three coins as circles"></div><span class="note">Each coin's face is a true circle, found from the part of its edge that shows</span></div>
+  <div class="notes">
+    <div class="layers">
+      <b class="head">AS MADE</b><b class="head">XYN.OS</b><b class="head">LAYER</b><b class="head">WHAT IT IS, IN PAINTING ORDER</b>
+      <i style="background:#355442"></i><i style="background:var(--xyn-color-bg-raised)"></i>cuff<span>The sleeve. It runs off the right side of the picture.</span>
+      <i style="background:#E60BED"></i><i style="background:var(--xyn-color-bg-chassis)"></i>hand<span>The skin, in the shapes the lines leave open.</span>
+      <i style="background:#EA32CE"></i><i style="background:var(--xyn-color-step-soft-b)"></i>coin<span>The faces of the three coins.</span>
+      <i style="background:#06F66F"></i><i style="background:var(--xyn-color-step-on-a)"></i>line<span>Every outline and hatch stroke of the hand and the sleeve.</span>
+      <i style="background:#06F66F"></i><i style="background:var(--xyn-color-step-on-b)"></i>line-coin<span>The edge, the dots and the figure of each coin. The picture has these in the same green as the other lines.</span>
+    </div>
+    <div><b>Lines sit on top.</b> The three fills run a little way under the lines, so no reader shows a gap between a line and what it encloses.</div>
+    <div><b>Coins are their own parts.</b> Their lines are a layer of their own, so the coins can light before the hand does, and each coin can be lifted as a disc.</div>
+    <div><b>Not in the picture.</b> The parts of the two back coins that the coin in front hides, and the sleeve past the right edge. Anything that shows them has to draw them new.</div>
+  </div>
+</div>
+</body></html>

@@ -470,3 +470,52 @@ fn monitor_click_is_separate_from_bounce() {
     let bounced = render(RenderPlan::new(48_000, frames, 64));
     assert_eq!(bounced, vec![SILENCE; frames]);
 }
+
+/// The strip's input stage, as the live engine (patched Maolan) applies it: polarity, swap, then
+/// `side *= 1 - separation`, all before the inserts, the fader and the pan.
+#[test]
+fn phase_swap_and_separation_shape_the_image_before_the_fader() {
+    let image = |phase_invert: bool, swap_lr: bool, stereo_separation: f32| {
+        let mut plan = RenderPlan::new(48_000, 1, 1);
+        stereo(&mut plan, "s", &[[0.8, 0.2]]);
+        let mut track = dry_track("a", "s", 0, 1);
+        track.gain = 0.5;
+        track.phase_invert = phase_invert;
+        track.swap_lr = swap_lr;
+        track.stereo_separation = stereo_separation;
+        plan.tracks.push(track);
+        render(plan)[0]
+    };
+    let check = |actual: Frame, expected: Frame| {
+        close(actual[0], expected[0], 1e-6);
+        close(actual[1], expected[1], 1e-6);
+    };
+    // Neutral: mid 0.5, side 0.3, times the 0.5 fader.
+    check(image(false, false, 0.0), [0.4, 0.1]);
+    check(image(true, false, 0.0), [-0.4, -0.1]);
+    check(image(false, true, 0.0), [0.1, 0.4]);
+    // 1 folds to mono, -1 doubles the side, 0.5 halves it.
+    check(image(false, false, 1.0), [0.25, 0.25]);
+    check(image(false, false, -1.0), [0.55, -0.05]);
+    check(image(false, false, 0.5), [0.325, 0.175]);
+    // Swap comes before separation, phase before both.
+    check(image(true, true, 0.5), [-0.175, -0.325]);
+}
+
+#[test]
+fn separation_outside_minus_one_to_one_is_refused() {
+    for separation in [1.5, -1.01, f32::NAN] {
+        let mut plan = RenderPlan::new(48_000, 1, 1);
+        stereo(&mut plan, "s", &[[0.8, 0.2]]);
+        let mut track = dry_track("a", "s", 0, 1);
+        track.stereo_separation = separation;
+        plan.tracks.push(track);
+        assert!(matches!(
+            plan.prepare(),
+            Err(Error::InvalidTrack {
+                reason: "expected stereo separation in [-1, 1]",
+                ..
+            })
+        ));
+    }
+}

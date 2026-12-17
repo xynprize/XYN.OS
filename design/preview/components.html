@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS component sheet</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1280px; padding: 24px; }
+h1 { font: 600 22px var(--xyn-font-family-label); margin-bottom: 4px; } h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .03em; color: var(--xyn-color-text-secondary); margin: 22px 0 8px; }
+.row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.sw { width: 80px; } .sw i { display: block; height: 36px; border-radius: 4px; border: 1px solid var(--xyn-color-border-strong); } .sw span { display: block; font-size: 10px; color: var(--xyn-color-text-secondary); margin-top: 2px; white-space: nowrap; } .sw .mono { color: var(--xyn-color-text-muted); }
+.card { background: var(--xyn-color-bg-panel); border: 1px solid var(--xyn-color-border-strong); border-radius: 6px; padding: 12px; }
+.card.hw { background: var(--xyn-color-bg-chassis); }
+.cap { font-size: 10px; color: var(--xyn-color-text-secondary); text-align: center; white-space: nowrap; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tag { font: 600 11px var(--xyn-font-family-label); letter-spacing: .06em; text-transform: uppercase; color: var(--xyn-color-text-secondary); width: 62px; flex: none; align-self: center; }
+.line { display: flex; gap: 14px; align-items: flex-end; } .line + .line { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--xyn-color-border-strong); }
+</style></head><body>
+<h1>XynOS component sheet</h1><div class="label" style="line-height:16px">Drawn from design/tokens/xyn.tokens.json. Parts marked "rendered" use the Blender sprites in design/assets/skin. Regenerate with node design/preview/shot.js.</div>
+<h2>Surfaces and text</h2><div class="row" id="surf"></div>
+<h2>Accent, selection and state</h2><div class="row" id="state"></div>
+<div class="cols"><div><h2>Step colours: slate group, bronze group</h2><div class="row" id="stepc"></div></div>
+<div><h2>Track colours (name bar on top, clip body and channel button below)</h2><div class="row" id="trk" style="gap:3px"></div></div></div>
+<div class="cols">
+<div><h2>Knobs: rendered body with a vector pointer and value arc (24 and up), all vector at 16</h2><div class="card hw" id="knobs"></div></div>
+<div><h2>Lights, buttons and fields</h2><div class="card hw" id="btns"></div></div>
+</div>
+<div class="cols">
+<div><h2>Editing tools (playlist and piano roll) with proposed shortcut</h2><div class="card hw row" style="gap:10px" id="toolrow"></div></div>
+<div><h2>Step buttons: off, lit, soft. Groups of four alternate in colour</h2><div class="card hw" id="steps"></div></div>
+</div>
+<div class="cols">
+<div><h2>Channel rack rows: on, selected, muted, note preview</h2><div class="card hw skin" style="padding:6px 0;width:max-content" id="chans"></div>
+<h2>Type</h2><div class="card" id="type"></div>
+<h2>Spacing: 2, 4, 8, 12, 16, 24, 32</h2><div class="card row" id="space"></div></div>
+<div><h2>Mixer strips: master, bus, on, muted, selected (phase inverted, mono), solo, armed (swapped), return · vector fallback · wide, the first with its effects off</h2><div class="card hw" style="display:flex;align-items:flex-start;padding:0;width:max-content;overflow:hidden;background:var(--xyn-color-bg-base)" id="strips"></div>
+<div style="display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:5px 8px;margin-top:8px" id="rcv"></div></div>
+</div>
+<script src="preview.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), css = getComputedStyle(document.documentElement);
+const sw = (t) => `<div class="sw"><i style="background:var(--xyn-color-${t})"></i><span>${t}</span><span class="mono">${css.getPropertyValue("--xyn-color-" + t).trim()}</span></div>`;
+// Build one part with the rendered sprites and one as vectors, side by side.
+const both = (make) => { SKIN = true; const a = make(); SKIN = false; const b = make(); return [`<span class="skin" style="display:contents">${a}</span>`, b]; };
+$("surf").innerHTML = ["bg-well", "bg-base", "bg-panel", "bg-raised", "bg-control", "bg-chassis", "bg-hover", "bg-overlay", "border-subtle", "border-strong", "text-muted", "text-secondary", "text-primary"].map(sw).join("");
+$("state").innerHTML = ["accent-dim", "accent-pressed", "accent-base", "accent-hover", "select-fill", "select-base", "state-play", "state-record", "state-solo", "state-info", "key-white", "key-black", "key-lit"].map(sw).join("");
+$("stepc").innerHTML = ["step-off-a", "step-soft-a", "step-on-a", "step-off-b", "step-soft-b", "step-on-b"].map(sw).join("");
+$("trk").innerHTML = TRACK.map(t => `<div style="width:44px"><div style="background:${tc(t)};color:var(--xyn-color-text-on-accent);font:600 10px/16px var(--xyn-font-family-label);padding:0 3px;border-radius:3px 3px 0 0">${t}</div><div style="background:${tc(t, 1)};height:28px;border-radius:0 0 3px 3px"></div></div>`).join("");
+const knobRow = () => knob(24, .3, "Send") + knob(32, .7, "Cutoff", { readout: "2.4 kHz" }) + knob(48, .55, "Drive", { readout: "55%" }) + knob(32, .3, "Pan", { bipolar: true, color: v("color-select-base"), readout: "40 L" }) + knob(32, .5, "Pan", { bipolar: true, readout: "C" }) + knob(32, 0, "Off", { readout: "-∞" }) + `<div style="outline:2px solid var(--xyn-color-border-focus);outline-offset:3px;border-radius:4px">${knob(32, .9, "Focus", { readout: "90%" })}</div>`;
+const [kr, kv] = both(knobRow);
+$("knobs").innerHTML = `<div class="line"><span class="tag">Rendered</span>${kr}</div><div class="line"><span class="tag">Vector</span>${knob(16, .7, "Rack")}${kv}</div>`;
+const leds = () => [["", "On"], ["m", "Muted"], ["s", "Solo"]].map(([f, l]) => `<div class="cell" style="width:36px">${led(f)}<span class="cap">${l}</span></div>`).join("");
+const tbtns = () => [["", "play", "Up"], [" down", "stop", "Down"], [" playing", "play", "Playing"], [" recording", "rec", "Recording"]].map(([c, i, l]) => `<div class="cell"><span class="tbtn${c}">${icon(i)}</span><span class="cap">${l}</span></div>`).join("");
+const [lr, lv] = both(leds), [tr, tv] = both(tbtns);
+$("btns").innerHTML = `<div class="line"><span class="tag">Rendered</span>${lr}<span style="width:8px"></span>${tr}</div><div class="line"><span class="tag">Vector</span>${lv}<span style="width:8px"></span>${tv}</div>
+  <div class="line" style="align-items:center;flex-wrap:wrap;gap:10px"><div class="btn">Default</div><div class="btn hover">Hover</div><div class="btn pressed">Pressed</div><div class="btn focus">Focus</div><div class="btn primary">Primary</div><div class="btn disabled">Disabled</div><div class="btn compact rec">●</div><div class="btn compact rec on">●</div><span class="field mono" style="height:24px">140.000</span><span class="dd" style="height:24px;width:86px">1/4 beat</span></div>`;
+$("toolrow").innerHTML = TOOLS.map(([id, name, key], i) => `<div class="cell"><span class="tools"><span class="tool${i === 1 ? " on" : ""}">${icon(id)}</span></span><span class="cap">${name}</span><span class="cap mono">${key}</span></div>`).join("");
+const [sr, sv] = both(() => steps("x...x..ox...x.x."));
+$("steps").innerHTML = `<div class="line" style="align-items:center"><span class="tag">Rendered</span>${sr}</div><div class="line" style="align-items:center"><span class="tag">Vector</span>${sv}</div>`;
+SKIN = true;
+$("chans").innerHTML = channel(1, "Kick", "red", "x.....x...x.....") + channel(3, "Hat", "amber", "x.x.x.xox.x.xxxo", "x") + channel(6, "Perc", "lime", "...x......x..x..", "m") + channel(7, "808", "teal", { notes: [[0, 5, 2], [6, 2, 2], [8, 3, 5], [11, 1, 4], [12, 4, 0]] }) + channel(9, "New channel", "", "................");
+const gap = `<div style="width:12px;background:var(--xyn-color-bg-base);border-right:1px solid var(--xyn-color-border-strong)"></div>`;
+// The demo project's own tracks, with 808 selected. st(num, flags) is that track in another state.
+const s7 = trk("7"), st = (num, flags) => ({ ...trk(num), flags: flags === undefined ? trk(num).flags || "" : flags });
+const grp = (t) => t.up || t.num === "B1" ? "red" : "";
+const rendered = [st("M"), st("B1"), st("1"), st("6"), s7, st("10", "s"), st("11", "rw"), st("R1")].map((t) => strip(t, { sel: s7, group: grp(t) })).join("");
+const wide = [st("9"), s7, st("10")].map((t) => wideStrip(t, { sel: s7, group: grp(t) })).join("");
+SKIN = false;
+$("strips").innerHTML = `<span class="skin" style="display:contents">${rendered}</span>${gap}${strip(st("2"), { sel: s7, group: "red" })}${gap}<span class="skin" style="display:contents">${wide}</span>`;
+const sample = (parts, text) => `<span style="display:inline-flex;gap:3px;align-items:center">${parts}</span><span class="cap" style="text-align:left;white-space:normal">${text}</span>`;
+$("rcv").innerHTML = [["", "Receive key: a bus, a return or the master can take a send"], [" on", "Lit: the selected track plays into this strip"], [" on", "Lit with a knob: it does so through a send, at that level", 1]].map(([c, text, k]) => sample(`<span class="rcv" style="display:inline-flex;gap:2px;align-items:center"><span class="key${c}">${icon("up", 8)}</span>${k ? knob(16, .3, "") : ""}</span>`, text)).join("") + [
+  [phaseKey({}) + phaseKey({ flags: "p" }), "Invert phase. Amber while both channels of the strip are inverted"],
+  [swapKey({}) + swapKey({ flags: "w" }), "Swap left and right. Amber while they are swapped"],
+  [fxKey({}) + fxKey({ flags: "b" }), "Effects key. Lit while the track's plug-ins run. Dark and struck through while all of them are held; each keeps its own bypass state"],
+  [sep({}) + sep({ sep: .6 }) + sep({ sep: -.4 }), "Separation, under pan. Middle: as it is. Right: the two sides merge towards mono. Left: wider"],
+].map(([parts, text]) => sample(parts, text)).join("") + `<div style="grid-column:1 / -1;display:flex;align-items:center;gap:8px"><div style="width:196px;flex:none;background:var(--xyn-color-bg-panel);border:1px solid var(--xyn-color-border-strong);border-radius:3px">${stereoLine({ sep: .6, flags: "w" }).replace('class="prow st"', 'class="prow st last"')}</div><span class="cap" style="text-align:left;white-space:normal">The same three in the track panel, with the separation in words: 0%, so many per cent merged or wider, or Mono</span></div>`;
+$("type").innerHTML = [["display", "mono", "009:02:048   140.000", 500], ["title", "label", "Channel rack · Mixer · Playlist", 600], ["label", "label", "Open hat · Counter melody · names on buttons, tags and strips", 600], ["body", "ui", "808 Punch F.wav — lists and menus", 400], ["small", "ui", "Cutoff · Resonance · hints and the status bar", 400], ["micro", "ui", "BAR · BEAT · TICK   -12  -24  -48", 400]].map(([s, f, t, w]) => `<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px"><span class="micro" style="width:140px;color:var(--xyn-color-text-secondary)">${s} ${css.getPropertyValue("--xyn-font-size-" + s)} · ${f}</span><span style="font:${w} var(--xyn-font-size-${s})/1.3 var(--xyn-font-family-${f});white-space:pre">${t}</span></div>`).join("");
+$("space").innerHTML = [2, 4, 8, 12, 16, 24, 32].map(n => `<div><div style="width:${n}px;height:${n}px;background:var(--xyn-color-accent-base)"></div><div class="cap">${n}</div></div>`).join("");
+</script></body></html>
