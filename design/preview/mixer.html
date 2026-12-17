@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>XynOS mixer close-up</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 880px; padding: 20px 24px; background-color: var(--xyn-color-grid-lane);
+  background-image: repeating-linear-gradient(to right, var(--xyn-color-grid-bar) 0 1px, transparent 1px 80px), repeating-linear-gradient(to bottom, transparent 0 35px, var(--xyn-color-grid-beat) 35px 36px); }
+h2 { font: 600 13px/18px var(--xyn-font-family-label); letter-spacing: .02em; color: var(--xyn-color-text-secondary); margin: 0 0 8px; max-width: 818px; }
+.win { width: max-content; margin-bottom: 22px; box-shadow: var(--xyn-shadow-floating); }
+</style></head><body class="skin">
+<h2>808 (7) is selected. It plays into the master, so the master's receive key is lit. Its phase is inverted and its two sides are merged to mono, on its strip and in its panel. Perc (6) is muted. Melody (9) has its effects off. FX (11) has left and right swapped</h2><div class="win hw" id="m"></div>
+<h2>Vox (10) is selected. Its two sends light the keys on Reverb and Delay, each with its level knob, and its panel lists them</h2><div class="win hw" id="m2"></div>
+<h2>Melody (9) is selected. Its effects key is off, so the light on INSERTS is out and both of its plug-ins are struck through, here and in the playlist. Each keeps its own light, dimmed, for when the effects come back</h2><div class="win hw" id="m3"></div>
+<script src="preview.js"></script>
+<script>
+document.getElementById("m").innerHTML = mixer();
+// The same project with another track selected.
+const pick = (num) => TRACKS.map((t) => ({ ...t, flags: (t.flags || "").replace("x", "") + (t.num === num ? "x" : "") }));
+document.getElementById("m2").innerHTML = mixer(pick("10"));
+document.getElementById("m3").innerHTML = mixer(pick("9"));
+</script></body></html>
