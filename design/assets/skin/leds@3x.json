@@ -1,0 +1,13 @@
+{
+  "image": "leds@3x.png",
+  "scale": 3,
+  "cell": 14.0,
+  "padding": 3,
+  "diameter": 8.0,
+  "states": [
+    "off",
+    "on",
+    "solo",
+    "record"
+  ]
+}
