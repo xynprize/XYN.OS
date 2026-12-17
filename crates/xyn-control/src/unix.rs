@@ -129,6 +129,10 @@ impl ClientReply {
         }
     }
 
+    pub fn was_applied(&self) -> bool {
+        self.response.status == Status::Applied
+    }
+
     /// Report a daemon durability warning without changing an applied status.
     pub fn add_journal_warning(&mut self, warning: &str) {
         if self.response.status != Status::Applied || self.subscription.is_some() {
@@ -360,7 +364,12 @@ fn deliver_subscription(mut stream: UnixStream, reply: ClientReply) {
             }
             Delivery::Closed => return,
             Delivery::Pending => {
-                let mut peer = [PollFd::new(&stream, PollFlags::IN)];
+                let flags = if subscription.meter_due() {
+                    PollFlags::IN | PollFlags::OUT
+                } else {
+                    PollFlags::IN
+                };
+                let mut peer = [PollFd::new(&stream, flags)];
                 match poll(
                     &mut peer,
                     Some(&Timespec {
@@ -368,9 +377,23 @@ fn deliver_subscription(mut stream: UnixStream, reply: ClientReply) {
                         tv_nsec: 0,
                     }),
                 ) {
-                    Ok(0) => subscription.wait(Duration::from_millis(100)),
+                    Ok(_) => {
+                        let observed = peer[0].revents();
+                        if !(observed - PollFlags::OUT).is_empty() {
+                            return;
+                        }
+                        if observed.contains(PollFlags::OUT)
+                            && let Some(event) = subscription.next_meter()
+                        {
+                            if write_frame(&mut stream, event.as_ref()).is_err() {
+                                return;
+                            }
+                            continue;
+                        }
+                        subscription.wait(Duration::from_millis(100));
+                    }
                     Err(rustix::io::Errno::INTR) => continue,
-                    _ => return,
+                    Err(_) => return,
                 }
             }
         }

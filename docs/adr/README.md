@@ -8,7 +8,7 @@ Status values: Proposed → Accepted / Rejected / Superseded. Only the founder a
 
 | ADR | Status | Title |
 |---|---|---|
-| [004](004-audio-engine.md) | Proposed | Primary audio engine: Maolan 0.4.29, patched upstream-first; crash boundary |
+| [004](004-audio-engine.md) | Accepted | Primary audio engine: Maolan 0.4.29, patched upstream-first; crash boundary |
 | [016](016-nixpkgs-pin.md) | Proposed | Pin nixpkgs to the NixOS 26.11 channel tarball |
 | [017](017-virtualbox-guest.md) | Proposed | VirtualBox as the Windows test hypervisor (amends 011) |
 | [018](018-license.md) | Accepted | Xyn-owned code is licensed AGPL-3.0-or-later |

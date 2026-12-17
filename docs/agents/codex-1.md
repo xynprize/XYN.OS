@@ -380,6 +380,12 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 - Criterion group `cloud-only/meter-bus-stereo-48000` ran locally as a benchmark smoke check. Local arm64 macOS estimates were 10.161 µs at 64 frames, 19.957 µs at 128, and 159.35 µs at 1024. Cloud timing remains pending. Full-workspace Mac Clippy/tests stopped in existing Linux-only landlock and seccompiler. Nix and VM checks remain pending.
 - Block Q stops after 44.
 
+### Chain 45 done
+
+- Branch `codex/c1-take-import`, implementation `0194d00` from `f8157cc`. RIFF PCM/Float32 take import checks armed metadata, hashes and builds the existing waveform cache, and returns `asset.register` and `audioClip.place` in transaction order. `clip.place` is the pattern-only route in the current protocol. No route or engine trait change.
+- Engine WAV salvage repairs only copies with identifiable whole frames, verifies existing recovery files for idempotence, and reports ambiguous headers. The signed capture placement correction defaults to zero. The Maolan F1 VM observation and adapter responsibility are in the take contract.
+- macOS Rust 1.99.1 fmt and strict Clippy for xyn-take/xyn-media passed. Locked focused tests passed 35/35 (6 existing ignored), using canonical `TMPDIR=/private/tmp` for an existing path comparison. The three new fixtures include an applied mock-session transaction. Workspace Clippy/tests fail in existing Linux-only landlock/seccompiler dependencies on macOS. Nix and live Maolan validation remain pending.
+
 ### Prompt 37 done
 
 - `codex/c1-input-modes` at `233a25a`, cut directly from
@@ -520,6 +526,9 @@ shell verification remain pending.
   [prompt 47a notes](https://github.com/xynprize/XYN.OS/blob/9961fb546fd1a226f6b169a65a02d1081a3f6214/docs/agents/codex-1.md#prompt-47a-done).
   The existing merges from main contribute inherited files to the Click
   and keymap PR diffs. Review the implementation commits for the lane changes.
-- Prompt 41 (#143) branches from prompt 40. Integrating the input stack
-  requires including prompt 40a's fixes alongside prompt 41 and 42.
+- The desktop key reservations and Piano modifier fixes from `562e611`
+  now reach both #143 and #146 through #115, #116, #117 and #148.
+  The additional #149 regression reopens the reader after a raw Ctrl
+  transition and verifies an octave adjustment and the first note after
+  a release missed by the new reader. VM and live input remain unverified.
   The Maolan owner still needs to keep the Click path out of real-time exports.

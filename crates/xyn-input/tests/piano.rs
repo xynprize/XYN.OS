@@ -498,3 +498,29 @@ fn a_late_shell_release_cannot_undo_a_newer_raw_ctrl_press() {
         [note(240, 60, 100, true), note(240, 60, 0, false)]
     );
 }
+
+#[test]
+fn ctrl_released_before_reopen_allows_octave_adjustment_and_first_note() {
+    // The first reader observed Left Ctrl, but the next reader has not.
+    let (mut input, mut live, source) = prepare(8);
+    toggle(&mut input, ms(1), M::CTRL);
+    assert_eq!(input.mode(), Mode::Studio);
+
+    input.handle(shell_key(K::KEY_LEFTCTRL, M::CTRL, KeyAction::Press), ms(2));
+    // The release races the Ctrl+T toggle. Source::open discards events
+    // from before the new reader opened, so only the shell delivers it.
+    source.key(ms(3), K::KEY_LEFTCTRL, 0);
+    assert_eq!(toggle(&mut input, ms(3), M::CTRL).failure, None);
+    assert_eq!(source.0.borrow().opens, 2);
+    input.handle(
+        shell_key(K::KEY_LEFTCTRL, M::NONE, KeyAction::Release),
+        ms(3),
+    );
+    source.chord(ms(4), K::KEY_EQUAL);
+    source.chord(ms(5), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 256),
+        [note(240, 72, 100, true), note(240, 72, 0, false)]
+    );
+}

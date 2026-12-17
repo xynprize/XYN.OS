@@ -118,18 +118,24 @@ pub fn open_waveform(
     source: impl AsRef<Path>,
     cache_dir: impl AsRef<Path>,
 ) -> Result<Waveform, Error> {
-    open_with(source.as_ref(), cache_dir.as_ref(), |file, builder| {
+    open_waveform_file(File::open(source)?, cache_dir)
+}
+
+/// Build or open a waveform using an already opened asset descriptor.
+/// Same complexity as `open_waveform`; the descriptor is rewound.
+pub fn open_waveform_file(source: File, cache_dir: impl AsRef<Path>) -> Result<Waveform, Error> {
+    open_with(source, cache_dir.as_ref(), |file, builder| {
         audio::decode(file, |spec, samples| builder.push(spec.channels, samples))
     })
 }
 
 fn open_with(
-    source: &Path,
+    mut source: File,
     cache_dir: &Path,
     decode: impl FnOnce(File, &mut PeakBuilder<BufWriter<&mut File>>) -> Result<AudioInfo, Error>,
 ) -> Result<Waveform, Error> {
-    let mut source = File::open(source)?;
     let original = source.metadata()?;
+    source.rewind()?;
     let hash = hash_reader(&mut source)?;
     ensure_unchanged(&source, &original)?;
 
@@ -137,6 +143,7 @@ fn open_with(
     match File::open(&path) {
         Ok(mut file) => match read_header(&mut file, hash) {
             Ok(info) => {
+                ensure_unchanged(&source, &original)?;
                 return Ok(Waveform {
                     file,
                     hash,
@@ -579,9 +586,9 @@ mod tests {
             calls.set(calls.get() + 1);
             audio::decode(file, |spec, samples| builder.push(spec.channels, samples))
         };
-        let reference = open_with(&source, &fresh, decode).unwrap();
+        let reference = open_with(File::open(&source).unwrap(), &fresh, decode).unwrap();
         let path = live.persist(&cached, reference.hash()).unwrap();
-        let hit = open_with(&source, &cached, decode).unwrap();
+        let hit = open_with(File::open(&source).unwrap(), &cached, decode).unwrap();
         assert_eq!(calls.get(), 1);
         assert_eq!(hit.info(), reference.info());
         assert_eq!(hit.path(), path);
