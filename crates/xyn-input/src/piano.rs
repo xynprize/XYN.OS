@@ -1,8 +1,8 @@
 use std::num::NonZeroUsize;
 
 use crate::{
-    Chord, Event, InputError, InputEvent, InputSource, KeyCode, Keymap, LiveNotes, Mode, ModeCause,
-    ModeChanged, Modifiers, Resolution, Resolver, Target,
+    Chord, Event, InputError, InputEvent, InputSource, KeyAction, KeyCode, Keymap, LiveNotes, Mode,
+    ModeCause, ModeChanged, Modifiers, Resolution, Resolver, Target,
     key::KEY_COUNT,
     live::{SendNotes, prepare},
 };
@@ -26,6 +26,14 @@ const MODIFIER_KEYS: [KeyCode; 8] = [
     KeyCode::KEY_LEFTMETA,
     KeyCode::KEY_RIGHTMETA,
 ];
+
+fn modifier_key(key: KeyCode) -> Option<(usize, Modifiers)> {
+    let modifier = key.modifier()?;
+    let index = MODIFIER_KEYS
+        .iter()
+        .position(|&candidate| candidate == key)?;
+    Some((index, modifier))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InputFailure {
@@ -52,6 +60,7 @@ pub struct PianoInput<S: InputSource> {
     key_note: [Option<u8>; KEY_COUNT],
     pitch_count: [u16; 128],
     unknown_modifiers: Modifiers,
+    observed_modifiers: [bool; MODIFIER_KEYS.len()],
     octave: i8,
     velocity: u8,
     out_of_range: u64,
@@ -81,6 +90,7 @@ impl<S: InputSource> PianoInput<S> {
             key_note: [None; KEY_COUNT],
             pitch_count: [0; 128],
             unknown_modifiers: Modifiers::NONE,
+            observed_modifiers: [false; MODIFIER_KEYS.len()],
             octave: 0,
             velocity: 100,
             out_of_range: 0,
@@ -109,6 +119,19 @@ impl<S: InputSource> PianoInput<S> {
     /// or blurring the window. Opening/closing the reader is control-side
     /// I/O. Any note-offs are queued before returning a layer change.
     pub fn handle(&mut self, event: Event, time_ns: u64) -> InputUpdate {
+        if self.opened
+            && let Event::Key(key) = event
+            && key.action == KeyAction::Release
+            && let Some((index, modifier)) = modifier_key(key.chord.key)
+        {
+            // Before the device reports this key, only the shell knows
+            // it was held at activation. Once evdev has reported a
+            // transition, a queued shell release cannot change it.
+            self.unknown_modifiers = self.unknown_modifiers.without(modifier);
+            if !self.observed_modifiers[index] {
+                self.key_down[usize::from(key.chord.key.raw())] = false;
+            }
+        }
         let mut resolution = self.resolver.handle(event);
         let mut failure = None;
         if let Resolution::ModeChanged(change) = resolution {
@@ -177,12 +200,15 @@ impl<S: InputSource> PianoInput<S> {
             return;
         };
         let index = usize::from(event.code);
+        if matches!(event.value, 0 | 1)
+            && let Some((slot, modifier)) = modifier_key(key)
+        {
+            self.observed_modifiers[slot] = true;
+            self.unknown_modifiers = self.unknown_modifiers.without(modifier);
+        }
         match event.value {
             0 => {
                 self.key_down[index] = false;
-                if let Some(modifier) = key.modifier() {
-                    self.unknown_modifiers = self.unknown_modifiers.without(modifier);
-                }
                 if let Some(note) = self.key_note[index].take() {
                     let count = &mut self.pitch_count[usize::from(note)];
                     *count -= 1;
@@ -247,6 +273,7 @@ impl<S: InputSource> PianoInput<S> {
         self.release_notes(time_ns);
         self.key_down.fill(false);
         self.unknown_modifiers = Modifiers::NONE;
+        self.observed_modifiers.fill(false);
         if self.opened {
             self.source.close();
             self.opened = false;

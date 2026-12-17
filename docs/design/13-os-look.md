@@ -56,7 +56,51 @@ Packages: `nix build .#xyn-look` (the theme files) and `nix build .#xyn-shell` (
 The Iced mixer of the D06 spike, moved to `shell/` ([SPIKE.md](../../spikes/shell-toolkit/SPIKE.md)). It finds
 the control service where the `xyn` command line does (`$XDG_RUNTIME_DIR/xyn/control.sock`), shows the project's
 tracks, sends every change there and reads the project again four times a second. `--demo` opens the mockup's demo
-project instead. Today it is the mixer only; the playlist, rack and the rest of the mockups are still to come.
+project instead.
+
+From top to bottom (2026-12-01, after the founder's first look in his VM: "playlist not seen, buttons/knobs dont
+actually do anything"):
+
+- **The bar:** Play and Stop (Space toggles them), the counter in bars and beats, the tempo, Add track, the selected
+  track, the session's answer to the last change, Undo (also Ctrl+Z). When the engine behind `xynd` stops answering,
+  every change is refused until the service starts again, so the bar then offers **Restart engine**
+  (`systemctl --user restart xynd.service`; `xynd` opens the project it had again).
+- **The playlist:** a row for each track in the mixer's order with the master last, the project's pattern and audio
+  clips on a timeline of bars, a ruler that moves the playhead, and the playhead, which runs on at the tempo
+  between reads. A press on an empty part of a row places a pattern there: the last one placed, or a new one-bar
+  pattern if the project has none, left empty (the shell writes no steps of its own) (the new pattern and its clip are one transaction,
+  so a refusal leaves nothing behind and Undo takes both back). **On Maolan this is refused for now:** its adapter
+  cannot place a pattern on the timeline yet, so the bar says so; the preview service places them. The grid
+  follows the project's opening meter (3/4, 6/8), and audio clips follow every tempo change. The light in a row's
+  header mutes the track, the red dot arms it, the row under the tracks adds one: an audio track, the kind Maolan
+  takes (it has no instrument tracks yet). The wheel scrolls the rows, with Shift the bars.
+- **The mixer:** the fader, arm and select as before; the light now mutes (`track.set` gained `muted`), and the
+  column after the tracks adds one. Pan, stereo separation, invert phase, swap and the effects key still have no
+  engine call (08, "What the engine cannot hold yet"): a press on one says so in the bar instead of doing nothing.
+
+**Closer to the mockups (2026-12-01, the founder: "our DAW shouldn't show any fake or sample data"):**
+
+- Nothing in the window is made up for a real project. The meters stay empty and the selected track's PEAK reads
+  `—`, since the engine reports no levels yet (the master used to show the demo's -8.4). Pan and width knobs rest in
+  the middle. Tracks are numbered as the mockups number them: `M`, `B1`.., `1`.. (no more `N1`). An audio clip
+  shows no wave until the session reports the file's peaks. Only `--demo` draws the mockup's made-up look, and
+  even the demo's plug-ins, sends and routes are now made in its session, so they too are what the session holds.
+- **The bar** has the mockup's transport tray (drawn play, stop and record keys, lit while running; record is
+  `transport.record`), the tempo in a sunk display and the counter as bar:beat:tick (`001:01:000`).
+- **The playlist header** is the track's strip laid along its row (08): a tag in the track's colour with the number
+  plate, name, light, arm key and meter wells, then INSERTS (two slots across, two lines, a socket with a plus for
+  the next, `+N` when the chain is longer) and SENDS (the bus's colour, name and level), all from `project.get`'s
+  `effectChain`, `effects` and `sends`. A bypassed plug-in has its light out and its name dimmed.
+- **The mixer** has its title bar (`Mixer · 7 808`) and the selected track's panel: its plug-ins, its sends and
+  where it plays into (a route's destination, or the master, as the session sums it). The panel leaves out what the
+  session cannot hold yet (input, EQ, stereo width, latency) rather than drawing made-up values. A strip's receive
+  key is lit from the session's routes and sends, no longer from the demo's numbers.
+
+Not yet: moving, stretching or deleting clips (the API has no call to remove a clip; Undo takes one back), the
+channel rack and piano roll, choosing a plug-in (it comes with the browser), the browser and the status bar, and a
+picture of an audio clip's samples. Missing from the control API for the rest of the mockups: meter levels, pan,
+stereo width, phase, swap, a track's colour, the order of tracks (strips of a real project follow their ids), and a
+track's input.
 
 ## Evidence
 
@@ -73,14 +117,18 @@ On a cloud host (four cores, no graphics card, Xvfb), 2026-12-01:
 - **Shell:** the Nix-built `xyn-shell` on `xyn-control-preview`, with three tracks made by `xyn` and a gain of
   −18 dB set by `xyn` while it was open: all four strips, and the fader at −18.
 - `nix flake check --no-build` passes; the Nix lint passes.
-- **Not** run: the VM test (`tests/nixos/look.nix`), which boots a guest, screenshots the boot, the login screen
-  and the desktop, logs in and checks the colours, the splash and the shell window. It needs KVM and runs on
-  GitHub's checks (the `look-vm` job, started by hand with "look_test"). Not tried on VirtualBox, on the founder's
-  VM, on Wayland with a real compositor, or on the RTX 5070.
+- **The VM test** (`tests/nixos/look.nix`, GitHub's `look-vm` job, started by hand with "look_test") passed on
+  2026-12-01 (run 46587297108): the splash played from the first boot image, the XynOS login came up, logging in
+  reached Plasma in Xyn Dark with the wallpaper and splash, and the shell window showed a track made with `xyn`. It
+  now also places pattern clips with `xyn`, screenshots the playlist, and presses Space twice to play and stop.
+  The screenshots are printed in the job's log as small JPEGs too, between `look-vm-shot NAME` and `look-vm-end`.
+- The founder rebuilt his VirtualBox VM from main the same day: it boots, and showed the mixer alone, with every
+  change refused after the engine stopped. That is what the playlist, the wired controls and Restart engine answer.
+- Not tried on the RTX 5070.
 
 ## Still open
 
-1. **The founder's look at it in his VM.** He rebuilds from main once this is merged.
+1. **The founder's look at the playlist in his VM**, after the next rebuild.
 2. The pictures' licence is undecided like the logo's ([07](07-brand.md#still-open)); the theme files say so.
 3. The row of steps in the boot splash fills by the clip's clock, not by the boot's real progress. Drawing it from
    Plymouth's progress needs the steps as separate pictures.
