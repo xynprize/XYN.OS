@@ -10,6 +10,8 @@ license.workspace = true
 [dependencies]
 xyn-control.workspace = true
 xyn-protocol.workspace = true
+xyn-sampler = { path = "../../crates/xyn-sampler" }
+xyn-media = { path = "../../crates/xyn-media" }
 serde.workspace = true
 serde_json.workspace = true
 # Decodes the design's sprite sheets once, so that every frame starts from the same pixels.

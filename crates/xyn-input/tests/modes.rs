@@ -202,6 +202,24 @@ fn reserved_desktop_keys_never_bind() {
             );
         }
     }
+    for key in [
+        K::KEY_SELECTIVE_SCREENSHOT,
+        K::KEY_MEDIA_REPEAT,
+        K::KEY_STOP_RECORD,
+    ] {
+        for modifiers in [M::NONE, M::CTRL, M::ALT | M::SHIFT] {
+            let chord = Chord::new(key, modifiers);
+            assert_eq!(
+                Keymap::new([binding(Mode::Studio, key, modifiers, Target::Action(1))])
+                    .unwrap_err(),
+                BindingError::Reserved(chord)
+            );
+            assert_eq!(
+                press(&mut Resolver::new(Keymap::defaults()), key, modifiers),
+                R::PassThrough
+            );
+        }
+    }
     let plain = binding(Mode::Off, K::KEY_C, M::NONE, Target::Action(1));
     assert_eq!(
         Keymap::new([plain]).unwrap_err(),
@@ -225,6 +243,9 @@ fn physical_names_match_sample_linux_uapi_values() {
         ("KEY_PRINT", 210),
         ("KEY_FRAMEBACK", 0x1b4),
         ("KEY_PAUSE_RECORD", 0x272),
+        ("KEY_STOP_RECORD", 0x271),
+        ("KEY_MEDIA_REPEAT", 0x1b7),
+        ("KEY_SELECTIVE_SCREENSHOT", 0x27a),
     ] {
         assert!(NAMED_KEYS.contains(&(name, K::new(code).unwrap())));
     }

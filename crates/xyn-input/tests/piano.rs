@@ -180,11 +180,12 @@ fn every_piano_exit_releases_held_notes_before_reporting_the_change() {
             drain(&mut live, 0, 64),
             [note(48, 60, 100, true), note(48, 72, 100, true)]
         );
-        let update = match cause {
-            ModeCause::TogglePiano => toggle(&mut input, ms(2), M::CTRL).resolution,
-            ModeCause::ToggleOff => toggle(&mut input, ms(2), M::CTRL | M::SHIFT).resolution,
-            ModeCause::TextFocus => input.handle(Event::TextFocus(true), ms(2)).resolution,
-            ModeCause::WindowFocus => input.handle(Event::WindowFocus(false), ms(2)).resolution,
+        let shell = |update: xyn_input::InputUpdate| (update.resolution, update.notes_released);
+        let (resolution, notes_released) = match cause {
+            ModeCause::TogglePiano => shell(toggle(&mut input, ms(2), M::CTRL)),
+            ModeCause::ToggleOff => shell(toggle(&mut input, ms(2), M::CTRL | M::SHIFT)),
+            ModeCause::TextFocus => shell(input.handle(Event::TextFocus(true), ms(2))),
+            ModeCause::WindowFocus => shell(input.handle(Event::WindowFocus(false), ms(2))),
             ModeCause::DeviceDisconnected | ModeCause::ReaderError => {
                 let error = if cause == ModeCause::DeviceDisconnected {
                     InputError::Disconnected
@@ -194,17 +195,21 @@ fn every_piano_exit_releases_held_notes_before_reporting_the_change() {
                 source.fail(error);
                 let failure = input.poll(ms(2)).unwrap_err();
                 assert_eq!(failure.error, error);
-                Resolution::ModeChanged(failure.change)
+                (
+                    Resolution::ModeChanged(failure.change),
+                    failure.notes_released,
+                )
             }
         };
         assert_eq!(
-            update,
+            resolution,
             Resolution::ModeChanged(ModeChanged {
                 from: Mode::Piano,
                 to: input.mode(),
                 cause,
             })
         );
+        assert_eq!(notes_released, 2, "{cause:?}");
         assert_ne!(input.mode(), Mode::Piano, "{cause:?}");
         assert!(!source.0.borrow().open);
         assert_eq!(
@@ -225,7 +230,10 @@ fn permission_denial_leaves_studio_working_and_reader_closed() {
         NonZeroUsize::new(4).unwrap(),
     );
     let update = toggle(&mut input, 0, M::CTRL);
-    assert_eq!(update.failure.unwrap().error, InputError::PermissionDenied);
+    let failure = update.failure.unwrap();
+    assert_eq!(failure.error, InputError::PermissionDenied);
+    assert_eq!(update.notes_released, 0);
+    assert_eq!(failure.notes_released, 0);
     assert_eq!(input.mode(), Mode::Studio);
     assert!(!input.poll(0).unwrap());
     assert_eq!(source.0.borrow().reads, 0);
@@ -418,7 +426,7 @@ fn changing_keymaps_releases_held_pitches_and_waits_for_the_next_press() {
         target: Target::Piano(xyn_input::PianoBinding::Note(12)),
     }])
     .unwrap();
-    input.replace_keymap(map, ms(2));
+    assert_eq!(input.replace_keymap(map, ms(2)), 1);
     source.key(ms(3), K::KEY_Z, 2);
     source.key(ms(3), K::KEY_Z, 0);
     source.chord(ms(4), K::KEY_Z);
@@ -431,5 +439,85 @@ fn changing_keymaps_releases_held_pitches_and_waits_for_the_next_press() {
             note(192, 72, 100, true),
             note(192, 72, 0, false),
         ]
+    );
+}
+
+#[test]
+fn bulk_release_counts_distinct_pitches_rather_than_held_keys() {
+    let (mut input, mut live, source) = prepare(8);
+    source.key(ms(1), K::KEY_Q, 1);
+    source.chord(ms(2), K::KEY_EQUAL);
+    source.key(ms(3), K::KEY_Z, 1);
+    pump(&mut input);
+    assert_eq!(input.replace_keymap(Keymap::defaults(), ms(4)), 1);
+    assert_eq!(input.replace_keymap(Keymap::defaults(), ms(5)), 0);
+    assert_eq!(
+        drain(&mut live, 0, 512),
+        [note(48, 72, 100, true), note(192, 72, 0, false)]
+    );
+}
+
+fn start_from_shell_with_ctrl(held_key: Option<K>) -> (PianoInput<Source>, LiveNotes, Source) {
+    let source = Source::default();
+    let (mut input, live) = PianoInput::new(
+        Keymap::defaults(),
+        source.clone(),
+        NonZeroUsize::new(8).unwrap(),
+    );
+    if let Some(key) = held_key {
+        input.handle(shell_key(key, M::CTRL, KeyAction::Press), 0);
+    }
+    assert_eq!(toggle(&mut input, 0, M::CTRL).failure, None);
+    (input, live, source)
+}
+
+#[test]
+fn shell_only_ctrl_release_unblocks_the_first_raw_note() {
+    let (mut input, mut live, source) = start_from_shell_with_ctrl(None);
+    input.handle(
+        shell_key(K::KEY_LEFTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    source.chord(ms(2), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 128),
+        [note(96, 60, 100, true), note(96, 60, 0, false)]
+    );
+}
+
+#[test]
+fn ctrl_release_on_another_keyboard_clears_the_shell_seed() {
+    let (mut input, mut live, selected_keyboard) =
+        start_from_shell_with_ctrl(Some(K::KEY_RIGHTCTRL));
+    // Ctrl was held on a different keyboard. Only the shell sees its keyup.
+    input.handle(
+        shell_key(K::KEY_RIGHTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    selected_keyboard.chord(ms(2), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 128),
+        [note(96, 60, 100, true), note(96, 60, 0, false)]
+    );
+}
+
+#[test]
+fn a_late_shell_release_cannot_undo_a_newer_raw_ctrl_press() {
+    let (mut input, mut live, source) = start_from_shell_with_ctrl(Some(K::KEY_LEFTCTRL));
+    source.key(ms(2), K::KEY_LEFTCTRL, 1);
+    pump(&mut input);
+    input.handle(
+        shell_key(K::KEY_LEFTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    source.chord(ms(3), K::KEY_Z);
+    source.key(ms(4), K::KEY_LEFTCTRL, 0);
+    source.chord(ms(5), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 256),
+        [note(240, 60, 100, true), note(240, 60, 0, false)]
     );
 }

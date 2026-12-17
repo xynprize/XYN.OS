@@ -143,7 +143,7 @@ fn replay(reader: impl BufRead, mut output: impl Write) -> io::Result<()> {
                     print_mode(&mut output, time, failure.change)?;
                 }
             }
-            Step::Block(start) => {
+            Step::Block(start) => loop {
                 let count = live.drain_block(start, FRAMES, SAMPLE_RATE, &mut notes);
                 for note in &notes[..count] {
                     let state = if note.on { "on" } else { "off" };
@@ -153,7 +153,10 @@ fn replay(reader: impl BufRead, mut output: impl Write) -> io::Result<()> {
                         note.frame, note.note, note.velocity
                     )?;
                 }
-            }
+                if count < notes.len() {
+                    break;
+                }
+            },
         }
     }
     Ok(())
@@ -194,6 +197,33 @@ mod tests {
              1333333 ns frame 8: note 62 on velocity 100\n\
              1333333 ns frame 16: note 62 off velocity 0\n\
              2666667 ns: Off -> Studio (WindowFocus)\n"
+        );
+    }
+
+    #[test]
+    fn disconnect_releases_stay_in_their_block_when_the_output_buffer_fills() {
+        let mut fixture = b"shell 0 KEY_T 1 ctrl\nraw 0 KEY_LEFTCTRL 0\n".to_vec();
+        for _ in 0..31 {
+            fixture.extend_from_slice(b"raw 125000 KEY_Z 1\nraw 125000 KEY_Z 0\n");
+        }
+        fixture.extend_from_slice(
+            b"raw 187500 KEY_Z 1\nraw 187500 KEY_X 1\ndisconnect 250000\nblock 0\nblock 1333333\n",
+        );
+        let mut output = Vec::new();
+        replay(fixture.as_slice(), &mut output).unwrap();
+        let output = String::from_utf8(output).unwrap();
+        let notes: Vec<_> = output
+            .lines()
+            .filter(|line| line.contains(" frame "))
+            .collect();
+        assert_eq!(notes.len(), 66);
+        assert!(notes.iter().all(|line| line.starts_with("0 ns frame ")));
+        assert_eq!(
+            notes[64..],
+            [
+                "0 ns frame 12: note 60 off velocity 0",
+                "0 ns frame 12: note 62 off velocity 0",
+            ]
         );
     }
 

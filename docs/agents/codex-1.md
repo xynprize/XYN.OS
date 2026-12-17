@@ -380,6 +380,12 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 - Criterion group `cloud-only/meter-bus-stereo-48000` ran locally as a benchmark smoke check. Local arm64 macOS estimates were 10.161 µs at 64 frames, 19.957 µs at 128, and 159.35 µs at 1024. Cloud timing remains pending. Full-workspace Mac Clippy/tests stopped in existing Linux-only landlock and seccompiler. Nix and VM checks remain pending.
 - Block Q stops after 44.
 
+### Chain 45 done
+
+- Branch `codex/c1-take-import`, implementation `0194d00` from `f8157cc`. RIFF PCM/Float32 take import checks armed metadata, hashes and builds the existing waveform cache, and returns `asset.register` and `audioClip.place` in transaction order. `clip.place` is the pattern-only route in the current protocol. No route or engine trait change.
+- Engine WAV salvage repairs only copies with identifiable whole frames, verifies existing recovery files for idempotence, and reports ambiguous headers. The signed capture placement correction defaults to zero. The Maolan F1 VM observation and adapter responsibility are in the take contract.
+- macOS Rust 1.99.1 fmt and strict Clippy for xyn-take/xyn-media passed. Locked focused tests passed 35/35 (6 existing ignored), using canonical `TMPDIR=/private/tmp` for an existing path comparison. The three new fixtures include an applied mock-session transaction. Workspace Clippy/tests fail in existing Linux-only landlock/seccompiler dependencies on macOS. Nix and live Maolan validation remain pending.
+
 ### Prompt 37 done
 
 - `codex/c1-input-modes` at `233a25a`, cut directly from
@@ -478,6 +484,27 @@ passed `scripts/check` at this head. Live shell verification is pending.
 - Prompt 47a was completed on the separate `codex/c1-click-fixes` branch
   at `9961fb5`. [Draft #147](https://github.com/xynprize/XYN.OS/pull/147)
 
+### Prompt 41 review follow-up (2026-12-10)
+
+- [Draft #143](https://github.com/xynprize/XYN.OS/pull/143), branch
+  `codex/c1-input-contract`, review fix `1fdfc82`. The replay example
+  drains full batches at the same block timestamp until the block is
+  empty. Its 66-event regression puts both disconnect note-offs at
+  frame 12. The original head moves those note-offs to the next block.
+- `PianoInput` now reports the number of distinct pitches released on
+  transitions, reader failures and keymap replacement. Tests cover each
+  exit path and two physical keys sharing one pitch.
+- The Control API proposal specifies a durable authenticated shell
+  attachment, explicit subscription opt-in for new event kinds, and the
+  shortcut binding flow after macro save. Daemon and shell adoption pass
+  to their owners.
+- On WSL Ubuntu with Rust 1.99.1, `cargo fmt --all --check`, strict locked
+  all-target workspace Clippy, 38 focused input tests and fixture replay
+  passed. `cargo test --workspace --locked --offline` stopped on an
+  `xyn-cli` Unix socket timeout. Its isolated test reproduces the same
+  error on the original PR head `1934e06`. The WSL Nix daemon refused
+  connections from `nix develop` and `scripts/check`.
+
 ### Prompt 41 done
 
 - `codex/c1-input-contract` head `b363b3a`, implementation `b00aa0c`,
@@ -548,9 +575,9 @@ to the empty-block result.
   IDs, including how the daemon authenticates the shell's focus reports and
   which preset gaps it can resolve. The engine owner confirms the shared
   monotonic clock and note-off delivery to the live sampler.
-- Review the input stack alongside the separate prompt 40a branch
-  `codex/c1-input-fixes` at `ecab962` ([draft #149](https://github.com/xynprize/XYN.OS/pull/149),
-  37 focused tests). The modifier and desktop key fixes are reviewed there
-  because prompt 41 branches from prompt 40.
+- The desktop reservations and Piano modifier fixes from prompt 40a
+  ([draft #149](https://github.com/xynprize/XYN.OS/pull/149)) now enter
+  the stack through #115 (`7e3f894`) and #116 (`1e4ba1b`). Both reach
+  prompts 41 and 42 through #148. No separate code integration is needed.
 
 Block M ends here. Prompts 37 to 42 have draft PRs and verification records.

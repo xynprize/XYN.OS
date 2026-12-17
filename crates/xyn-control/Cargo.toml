@@ -9,12 +9,22 @@ license.workspace = true
 
 [dependencies]
 bigdecimal = "0.4"
+getrandom = "0.4.3"
 rtrb = "0.3"
 sha2 = "0.10"
 rustix = { version = "1", features = ["fs", "event"] }
 serde.workspace = true
 serde_json.workspace = true
+tempfile = "3"
 xyn-model.workspace = true
+xyn-trace = { path = "../xyn-trace" }
+xyn-recall = { path = "../xyn-recall" }
+xyn-plugin-scan = { path = "../xyn-plugin-scan" }
+xyn-plugin-lab = { path = "../xyn-plugin-lab" }
+xyn-meter = { path = "../xyn-meter" }
+xyn-render = { path = "../xyn-render" }
+xyn-sampler = { path = "../xyn-sampler" }
+xyn-take = { path = "../xyn-take" }
 xyn-protocol = { path = "../xyn-protocol" }
 
 [dev-dependencies]

@@ -59,6 +59,57 @@ impl From<ParseError> for LowerError {
     }
 }
 
+/// O(route argument bytes). Standalone native calls share protocol validation.
+fn native_call(
+    statement: &Statement<'_>,
+    id: &str,
+    revision: u64,
+) -> Result<Option<Request>, LowerError> {
+    let StatementKind::Expr(Expr {
+        kind: ExprKind::Call { callee, args },
+        ..
+    }) = &statement.kind
+    else {
+        return Ok(None);
+    };
+    if callee.kind != ExprKind::Identifier("call") {
+        return Ok(None);
+    }
+    let fail = |message| at(statement.span, message);
+    let [route, payload] = args.as_slice() else {
+        return Err(fail("call requires a route and a JSON object string"));
+    };
+    let (ExprKind::Literal(Literal::String(route)), ExprKind::Literal(Literal::String(payload))) =
+        (&route.value.kind, &payload.value.kind)
+    else {
+        return Err(fail("call arguments must be strings"));
+    };
+    if xyn_protocol::required_capability(route).is_none() {
+        return Err(fail("unknown native route"));
+    }
+    xyn_protocol::check_json_limits(payload.as_bytes())
+        .map_err(|_| fail("native JSON exceeds its limits"))?;
+    let mut value: Value =
+        serde_json::from_str(payload).map_err(|_| fail("invalid native JSON"))?;
+    let object = value
+        .as_object_mut()
+        .ok_or_else(|| fail("native arguments must be an object"))?;
+    let transaction = object
+        .remove("transactionId")
+        .map(|value| {
+            value
+                .as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| fail("transactionId must be a string"))
+        })
+        .transpose()?;
+    let mut request = tool_request(id.into(), route.clone(), value, Some(revision));
+    request.transaction_id = transaction;
+    xyn_protocol::Command::decode(&request)
+        .map_err(|_| fail("invalid arguments for native route"))?;
+    Ok(Some(request))
+}
+
 /// Plan a revision-checked request from a snapshot without dispatching it.
 /// The planner works in O(source parsing + snapshot size + per-edit lookup and clone costs).
 /// It checks a 250 ms cooperative deadline and limits statements and edits to 32.
@@ -75,6 +126,11 @@ pub fn lower(
     let fail = |message| at(program.span, message);
     if program.statements.len() > MAX_TRANSACTION_COMMANDS {
         return Err(fail("script exceeds the statement limit"));
+    }
+    if let [statement] = program.statements.as_slice()
+        && let Some(request) = native_call(statement, &request_id, snapshot.revision)?
+    {
+        return Ok(request);
     }
     let Some(value) = snapshot
         .result
@@ -387,6 +443,10 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
                 if matches!(
                     callee.kind,
                     ExprKind::Member { name: "insert", .. } | ExprKind::Identifier("bus")
+                ) || matches!(
+                    &callee.kind,
+                    ExprKind::Member { object, name: "create" }
+                        if matches!(object.kind, ExprKind::Identifier("track"))
                 ) =>
             {
                 self.call(expr)
@@ -405,6 +465,9 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
         let ExprKind::Member { object, name } = &callee.kind else {
             return Err(at(callee.span, "unsupported function"));
         };
+        if matches!(object.kind, ExprKind::Identifier("track")) {
+            return self.track_action(name, args, expr.span);
+        }
         if let Some(result) = self.timeline_action(object, name, args, expr.span) {
             return result;
         }
@@ -860,4 +923,76 @@ fn marker_seek<'a, 's>(statement: &'a Statement<'s>) -> Option<&'a Expr<'s>> {
         return None;
     }
     one_arg(args, expr.span).ok()
+}
+
+#[cfg(test)]
+mod native_calls {
+    use super::*;
+
+    #[test]
+    fn standalone_library_engine_meter_and_render_calls_share_the_protocol() {
+        let snapshot = Response {
+            request_id: "snapshot".into(),
+            revision: 7,
+            status: Status::Applied,
+            result: Some(json!({})),
+            error: None,
+        };
+        for (route, args) in [
+            ("engine.status", json!({})),
+            ("engine.restart", json!({})),
+            ("render.export", json!({"path":"Mix"})),
+            ("render.stems", json!({"path":"Stems","trackIds":["track"]})),
+            ("render.cancel", json!({"jobId":1})),
+            (
+                "track.set",
+                json!({"trackId":"track","meterTap":"preFader","pan":0.2}),
+            ),
+            (
+                "bus.create",
+                json!({"trackId":"bus","name":"Return","kind":"return"}),
+            ),
+            (
+                "fx.setMix",
+                json!({"trackId":"track","instanceId":"fx","mix":0.5}),
+            ),
+            (
+                "events.subscribe",
+                json!({"kinds":["meters"],"metersHz":60}),
+            ),
+            ("recall.status", json!({})),
+            (
+                "recall.timeline",
+                json!({"sourceIds":[1],"startFrame":0,"endFrame":1}),
+            ),
+            (
+                "recall.export",
+                json!({"sourceId":1,"startFrame":0,"endFrame":1,"path":"Export.wav"}),
+            ),
+            (
+                "recall.send_to_sampler",
+                json!({"sourceId":1,"startFrame":0,"endFrame":1,"path":"Sampler.wav"}),
+            ),
+            ("trace.graph", json!({})),
+            (
+                "patch.destinations",
+                json!({"nodeName":"Engine","portName":"out"}),
+            ),
+            ("plugin.list", json!({})),
+            ("plugin.scan", json!({"candidateId":"fixture"})),
+        ] {
+            let source = format!("call({route:?}, {:?})", args.to_string());
+            let request = lower(
+                &source,
+                &snapshot,
+                &Bindings::default(),
+                "fixture".into(),
+                || unreachable!(),
+            )
+            .unwrap();
+            assert_eq!(request.command, route);
+            assert_eq!(request.args, args);
+            assert_eq!(request.expected_revision, Some(7));
+        }
+    }
 }
