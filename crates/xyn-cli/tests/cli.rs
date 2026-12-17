@@ -370,3 +370,55 @@ fn call_events_subscribe_checks_the_expected_revision() {
     assert!(!refused.status.success());
     assert!(String::from_utf8_lossy(&refused.stderr).contains("takes no transactionId"));
 }
+
+#[test]
+fn socket_client_keeps_startup_warning_when_reassembling_project_pages() {
+    use std::io::Read;
+    let dir = Scratch(std::env::temp_dir().join(format!("xyn-cli-warning-{}", std::process::id())));
+    let listener = LocalListener::bind(&dir.0).unwrap();
+    let client = xyn_cli::SocketClient::new(listener.path().to_owned());
+    let server = thread::spawn(move || {
+        let first = r#"{"masterTrackId":"#;
+        for (cursor, result) in [
+            (
+                None,
+                json!({"projectChunks":[first],"nextCursor":first.len(),"journalWarning":"checkpoint missing"}),
+            ),
+            (
+                Some(first.len()),
+                json!({"projectChunks":[r#""fixture"}"#],"nextCursor":null}),
+            ),
+        ] {
+            let mut stream = listener.accept().unwrap();
+            let mut header = [0; 4];
+            stream.read_exact(&mut header).unwrap();
+            let mut bytes = vec![0; u32::from_be_bytes(header) as usize];
+            stream.read_exact(&mut bytes).unwrap();
+            let request = xyn_protocol::decode_request(&bytes).unwrap();
+            assert_eq!(request.command, "project.get");
+            assert_eq!(
+                request.args.get("cursor").cloned(),
+                cursor.map(|cursor| json!(cursor))
+            );
+            assert_eq!(request.expected_revision, cursor.map(|_| 7));
+            let response = Response {
+                request_id: request.request_id,
+                status: Status::Applied,
+                revision: 7,
+                result: Some(result),
+                error: None,
+            };
+            let bytes = serde_json::to_vec(&response).unwrap();
+            stream
+                .write_all(&(bytes.len() as u32).to_be_bytes())
+                .unwrap();
+            stream.write_all(&bytes).unwrap();
+        }
+    });
+    let response = client.query("project.get").unwrap();
+    assert_eq!(response.revision, 7);
+    let result = response.result.unwrap();
+    assert_eq!(result["masterTrackId"], "fixture");
+    assert_eq!(result["journalWarning"], "checkpoint missing");
+    server.join().unwrap();
+}

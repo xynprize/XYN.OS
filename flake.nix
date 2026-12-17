@@ -67,6 +67,8 @@
         # Engine adapter and `xynd-maolan` (ADR 004). Own workspace and Cargo.lock; builds and tests
         # against the real engine on ALSA's null device.
         xyn-engine-maolan = pkgs.callPackage ./engine/maolan { };
+        maolan-plugin-host = pkgs.callPackage ./engine/maolan-plugin-host { };
+        xyn-sampler-clap = rust.sampler-clap;
         # The DAOS's own window, in Iced, on `xynd` (shell/). Own workspace and Cargo.lock.
         xyn-shell = pkgs.callPackage ./shell { };
         # Boot splash, login screen, Plasma look and colours, cut from the boot clip (design/os).
@@ -112,6 +114,8 @@
         engine-maolan = self.packages.${system}.xyn-engine-maolan;
         engine-maolan-clippy = self.packages.${system}.xyn-engine-maolan.clippy;
         engine-maolan-fmt = self.packages.${system}.xyn-engine-maolan.fmt;
+        maolan-plugin-host = self.packages.${system}.maolan-plugin-host;
+        sampler-clap = self.packages.${system}.xyn-sampler-clap;
         shell = self.packages.${system}.xyn-shell;
         shell-clippy = self.packages.${system}.xyn-shell.clippy;
         shell-fmt = self.packages.${system}.xyn-shell.fmt;

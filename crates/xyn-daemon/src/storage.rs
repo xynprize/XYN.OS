@@ -3,6 +3,7 @@ use std::{
     io,
     os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt},
     path::Path,
+    time::{Duration, Instant},
 };
 
 use rustix::{
@@ -23,6 +24,9 @@ use xyn_protocol::ErrorCode;
 use crate::{DaemonConfig, DaemonError};
 
 const ACTIVE: &str = "active.json";
+const CHECKPOINT_EDITS: usize = 256;
+const CHECKPOINT_TIME: Duration = Duration::from_secs(5);
+const CHECKPOINT_RETRY: Duration = Duration::from_secs(5);
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -36,6 +40,8 @@ pub(super) struct Lifecycle {
     _listener_lock: File,
     state_store: RootedProjectStore,
     last: Option<Attachment>,
+    dirty_since: Option<Instant>,
+    checkpoint_retry_at: Option<Instant>,
 }
 
 impl Lifecycle {
@@ -55,6 +61,8 @@ impl Lifecycle {
             _listener_lock: listener_lock,
             state_store,
             last,
+            dirty_since: None,
+            checkpoint_retry_at: None,
         })
     }
 
@@ -87,8 +95,45 @@ impl Lifecycle {
             self.state_store
                 .write_atomic(ACTIVE, &serde_json::to_vec(&attachment)?)?;
             self.last = attachment;
+            self.dirty_since = None;
+            self.checkpoint_retry_at = None;
         }
         Ok(())
+    }
+
+    /// The control thread calls this between requests. Only dirty writable
+    /// attachments can checkpoint, and failures are retried at a bounded rate.
+    pub(super) fn poll_checkpoint<E: EngineControl>(&mut self, session: &mut Session<E>) {
+        let records = session.attached_journal_records();
+        let cleanup_pending = session.attached_checkpoint_cleanup_pending();
+        if records == 0 && !cleanup_pending {
+            self.dirty_since = None;
+            self.checkpoint_retry_at = None;
+            return;
+        }
+        let now = Instant::now();
+        let since = *self.dirty_since.get_or_insert(now);
+        if !cleanup_pending
+            && records < CHECKPOINT_EDITS
+            && now.duration_since(since) < CHECKPOINT_TIME
+        {
+            return;
+        }
+        if self.checkpoint_retry_at.is_some_and(|retry| now < retry) {
+            return;
+        }
+        match self.save(session) {
+            Ok(()) => {
+                self.dirty_since = None;
+                self.checkpoint_retry_at = None;
+            }
+            Err(err) => {
+                let warning = format!("automatic checkpoint failed: {err}");
+                eprintln!("xynd: {warning}");
+                session.report_checkpoint_warning(&warning);
+                self.checkpoint_retry_at = Some(Instant::now() + CHECKPOINT_RETRY);
+            }
+        }
     }
 
     pub(super) fn save<E: EngineControl>(
@@ -99,7 +144,11 @@ impl Lifecycle {
             .save_attached_project()
             .map_err(DaemonError::Project)?;
         Self::log_warning(result.as_ref());
-        self.remember(session)?;
+        // A missing remembered checkpoint leaves no live handle. Retain
+        // its name unless a client explicitly changes the attachment.
+        if session.attached_project().is_some() {
+            self.remember(session)?;
+        }
         if let Some(warning) = result
             .as_ref()
             .and_then(|value| value["journalWarning"].as_str())
