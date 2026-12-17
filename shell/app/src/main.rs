@@ -856,6 +856,7 @@ impl Shell {
                     self.windows.focus(Window::Settings);
                 }
                 let effect = self.settings.update(message);
+                self.follow_settings();
                 return self.settings_effect(effect);
             }
             Message::Undo => self.mixer.undo(),
@@ -3894,6 +3895,47 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn the_browser_follows_shared_folders_saved_after_startup() {
+        let (settings, dir) = settings::tests::fixture("shared-browser");
+        let mut shell = Shell::with(Mixer::demo());
+        shell.settings = settings;
+        let kit = dir.join("media/samples/730! Drumkit");
+        wav(&kit.join("Kick.wav"), 48_000, 480);
+        let file = dir.join("config/shell.json");
+        let save = |folders: serde_json::Value| {
+            settings::tests::put(
+                &file,
+                &serde_json::json!({"browserFolders": folders}).to_string(),
+            );
+        };
+        save(serde_json::json!([{"path": kit}]));
+        let _ = shell.update(Message::Settings(settings::Message::Refresh));
+        assert!(
+            shell
+                .browser_rows()
+                .iter()
+                .any(|row| row.name == "730! Drumkit")
+        );
+        shell.library.toggle(&kit);
+        save(serde_json::json!([{"path": kit}, {"path": dir.join("loops"), "name": "Loops"}]));
+        let _ = shell.update(Message::Settings(settings::Message::Refresh));
+        let _ = shell.update(Message::Poll);
+        let rows = shell.browser_rows();
+        assert!(rows.iter().any(|row| row.name == "Loops"));
+        assert!(rows.iter().any(|row| row.name == "Kick.wav"));
+        shell.library.scroll = 100.0;
+        save(serde_json::json!([]));
+        let _ = shell.update(Message::Settings(settings::Message::Refresh));
+        assert_eq!(shell.library.scroll, 0.0);
+        assert!(
+            !shell
+                .browser_rows()
+                .iter()
+                .any(|row| row.name == "Kick.wav")
+        );
     }
 
     #[test]

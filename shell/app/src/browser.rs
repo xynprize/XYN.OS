@@ -98,6 +98,7 @@ impl Shell {
         if self.library.folders() != self.settings.browser_folders() {
             self.library
                 .set_folders(self.settings.browser_folders().to_vec());
+            self.clamp_browser();
         }
     }
 

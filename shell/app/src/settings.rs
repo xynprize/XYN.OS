@@ -182,6 +182,8 @@ pub struct Settings {
     read: Instant,
     midi: Vec<MidiDevice>,
     shell: ShellChoice,
+    // A failed save must not be undone by the next poll of shell.json.
+    shell_unsaved: bool,
     system_folders: Vec<PluginFolder>,
     plugins: Option<Vec<Plugin>>,
     finding: bool,
@@ -240,6 +242,7 @@ impl Settings {
             read: Instant::now(),
             midi: Vec::new(),
             shell,
+            shell_unsaved: false,
             system_folders: Vec::new(),
             plugins: None,
             finding: false,
@@ -276,6 +279,18 @@ impl Settings {
         }
         self.system_folders = system::standard_folders(|name| std::env::var(name).ok());
         self.read_status();
+        self.read_shell();
+    }
+
+    fn read_shell(&mut self) {
+        self.read = Instant::now();
+        // Keep the last usable choices if an external writer is partway through a save.
+        if !self.shell_unsaved
+            && let Some(dir) = &self.config
+            && let Ok(choice) = ShellChoice::load(dir)
+        {
+            self.shell = choice;
+        }
     }
 
     fn read_status(&mut self) {
@@ -283,7 +298,6 @@ impl Settings {
             Some(dir) => AudioStatus::load(dir),
             None => Err("XDG_RUNTIME_DIR is not set".to_owned()),
         };
-        self.read = Instant::now();
     }
 
     /// The sample folders the browser lists (File).
@@ -301,10 +315,13 @@ impl Settings {
             .map(|status| status.rate_hz)
     }
 
-    /// Called as the shell polls: the engine's status is read again once a second while the window is open.
+    /// Shared sample folders can change even while Settings is closed.
     pub fn tick(&mut self) {
-        if self.open && self.read.elapsed() >= REREAD {
-            self.read_status();
+        if self.read.elapsed() >= REREAD {
+            self.read_shell();
+            if self.open {
+                self.read_status();
+            }
         }
     }
 
@@ -317,7 +334,9 @@ impl Settings {
             self.said = Some("Not saved: set XDG_CONFIG_HOME or HOME.".to_owned());
             return;
         };
-        if let Err(why) = self.shell.save(dir) {
+        let saved = self.shell.save(dir);
+        self.shell_unsaved = saved.is_err();
+        if let Err(why) = saved {
             self.said = Some(format!("Not saved: {why}"));
         }
     }
@@ -1511,6 +1530,34 @@ pub(crate) mod tests {
         settings.update(Message::Rate(96_000));
         settings.update(Message::Revert);
         assert_eq!(settings.choice.rate_hz, None);
+    }
+
+    #[test]
+    fn closed_settings_follow_saved_folders_and_keep_the_last_good_list() {
+        let (mut settings, dir) = fixture("shared");
+        let file = dir.join("config/shell.json");
+        let mut poll = |json: &str| {
+            put(&file, json);
+            settings.read -= REREAD;
+            settings.tick();
+            settings.browser_folders().to_vec()
+        };
+        let folders = poll(r#"{"browserFolders":[{"path":"/media/samples","name":"Shared"}]}"#);
+        assert_eq!(folders[0].name, "Shared");
+        assert_eq!(poll("{"), folders);
+        assert!(poll(r#"{"browserFolders":[]}"#).is_empty());
+    }
+
+    #[test]
+    fn a_failed_save_does_not_lose_the_folder_on_the_next_poll() {
+        let (mut settings, dir) = fixture("unsaved");
+        put(&dir.join("config"), "not a directory");
+        settings.update(Message::BrowserPath(dir.display().to_string()));
+        settings.update(Message::AddBrowser);
+        std::fs::remove_file(dir.join("config")).unwrap();
+        settings.read -= REREAD;
+        settings.tick();
+        assert_eq!(settings.browser_folders()[0].path, dir);
     }
 
     #[test]

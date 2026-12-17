@@ -156,7 +156,12 @@ impl Library {
     /// Takes the folders Settings now keeps. What was open stays open.
     pub fn set_folders(&mut self, folders: Vec<BrowserFolder>) {
         self.folders = folders;
-        self.listed.clear();
+        self.open.retain(|path| {
+            self.folders
+                .iter()
+                .any(|folder| path.starts_with(&folder.path))
+        });
+        self.listed.retain(|path, _| self.open.contains(path));
     }
 
     /// Opens a folder, reading it, or shuts it.
