@@ -12,6 +12,7 @@
 mod adapter;
 pub mod backend;
 pub mod maolan;
+pub mod settings;
 mod source;
 mod state;
 
@@ -21,8 +22,10 @@ mod fake;
 mod tests;
 
 pub use adapter::Adapter;
-pub use backend::{Backend, BackendError, DeviceConfig, DeviceInfo};
-pub use maolan::{MAOLAN_VERSION, MaolanBackend};
+pub use backend::{
+    Backend, BackendError, DeviceConfig, DeviceInfo, RecordedTake, RecordingStop, SILENT_INPUT,
+};
+pub use maolan::{MAOLAN_VERSION, MaolanBackend, MidiInput};
 
 /// The adapter over one in-process Maolan engine.
 pub type MaolanEngine = Adapter<MaolanBackend>;
@@ -36,9 +39,9 @@ impl MaolanEngine {
         engine_dir: &std::path::Path,
         asset_root: impl Into<std::path::PathBuf>,
     ) -> Result<Self, BackendError> {
-        Ok(Adapter::new(
-            MaolanBackend::start(device, engine_dir)?,
-            asset_root,
-        ))
+        Ok(
+            Adapter::new(MaolanBackend::start(device, engine_dir)?, asset_root)
+                .with_wav_dir(engine_dir),
+        )
     }
 }

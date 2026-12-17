@@ -35,15 +35,27 @@ let
   package = rustPlatform.buildRustPackage {
     pname = "xyn-shell";
     version = "0.0.0";
-    # Path dependencies on xyn-control, xyn-protocol and xyn-model inherit fields from the root manifest, so it
-    # comes along; the core builds in the design's tokens and rendered sprites.
+    # Path dependencies on xyn-control (and every crate it reaches, as in engine/maolan/default.nix), xyn-sampler
+    # and xyn-media (the channel settings window decodes samples and runs the sampler for its pictures) inherit
+    # fields from the root manifest, so it comes along; the core builds in the design's tokens and rendered sprites.
     src = lib.fileset.toSource {
       root = ../.;
       fileset = lib.fileset.unions [
         ../Cargo.toml
         ../crates/xyn-control
-        ../crates/xyn-protocol
+        ../crates/xyn-media
+        ../crates/xyn-meter
+        ../crates/xyn-midi-file
+        ../crates/xyn-midi-sched
         ../crates/xyn-model
+        ../crates/xyn-plugin-lab
+        ../crates/xyn-plugin-scan
+        ../crates/xyn-protocol
+        ../crates/xyn-recall
+        ../crates/xyn-render
+        ../crates/xyn-sampler
+        ../crates/xyn-take
+        ../crates/xyn-trace
         ../design/tokens/xyn.tokens.json
         ../design/assets/skin
         (lib.fileset.difference ./. (

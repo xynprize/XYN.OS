@@ -433,3 +433,68 @@ fn changing_keymaps_releases_held_pitches_and_waits_for_the_next_press() {
         ]
     );
 }
+
+fn start_from_shell_with_ctrl(held_key: Option<K>) -> (PianoInput<Source>, LiveNotes, Source) {
+    let source = Source::default();
+    let (mut input, live) = PianoInput::new(
+        Keymap::defaults(),
+        source.clone(),
+        NonZeroUsize::new(8).unwrap(),
+    );
+    if let Some(key) = held_key {
+        input.handle(shell_key(key, M::CTRL, KeyAction::Press), 0);
+    }
+    assert_eq!(toggle(&mut input, 0, M::CTRL).failure, None);
+    (input, live, source)
+}
+
+#[test]
+fn shell_only_ctrl_release_unblocks_the_first_raw_note() {
+    let (mut input, mut live, source) = start_from_shell_with_ctrl(None);
+    input.handle(
+        shell_key(K::KEY_LEFTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    source.chord(ms(2), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 128),
+        [note(96, 60, 100, true), note(96, 60, 0, false)]
+    );
+}
+
+#[test]
+fn ctrl_release_on_another_keyboard_clears_the_shell_seed() {
+    let (mut input, mut live, selected_keyboard) =
+        start_from_shell_with_ctrl(Some(K::KEY_RIGHTCTRL));
+    // Ctrl was held on a different keyboard. Only the shell sees its keyup.
+    input.handle(
+        shell_key(K::KEY_RIGHTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    selected_keyboard.chord(ms(2), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 128),
+        [note(96, 60, 100, true), note(96, 60, 0, false)]
+    );
+}
+
+#[test]
+fn a_late_shell_release_cannot_undo_a_newer_raw_ctrl_press() {
+    let (mut input, mut live, source) = start_from_shell_with_ctrl(Some(K::KEY_LEFTCTRL));
+    source.key(ms(2), K::KEY_LEFTCTRL, 1);
+    pump(&mut input);
+    input.handle(
+        shell_key(K::KEY_LEFTCTRL, M::NONE, KeyAction::Release),
+        ms(1),
+    );
+    source.chord(ms(3), K::KEY_Z);
+    source.key(ms(4), K::KEY_LEFTCTRL, 0);
+    source.chord(ms(5), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 256),
+        [note(240, 60, 100, true), note(240, 60, 0, false)]
+    );
+}

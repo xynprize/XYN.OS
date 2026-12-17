@@ -185,7 +185,46 @@ fn run_until<E: EngineControl>(
     let mut notify = Notify::from_environment()?;
     let mut session =
         Session::new(engine).with_project_store(RootedProjectStore::new(&config.projects_root)?);
+    let user_home = env::var_os("HOME").map(PathBuf::from);
+    let data_home = env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| {
+            user_home
+                .as_ref()
+                .map(|home| home.join(".local/share"))
+                .filter(|path| path.is_absolute())
+        });
+    if let Some(path) = data_home {
+        let registry = path.join("xyn/plugins.json");
+        if let Err(err) = session.libraries_mut().load_registry(&registry) {
+            eprintln!(
+                "xynd: installed plug-in registry {}: {err}",
+                registry.display()
+            );
+        }
+    }
+    if !session.libraries_mut().has_installed_registry() {
+        let state_home = env::var_os("XDG_STATE_HOME")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(|| {
+                user_home
+                    .map(|home| home.join(".local/state"))
+                    .filter(|path| path.is_absolute())
+            });
+        if let Some(path) = state_home {
+            let registry = path.join("xyn/plugin-registry.json");
+            if let Err(err) = session.libraries_mut().load_registry(&registry) {
+                eprintln!("xynd: plugin registry {}: {err}", registry.display());
+            }
+        }
+    }
     lifecycle.restore(&mut session)?;
+    session.salvage_recordings();
+    if let Some(warning) = session.record_initial_engine_health() {
+        eprintln!("xynd: {warning}");
+    }
     if !keep_running() {
         return lifecycle.save(&mut session);
     }
@@ -214,11 +253,18 @@ fn run_until<E: EngineControl>(
             })?;
         while keep_running() && !acceptor.is_finished() {
             notify.ping_if_due();
+            lifecycle.poll_checkpoint(&mut session);
+            session.poll_engine();
+            session.poll_render();
+            session.poll_libraries();
+            let idle = session
+                .poll_meters()
+                .map_or(POLL_INTERVAL, |time| time.min(POLL_INTERVAL));
             if let Ok(Dispatch {
                 request,
                 capabilities,
                 reply,
-            }) = pending.recv_timeout(notify.wait(POLL_INTERVAL))
+            }) = pending.recv_timeout(notify.wait(idle))
             {
                 if !keep_running() {
                     break;
@@ -228,7 +274,10 @@ fn run_until<E: EngineControl>(
                     "project.new" | "project.open" | "project.save" | "project.snapshot.restore"
                 );
                 let mut response = session.dispatch_request(request, &capabilities);
-                if changes_attachment && let Err(err) = lifecycle.remember(&session) {
+                if changes_attachment
+                    && response.was_applied()
+                    && let Err(err) = lifecycle.remember(&session)
+                {
                     let warning =
                         format!("project attached but restart selection could not be saved: {err}");
                     eprintln!("xynd: {warning}");
