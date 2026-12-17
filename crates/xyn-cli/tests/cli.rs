@@ -67,6 +67,9 @@ fn file_and_inline_scripts_share_live_state_and_repl_history_routes() {
         "routes":{}
     }}).to_string()).unwrap();
     let store = RootedProjectStore::new(&dir.0).unwrap();
+    // Finish the lock-file syncs before starting the CLI's socket deadline.
+    // Regression probe on the test binary: strace -f -e inject=fsync:delay_enter=3500ms:when=1
+    let (ready, started) = std::sync::mpsc::sync_channel(0);
     let server = thread::spawn(move || {
         let mut session = Session::new(MockEngine).with_project_store(store);
         let initial = session.dispatch(tool_request(
@@ -76,6 +79,7 @@ fn file_and_inline_scripts_share_live_state_and_repl_history_routes() {
             None,
         ));
         assert_eq!(initial.status, Status::Applied);
+        ready.send(()).unwrap();
         loop {
             let stream = listener.accept().unwrap();
             if stopped.load(Ordering::Acquire) {
@@ -85,6 +89,7 @@ fn file_and_inline_scripts_share_live_state_and_repl_history_routes() {
         }
     });
 
+    started.recv().unwrap();
     let bindings = dir.0.join("bindings.json");
     fs::write(
         &bindings,
