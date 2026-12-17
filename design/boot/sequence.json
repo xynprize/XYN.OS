@@ -1,0 +1,27 @@
+{
+  "about": "The Xyn.OS boot sequence: how long each phase is, where things sit in the frame and how the hand swings in the loop. In swing, wrist is the point of the drawing the hand turns about, in the drawing's pixels; at lists places in the loop (shares of it) and the degrees the hand is turned there, its fingers to the viewer's left below zero and to the right above. Read by design/blender/boot_sequence.py, design/tools/build_boot.py and design/tools/check_boot.py. Explained in docs/design/11-boot-sequence.md.",
+  "fps": 24,
+  "phases": {
+    "print": 72,
+    "rise": 48,
+    "loop": 96,
+    "resolve": 66
+  },
+  "drawing": {
+    "top": 0.05,
+    "height": 0.8
+  },
+  "logo": {
+    "middle": [0.5, 0.45],
+    "width": 0.45
+  },
+  "steps": {
+    "count": 16,
+    "middle": [0.5, 0.925],
+    "width": 0.3
+  },
+  "swing": {
+    "wrist": [432, 240],
+    "at": [[0, 0], [0.28, -22], [0.68, 22], [1, 0]]
+  }
+}
