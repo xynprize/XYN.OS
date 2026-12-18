@@ -5,6 +5,7 @@
     ./audio
     ./desktop
     ./security
+    ./piano.nix
     ./apps
     ./look
   ];
