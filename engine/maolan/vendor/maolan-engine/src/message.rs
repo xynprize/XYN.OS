@@ -2100,6 +2100,7 @@ pub enum Message {
     HWOpenMidiOutputDevice(String),
     HWCloseMidiDevices,
     HWFinished,
+    HWCaptureStalled,
     OfflineBounceFinished {
         result: Result<Action, String>,
     },

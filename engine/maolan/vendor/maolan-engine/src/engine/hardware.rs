@@ -457,8 +457,34 @@ impl Engine {
         false
     }
 
+    /// Keep the Linux ALSA pool rendering only for an explicitly monitored
+    /// input. Leave playing false: prepare_task_track gates clips and record
+    /// taps on that flag, and transport_running controls the playhead.
+    pub(crate) async fn sync_stopped_monitor(&mut self) {
+        if !cfg!(target_os = "linux") || self.hw_worker.is_none() || self.transport.playing {
+            return;
+        }
+        let wanted = self
+            .state_snapshot
+            .load_full()
+            .tracks
+            .values()
+            .any(|track| track.lock().input_monitor().iter().any(|&on| on));
+        if self.transport.stopped_monitor == wanted {
+            return;
+        }
+        self.transport.stopped_monitor = wanted;
+        self.bump_prepare_generation();
+        self.clear_processing_buffers_before_playback();
+        self.set_hw_playing(wanted).await;
+        if wanted && !self.transport.handling_hwfinished {
+            self.request_hw_cycle().await;
+        }
+    }
+
     pub(crate) fn can_schedule_hw_cycle(&self) -> bool {
-        self.transport.playing && (self.hw_worker.is_some() || self.jack_runtime_is_some())
+        (self.transport.playing || self.transport.stopped_monitor)
+            && (self.hw_worker.is_some() || self.jack_runtime_is_some())
     }
 
     pub(crate) async fn ensure_hw_worker_running(&mut self) {

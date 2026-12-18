@@ -5,7 +5,7 @@ so the session, and every client on the control socket, can make sound. Lifted f
 (`spikes/maolan/src/maolan.rs`). Wiring plan task C2.
 
 The engine is patched: `vendor/maolan-engine` is 0.4.29 from crates.io plus the XynOS patches listed
-in its `XYN-PATCHES.md` (stereo width, channel swap, and muted recording taps). The patch ledger tracks upstream submission.
+in its `XYN-PATCHES.md` (stereo width, channel swap, muted recording taps, stopped monitoring and capture stall recovery). The patch ledger tracks upstream submission.
 
 It is its own Cargo workspace with its own `Cargo.lock`: Maolan needs ALSA and JACK headers, which
 Codex Cloud does not have, so it stays out of the main workspace.
@@ -62,6 +62,41 @@ at start; `--input-device null` never opens a capture device. Maolan takes its c
 capture PCM, so the backend first asks the playback device for the requested rate and refuses to
 start if it would play at another one.
 
+### Stopped monitoring and stalled capture (DAW-03)
+
+On Linux the ALSA worker pool continues rendering while any track monitors
+input (`on`, or `auto` with arm). The playhead stays fixed, clips stay silent
+and the record taps remain off. Stop flushes the recording and resumes this
+monitoring if requested. Disabling the last monitor ends the stopped cycles.
+
+Capture uses nonblocking ALSA reads. An incomplete period after a 200 ms
+budget (20 ms poll steps) counts as an xrun and returns control to the
+dispatcher. It can now drain Stop and flush existing samples, or retry capture.
+No partial period or previous tap is appended. The playhead waits for input.
+A zero-frame recording has no clip. A gap is not filled with invented audio.
+
+If the separate one-second stall probe still fires during a recording Stop,
+the adapter waits once more for the same request and retains late take replies.
+A second live stall returns `RT_BUSY`. Retry Stop to collect the takes. Other
+requests must not drain that reply queue. A crash or explicit engine restart
+can still lose unflushed samples. The capture budget does not bound disk writes.
+
+#### VM checks before merge
+
+Use isolated synthetic sources first, with no microphone routed. Test a
+stereo ALSA file source and a PipeWire source routed to the capture PCM.
+Check signal at the source independently. For a synthetic PipeWire
+`audiotestsrc`, set `node.driver = true` and `priority.driver = 20000` in the
+isolated graph. Active links alone do not prove delivery.
+
+1. At 48 kHz and 1024 frames, check silence, enable monitoring while stopped,
+   measure nonzero sink RMS with a fixed playhead, then disable and check silence.
+2. Record, Stop, verify one non-silent WAV and clip per armed track, play back,
+   undo and reopen. Confirm monitoring still works after Stop.
+3. Withhold frames from the start and mid-take. Check bounded Stop, no phantom
+   clip, preservation of the known prefix without repetition, and a new recording
+   after restoring the source. Repeat with an authorized interface before release.
+
 ### Recording
 
 Every audio track's two inputs are connected to the device's first two inputs (a mono input feeds
@@ -92,7 +127,7 @@ and removal are confirmed by a track-list query (F3); mute and arm are toggles, 
 their state; clips are removed by index, so it tracks each track's clip order; and Maolan awaits
 every send to a client, so a pump task reads its channel all the time.
 
-When the engine stops answering, the adapter replaces it rather than refusing work (ADR 004,
+Outside a pending recording Stop, the adapter replaces an unresponsive engine (ADR 004,
 crash boundary). Maolan answers Play, queries and Quit at once, but holds Stop and edits until the
 audio cycle in flight ends, and if the output device stops taking audio (its PipeWire sink went
 away, or the VM's sound card stalled) that cycle never ends. So a request still unanswered after

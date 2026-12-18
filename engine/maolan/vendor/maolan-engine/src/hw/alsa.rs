@@ -30,6 +30,7 @@ impl Default for HwOptions {
 
 pub struct HwDriver {
     duplex_linked: bool,
+    capture_ready: bool,
     capture_mmap: bool,
     playback_mmap: bool,
     capture: PCM,
@@ -93,7 +94,7 @@ impl HwDriver {
         options: HwOptions,
     ) -> Result<Self, String> {
         let input_device = input_device.unwrap_or(output_device);
-        let capture = PCM::new(input_device, Direction::Capture, false)
+        let capture = PCM::new(input_device, Direction::Capture, true)
             .map_err(|e| error_fmt::backend_open_error("ALSA", "capture", input_device, e))?;
         let playback = PCM::new(output_device, Direction::Playback, false)
             .map_err(|e| error_fmt::backend_open_error("ALSA", "playback", output_device, e))?;
@@ -175,6 +176,7 @@ impl HwDriver {
         let duplex_linked = playback.link(&capture).is_ok();
         let mut driver = Self {
             duplex_linked,
+            capture_ready: false,
             capture_mmap,
             playback_mmap,
             capture,
@@ -378,6 +380,7 @@ impl HwDriver {
         if self.stop_requested.load(Ordering::Acquire) {
             return Ok(());
         }
+        self.capture_ready = false;
         let result = self.run_active_cycle();
         // The worker raises this flag to interrupt an in-flight mmap transfer
         // during Quit. The transfer must unwind without processing partial
@@ -405,38 +408,34 @@ impl HwDriver {
     fn run_active_cycle(&mut self) -> Result<(), String> {
         let frames = self.period_frames;
 
-        match self.capture_format {
+        let captured = match self.capture_format {
             SampleFormat::S8 => {
                 let in_io = self
                     .capture
                     .io_i8()
                     .map_err(|e| error_fmt::backend_io_error("ALSA", "capture", e))?;
-                if let Err(e) = read_interleaved(
+                read_interleaved(
                     &self.capture,
                     &in_io,
                     &mut self.capture_buffer_i8,
                     self.channels_in,
                     self.capture_mmap,
                     &self.stop_requested,
-                ) {
-                    return Err(error_fmt::backend_rw_error("ALSA", "capture", "read", e));
-                }
+                )
             }
             SampleFormat::S16LE | SampleFormat::S16BE => {
                 let in_io = self
                     .capture
                     .io_i16()
                     .map_err(|e| error_fmt::backend_io_error("ALSA", "capture", e))?;
-                if let Err(e) = read_interleaved(
+                read_interleaved(
                     &self.capture,
                     &in_io,
                     &mut self.capture_buffer_i16,
                     self.channels_in,
                     self.capture_mmap,
                     &self.stop_requested,
-                ) {
-                    return Err(error_fmt::backend_rw_error("ALSA", "capture", "read", e));
-                }
+                )
             }
             SampleFormat::S24LE
             | SampleFormat::S24BE
@@ -446,18 +445,23 @@ impl HwDriver {
                     .capture
                     .io_i32()
                     .map_err(|e| error_fmt::backend_io_error("ALSA", "capture", e))?;
-                if let Err(e) = read_interleaved(
+                read_interleaved(
                     &self.capture,
                     &in_io,
                     &mut self.capture_buffer_i32,
                     self.channels_in,
                     self.capture_mmap,
                     &self.stop_requested,
-                ) {
-                    return Err(error_fmt::backend_rw_error("ALSA", "capture", "read", e));
-                }
+                )
             }
         }
+        .map_err(|e| error_fmt::backend_rw_error("ALSA", "capture", "read", e))?;
+        if captured != frames {
+            // Yield to the dispatcher without publishing a partial period.
+            self.xrun_count = self.xrun_count.saturating_add(1);
+            return Ok(());
+        }
+        self.capture_ready = true;
 
         let all_in_connected = self.audio_ins.iter().all(ports::has_audio_connections);
         match self.capture_format {
@@ -909,6 +913,10 @@ impl HwDriver {
 }
 
 impl crate::hw::traits::HwWorkerDriver for HwDriver {
+    fn capture_stalled(&self) -> bool {
+        !self.capture_ready
+    }
+
     fn xrun_count(&self) -> Option<u64> {
         Some(self.xrun_count)
     }
@@ -1034,7 +1042,7 @@ fn configure_pcm(
 
 // Keep conversion in the existing preallocated buffers. The safe ALSA wrapper
 // limits each mapping to the contiguous region before the ring wraps.
-fn transfer_mmap_period(
+fn transfer_period(
     frames: usize,
     stop: &AtomicBool,
     mut available: impl FnMut() -> alsa::Result<i64>,
@@ -1050,14 +1058,21 @@ fn transfer_mmap_period(
         // would require another whole period to arrive (or drain), even when
         // only a few frames remain. Like JACK2, wait for a complete block
         // first, then commit its contiguous regions across the ring wrap.
-        if available()? < (frames - done) as i64 {
-            wait()?;
-            continue;
+        if available()? >= (frames - done) as i64 {
+            match transfer(done, frames - done) {
+                Ok(0) => {}
+                Ok(n) => {
+                    done += n;
+                    continue;
+                }
+                Err(e) if e.errno() == libc::EAGAIN => {}
+                Err(e) => return Err(e),
+            }
         }
-        let committed = transfer(done, frames - done)?;
-        done += committed;
-        if committed == 0 {
-            wait()?;
+        // A false return ends this period, including any short read. Quit
+        // still takes priority so cancellation cannot appear as a short read.
+        if !wait()? && !stop.load(Ordering::Acquire) {
+            return Ok(0);
         }
     }
     Ok(done)
@@ -1071,18 +1086,30 @@ fn read_interleaved<T: Copy>(
     mmap: bool,
     stop: &AtomicBool,
 ) -> alsa::Result<usize> {
-    if !mmap {
-        return io.readi(buffer);
-    }
+    // Bound the entire period, even if poll reports readiness while
+    // avail_update stays at zero. The adapter probes at one second.
+    let started = std::time::Instant::now();
     if pcm.state() == State::Prepared {
         pcm.start()?;
     }
-    transfer_mmap_period(
+    transfer_period(
         buffer.len() / channels,
         stop,
-        || pcm.avail_update(),
-        || pcm.wait(Some(100)),
+        || {
+            if mmap {
+                pcm.avail_update()
+            } else {
+                Ok(i64::MAX)
+            }
+        },
+        || {
+            pcm.wait(Some(20))?;
+            Ok(started.elapsed() < std::time::Duration::from_millis(200))
+        },
         |done, remaining| {
+            if !mmap {
+                return io.readi(&mut buffer[done * channels..]);
+            }
             let mut copied = 0;
             let committed = io.mmap(remaining, |area| {
                 copied = area.len() / channels;
@@ -1108,11 +1135,11 @@ fn write_interleaved<T: Copy>(
     if !mmap {
         return io.writei(buffer);
     }
-    transfer_mmap_period(
+    transfer_period(
         buffer.len() / channels,
         stop,
         || pcm.avail_update(),
-        || pcm.wait(Some(100)),
+        || pcm.wait(Some(100)).map(|_| true),
         |done, remaining| {
             let mut copied = 0;
             let committed = io.mmap(remaining, |area| {
@@ -1669,7 +1696,7 @@ mod mmap_tests {
         let available = Cell::new(240usize);
         let waits = Cell::new(0);
         let mut commits = Vec::new();
-        let frames = transfer_mmap_period(
+        let frames = transfer_period(
             512,
             &AtomicBool::new(false),
             || Ok(available.get() as i64),
@@ -1693,9 +1720,34 @@ mod mmap_tests {
     }
 
     #[test]
+    fn capture_timeout_rejects_empty_short_and_would_block_periods() {
+        for first in [0, 8, 64] {
+            let mut waits = 0;
+            let frames = transfer_period(
+                64,
+                &AtomicBool::new(false),
+                || Ok(if first == 0 { 0 } else { 64 }),
+                || {
+                    waits += 1;
+                    Ok(waits < 3)
+                },
+                |offset, _| {
+                    if first == 8 && offset == 0 {
+                        Ok(8)
+                    } else {
+                        Err(alsa::Error::new("readi", libc::EAGAIN))
+                    }
+                },
+            )
+            .unwrap();
+            assert_eq!((frames, waits), (0, 3));
+        }
+    }
+
+    #[test]
     fn stopping_while_waiting_for_a_period_does_not_commit_partial_data() {
         let stop = AtomicBool::new(false);
-        let error = transfer_mmap_period(
+        let error = transfer_period(
             512,
             &stop,
             || Ok(240),
@@ -1737,7 +1789,7 @@ mod mmap_tests {
     #[cfg_attr(miri, ignore = "ALSA device syscalls are not supported by Miri")]
     fn capture_transfers_and_restarts_in_both_access_modes() {
         for access in [Access::MMapInterleaved, Access::RWInterleaved] {
-            let pcm = PCM::new("null", Direction::Capture, false).unwrap();
+            let pcm = PCM::new("null", Direction::Capture, true).unwrap();
             let (channels, _, period) =
                 configure_pcm_access(&pcm, 48000, 2, 64, 128, 16, access).unwrap();
             let io = pcm.io_i16().unwrap();
