@@ -17,6 +17,34 @@ repeating its action. Consumers should dispatch only `Target::Action`
 to the action registry. The resolver performs no I/O and allocates its
 fixed lookup table during keymap construction.
 
+## Raw keyboard opt-in (NixOS)
+
+By default `xyn.piano.keyboard = null;` and `EvdevSource::default()` is
+disabled. Ctrl+T and loading a keymap cannot grant access. To opt in,
+identify the chosen keyboard with `udevadm info --query=property --name
+/dev/input/by-path/<chosen>-event-kbd` and copy its exact ID_PATH and
+ID_SERIAL into the host configuration. Example only:
+
+```nix
+xyn.piano.keyboard = {
+  path = "pci-0000:00:14.0-usb-0:3:1.0";
+  serial = "Example_Keyboard_123";
+};
+```
+
+After activation and a reboot, logind grants the active local seat access
+to that device. **Other processes in that user's session can also read it.**
+Choose a dedicated keyboard. A missing ID or moved USB port needs a new
+selection. Devices without unique serials can be indistinguishable on the
+same port. Remove the option and reboot to revoke the grant and close old
+descriptors. No host here opts in.
+
+Pass `EvdevSource::selected_keyboard()` to `PianoInput::new` to use this
+selection. Only the udev link `/dev/input/xyn-piano` is tried. A missing
+link or denied open returns to Studio. In a guest check the default, then
+attach two keyboards, verify only the chosen device gets the ACL and makes
+notes, test Typing, focus loss and unplug with held keys, then revoke.
+
 ## Piano input and timing
 
 The bottom row starts at MIDI C4 (note 60), and the top row starts one
@@ -59,5 +87,4 @@ until space is available. Admitted note-offs are preserved.
 Prepare and destroy the endpoints off the audio thread.
 
 Fixture tests cover focus, clock-to-frame placement, queue overflow,
-and allocation counts. Linux device permissions and the shell/audio
-adapter are integration work.
+and allocation counts. Shell/audio integration remains pending.

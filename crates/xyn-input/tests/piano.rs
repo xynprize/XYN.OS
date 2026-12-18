@@ -215,6 +215,21 @@ fn every_piano_exit_releases_held_notes_before_reporting_the_change() {
     }
 }
 
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+#[test]
+fn piano_toggle_cannot_enable_raw_input_by_itself() {
+    let (mut input, _) = PianoInput::new(
+        Keymap::defaults(),
+        xyn_input::EvdevSource::default(),
+        NonZeroUsize::new(8).unwrap(),
+    );
+    let update = input.handle(shell_key(K::KEY_T, M::CTRL, KeyAction::Press), 0);
+    assert_eq!(update.failure.unwrap().error, InputError::PermissionDenied);
+    assert_eq!(input.mode(), Mode::Studio);
+    assert!(input.readiness_fd().is_none());
+    assert!(!input.poll(1).unwrap());
+}
+
 #[test]
 fn permission_denial_leaves_studio_working_and_reader_closed() {
     let source = Source::default();

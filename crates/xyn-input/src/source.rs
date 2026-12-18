@@ -117,7 +117,7 @@ mod native {
     all(test, unix, target_pointer_width = "64")
 ))]
 mod linux {
-    use std::{io, path::PathBuf};
+    use std::{io, path::Path};
 
     use rustix::{
         fd::OwnedFd,
@@ -131,20 +131,38 @@ mod linux {
 
     use super::{InputError, InputEvent, InputSource, native};
 
-    /// One explicitly selected Linux evdev device. Opens read-only,
-    /// nonblocking, without grabbing the keyboard from the desktop.
-    #[derive(Debug)]
+    /// Disabled by default. Only the host's explicit Piano selection can
+    /// supply the device. Never enumerate keyboards or guess an event number.
+    #[derive(Debug, Default)]
     pub struct EvdevSource {
-        path: PathBuf,
+        selected: bool,
         device: Option<OwnedFd>,
     }
 
     impl EvdevSource {
-        pub fn new(path: impl Into<PathBuf>) -> Self {
+        /// Use the single udev link created by xyn.piano.keyboard, if enabled.
+        /// This does no I/O until focused Piano opens the reader.
+        pub fn selected_keyboard() -> Self {
             Self {
-                path: path.into(),
+                selected: true,
                 device: None,
             }
+        }
+
+        fn open_selected(&mut self, link: &Path) -> Result<(), InputError> {
+            self.device = None;
+            if !self.selected {
+                return Err(InputError::PermissionDenied);
+            }
+            self.device = Some(
+                open(
+                    link,
+                    OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NONBLOCK,
+                    Mode::empty(),
+                )
+                .map_err(error)?,
+            );
+            Ok(())
         }
 
         #[cfg(target_os = "linux")]
@@ -176,14 +194,7 @@ mod linux {
 
     impl InputSource for EvdevSource {
         fn open(&mut self) -> Result<(), InputError> {
-            let fd = open(
-                &self.path,
-                OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NONBLOCK,
-                Mode::empty(),
-            )
-            .map_err(error)?;
-            self.device = Some(fd);
-            Ok(())
+            self.open_selected(Path::new("/dev/input/xyn-piano"))
         }
 
         fn read(&mut self) -> Result<Option<InputEvent>, InputError> {
@@ -218,6 +229,28 @@ mod linux {
 
     #[cfg(test)]
     #[test]
+    fn disabled_even_with_a_readable_device_and_no_fallback_on_unplug() {
+        let device = tempfile::NamedTempFile::new().unwrap();
+        let mut disabled = EvdevSource::default();
+        assert_eq!(
+            disabled.open_selected(device.path()),
+            Err(InputError::PermissionDenied)
+        );
+        assert!(disabled.device.is_none());
+
+        let mut selected = EvdevSource::selected_keyboard();
+        let dir = tempfile::tempdir().unwrap();
+        let link = dir.path().join("xyn-piano");
+        std::os::unix::fs::symlink(device.path(), &link).unwrap();
+        selected.open_selected(&link).unwrap();
+        selected.close();
+        std::fs::remove_file(&link).unwrap();
+        assert_eq!(selected.open_selected(&link), Err(InputError::Disconnected));
+        assert!(selected.device.is_none());
+    }
+
+    #[cfg(test)]
+    #[test]
     fn reads_and_closes_a_generated_fd() {
         use std::io::Write as _;
 
@@ -231,8 +264,8 @@ mod linux {
         file.write_all(&1_i32.to_ne_bytes()).unwrap();
         file.flush().unwrap();
 
-        let mut source = EvdevSource::new(file.path());
-        source.open().unwrap();
+        let mut source = EvdevSource::selected_keyboard();
+        source.open_selected(file.path()).unwrap();
         let event = source.read().unwrap().unwrap();
         assert_eq!((event.code, event.value), (44, 1));
         assert_eq!(source.read(), Err(InputError::Disconnected));
