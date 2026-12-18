@@ -90,6 +90,7 @@
 
       checks.${system} = {
         lint =
+          assert import ./tests/nixos/piano.nix { inherit lib; };
           pkgs.runCommand "xyn-lint"
             {
               nativeBuildInputs = [
