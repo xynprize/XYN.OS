@@ -5,6 +5,10 @@ Music environment. The shell supplies focus and key events. The daemon and shell
 dispatch resolved routes and view actions off the audio thread. Only the timed
 Piano source produces notes for the audio callback.
 
+Raw keyboard access defaults to disabled. Only the explicit single-keyboard
+[host selection](../crates/xyn-input/README.md#raw-keyboard-opt-in-nixos)
+can provide the Piano reader. Toggles and keymaps cannot change that grant.
+
 ## Modes and transitions
 
 | Effective mode | What happens to keys | Who changes it |
@@ -181,8 +185,6 @@ the preceding records have been submitted. Blank lines and `#` comments are allo
 
 ## Integration remaining
 
-- The OS owner and Ethan choose the NixOS device permission for the selected
-  evdev keyboard.
 - The shell owns the mode indicator, focus reporter and view actions. The daemon
   owns route and event wiring, action dispatch and the script worker.
 - The engine adapter maps `FramedNote` to the sampler's timed note format. ALSA
