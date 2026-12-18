@@ -25,3 +25,14 @@ pub use keymap::{
     Action, ActionCatalog, ActionKind, Description, Gap, KeymapFile, LoadError, LoadedKeymap,
     Preset, load_keymap,
 };
+
+#[cfg(unix)]
+mod macros;
+#[cfg(unix)]
+mod scripts;
+#[cfg(unix)]
+pub use macros::{
+    MAX_RECORD_TIME, MAX_STEPS, MacroError, MacroRecorder, RecordedAction, VerifiedMacro,
+};
+#[cfg(unix)]
+pub use scripts::{DEFAULT_SCRIPT_DIR, ScriptContext, ScriptDirectory, ScriptError, ScriptHost};
