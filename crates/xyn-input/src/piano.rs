@@ -39,11 +39,15 @@ fn modifier_key(key: KeyCode) -> Option<(usize, Modifiers)> {
 pub struct InputFailure {
     pub error: InputError,
     pub change: ModeChanged,
+    /// Distinct pitches whose note-offs were queued before the failure was reported.
+    pub notes_released: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InputUpdate {
     pub resolution: Resolution,
+    /// Distinct pitches whose note-offs were queued for `resolution`.
+    pub notes_released: usize,
     /// On open failure, the follow-up event returns the layer to Studio.
     pub failure: Option<InputFailure>,
 }
@@ -134,9 +138,10 @@ impl<S: InputSource> PianoInput<S> {
         }
         let mut resolution = self.resolver.handle(event);
         let mut failure = None;
+        let mut notes_released = 0;
         if let Resolution::ModeChanged(change) = resolution {
             if change.from == Mode::Piano {
-                self.close(time_ns);
+                notes_released = self.close(time_ns);
             }
             if change.to == Mode::Piano {
                 match self.source.open() {
@@ -166,12 +171,14 @@ impl<S: InputSource> PianoInput<S> {
         }
         InputUpdate {
             resolution,
+            notes_released,
             failure,
         }
     }
 
     /// Read at most one key event from the source. Returns false if the
-    /// reader is inactive or produced no key. O(1) per delivered record.
+    /// reader is inactive or produced no key. O(1) per delivered record,
+    /// O(KEY_COUNT) when an error closes the reader and releases pitches.
     pub fn poll(&mut self, now_ns: u64) -> Result<bool, InputFailure> {
         if !self.opened || self.mode() != Mode::Piano {
             return Ok(false);
@@ -252,25 +259,30 @@ impl<S: InputSource> PianoInput<S> {
         }
     }
 
-    /// Queue releases before applying the new map, retaining raw down
-    /// tracking so a held key cannot start a new note until released.
-    pub fn replace_keymap(&mut self, keymap: Keymap, time_ns: u64) {
-        self.release_notes(time_ns);
+    /// Queue releases and return the number of distinct pitches released.
+    /// Retain raw down tracking so a held key cannot start a new note until
+    /// released. O(KEY_COUNT) plus destruction of the previous keymap.
+    pub fn replace_keymap(&mut self, keymap: Keymap, time_ns: u64) -> usize {
+        let notes_released = self.release_notes(time_ns);
         self.resolver.replace_keymap(keymap);
+        notes_released
     }
 
-    fn release_notes(&mut self, time_ns: u64) {
+    fn release_notes(&mut self, time_ns: u64) -> usize {
+        let mut notes_released = 0;
         for (note, count) in self.pitch_count.iter_mut().enumerate() {
             if *count > 0 {
                 self.notes.stop(time_ns, note as u8);
                 *count = 0;
+                notes_released += 1;
             }
         }
         self.key_note.fill(None);
+        notes_released
     }
 
-    fn close(&mut self, time_ns: u64) {
-        self.release_notes(time_ns);
+    fn close(&mut self, time_ns: u64) -> usize {
+        let notes_released = self.release_notes(time_ns);
         self.key_down.fill(false);
         self.unknown_modifiers = Modifiers::NONE;
         self.observed_modifiers.fill(false);
@@ -278,13 +290,14 @@ impl<S: InputSource> PianoInput<S> {
             self.source.close();
             self.opened = false;
         }
+        notes_released
     }
 
     fn fail(&mut self, error: InputError, time_ns: u64) -> InputFailure {
         if !self.opened {
             self.source.close();
         }
-        self.close(time_ns);
+        let notes_released = self.close(time_ns);
         let cause = if error == InputError::Disconnected {
             ModeCause::DeviceDisconnected
         } else {
@@ -293,6 +306,7 @@ impl<S: InputSource> PianoInput<S> {
         InputFailure {
             error,
             change: self.resolver.piano_failed(cause),
+            notes_released,
         }
     }
 }
