@@ -1,12 +1,8 @@
 use std::fmt;
 
-use crate::{
-    Chord, KeyCode, Modifiers,
-    key::KEY_COUNT,
-    piano::{PianoBinding, default_piano_bindings},
-};
+use crate::{Chord, KeyCode, Modifiers, key::KEY_COUNT, piano::PianoBinding};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Mode {
     Off,
     Studio,
@@ -150,37 +146,7 @@ impl Keymap {
     /// Ctrl+T switches Studio/Piano. Ctrl+Shift+T switches Off and resumes
     /// the previous playing layer. Supply a different keymap to rebind them.
     pub fn defaults() -> Self {
-        let piano = Chord::new(KeyCode::KEY_T, Modifiers::CTRL);
-        let off = Chord::new(KeyCode::KEY_T, Modifiers::CTRL | Modifiers::SHIFT);
-        let toggles = [
-            Binding {
-                mode: Mode::Studio,
-                chord: piano,
-                target: Target::TogglePiano,
-            },
-            Binding {
-                mode: Mode::Piano,
-                chord: piano,
-                target: Target::TogglePiano,
-            },
-            Binding {
-                mode: Mode::Studio,
-                chord: off,
-                target: Target::ToggleOff,
-            },
-            Binding {
-                mode: Mode::Piano,
-                chord: off,
-                target: Target::ToggleOff,
-            },
-            Binding {
-                mode: Mode::Off,
-                chord: off,
-                target: Target::ToggleOff,
-            },
-        ];
-        Self::new(toggles.into_iter().chain(default_piano_bindings()))
-            .expect("default bindings are valid")
+        crate::keymap::defaults()
     }
 
     pub fn lookup(&self, mode: Mode, chord: Chord) -> Option<Target> {
@@ -230,6 +196,16 @@ impl Resolver {
         } else {
             self.selected
         }
+    }
+
+    /// Retire previously held bindings before installing a new map.
+    pub fn replace_keymap(&mut self, keymap: Keymap) {
+        for held in self.held.iter_mut().flatten() {
+            if held.target.is_some() {
+                held.target = Some(Target::Suppress);
+            }
+        }
+        self.keymap = keymap;
     }
 
     pub fn held_mode(&self, key: KeyCode) -> Option<Mode> {

@@ -1,8 +1,8 @@
 use std::num::NonZeroUsize;
 
 use crate::{
-    Binding, Chord, Event, InputError, InputEvent, InputSource, KeyAction, KeyCode, Keymap,
-    LiveNotes, Mode, ModeCause, ModeChanged, Modifiers, Resolution, Resolver, Target,
+    Chord, Event, InputError, InputEvent, InputSource, KeyAction, KeyCode, Keymap, LiveNotes, Mode,
+    ModeCause, ModeChanged, Modifiers, Resolution, Resolver, Target,
     key::KEY_COUNT,
     live::{SendNotes, prepare},
 };
@@ -14,62 +14,6 @@ pub enum PianoBinding {
     OctaveUp,
     VelocityDown,
     VelocityUp,
-}
-
-const NOTES: &[(KeyCode, u8)] = {
-    use KeyCode as K;
-    &[
-        (K::KEY_Z, 0),
-        (K::KEY_S, 1),
-        (K::KEY_X, 2),
-        (K::KEY_D, 3),
-        (K::KEY_C, 4),
-        (K::KEY_V, 5),
-        (K::KEY_G, 6),
-        (K::KEY_B, 7),
-        (K::KEY_H, 8),
-        (K::KEY_N, 9),
-        (K::KEY_J, 10),
-        (K::KEY_M, 11),
-        (K::KEY_Q, 12),
-        (K::KEY_2, 13),
-        (K::KEY_W, 14),
-        (K::KEY_3, 15),
-        (K::KEY_E, 16),
-        (K::KEY_R, 17),
-        (K::KEY_5, 18),
-        (K::KEY_T, 19),
-        (K::KEY_6, 20),
-        (K::KEY_Y, 21),
-        (K::KEY_7, 22),
-        (K::KEY_U, 23),
-        (K::KEY_I, 24),
-        (K::KEY_9, 25),
-        (K::KEY_O, 26),
-        (K::KEY_0, 27),
-        (K::KEY_P, 28),
-    ]
-};
-
-/// FL Studio uses other keys for its own layout. These collision-free
-/// defaults can be changed by supplying a different binding table.
-const ADJUST: [(KeyCode, PianoBinding); 4] = [
-    (KeyCode::KEY_MINUS, PianoBinding::OctaveDown),
-    (KeyCode::KEY_EQUAL, PianoBinding::OctaveUp),
-    (KeyCode::KEY_LEFTBRACE, PianoBinding::VelocityDown),
-    (KeyCode::KEY_RIGHTBRACE, PianoBinding::VelocityUp),
-];
-
-pub(crate) fn default_piano_bindings() -> impl Iterator<Item = Binding> {
-    NOTES
-        .iter()
-        .map(|&(key, semitones)| (key, PianoBinding::Note(semitones)))
-        .chain(ADJUST)
-        .map(|(key, binding)| Binding {
-            mode: Mode::Piano,
-            chord: Chord::new(key, Modifiers::NONE),
-            target: Target::Piano(binding),
-        })
 }
 
 const MODIFIER_KEYS: [KeyCode; 8] = [
@@ -304,15 +248,26 @@ impl<S: InputSource> PianoInput<S> {
         }
     }
 
-    fn close(&mut self, time_ns: u64) {
+    /// Queue releases before applying the new map, retaining raw down
+    /// tracking so a held key cannot start a new note until released.
+    pub fn replace_keymap(&mut self, keymap: Keymap, time_ns: u64) {
+        self.release_notes(time_ns);
+        self.resolver.replace_keymap(keymap);
+    }
+
+    fn release_notes(&mut self, time_ns: u64) {
         for (note, count) in self.pitch_count.iter_mut().enumerate() {
             if *count > 0 {
                 self.notes.stop(time_ns, note as u8);
                 *count = 0;
             }
         }
-        self.key_down.fill(false);
         self.key_note.fill(None);
+    }
+
+    fn close(&mut self, time_ns: u64) {
+        self.release_notes(time_ns);
+        self.key_down.fill(false);
         self.unknown_modifiers = Modifiers::NONE;
         self.observed_modifiers.fill(false);
         if self.opened {

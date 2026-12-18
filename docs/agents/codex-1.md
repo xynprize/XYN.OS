@@ -427,3 +427,33 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
   No live device was opened in this block.
 - Block K stops here. To roll back Piano, drop the second branch from
   the stack. The input-mode branch is independent of the audio chain.
+
+### Prompt 39 done
+
+- `codex/c1-input-keymaps`, implementation `7f58e38`, stacked on
+  `48e0c59` with `origin/main` at `59cd516` merged in. XynOS, FL
+  Studio and Pro Tools TOMLs use source comments. XynOS and FL bind
+  Space and F5–F9 in Studio, and Ctrl+S through a shell save action
+  that can supply a path. Users can override or unbind one chord at
+  a time. Switching maps releases sounding notes before installing
+  the new map.
+- `toml` 0.9.12 is MIT OR Apache-2.0. Formatting, strict focused
+  Clippy and 26 locked tests passed on arm64 macOS. Fixtures cover
+  preset gaps, TOML round trips, source comments, overrides, diagnostic
+  locations, the FL resolver, Typing and a held-note map swap.
+- The catalogue below is a test fixture. The shell must supply a real
+  action registry before the shortcuts can control XynOS.
+
+| Presets | Targets missing from the fixture catalog |
+|---|---|
+| XynOS, FL Studio | `view:tool.` draw, paint, delete, slice, select, zoom, playback |
+| Pro Tools | `view:edit.` trim-start, trim-end, fade, fade-in, fade-out, separate, duplicate, copy, cut, paste, zoom-in, zoom-out, zoom-toggle |
+| Pro Tools | `view:edit-mode.` shuffle, slip, spot, grid |
+| Pro Tools | `view:tool.` zoom, trim, select, grab, scrub, pencil, plus `view:edit-mix.toggle` |
+
+`Ctrl+Space` follows the requested Pro Tools preset mapping and is marked
+unverified in the file. The target IDs are proposals for the shell
+session and prompt 41. No Control API routes were added. Prompt 40 is next.
+Full-workspace Clippy and tests were blocked on macOS by the Linux-only
+`landlock` and `seccompiler` crates. Linux `scripts/check` and live
+shell verification remain pending.

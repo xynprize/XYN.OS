@@ -422,6 +422,33 @@ fn overlapping_keys_at_one_pitch_release_after_the_last_key() {
     );
 }
 
+#[test]
+fn changing_keymaps_releases_held_pitches_and_waits_for_the_next_press() {
+    let (mut input, mut live, source) = prepare(8);
+    source.key(ms(1), K::KEY_Z, 1);
+    pump(&mut input);
+    let map = Keymap::new([xyn_input::Binding {
+        mode: Mode::Piano,
+        chord: Chord::new(K::KEY_Z, M::NONE),
+        target: Target::Piano(xyn_input::PianoBinding::Note(12)),
+    }])
+    .unwrap();
+    input.replace_keymap(map, ms(2));
+    source.key(ms(3), K::KEY_Z, 2);
+    source.key(ms(3), K::KEY_Z, 0);
+    source.chord(ms(4), K::KEY_Z);
+    pump(&mut input);
+    assert_eq!(
+        drain(&mut live, 0, 512),
+        [
+            note(48, 60, 100, true),
+            note(96, 60, 0, false),
+            note(192, 72, 100, true),
+            note(192, 72, 0, false),
+        ]
+    );
+}
+
 fn start_from_shell_with_ctrl(held_key: Option<K>) -> (PianoInput<Source>, LiveNotes, Source) {
     let source = Source::default();
     let (mut input, live) = PianoInput::new(

@@ -1,0 +1,58 @@
+[studio]
+"Space" = "view:transport.toggle" # source: Image-Line keyboard shortcuts manual
+"F5" = "view:arrange" # source: Image-Line keyboard shortcuts manual
+"F6" = "view:channel-rack" # source: Image-Line keyboard shortcuts manual
+"F7" = "view:piano-roll" # source: Image-Line keyboard shortcuts manual
+"F8" = "view:plugin-picker" # source: Image-Line keyboard shortcuts manual
+"F9" = "view:mixer" # source: Image-Line keyboard shortcuts manual
+"P" = "view:tool.draw" # source: Image-Line keyboard shortcuts manual
+"B" = "view:tool.paint" # source: Image-Line keyboard shortcuts manual
+"D" = "view:tool.delete" # source: Image-Line keyboard shortcuts manual
+"T" = "view:tool.mute" # source: Image-Line keyboard shortcuts manual
+"C" = "view:tool.slice" # source: Image-Line keyboard shortcuts manual
+"E" = "view:tool.select" # source: Image-Line keyboard shortcuts manual
+"Z" = "view:tool.zoom" # source: Image-Line keyboard shortcuts manual
+"Y" = "view:tool.playback" # source: Image-Line keyboard shortcuts manual
+
+[piano]
+"Z" = "note:0" # source: XynOS prompt 38 defaults
+"S" = "note:1" # source: XynOS prompt 38 defaults
+"X" = "note:2" # source: XynOS prompt 38 defaults
+"D" = "note:3" # source: XynOS prompt 38 defaults
+"C" = "note:4" # source: XynOS prompt 38 defaults
+"V" = "note:5" # source: XynOS prompt 38 defaults
+"G" = "note:6" # source: XynOS prompt 38 defaults
+"B" = "note:7" # source: XynOS prompt 38 defaults
+"H" = "note:8" # source: XynOS prompt 38 defaults
+"N" = "note:9" # source: XynOS prompt 38 defaults
+"J" = "note:10" # source: XynOS prompt 38 defaults
+"M" = "note:11" # source: XynOS prompt 38 defaults
+"Q" = "note:12" # source: XynOS prompt 38 defaults
+"2" = "note:13" # source: XynOS prompt 38 defaults
+"W" = "note:14" # source: XynOS prompt 38 defaults
+"3" = "note:15" # source: XynOS prompt 38 defaults
+"E" = "note:16" # source: XynOS prompt 38 defaults
+"R" = "note:17" # source: XynOS prompt 38 defaults
+"5" = "note:18" # source: XynOS prompt 38 defaults
+"T" = "note:19" # source: XynOS prompt 38 defaults
+"6" = "note:20" # source: XynOS prompt 38 defaults
+"Y" = "note:21" # source: XynOS prompt 38 defaults
+"7" = "note:22" # source: XynOS prompt 38 defaults
+"U" = "note:23" # source: XynOS prompt 38 defaults
+"I" = "note:24" # source: XynOS prompt 38 defaults
+"9" = "note:25" # source: XynOS prompt 38 defaults
+"O" = "note:26" # source: XynOS prompt 38 defaults
+"0" = "note:27" # source: XynOS prompt 38 defaults
+"P" = "note:28" # source: XynOS prompt 38 defaults
+"-" = "piano:octave-down" # source: XynOS prompt 38 defaults
+"=" = "piano:octave-up" # source: XynOS prompt 38 defaults
+"[" = "piano:velocity-down" # source: XynOS prompt 38 defaults
+"]" = "piano:velocity-up" # source: XynOS prompt 38 defaults
+
+[chords]
+"Ctrl+Z" = "route:project.undo" # source: Image-Line keyboard shortcuts manual
+"Ctrl+S" = "view:project.save" # source: Image-Line keyboard shortcuts manual
+
+[toggles]
+"Ctrl+T" = "piano" # source: Image-Line keyboard shortcuts manual
+"Ctrl+Shift+T" = "off" # source: XynOS prompt 37 defaults
