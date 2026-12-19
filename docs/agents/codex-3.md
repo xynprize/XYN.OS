@@ -739,3 +739,22 @@ warnings denied, and locked tests. 515 passed, zero failed, seven ignored.
 No new dependencies or license changes. Real Maolan CLAP loading and
 `scripts/check` remain with Claude. Roll back by reverting `046f165`
 and merging the revert forward. Architect review is pending.
+
+## Prompt 34 — done (Block Z)
+
+`e4fe3fe` on `codex/c3-input-sources` derives stable mono and stereo recording
+inputs with Recall consent requirements. It merges PR #105's branch,
+including the CC0-1.0 `daos-smoke` test captures in `cf45787`. Whole
+and seven-byte replay produced identical diffs and the same five nodes
+and two active Maolan-to-sink links. The diff totals were 11 node adds,
+6 removals, 6 changes, 14 link adds and 12 removals. The capture fixture
+also confirmed playback and sink monitor ports are excluded from inputs.
+Synthetic fixtures exercised mono, stereo pairs, stereo ports, and replug
+with changed global IDs.
+
+Rust 1.99.1 with umask 022 passed workspace fmt, locked Clippy with
+warnings denied, and locked tests. 524 passed, zero failed, seven ignored.
+No dependency changes. The unedited VM fixtures retain their CC0-1.0
+dedication and provenance. Live recording inputs and `scripts/check`
+remain with Claude. Roll back by reverting `e4fe3fe` and merging the
+revert forward. Architect review is pending.

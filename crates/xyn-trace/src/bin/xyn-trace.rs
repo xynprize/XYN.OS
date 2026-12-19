@@ -32,7 +32,7 @@ fn node_value(key: &NodeKey, node: &Node) -> Value {
 }
 fn port_value(key: &PortKey, port: &Port) -> Value {
     json!({
-        "key":port_key(key),"media":format!("{:?}",port.media),"channel":port.channel,
+        "key":port_key(key),"media":format!("{:?}",port.media),"channel":port.channel,"monitor":port.monitor,
         "sample_rate":port.sample_rate,"channels":port.channels,"positions":port.positions
     })
 }

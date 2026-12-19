@@ -10,7 +10,9 @@ The graph holds the test's null sink `xyn-test-sink`, `xynd` playing a tone thro
 captures and the service restart come and go in it; `pw-top` and `pw-profiler` cover about 5 seconds of the tone.
 The only identifying values are the VM's own: user `developer`, host `machine`, process ids and Nix store paths.
 They are dedicated to the public domain under CC0-1.0, like the other fixtures. `crates/xyn-trace/tests/recorded.rs`
-checks them against the stats parsers.
+checks them against the stats parsers. `crates/xyn-trace/tests/live.rs` checks live monitor replay and stable
+routes in whole and seven-byte chunks. The input source tests use the final playback-only graph to verify
+that a sink's monitor ports stay out of the recording input list.
 
 To record new ones, run the test and decode the base64 block between `BEGIN pipewire-recordings.tgz.b64` and
 `END pipewire-recordings.tgz.b64` in its log (`base64 -d | tar xz`), or take `evidence.tgz` from the

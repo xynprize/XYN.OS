@@ -117,3 +117,61 @@ fn monitor_rejects_oversized_lines_batches_and_registry() {
         Err(Error::RegistryLimit)
     );
 }
+
+#[test]
+fn recorded_monitor_replays_the_same_routes_and_diffs_in_seven_byte_chunks() {
+    const RECORDING: &[u8] = include_bytes!("fixtures/monitor-daos-smoke.json-stream");
+    let mut whole = Replay::default();
+    let diffs = whole.push(RECORDING).unwrap();
+    let mut chunked = Replay::default();
+    let mut chunked_diffs = Vec::new();
+    for chunk in RECORDING.chunks(7) {
+        chunked_diffs.extend(chunked.push(chunk).unwrap());
+    }
+    assert_eq!(chunked_diffs, diffs);
+    assert_eq!(whole.snapshot(), chunked.snapshot());
+
+    let graph = &whole.snapshot().unwrap().graph;
+    let nodes: Vec<_> = graph
+        .nodes()
+        .keys()
+        .map(|node| node.name.as_deref().unwrap())
+        .collect();
+    assert_eq!(
+        nodes,
+        [
+            "Dummy-Driver",
+            "Freewheel-Driver",
+            "Midi-Bridge",
+            "alsa_playback.xynd-maolan",
+            "xyn-test-sink",
+        ]
+    );
+    assert_eq!(graph.links().len(), 2);
+    for (links, channel) in graph.links().iter().zip(["FL", "FR"]) {
+        let (route, link) = links;
+        assert_eq!(
+            route.output.node.name.as_deref(),
+            Some("alsa_playback.xynd-maolan")
+        );
+        assert_eq!(route.input.node.name.as_deref(), Some("xyn-test-sink"));
+        assert_eq!(
+            route.output.name,
+            format!("ALSA Playback [xynd-maolan]:output_{channel}")
+        );
+        assert_eq!(
+            route.input.name,
+            format!("Xyn test sink:playback_{channel}")
+        );
+        assert_eq!(link.state.as_deref(), Some("active"));
+    }
+    let mut counts = [0; 5];
+    for diff in diffs {
+        counts[0] += diff.nodes.added.len();
+        counts[1] += diff.nodes.removed.len();
+        counts[2] += diff.nodes.changed.len();
+        counts[3] += diff.links.added.len();
+        counts[4] += diff.links.removed.len();
+    }
+    assert_eq!(counts, [11, 6, 6, 14, 12]);
+}
