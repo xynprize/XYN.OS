@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=XynOS
+Description=The XynOS boot: the drawing prints, stands up in metal, and the hand swings while the machine starts.
+ModuleName=script
+
+[script]
+ImageDir=@theme@
+ScriptFile=@theme@/xyn.script

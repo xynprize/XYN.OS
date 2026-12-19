@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Xyn.OS logo</title>
+<link rel="stylesheet" href="../tokens/xyn.tokens.css"><link rel="stylesheet" href="preview.css">
+<style>
+body { width: 1280px; padding: 20px 24px 28px; background: var(--xyn-color-bg-base); }
+h1 { font: 600 20px var(--xyn-font-family-label); margin-bottom: 2px; }
+h2 { font: 600 13px var(--xyn-font-family-label); letter-spacing: .03em; color: var(--xyn-color-text-secondary); margin: 22px 0 8px; }
+.row { display: flex; gap: 12px; align-items: stretch; }
+.tile { border: 1px solid var(--xyn-color-border-strong); border-radius: var(--xyn-radius-panel); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 24px 12px; gap: 14px; flex: 1; min-width: 0; }
+.tile.dark { background: var(--xyn-color-bg-well); }
+.tile.light { background: #FFFFFF; }
+.tile.grey { background: var(--xyn-color-bg-chassis); }
+.tile img { display: block; max-width: 100%; }
+.tile .cap { align-self: flex-start; font: 400 11px var(--xyn-font-family-ui); color: var(--xyn-color-text-muted); }
+.tile.light .cap { color: #5B6770; }
+.tile.grey .cap { color: var(--xyn-color-text-secondary); }
+.sizes { display: flex; align-items: flex-end; gap: 18px; }
+.sizes figure { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 10px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; align-self: stretch; }
+.sw { display: flex; align-items: center; gap: 8px; font: 400 11px var(--xyn-font-family-mono); color: var(--xyn-color-text-secondary); }
+.sw i { width: 56px; height: 22px; border-radius: 3px; border: 1px solid var(--xyn-color-border-strong); }
+.notes { flex: 0 0 300px; font: 400 12px/1.5 var(--xyn-font-family-ui); color: var(--xyn-color-text-secondary); display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.notes b { color: var(--xyn-color-text-primary); font-weight: 600; }
+</style></head><body>
+<h1>Xyn.OS logo</h1>
+<div class="label" style="color:var(--xyn-color-text-secondary)">The X-y stroke and the n are the founder's XynPrize artwork, traced. The .OS is drawn to match the n. Every file below is written by design/tools/build_brand.py.</div>
+
+<h2>THE LOGO — xyn-os-on-dark.svg and xyn-os.svg</h2>
+<div class="row">
+  <div class="tile dark" style="flex:1.75"><img src="../brand/xyn-os-on-dark.svg" width="640" alt="Xyn.OS logo, light on dark"><span class="cap">On the interface: light ramp, amber dot</span></div>
+  <div class="tile light"><img src="../brand/xyn-os.svg" width="380" alt="Xyn.OS logo, dark on light"><span class="cap">On paper: the original grey-to-black shading</span></div>
+</div>
+
+<h2>ONE COLOUR — xyn-os-white.svg and xyn-os-black.svg</h2>
+<div class="row">
+  <div class="tile dark"><img src="../brand/xyn-os-white.svg" width="300" alt="Xyn.OS logo in white"><span class="cap">Engraving, stencils, one-colour print</span></div>
+  <div class="tile light"><img src="../brand/xyn-os-black.svg" width="300" alt="Xyn.OS logo in black"><span class="cap">The same in black</span></div>
+  <div class="tile dark"><img src="../brand/xyn-os-long-tail-on-dark.svg" width="320" alt="Xyn.OS logo with the tail at its original length"><span class="cap">Alternate: the tail at the length it was drawn (xyn-os-long-tail*.svg)</span></div>
+</div>
+
+<h2>THE STROKE ALONE AND THE ICON — xyn-mark*.svg and xyn-icon.svg</h2>
+<div class="row">
+  <div class="tile dark"><img src="../brand/xyn-mark-on-dark.svg" width="330" alt="The X-y stroke alone"><span class="cap">Where the name is already written next to it</span></div>
+  <div class="tile grey" style="flex:1.5">
+    <div class="sizes">
+      <figure><img src="../brand/xyn-icon.svg" width="128" height="128" alt="">128</figure>
+      <figure><img src="../brand/xyn-icon.svg" width="64" height="64" alt="">64</figure>
+      <figure><img src="../brand/xyn-icon.svg" width="48" height="48" alt="">48</figure>
+      <figure><img src="../brand/xyn-icon.svg" width="32" height="32" alt="">32</figure>
+      <figure><img src="../brand/xyn-icon.svg" width="22" height="22" alt="">22</figure>
+      <figure><img src="../brand/xyn-icon.svg" width="16" height="16" alt="">16</figure>
+    </div>
+    <span class="cap">Launcher button, task switcher, file icon: the crossing of the X, cropped, with the dot</span>
+  </div>
+</div>
+
+<h2>SMALL SIZES — the full logo down to 120 px wide</h2>
+<div class="row">
+  <div class="tile dark"><div class="sizes" style="gap:36px">
+    <figure><img src="../brand/xyn-os-on-dark.svg" width="320" alt="">320</figure>
+    <figure><img src="../brand/xyn-os-on-dark.svg" width="240" alt="">240</figure>
+    <figure><img src="../brand/xyn-os-on-dark.svg" width="160" alt="">160</figure>
+    <figure><img src="../brand/xyn-os-on-dark.svg" width="120" alt="">120</figure>
+    <figure><img src="../brand/xyn-os-white.svg" width="160" alt="">160, one colour</figure>
+    <figure><img src="../brand/xyn-os-white.svg" width="120" alt="">120, one colour</figure>
+  </div><span class="cap">Below 160 px wide the openings of the S start to close. Use the icon or the stroke alone there</span></div>
+</div>
+
+<h2>HOW THE .OS WAS DRAWN — xyn-os-construction.svg</h2>
+<div class="row">
+  <div class="tile dark" style="flex:1; padding:16px 16px 12px"><img src="../brand/xyn-os-construction.svg" width="880" alt="Construction of the lettering"><span class="cap">Measured on the n, reused for the dot, the O and the S</span></div>
+  <div class="notes">
+    <div><b>Same slant.</b> The n leans one unit across for every two up. So do the new letters.</div>
+    <div><b>Same weight.</b> Upright strokes 84 wide, level strokes 59 thick, as measured on the n and on the bowl of the old p.</div>
+    <div><b>Capitals.</b> O and S stand 1.18 times the height of the n, so the name reads Xyn.OS and still clears the stroke above.</div>
+    <div><b>The dot is the light.</b> It takes the accent colour, the same amber as a lit control.</div>
+    <div class="swatches">
+      <span class="sw"><i style="background:var(--xyn-color-accent-base)"></i>accent.base</span>
+      <span class="sw"><i style="background:linear-gradient(90deg,#F4F7F9,#7E8B94)"></i>light ramp</span>
+      <span class="sw"><i style="background:linear-gradient(90deg,#D5D5D5,#0D0D0D)"></i>source ramp</span>
+    </div>
+  </div>
+</div>
+</body></html>

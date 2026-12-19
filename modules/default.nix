@@ -6,5 +6,6 @@
     ./desktop
     ./security
     ./apps
+    ./look
   ];
 }
