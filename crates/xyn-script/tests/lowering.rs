@@ -109,6 +109,22 @@ fn script(source: &str, snapshot: &Response, bindings: &Bindings, request: &str)
 }
 
 #[test]
+fn track_alias_keeps_the_existing_route_method() {
+    let (mut session, bindings) = setup();
+    let before = snapshot(&mut session);
+    let aliased = script(
+        "let track = channel2; track.route(channel8)",
+        &before,
+        &bindings,
+        "alias",
+    );
+    let direct = script("channel2.route(channel8)", &before, &bindings, "direct");
+    assert_eq!(aliased.args, direct.args);
+    let response = session.dispatch(aliased);
+    assert_eq!(response.status, Status::Applied, "{response:?}");
+}
+
+#[test]
 fn script_and_direct_control_edits_build_the_same_kick_channel_in_one_undo_record() {
     let (mut session, bindings) = setup();
     let before = snapshot(&mut session);

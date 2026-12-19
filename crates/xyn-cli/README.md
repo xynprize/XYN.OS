@@ -17,6 +17,20 @@ UTF-8 byte range. Scripts plan against a fresh server snapshot and send a
 revision-checked request. If a concurrent edit causes a revision conflict,
 inspect the current snapshot before submitting the script again.
 
+The CLI prints journal and recovery warnings on stderr, including warnings
+found while reading the snapshot for a script or for REPL completion. JSON
+responses on stdout keep the `journalWarning` field when the service sends it.
+
+Run `xyn --help` for native routes. `xyn service.paths` reads the project
+and sample import directories. `xyn plugin.scan '{"candidateId":"fixture"}'`
+submits a host-approved candidate, and `xyn plugin.list` shows scan progress
+and whether the current batch budget is spent. Waiting work resumes on the
+next batch when the host has configured a scanner. Use
+`xyn -c 'call("service.paths", "{}")'` from XynScript.
+`xyn events.subscribe '{"kinds":["record.take","record.warning"]}'` streams
+take imports. See the [Control API](../../contracts/control-api.md#maolan-live-strip)
+for live playback support and Maolan's refusal messages.
+
 The optional bindings file is supplied by the host. Set channel numbers to
 stable track IDs from `xyn get`. Map aliases to installed plugin descriptors.
 An optional `manifest` field in each plugin object embeds the registered

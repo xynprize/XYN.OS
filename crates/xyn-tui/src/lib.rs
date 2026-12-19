@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use xyn_cli::{Result, SocketClient, fresh_id};
 use xyn_model::GainDb;
-use xyn_protocol::{EngineHealth, EngineStatus};
+use xyn_protocol::{Capability, EngineHealth, EngineStatus, required_capability, tool_request};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -99,6 +99,7 @@ pub struct Mixer {
     pub engine_status: Option<EngineStatus>,
     pub meter_peaks: BTreeMap<String, f64>,
     pub selected: usize,
+    recording_notice: Option<String>,
     revision: u64,
 }
 
@@ -112,6 +113,7 @@ impl Mixer {
             engine_status: None,
             meter_peaks: BTreeMap::new(),
             selected: 0,
+            recording_notice: None,
             revision: 0,
         };
         mixer.refresh()?;
@@ -146,6 +148,37 @@ impl Mixer {
 
     pub fn take_transport_snapshot(&mut self) -> TransportBar {
         std::mem::take(&mut self.transport_snapshot)
+    }
+
+    pub fn take_recording_notice(&mut self) -> Option<String> {
+        self.recording_notice.take()
+    }
+
+    /// Dispatch one native route. Edits use the displayed revision and reconcile afterward.
+    pub fn call_route(&mut self, route: &str, args: Value) -> Result<Option<Value>> {
+        let capability = required_capability(route).ok_or("unknown native route")?;
+        let response = match route {
+            "events.subscribe" | "session.restrict" => {
+                return Err("use a dedicated socket connection for this route".into());
+            }
+            "project.get" if args.as_object().is_some_and(|args| args.is_empty()) => {
+                self.client.query(route)
+            }
+            "project.transaction" | "project.preview" => {
+                let id = fresh_id()?;
+                let mut request = tool_request(id.clone(), route.into(), args, Some(self.revision));
+                request.transaction_id = Some(id);
+                self.client.send(&request)
+            }
+            _ => self.client.command(route, args, Some(self.revision)),
+        };
+        if capability != Capability::Read {
+            let refreshed = self.refresh();
+            let response = response?;
+            refreshed?;
+            return Ok(response.result);
+        }
+        Ok(response?.result)
     }
 
     pub fn engine_label(&self) -> String {

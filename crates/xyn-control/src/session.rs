@@ -10,7 +10,7 @@ mod render;
 
 use std::collections::VecDeque;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde_json::Value;
@@ -487,6 +487,7 @@ impl<E: EngineControl> Session<E> {
                 | Command::TraceGraph(_)
                 | Command::PatchDestinations(_)
                 | Command::PluginList(_)
+                | Command::ServicePaths(_)
                 | Command::EngineStatus(_)
                 | Command::ProjectGet(_)
                 | Command::MixerLatency(_)
@@ -671,6 +672,7 @@ impl<E: EngineControl> Session<E> {
             Command::PluginScan(args) => {
                 return self.libraries.plugin_scan(&args.candidate_id).map(Some);
             }
+            Command::ServicePaths(_) => return self.service_paths().map(Some),
             Command::RecallExport(args) | Command::RecallSendToSampler(args) => {
                 validate_path(&args.path)
                     .map_err(|err| file_error(err, ErrorCode::PermissionDenied))?;
@@ -763,7 +765,7 @@ impl<E: EngineControl> Session<E> {
                 snapshot_page(&encoded, args.cursor.unwrap_or_default())?
             };
             if args.cursor.is_none()
-                && let Some(warning) = self.startup_warning.take()
+                && let Some(warning) = self.startup_warning.as_deref()
             {
                 payload["journalWarning"] = warning.into();
             }
@@ -879,6 +881,7 @@ impl<E: EngineControl> Session<E> {
             self.project = project;
             self.project_generation = next;
             self.active_file = None;
+            self.startup_warning = None;
             self.bundle_origin = None;
             self.history = History::default();
             self.revision = next;
@@ -1156,11 +1159,19 @@ impl<E: EngineControl> Session<E> {
                 if let Some(err) = offline {
                     session.warn_startup(&err, true);
                 }
-                if startup && let Some(reason) = &session.startup_warning {
-                    warning = Some(warning.map_or_else(
-                        || reason.clone(),
-                        |previous| format!("{previous}; {reason}"),
-                    ));
+                if startup {
+                    if let Some(reason) = &session.startup_warning {
+                        warning = Some(warning.map_or_else(
+                            || reason.clone(),
+                            |previous| format!("{previous}; {reason}"),
+                        ));
+                    }
+                    session.startup_warning = warning.as_deref().map(|warning| {
+                        warning[..warning.floor_char_boundary(MAX_ERROR_MESSAGE_BYTES / 2)]
+                            .to_owned()
+                    });
+                } else {
+                    session.startup_warning = None;
                 }
 
                 if count == 0 && warning.is_none() && !active.read_only {
@@ -1432,6 +1443,22 @@ impl<E: EngineControl> Session<E> {
         }
         checkpoint::check_history_size(&staged)?;
         Ok((staged, commands))
+    }
+
+    /// O(path bytes) to report the configured project and sample directories.
+    fn service_paths(&mut self) -> Result<Value, Error> {
+        let root = self
+            .project_store()?
+            .asset_root()
+            .filter(|root| root.is_absolute())
+            .ok_or_else(|| error(ErrorCode::Unsupported, "project root is not available"))?;
+        let root = root
+            .to_str()
+            .ok_or_else(|| error(ErrorCode::Unsupported, "project root is not valid UTF-8"))?;
+        Ok(serde_json::json!({
+            "projectsRoot": root,
+            "sampleImportDir": Path::new(root).join("Samples"),
+        }))
     }
 
     fn project_store(&mut self) -> Result<&mut (dyn ProjectStore + 'static), Error> {
