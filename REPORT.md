@@ -93,3 +93,7 @@ No Maolan defect established. No guest assertions ran.
 ### DECISION NEEDED
 
 XynOS saved-state restore appears frozen. SSH timed out before banner and the VirtualBox log stopped advancing. No reset. Decide how to recover the saved guest before resuming engine/maolan/README.md DAW-03 checks.
+
+### Resume checkpoint, Dec 19
+
+The first engine-maolan build was interrupted (evidence/build152.log). Retried from the same WSL archive with the same limits. VirtualBox still reported restoring at 08:18 EST. Despite the static VM log, VBoxHeadless PID 400 read counters increased from 1,544,648,833 bytes around 08:10 to 3,412,424,833 at 08:17:57. Waiting for restore without VM controls.
