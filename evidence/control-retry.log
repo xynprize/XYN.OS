@@ -1,0 +1,1148 @@
+this derivation will be built:
+  /nix/store/vji3vx96nwbf2bcprr2yxqa6z4n12inw-vm-test-run-xyn-control-preview.drv
+building '/nix/store/vji3vx96nwbf2bcprr2yxqa6z4n12inw-vm-test-run-xyn-control-preview.drv'...
+vm-test-run-xyn-control-preview> [0.00s] Machine state will be reset. To keep it, pass --keep-machine-state
+vm-test-run-xyn-control-preview> [0.00s] start all VLans
+vm-test-run-xyn-control-preview> [0.00s] (finished: start all VLans, in 0.00 seconds)
+vm-test-run-xyn-control-preview> [0.00s] Test will time out and terminate in 3600.0 seconds
+vm-test-run-xyn-control-preview> [0.00s] run the VM test script
+vm-test-run-xyn-control-preview> additionally exposed symbols:
+vm-test-run-xyn-control-preview>     machine,
+vm-test-run-xyn-control-preview>     vlan1,
+vm-test-run-xyn-control-preview>     start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+vm-test-run-xyn-control-preview> [0.00s] machine: waiting for unit multi-user.target
+vm-test-run-xyn-control-preview> [0.00s] machine: waiting for the VM to finish booting
+vm-test-run-xyn-control-preview> [0.00s] machine: starting vm
+vm-test-run-xyn-control-preview> [0.71s] machine: QEMU running (pid 45)
+vm-test-run-xyn-control-preview> machine # Disk image does not exist, creating the virtualisation disk image...
+vm-test-run-xyn-control-preview> machine # Formatting '/build/vm-state-machine/tmp.By70b636PG', fmt=raw size=1073741824
+vm-test-run-xyn-control-preview> machine # mke2fs 1.47.4 (6-Mar-2025)
+vm-test-run-xyn-control-preview> machine # Discarding device blocks:      0/262144             done
+vm-test-run-xyn-control-preview> machine # Creating filesystem with 262144 4k blocks and 65536 inodes
+vm-test-run-xyn-control-preview> machine # Filesystem UUID: 4ea880bc-9da0-4a82-9ab9-eb459ee23580
+vm-test-run-xyn-control-preview> machine # Superblock backups stored on blocks:
+vm-test-run-xyn-control-preview> machine #      32768, 98304, 163840, 229376
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # Allocating group tables: 0/8   done
+vm-test-run-xyn-control-preview> machine # Writing inode tables: 0/8   done
+vm-test-run-xyn-control-preview> machine # Creating journal (8192 blocks): done
+vm-test-run-xyn-control-preview> machine # Writing superblocks and filesystem accounting information: 0/8   done
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # Virtualisation disk image created.
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:06Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:07Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:07Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:18:07Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-control-preview> machine # qemu-system-x86_64: Could not access KVM kernel module: Permission denied
+vm-test-run-xyn-control-preview> machine # qemu-system-x86_64: failed to initialize kvm: Permission denied
+vm-test-run-xyn-control-preview> machine # qemu-system-x86_64: falling back to tcg
+vm-test-run-xyn-control-preview> machine # cSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFCC750+7EF2C750 CA00
+vm-test-run-xyn-control-preview> machine # Press Ctrl-B to configure iPXE (PCI 00:02.0)...
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # iPXE (http://ipxe.org) 00:05.0 CB00 PCI2.10 PnP PMM 7EFCC750 7EF2C750 CB00
+vm-test-run-xyn-control-preview> machine # Press Ctrl-B to configure iPXE (PCI 00:05.0)...
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # Booting from ROM...
+vm-test-run-xyn-control-preview> machine # Probing EDD (edd=off to disable)... ock[    0.000000] Linux version 6.18.65 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1795419406
+vm-test-run-xyn-control-preview> machine # [    0.000000] Command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/lbm86d3a5fhiigky2nnzg0l6pk5v3yxn-nixos-system-machine-test/init regInfo=/nix/.ro-store/gbdbav7vhzdrqicy76n7jyk86wxnr8yz-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-provided physical RAM map:
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd7fff] usable
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x000000007ffd8000-0x000000007fffffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+vm-test-run-xyn-control-preview> machine # [    0.000000] NX (Execute Disable) protection: active
+vm-test-run-xyn-control-preview> machine # [    0.000000] APIC: Static calls initialized
+vm-test-run-xyn-control-preview> machine # [    0.000000] SMBIOS 2.8 present.
+vm-test-run-xyn-control-preview> machine # [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+vm-test-run-xyn-control-preview> machine # [    0.000000] DMI: Memory slots populated: 1/1
+vm-test-run-xyn-control-preview> machine # [    0.000000] tsc: Fast TSC calibration using PIT
+vm-test-run-xyn-control-preview> machine # [    0.000000] tsc: Detected 3793.508 MHz processor
+vm-test-run-xyn-control-preview> machine # [    0.009226] last_pfn = 0x7ffd8 max_arch_pfn = 0x10000000000
+vm-test-run-xyn-control-preview> machine # [    0.009658] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+vm-test-run-xyn-control-preview> machine # [    0.009771] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT
+vm-test-run-xyn-control-preview> machine # [    0.025403] found SMP MP-table at [mem 0x000f5450-0x000f545f]
+vm-test-run-xyn-control-preview> machine # [    0.026771] Using GB pages for direct mapping
+vm-test-run-xyn-control-preview> machine # [    0.029106] RAMDISK: [mem 0x7e453000-0x7ffcffff]
+vm-test-run-xyn-control-preview> machine # [    0.029404] ACPI: Early table checksum verification disabled
+vm-test-run-xyn-control-preview> machine # [    0.029673] ACPI: RSDP 0x00000000000F5270 000014 (v00 BOCHS )
+vm-test-run-xyn-control-preview> machine # [    0.029864] ACPI: RSDT 0x000000007FFE2422 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030397] ACPI: FACP 0x000000007FFE221A 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030827] ACPI: DSDT 0x000000007FFE0040 0021DA (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030881] ACPI: FACS 0x000000007FFE0000 000040
+vm-test-run-xyn-control-preview> machine # [    0.030916] ACPI: APIC 0x000000007FFE230E 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030933] ACPI: HPET 0x000000007FFE2386 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030949] ACPI: MCFG 0x000000007FFE23BE 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.030964] ACPI: WAET 0x000000007FFE23FA 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-control-preview> machine # [    0.031020] ACPI: Reserving FACP table memory at [mem 0x7ffe221a-0x7ffe230d]
+vm-test-run-xyn-control-preview> machine # [    0.031039] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2219]
+vm-test-run-xyn-control-preview> machine # [    0.031044] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+vm-test-run-xyn-control-preview> machine # [    0.031049] ACPI: Reserving APIC table memory at [mem 0x7ffe230e-0x7ffe2385]
+vm-test-run-xyn-control-preview> machine # [    0.031053] ACPI: Reserving HPET table memory at [mem 0x7ffe2386-0x7ffe23bd]
+vm-test-run-xyn-control-preview> machine # [    0.031057] ACPI: Reserving MCFG table memory at [mem 0x7ffe23be-0x7ffe23f9]
+vm-test-run-xyn-control-preview> machine # [    0.031061] ACPI: Reserving WAET table memory at [mem 0x7ffe23fa-0x7ffe2421]
+vm-test-run-xyn-control-preview> machine # [    0.034986] No NUMA configuration found
+vm-test-run-xyn-control-preview> machine # [    0.035009] Faking a node at [mem 0x0000000000000000-0x000000007ffd7fff]
+vm-test-run-xyn-control-preview> machine # [    0.035399] NODE_DATA(0) allocated [mem 0x7ffd2780-0x7ffd7cff]
+vm-test-run-xyn-control-preview> machine # [    0.038887] Zone ranges:
+vm-test-run-xyn-control-preview> machine # [    0.038924]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+vm-test-run-xyn-control-preview> machine # [    0.039000]   DMA32    [mem 0x0000000001000000-0x000000007ffd7fff]
+vm-test-run-xyn-control-preview> machine # [    0.039011]   Normal   empty
+vm-test-run-xyn-control-preview> machine # [    0.039025]   Device   empty
+vm-test-run-xyn-control-preview> machine # [    0.039036] Movable zone start for each node
+vm-test-run-xyn-control-preview> machine # [    0.039061] Early memory node ranges
+vm-test-run-xyn-control-preview> machine # [    0.039084]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+vm-test-run-xyn-control-preview> machine # [    0.039227]   node   0: [mem 0x0000000000100000-0x000000007ffd7fff]
+vm-test-run-xyn-control-preview> machine # [    0.039359] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffd7fff]
+vm-test-run-xyn-control-preview> machine # [    0.040227] On node 0, zone DMA: 1 pages in unavailable ranges
+vm-test-run-xyn-control-preview> machine # [    0.040620] On node 0, zone DMA: 97 pages in unavailable ranges
+vm-test-run-xyn-control-preview> machine # [    0.070142] On node 0, zone DMA32: 40 pages in unavailable ranges
+vm-test-run-xyn-control-preview> machine # [    0.070588] ACPI: PM-Timer IO Port: 0x608
+vm-test-run-xyn-control-preview> machine # [    0.071107] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+vm-test-run-xyn-control-preview> machine # [    0.071456] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+vm-test-run-xyn-control-preview> machine # [    0.071550] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+vm-test-run-xyn-control-preview> machine # [    0.071712] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+vm-test-run-xyn-control-preview> machine # [    0.071743] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+vm-test-run-xyn-control-preview> machine # [    0.071801] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+vm-test-run-xyn-control-preview> machine # [    0.071806] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+vm-test-run-xyn-control-preview> machine # [    0.071922] ACPI: Using ACPI (MADT) for SMP configuration information
+vm-test-run-xyn-control-preview> machine # [    0.071950] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+vm-test-run-xyn-control-preview> machine # [    0.072273] CPU topo: Max. logical packages:   1
+vm-test-run-xyn-control-preview> machine # [    0.072286] CPU topo: Max. logical dies:       1
+vm-test-run-xyn-control-preview> machine # [    0.072293] CPU topo: Max. dies per package:   1
+vm-test-run-xyn-control-preview> machine # [    0.072329] CPU topo: Max. threads per core:   1
+vm-test-run-xyn-control-preview> machine # [    0.072428] CPU topo: Num. cores per package:     1
+vm-test-run-xyn-control-preview> machine # [    0.072438] CPU topo: Num. threads per package:   1
+vm-test-run-xyn-control-preview> machine # [    0.072443] CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+vm-test-run-xyn-control-preview> machine # [    0.073019] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+vm-test-run-xyn-control-preview> machine # [    0.073045] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+vm-test-run-xyn-control-preview> machine # [    0.073115] [mem 0xc0000000-0xfed1bfff] available for PCI devices
+vm-test-run-xyn-control-preview> machine # [    0.073148] Booting paravirtualized kernel on bare hardware
+vm-test-run-xyn-control-preview> machine # [    0.073473] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+vm-test-run-xyn-control-preview> machine # [    0.082986] setup_percpu: NR_CPUS:512 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+vm-test-run-xyn-control-preview> machine # [    0.086880] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u2097152
+vm-test-run-xyn-control-preview> machine # [    0.088090] Kernel command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/lbm86d3a5fhiigky2nnzg0l6pk5v3yxn-nixos-system-machine-test/init regInfo=/nix/.ro-store/gbdbav7vhzdrqicy76n7jyk86wxnr8yz-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-xyn-control-preview> machine # [    0.089373] Unknown kernel command line parameters "regInfo=/nix/.ro-store/gbdbav7vhzdrqicy76n7jyk86wxnr8yz-closure-info/registration", will be passed to user space.
+vm-test-run-xyn-control-preview> machine # [    0.089941] random: crng init done
+vm-test-run-xyn-control-preview> machine # [    0.090015] printk: log buffer data + meta data: 1048576 + 3670016 = 4718592 bytes
+vm-test-run-xyn-control-preview> machine # [    0.092591] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    0.092817] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    0.095525] Fallback order for Node 0: 0
+vm-test-run-xyn-control-preview> machine # [    0.095735] Built 1 zonelists, mobility grouping on.  Total pages: 524150
+vm-test-run-xyn-control-preview> machine # [    0.095747] Policy zone: DMA32
+vm-test-run-xyn-control-preview> machine # [    0.097307] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+vm-test-run-xyn-control-preview> machine # [    0.122116] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+vm-test-run-xyn-control-preview> machine # [    0.127475] allocated 4194304 bytes of page_ext
+vm-test-run-xyn-control-preview> machine # [    0.163974] ftrace: allocating 49059 entries in 192 pages
+vm-test-run-xyn-control-preview> machine # [    0.164186] ftrace: allocated 192 pages with 2 groups
+vm-test-run-xyn-control-preview> machine # [    0.174508] Dynamic Preempt: lazy
+vm-test-run-xyn-control-preview> machine # [    0.177896] rcu: Preemptible hierarchical RCU implementation.
+vm-test-run-xyn-control-preview> machine # [    0.177915] rcu:  RCU event tracing is enabled.
+vm-test-run-xyn-control-preview> machine # [    0.177929] rcu:  RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=1.
+vm-test-run-xyn-control-preview> machine # [    0.178006]       Trampoline variant of Tasks RCU enabled.
+vm-test-run-xyn-control-preview> machine # [    0.178010]       Rude variant of Tasks RCU enabled.
+vm-test-run-xyn-control-preview> machine # [    0.178014]       Tracing variant of Tasks RCU enabled.
+vm-test-run-xyn-control-preview> machine # [    0.178119] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+vm-test-run-xyn-control-preview> machine # [    0.178153] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+vm-test-run-xyn-control-preview> machine # [    0.179131] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-xyn-control-preview> machine # [    0.179158] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-xyn-control-preview> machine # [    0.179167] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-xyn-control-preview> machine # [    0.211002] NR_IRQS: 33024, nr_irqs: 256, preallocated irqs: 16
+vm-test-run-xyn-control-preview> machine # [    0.223582] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+vm-test-run-xyn-control-preview> machine # [    0.224279] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+vm-test-run-xyn-control-preview> machine # [    0.228524] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+vm-test-run-xyn-control-preview> machine # [    0.234324] Console: colour VGA+ 80x25
+vm-test-run-xyn-control-preview> machine # [    0.234720] printk: legacy console [tty0] enabled
+vm-test-run-xyn-control-preview> machine # [    0.243288] printk: legacy console [ttyS0] enabled
+vm-test-run-xyn-control-preview> machine # [    0.254664] ACPI: Core revision 20250807
+vm-test-run-xyn-control-preview> machine # [    0.262588] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+vm-test-run-xyn-control-preview> machine # [    0.264263] APIC: Switch to symmetric I/O mode setup
+vm-test-run-xyn-control-preview> machine # [    0.266814] x2apic: IRQ remapping doesn't support X2APIC mode
+vm-test-run-xyn-control-preview> machine # [    0.270118] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+vm-test-run-xyn-control-preview> machine # [    0.275881] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6d5cc88dece, max_idle_ns: 881590936948 ns
+vm-test-run-xyn-control-preview> machine # [    0.276581] Calibrating delay loop (skipped), value calculated using timer frequency.. 7587.01 BogoMIPS (lpj=3793508)
+vm-test-run-xyn-control-preview> machine # [    0.279739] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+vm-test-run-xyn-control-preview> machine # [    0.292507] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+vm-test-run-xyn-control-preview> machine # [    0.292898] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+vm-test-run-xyn-control-preview> machine # [    0.294701] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+vm-test-run-xyn-control-preview> machine # [    0.295661] Speculative Store Bypass: Vulnerable
+vm-test-run-xyn-control-preview> machine # [    0.295991] Spectre V2 : Mitigation: Retpolines
+vm-test-run-xyn-control-preview> machine # [    0.296437] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+vm-test-run-xyn-control-preview> machine # [    0.296713] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+vm-test-run-xyn-control-preview> machine # [    0.302716] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+vm-test-run-xyn-control-preview> machine # [    0.305597] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+vm-test-run-xyn-control-preview> machine # [    0.305773] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+vm-test-run-xyn-control-preview> machine # [    0.305895] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+vm-test-run-xyn-control-preview> machine # [    0.306418] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+vm-test-run-xyn-control-preview> machine # [    0.306685] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+vm-test-run-xyn-control-preview> machine # [    0.307024] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+vm-test-run-xyn-control-preview> machine # [    0.307405] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+vm-test-run-xyn-control-preview> machine # [    0.308376] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+vm-test-run-xyn-control-preview> machine # [    0.309009] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+vm-test-run-xyn-control-preview> machine # [    0.309402] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+vm-test-run-xyn-control-preview> machine # [    0.582241] Freeing SMP alternatives memory: 48K
+vm-test-run-xyn-control-preview> machine # [    0.583048] pid_max: default: 32768 minimum: 301
+vm-test-run-xyn-control-preview> machine # [    0.590598] LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima
+vm-test-run-xyn-control-preview> machine # [    0.592796] landlock: Up and running.
+vm-test-run-xyn-control-preview> machine # [    0.592969] Yama: becoming mindful.
+vm-test-run-xyn-control-preview> machine # [    0.593963] LSM support for eBPF active
+vm-test-run-xyn-control-preview> machine # [    0.596567] VFS: Disk quotas dquot_6.6.0
+vm-test-run-xyn-control-preview> machine # [    0.597021] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+vm-test-run-xyn-control-preview> machine # [    0.598186] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    0.598569] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    0.732146] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+vm-test-run-xyn-control-preview> machine # [    0.742135] Performance Events: PMU not available due to virtualization, using software events only.
+vm-test-run-xyn-control-preview> machine # [    0.743498] signal: max sigframe size: 3632
+vm-test-run-xyn-control-preview> machine # [    0.746390] rcu: Hierarchical SRCU implementation.
+vm-test-run-xyn-control-preview> machine # [    0.746558] rcu:  Max phase no-delay instances is 400.
+vm-test-run-xyn-control-preview> machine # [    0.751756] NMI watchdog: Perf NMI watchdog permanently disabled
+vm-test-run-xyn-control-preview> machine # [    0.754860] smp: Bringing up secondary CPUs ...
+vm-test-run-xyn-control-preview> machine # [    0.755955] smp: Brought up 1 node, 1 CPU
+vm-test-run-xyn-control-preview> machine # [    0.756176] smpboot: Total of 1 processors activated (7587.01 BogoMIPS)
+vm-test-run-xyn-control-preview> machine # [    0.766079] Memory: 1964440K/2096600K available (18230K kernel code, 5433K rwdata, 13696K rodata, 6724K init, 3980K bss, 122736K reserved, 0K cma-reserved)
+vm-test-run-xyn-control-preview> machine # [    0.772897] devtmpfs: initialized
+vm-test-run-xyn-control-preview> machine # [    0.777280] x86/mm: Memory block size: 128MB
+vm-test-run-xyn-control-preview> machine # [    0.787501] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    0.788020] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+vm-test-run-xyn-control-preview> machine # [    0.791504] pinctrl core: initialized pinctrl subsystem
+vm-test-run-xyn-control-preview> machine # [    0.797433] PM: RTC time: 04:18:08, date: 2026-12-19
+vm-test-run-xyn-control-preview> machine # [    0.815108] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+vm-test-run-xyn-control-preview> machine # [    0.819678] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+vm-test-run-xyn-control-preview> machine # [    0.820682] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+vm-test-run-xyn-control-preview> machine # [    0.821507] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+vm-test-run-xyn-control-preview> machine # [    0.822045] audit: initializing netlink subsys (disabled)
+vm-test-run-xyn-control-preview> machine # [    0.824648] audit: type=2000 audit(1797653888.557:1): state=initialized audit_enabled=0 res=1
+vm-test-run-xyn-control-preview> machine # [    0.828937] thermal_sys: Registered thermal governor 'fair_share'
+vm-test-run-xyn-control-preview> machine # [    0.828985] thermal_sys: Registered thermal governor 'bang_bang'
+vm-test-run-xyn-control-preview> machine # [    0.829172] thermal_sys: Registered thermal governor 'step_wise'
+vm-test-run-xyn-control-preview> machine # [    0.829383] thermal_sys: Registered thermal governor 'user_space'
+vm-test-run-xyn-control-preview> machine # [    0.829592] thermal_sys: Registered thermal governor 'power_allocator'
+vm-test-run-xyn-control-preview> machine # [    0.830449] cpuidle: using governor menu
+vm-test-run-xyn-control-preview> machine # [    0.833176] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+vm-test-run-xyn-control-preview> machine # [    0.837939] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+vm-test-run-xyn-control-preview> machine # [    0.838646] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+vm-test-run-xyn-control-preview> machine # [    0.840538] PCI: Using configuration type 1 for base access
+vm-test-run-xyn-control-preview> machine # [    0.843440] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+vm-test-run-xyn-control-preview> machine # [    0.859394] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+vm-test-run-xyn-control-preview> machine # [    0.859657] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+vm-test-run-xyn-control-preview> machine # [    0.859903] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+vm-test-run-xyn-control-preview> machine # [    0.860072] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+vm-test-run-xyn-control-preview> machine # [    0.908519] ACPI: Added _OSI(Module Device)
+vm-test-run-xyn-control-preview> machine # [    0.908813] ACPI: Added _OSI(Processor Device)
+vm-test-run-xyn-control-preview> machine # [    0.908895] ACPI: Added _OSI(Processor Aggregator Device)
+vm-test-run-xyn-control-preview> machine # [    0.993961] ACPI: 1 ACPI AML tables successfully acquired and loaded
+vm-test-run-xyn-control-preview> machine # [    1.025602] ACPI: Interpreter enabled
+vm-test-run-xyn-control-preview> machine # [    1.026727] ACPI: PM: (supports S0 S3 S4 S5)
+vm-test-run-xyn-control-preview> machine # [    1.026925] ACPI: Using IOAPIC for interrupt routing
+vm-test-run-xyn-control-preview> machine # [    1.034098] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+vm-test-run-xyn-control-preview> machine # [    1.034414] PCI: Using E820 reservations for host bridge windows
+vm-test-run-xyn-control-preview> machine # [    1.038767] ACPI: Enabled 2 GPEs in block 00 to 3F
+vm-test-run-xyn-control-preview> machine # [    1.075688] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+vm-test-run-xyn-control-preview> machine # [    1.076269] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+vm-test-run-xyn-control-preview> machine # [    1.078017] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+vm-test-run-xyn-control-preview> machine # [    1.079237] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability]
+vm-test-run-xyn-control-preview> machine # [    1.083537] PCI host bridge to bus 0000:00
+vm-test-run-xyn-control-preview> machine # [    1.083922] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+vm-test-run-xyn-control-preview> machine # [    1.084135] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+vm-test-run-xyn-control-preview> machine # [    1.084263] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+vm-test-run-xyn-control-preview> machine # [    1.084373] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+vm-test-run-xyn-control-preview> machine # [    1.084607] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+vm-test-run-xyn-control-preview> machine # [    1.084786] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+vm-test-run-xyn-control-preview> machine # [    1.085192] pci_bus 0000:00: root bus resource [bus 00-ff]
+vm-test-run-xyn-control-preview> machine # [    1.088065] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.092664] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.094034] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+vm-test-run-xyn-control-preview> machine # [    1.094409] pci 0000:00:01.0: BAR 2 [mem 0xfebd0000-0xfebd0fff]
+vm-test-run-xyn-control-preview> machine # [    1.094633] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+vm-test-run-xyn-control-preview> machine # [    1.095051] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+vm-test-run-xyn-control-preview> machine # [    1.096104] pci 0000:00:02.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.097416] pci 0000:00:02.0: BAR 0 [io  0xc100-0xc11f]
+vm-test-run-xyn-control-preview> machine # [    1.097566] pci 0000:00:02.0: BAR 1 [mem 0xfebd1000-0xfebd1fff]
+vm-test-run-xyn-control-preview> machine # [    1.097752] pci 0000:00:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.097932] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+vm-test-run-xyn-control-preview> machine # [    1.099156] pci 0000:00:03.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.100383] pci 0000:00:03.0: BAR 0 [io  0xc120-0xc13f]
+vm-test-run-xyn-control-preview> machine # [    1.100534] pci 0000:00:03.0: BAR 1 [mem 0xfebd2000-0xfebd2fff]
+vm-test-run-xyn-control-preview> machine # [    1.100630] pci 0000:00:03.0: BAR 4 [mem 0xfe004000-0xfe007fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.102263] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.104411] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
+vm-test-run-xyn-control-preview> machine # [    1.104611] pci 0000:00:04.0: BAR 1 [mem 0xfebd3000-0xfebd3fff]
+vm-test-run-xyn-control-preview> machine # [    1.104876] pci 0000:00:04.0: BAR 4 [mem 0xfe008000-0xfe00bfff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.106444] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.107384] pci 0000:00:05.0: BAR 0 [io  0xc140-0xc15f]
+vm-test-run-xyn-control-preview> machine # [    1.107544] pci 0000:00:05.0: BAR 1 [mem 0xfebd4000-0xfebd4fff]
+vm-test-run-xyn-control-preview> machine # [    1.107693] pci 0000:00:05.0: BAR 4 [mem 0xfe00c000-0xfe00ffff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.107855] pci 0000:00:05.0: ROM [mem 0xfeb80000-0xfebbffff pref]
+vm-test-run-xyn-control-preview> machine # [    1.109281] pci 0000:00:06.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.110384] pci 0000:00:06.0: BAR 1 [mem 0xfebd5000-0xfebd5fff]
+vm-test-run-xyn-control-preview> machine # [    1.110534] pci 0000:00:06.0: BAR 4 [mem 0xfe010000-0xfe013fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.111414] pci 0000:00:07.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.112379] pci 0000:00:07.0: BAR 1 [mem 0xfebd6000-0xfebd6fff]
+vm-test-run-xyn-control-preview> machine # [    1.112522] pci 0000:00:07.0: BAR 4 [mem 0xfe014000-0xfe017fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.113457] pci 0000:00:08.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.114851] pci 0000:00:08.0: BAR 1 [mem 0xfebd7000-0xfebd7fff]
+vm-test-run-xyn-control-preview> machine # [    1.115530] pci 0000:00:08.0: BAR 4 [mem 0xfe018000-0xfe01bfff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.116509] pci 0000:00:09.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.117487] pci 0000:00:09.0: BAR 1 [mem 0xfebd8000-0xfebd8fff]
+vm-test-run-xyn-control-preview> machine # [    1.117642] pci 0000:00:09.0: BAR 4 [mem 0xfe01c000-0xfe01ffff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.118684] pci 0000:00:0a.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.119883] pci 0000:00:0a.0: BAR 0 [io  0xc080-0xc0bf]
+vm-test-run-xyn-control-preview> machine # [    1.120025] pci 0000:00:0a.0: BAR 1 [mem 0xfebd9000-0xfebd9fff]
+vm-test-run-xyn-control-preview> machine # [    1.120140] pci 0000:00:0a.0: BAR 4 [mem 0xfe020000-0xfe023fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.121034] pci 0000:00:0b.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.122834] pci 0000:00:0b.0: BAR 0 [io  0xc160-0xc17f]
+vm-test-run-xyn-control-preview> machine # [    1.122978] pci 0000:00:0b.0: BAR 1 [mem 0xfebda000-0xfebdafff]
+vm-test-run-xyn-control-preview> machine # [    1.123614] pci 0000:00:0b.0: BAR 4 [mem 0xfe024000-0xfe027fff 64bit pref]
+vm-test-run-xyn-control-preview> machine # [    1.124501] pci 0000:00:1d.0: [8086:2934] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.125118] pci 0000:00:1d.0: BAR 4 [io  0xc180-0xc19f]
+vm-test-run-xyn-control-preview> machine # [    1.127043] pci 0000:00:1d.1: [8086:2935] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.127719] pci 0000:00:1d.1: BAR 4 [io  0xc1a0-0xc1bf]
+vm-test-run-xyn-control-preview> machine # [    1.128648] pci 0000:00:1d.2: [8086:2936] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.129126] pci 0000:00:1d.2: BAR 4 [io  0xc1c0-0xc1df]
+vm-test-run-xyn-control-preview> machine # [    1.129874] pci 0000:00:1d.7: [8086:293a] type 00 class 0x0c0320 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.130377] pci 0000:00:1d.7: BAR 0 [mem 0xfebdb000-0xfebdbfff]
+vm-test-run-xyn-control-preview> machine # [    1.131045] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.131656] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+vm-test-run-xyn-control-preview> machine # [    1.132460] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.133285] pci 0000:00:1f.2: BAR 4 [io  0xc1e0-0xc1ff]
+vm-test-run-xyn-control-preview> machine # [    1.133458] pci 0000:00:1f.2: BAR 5 [mem 0xfebdc000-0xfebdcfff]
+vm-test-run-xyn-control-preview> machine # [    1.134494] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+vm-test-run-xyn-control-preview> machine # [    1.135162] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+vm-test-run-xyn-control-preview> machine # [    1.143128] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+vm-test-run-xyn-control-preview> machine # [    1.144036] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+vm-test-run-xyn-control-preview> machine # [    1.144762] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+vm-test-run-xyn-control-preview> machine # [    1.145442] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+vm-test-run-xyn-control-preview> machine # [    1.145980] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+vm-test-run-xyn-control-preview> machine # [    1.146557] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+vm-test-run-xyn-control-preview> machine # [    1.147126] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+vm-test-run-xyn-control-preview> machine # [    1.147740] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+vm-test-run-xyn-control-preview> machine # [    1.148009] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+vm-test-run-xyn-control-preview> machine # [    1.148526] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+vm-test-run-xyn-control-preview> machine # [    1.148980] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+vm-test-run-xyn-control-preview> machine # [    1.149206] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+vm-test-run-xyn-control-preview> machine # [    1.149462] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+vm-test-run-xyn-control-preview> machine # [    1.149721] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+vm-test-run-xyn-control-preview> machine # [    1.149924] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+vm-test-run-xyn-control-preview> machine # [    1.150129] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+vm-test-run-xyn-control-preview> machine # [    1.154533] iommu: Default domain type: Translated
+vm-test-run-xyn-control-preview> machine # [    1.154749] iommu: DMA domain TLB invalidation policy: lazy mode
+vm-test-run-xyn-control-preview> machine # [    1.155875] ACPI: bus type USB registered
+vm-test-run-xyn-control-preview> machine # [    1.156466] usbcore: registered new interface driver usbfs
+vm-test-run-xyn-control-preview> machine # [    1.156935] usbcore: registered new interface driver hub
+vm-test-run-xyn-control-preview> machine # [    1.157246] usbcore: registered new device driver usb
+vm-test-run-xyn-control-preview> machine # [    1.165488] NetLabel: Initializing
+vm-test-run-xyn-control-preview> machine # [    1.165690] NetLabel:  domain hash size = 128
+vm-test-run-xyn-control-preview> machine # [    1.165814] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+vm-test-run-xyn-control-preview> machine # [    1.166878] NetLabel:  unlabeled traffic allowed by default
+vm-test-run-xyn-control-preview> machine # [    1.167124] PCI: Using ACPI for IRQ routing
+vm-test-run-xyn-control-preview> machine # [    1.172807] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+vm-test-run-xyn-control-preview> machine # [    1.173023] pci 0000:00:01.0: vgaarb: bridge control possible
+vm-test-run-xyn-control-preview> machine # [    1.173204] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+vm-test-run-xyn-control-preview> machine # [    1.173399] vgaarb: loaded
+vm-test-run-xyn-control-preview> machine # [    1.174069] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+vm-test-run-xyn-control-preview> machine # [    1.174255] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+vm-test-run-xyn-control-preview> machine # [    1.178697] clocksource: Switched to clocksource tsc-early
+vm-test-run-xyn-control-preview> machine # [    1.191697] pnp: PnP ACPI init
+vm-test-run-xyn-control-preview> machine # [    1.194025] ACPI: IRQ 4 override to edge(!), high(!)
+vm-test-run-xyn-control-preview> machine # [    1.195271] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+vm-test-run-xyn-control-preview> machine # [    1.197480] pnp: PnP ACPI: found 5 devices
+vm-test-run-xyn-control-preview> machine # [    1.222087] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+vm-test-run-xyn-control-preview> machine # [    1.222574] clocksource: Switched to clocksource acpi_pm
+vm-test-run-xyn-control-preview> machine # [    1.224808] NET: Registered PF_INET protocol family
+vm-test-run-xyn-control-preview> machine # [    1.226145] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.291517] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.292164] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.292914] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.294072] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.294870] TCP: Hash tables configured (established 16384 bind 16384)
+vm-test-run-xyn-control-preview> machine # [    1.297356] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.297956] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.298599] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+vm-test-run-xyn-control-preview> machine # [    1.301758] NET: Registered PF_UNIX/PF_LOCAL protocol family
+vm-test-run-xyn-control-preview> machine # [    1.302592] NET: Registered PF_XDP protocol family
+vm-test-run-xyn-control-preview> machine # [    1.303737] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+vm-test-run-xyn-control-preview> machine # [    1.303911] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+vm-test-run-xyn-control-preview> machine # [    1.304035] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+vm-test-run-xyn-control-preview> machine # [    1.304126] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+vm-test-run-xyn-control-preview> machine # [    1.304202] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+vm-test-run-xyn-control-preview> machine # [    1.304777] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+vm-test-run-xyn-control-preview> machine # [    1.311191] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+vm-test-run-xyn-control-preview> machine # [    1.317404] pci 0000:00:1d.0: quirk_usb_early_handoff+0x0/0x870 took 11420 usecs
+vm-test-run-xyn-control-preview> machine # [    1.319999] ACPI: \_SB_.GSIB: Enabled at IRQ 17
+vm-test-run-xyn-control-preview> machine # [    1.325962] ACPI: \_SB_.GSIC: Enabled at IRQ 18
+vm-test-run-xyn-control-preview> machine # [    1.330922] ACPI: \_SB_.GSID: Enabled at IRQ 19
+vm-test-run-xyn-control-preview> machine # [    1.335469] PCI: CLS 0 bytes, default 64
+vm-test-run-xyn-control-preview> machine # [    1.344624] Trying to unpack rootfs image as initramfs...
+vm-test-run-xyn-control-preview> machine # [    1.523769] Initialise system trusted keyrings
+vm-test-run-xyn-control-preview> machine # [    1.528054] Key type blacklist registered
+vm-test-run-xyn-control-preview> machine # [    1.531456] workingset: timestamp_bits=40 max_order=19 bucket_order=0
+vm-test-run-xyn-control-preview> machine # [    1.542931] integrity: Platform Keyring initialized
+vm-test-run-xyn-control-preview> machine # [    1.543687] integrity: Machine keyring initialized
+vm-test-run-xyn-control-preview> machine # [    1.648017] Key type asymmetric registered
+vm-test-run-xyn-control-preview> machine # [    1.648426] Asymmetric key parser 'x509' registered
+vm-test-run-xyn-control-preview> machine # [    1.649078] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+vm-test-run-xyn-control-preview> machine # [    1.652398] io scheduler mq-deadline registered
+vm-test-run-xyn-control-preview> machine # [    1.652626] io scheduler kyber registered
+vm-test-run-xyn-control-preview> machine # [    1.664737] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+vm-test-run-xyn-control-preview> machine # [    1.673352] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+vm-test-run-xyn-control-preview> machine # [    1.692646] Linux agpgart interface v0.103
+vm-test-run-xyn-control-preview> machine # [    1.695686] ACPI: bus type drm_connector registered
+vm-test-run-xyn-control-preview> machine # [    1.703809] usbcore: registered new interface driver usbserial_generic
+vm-test-run-xyn-control-preview> machine # [    1.706490] usbserial: USB Serial support registered for generic
+vm-test-run-xyn-control-preview> machine # [    1.706962] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+vm-test-run-xyn-control-preview> machine # [    1.710806] drop_monitor: Initializing network drop monitor service
+vm-test-run-xyn-control-preview> machine # [    1.714106] NET: Registered PF_INET6 protocol family
+vm-test-run-xyn-control-preview> machine # [    1.733033] Segment Routing with IPv6
+vm-test-run-xyn-control-preview> machine # [    1.733533] In-situ OAM (IOAM) with IPv6
+vm-test-run-xyn-control-preview> machine # [    1.740895] IPI shorthand broadcast: enabled
+vm-test-run-xyn-control-preview> machine # [    1.784825] sched_clock: Marking stable (1742079746, 42195386)->(1789364832, -5089700)
+vm-test-run-xyn-control-preview> machine # [    1.790424] registered taskstats version 1
+vm-test-run-xyn-control-preview> machine # [    1.794693] Loading compiled-in X.509 certificates
+vm-test-run-xyn-control-preview> machine # [    1.871820] Demotion targets for Node 0: null
+vm-test-run-xyn-control-preview> machine # [    1.873038] Key type .fscrypt registered
+vm-test-run-xyn-control-preview> machine # [    1.873197] Key type fscrypt-provisioning registered
+vm-test-run-xyn-control-preview> machine # [    1.876687] ima: No TPM chip found, activating TPM-bypass!
+vm-test-run-xyn-control-preview> machine # [    1.876960] ima: Allocated hash algorithm: sha1
+vm-test-run-xyn-control-preview> machine # [    1.880710] ima: No architecture policies found
+vm-test-run-xyn-control-preview> machine # [    1.887434] PM:   Magic number: 6:159:313
+vm-test-run-xyn-control-preview> machine # [    1.892799] RAS: Correctable Errors collector initialized.
+vm-test-run-xyn-control-preview> machine # [    1.931838] clk: Disabling unused clocks
+vm-test-run-xyn-control-preview> machine # [    1.932361] PM: genpd: Disabling unused power domains
+vm-test-run-xyn-control-preview> machine # [    2.347590] tsc: Refined TSC clocksource calibration: 3793.171 MHz
+vm-test-run-xyn-control-preview> machine # [    2.348214] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6d5a4924154, max_idle_ns: 881590670576 ns
+vm-test-run-xyn-control-preview> machine # [    2.867948] Freeing initrd memory: 28148K
+vm-test-run-xyn-control-preview> machine # [    2.931733] Freeing unused decrypted memory: 2028K
+vm-test-run-xyn-control-preview> machine # [    3.186656] Freeing unused kernel image (initmem) memory: 6724K
+vm-test-run-xyn-control-preview> machine # [    3.187167] Write protecting the kernel read-only data: 32768k
+vm-test-run-xyn-control-preview> machine # [    3.190349] Freeing unused kernel image (text/rodata gap) memory: 200K
+vm-test-run-xyn-control-preview> machine # [    3.191559] Freeing unused kernel image (rodata/data gap) memory: 640K
+vm-test-run-xyn-control-preview> machine # [    3.299380] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+vm-test-run-xyn-control-preview> machine # [    3.299859] Run /init as init process
+vm-test-run-xyn-control-preview> machine # [    3.468466] autofs4: module verification failed: signature and/or required key missing - tainting kernel
+vm-test-run-xyn-control-preview> machine # [    3.480615] systemd[1]: Inserted module 'autofs4'
+vm-test-run-xyn-control-preview> machine # [    3.593983] fuse: init (API version 7.45)
+vm-test-run-xyn-control-preview> machine # [    3.634103] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+vm-test-run-xyn-control-preview> machine # [    3.639951] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+vm-test-run-xyn-control-preview> machine # [    3.653919] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+vm-test-run-xyn-control-preview> machine # [    3.656570] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+vm-test-run-xyn-control-preview> machine # [    3.662176] virtiofs virtio5: discovered new tag: nix-store
+vm-test-run-xyn-control-preview> machine # [    3.665889] virtiofs virtio5: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-control-preview> machine # [    3.672016] virtiofs virtio6: discovered new tag: shared
+vm-test-run-xyn-control-preview> machine # [    3.674414] virtiofs virtio6: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-control-preview> machine # [    3.678103] virtiofs virtio7: discovered new tag: xchg
+vm-test-run-xyn-control-preview> machine # [    3.680375] virtiofs virtio7: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-control-preview> machine # [    3.782785] systemd[1]: Successfully made /usr/ read-only.
+vm-test-run-xyn-control-preview> machine # [    3.793848] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-xyn-control-preview> machine # [    3.794739] systemd[1]: Detected virtualization qemu.
+vm-test-run-xyn-control-preview> machine # [    3.795164] systemd[1]: Detected architecture x86-64.
+vm-test-run-xyn-control-preview> machine # [    3.795524] systemd[1]: Running in initrd.
+vm-test-run-xyn-control-preview> machine # [    3.802768] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-xyn-control-preview> machine # [    3.805513] systemd[1]: Hostname set to <machine>.
+vm-test-run-xyn-control-preview> machine # [    4.575146] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-xyn-control-preview> machine # [    5.078609] systemd[1]: Queued start job for default target Initrd Default Target.
+vm-test-run-xyn-control-preview> machine # [    5.116557] systemd[1]: Created slice Slice /system/modprobe.
+vm-test-run-xyn-control-preview> machine # [    5.120878] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-control-preview> machine # [    5.122049] systemd[1]: Expecting device /dev/disk/by-label/nixos...
+vm-test-run-xyn-control-preview> machine # [    5.122786] systemd[1]: Reached target Path Units.
+vm-test-run-xyn-control-preview> machine # [    5.123269] systemd[1]: Reached target Slice Units.
+vm-test-run-xyn-control-preview> machine # [    5.123554] systemd[1]: Reached target Swaps.
+vm-test-run-xyn-control-preview> machine # [    5.123993] systemd[1]: Reached target Timer Units.
+vm-test-run-xyn-control-preview> machine # [    5.127344] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-xyn-control-preview> machine # [    5.130430] systemd[1]: Listening on Journal Socket (/dev/log).
+vm-test-run-xyn-control-preview> machine # [    5.131686] systemd[1]: Listening on Journal Sockets.
+vm-test-run-xyn-control-preview> machine # [    5.132845] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [    5.133992] systemd[1]: Listening on udev Kernel Socket.
+vm-test-run-xyn-control-preview> machine # [    5.135764] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-xyn-control-preview> machine # [    5.136392] systemd[1]: Reached target Socket Units.
+vm-test-run-xyn-control-preview> machine # [    5.154944] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-xyn-control-preview> machine # [    5.175688] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-xyn-control-preview> machine # [    5.251705] systemd[1]: Starting Journal Service...
+vm-test-run-xyn-control-preview> machine # [    5.368154] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-xyn-control-preview> machine # [    5.371621] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [    5.461750] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-xyn-control-preview> machine # [    5.558448] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-xyn-control-preview> machine # [    5.658258] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [    5.678855] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-xyn-control-preview> machine # [    5.727527] systemd[1]: Kernel Configuration File System skipped, unmet condition check ConditionPathExists=/sys/kernel/config
+vm-test-run-xyn-control-preview> machine # [    5.776731] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-xyn-control-preview> machine # [    5.988609] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+vm-test-run-xyn-control-preview> machine # [    5.999617] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+vm-test-run-xyn-control-preview> machine # [    6.189855] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-xyn-control-preview> machine # [    6.211185] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-control-preview> machine # [    6.245215] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-xyn-control-preview> machine # [    6.261626] systemd-journald[83]: Collecting audit messages is disabled.
+vm-test-run-xyn-control-preview> machine # [    6.313386] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-xyn-control-preview> machine # [    6.792328] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-xyn-control-preview> machine # [    6.852456] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-xyn-control-preview> machine # [    6.871992] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-xyn-control-preview> machine # [    6.875061] systemd[1]: Reached target Local File Systems.
+vm-test-run-xyn-control-preview> machine # [    6.920235] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-control-preview> machine # [    7.421833] systemd[1]: Started Journal Service.
+vm-test-run-xyn-control-preview> machine # [    7.383857] systemd-modules-load[84]: Inserted module 'dm_mod'
+vm-test-run-xyn-control-preview> machine # [    7.449853] systemd-modules-load[84]: Inserted module 'virtio_balloon'
+vm-test-run-xyn-control-preview> machine # [    7.475798] systemd-modules-load[84]: Inserted module 'virtio_gpu'
+vm-test-run-xyn-control-preview> machine # [    7.507299] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-xyn-control-preview> machine # [    7.725044] systemd-udevd[90]: Using default interface naming scheme 'v261'.
+vm-test-run-xyn-control-preview> machine # [    7.996657] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-xyn-control-preview> machine # [    8.301655] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-control-preview> machine # [    9.253633] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-xyn-control-preview> machine # [    9.265522] systemd[1]: Reached target System Initialization.
+vm-test-run-xyn-control-preview> machine # [    9.271443] systemd[1]: Reached target Basic System.
+vm-test-run-xyn-control-preview> machine # [   11.174517] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+vm-test-run-xyn-control-preview> machine # [   11.223447] serio: i8042 KBD port at 0x60,0x64 irq 1
+vm-test-run-xyn-control-preview> machine # [   11.239175] serio: i8042 AUX port at 0x60,0x64 irq 12
+vm-test-run-xyn-control-preview> machine # [   11.727396] virtio_blk virtio2: 1/0/0 default/read/poll queues
+vm-test-run-xyn-control-preview> machine # [   11.839535] virtio_blk virtio2: [vda] 2097152 512-byte logical blocks (1.07 GB/1.00 GiB)
+vm-test-run-xyn-control-preview> machine # [   11.858486] ehci-pci 0000:00:1d.7: EHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   11.862713] ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 1
+vm-test-run-xyn-control-preview> machine # [   11.881599] ehci-pci 0000:00:1d.7: irq 19, io mem 0xfebdb000
+vm-test-run-xyn-control-preview> machine # [   11.888361] ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00
+vm-test-run-xyn-control-preview> machine # [   11.905273] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+vm-test-run-xyn-control-preview> machine # [   11.905529] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-control-preview> machine # [   11.905736] usb usb1: Product: EHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   11.905915] usb usb1: Manufacturer: Linux 6.18.65 ehci_hcd
+vm-test-run-xyn-control-preview> machine # [   11.910188] usb usb1: SerialNumber: 0000:00:1d.7
+vm-test-run-xyn-control-preview> machine # [   11.922470] hub 1-0:1.0: USB hub found
+vm-test-run-xyn-control-preview> machine # [   11.927365] hub 1-0:1.0: 6 ports detected
+vm-test-run-xyn-control-preview> machine # [   12.075297] uhci_hcd 0000:00:1d.0: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.075637] uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 2
+vm-test-run-xyn-control-preview> machine # [   12.093837] uhci_hcd 0000:00:1d.0: detected 2 ports
+vm-test-run-xyn-control-preview> machine # [   12.116375] uhci_hcd 0000:00:1d.0: irq 16, io port 0x0000c180
+vm-test-run-xyn-control-preview> machine # [   12.153062] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-control-preview> machine # [   12.153294] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-control-preview> machine # [   12.153504] usb usb2: Product: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.153670] usb usb2: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-control-preview> machine # [   12.153809] usb usb2: SerialNumber: 0000:00:1d.0
+vm-test-run-xyn-control-preview> machine # [   12.184239] usb 1-1: new high-speed USB device number 2 using ehci-pci
+vm-test-run-xyn-control-preview> machine # [   12.185428] hub 2-0:1.0: USB hub found
+vm-test-run-xyn-control-preview> machine # [   12.205480] hub 2-0:1.0: 2 ports detected
+vm-test-run-xyn-control-preview> machine # [   12.324480] uhci_hcd 0000:00:1d.1: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.339224] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+vm-test-run-xyn-control-preview> machine # [   12.339482] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+vm-test-run-xyn-control-preview> machine # [   12.339668] usb 1-1: Product: QEMU USB Tablet
+vm-test-run-xyn-control-preview> machine # [   12.339822] usb 1-1: Manufacturer: QEMU
+vm-test-run-xyn-control-preview> machine # [   12.346068] usb 1-1: SerialNumber: 28754-0000:00:1d.7-1
+vm-test-run-xyn-control-preview> machine # [   12.358748] uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 3
+vm-test-run-xyn-control-preview> machine # [   12.359290] uhci_hcd 0000:00:1d.1: detected 2 ports
+vm-test-run-xyn-control-preview> machine # [   12.404115] uhci_hcd 0000:00:1d.1: irq 17, io port 0x0000c1a0
+vm-test-run-xyn-control-preview> machine # [   12.469243] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-control-preview> machine # [   12.469522] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-control-preview> machine # [   12.493200] usb usb3: Product: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.493475] usb usb3: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-control-preview> machine # [   12.493609] usb usb3: SerialNumber: 0000:00:1d.1
+vm-test-run-xyn-control-preview> machine # [   12.514402] hub 3-0:1.0: USB hub found
+vm-test-run-xyn-control-preview> machine # [   12.522834] hub 3-0:1.0: 2 ports detected
+vm-test-run-xyn-control-preview> machine # [   12.573049] SCSI subsystem initialized
+vm-test-run-xyn-control-preview> machine # [   12.584822] uhci_hcd 0000:00:1d.2: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.585270] uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 4
+vm-test-run-xyn-control-preview> machine # [   12.585531] uhci_hcd 0000:00:1d.2: detected 2 ports
+vm-test-run-xyn-control-preview> machine # [   12.642542] uhci_hcd 0000:00:1d.2: irq 18, io port 0x0000c1c0
+vm-test-run-xyn-control-preview> machine # [   12.684465] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-control-preview> machine # [   12.684747] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-control-preview> machine # [   12.693163] usb usb4: Product: UHCI Host Controller
+vm-test-run-xyn-control-preview> machine # [   12.693371] usb usb4: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-control-preview> machine # [   12.693472] usb usb4: SerialNumber: 0000:00:1d.2
+vm-test-run-xyn-control-preview> machine # [   12.712488] hub 4-0:1.0: USB hub found
+vm-test-run-xyn-control-preview> machine # [   12.721798] hub 4-0:1.0: 2 ports detected
+vm-test-run-xyn-control-preview> machine # [   13.275892] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-control-preview> machine # [   13.723330] systemd-vconsole-setup[149]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-xyn-control-preview> machine # [   13.743266] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-xyn-control-preview> machine # [   13.787515] (udev-worker)[120]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-control-preview> machine # [   13.890716] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+vm-test-run-xyn-control-preview> machine # [   13.864489] (udev-worker)[121]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-xyn-control-preview> machine # [   13.875449] (udev-worker)[121]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-control-preview> machine # [   14.071351] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+vm-test-run-xyn-control-preview> machine # [   14.071647] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+vm-test-run-xyn-control-preview> machine # [   14.080096] ahci 0000:00:1f.2: flags: 64bit ncq only
+vm-test-run-xyn-control-preview> machine # [   14.115146] scsi host0: ahci
+vm-test-run-xyn-control-preview> machine # [   14.122337] scsi host1: ahci
+vm-test-run-xyn-control-preview> machine # [   14.129752] scsi host2: ahci
+vm-test-run-xyn-control-preview> machine # [   14.138047] scsi host3: ahci
+vm-test-run-xyn-control-preview> machine # [   14.147265] scsi host4: ahci
+vm-test-run-xyn-control-preview> machine # [   14.157545] scsi host5: ahci
+vm-test-run-xyn-control-preview> machine # [   14.162578] ata1: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc100 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.166997] ata2: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc180 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.167360] ata3: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc200 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.167538] ata4: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc280 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.167691] ata5: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc300 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.170207] ata6: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc380 irq 47 lpm-pol 1
+vm-test-run-xyn-control-preview> machine # [   14.333549] systemd[1]: Found device /dev/disk/by-label/nixos.
+vm-test-run-xyn-control-preview> machine # [   14.339950] systemd[1]: Reached target Initrd Root Device.
+vm-test-run-xyn-control-preview> machine # [   14.353155] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...
+vm-test-run-xyn-control-preview> machine # [   14.488827] ata2: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.493257] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.499245] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+vm-test-run-xyn-control-preview> machine # [   14.499635] ata3.00: applying bridge limits
+vm-test-run-xyn-control-preview> machine # [   14.505225] ata5: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.505526] ata6: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.505736] ata1: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.506535] ata4: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-control-preview> machine # [   14.511338] ata3.00: configured for UDMA/100
+vm-test-run-xyn-control-preview> machine # [   14.528320] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+vm-test-run-xyn-control-preview> machine # [   14.760670] systemd-fsck[186]: nixos: clean, 12/65536 files, 13019/262144 blocks
+vm-test-run-xyn-control-preview> machine # [   15.177551] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.
+vm-test-run-xyn-control-preview> machine # [   15.247700] systemd[1]: Mounting /sysroot...
+vm-test-run-xyn-control-preview> machine # [   16.478589] hid: raw HID events driver (C) Jiri Kosina
+vm-test-run-xyn-control-preview> machine # [   16.529034] EXT4-fs (vda): mounted filesystem 4ea880bc-9da0-4a82-9ab9-eb459ee23580 r/w with ordered data mode. Quota mode: none.
+vm-test-run-xyn-control-preview> machine # [   16.557286] systemd[1]: Mounted /sysroot.
+vm-test-run-xyn-control-preview> machine # [   16.564513] systemd[1]: Reached target Initrd Root File System.
+vm-test-run-xyn-control-preview> machine # [   16.616692] systemd[1]: Mounting /sysroot/nix/.ro-store...
+vm-test-run-xyn-control-preview> machine # [   16.665949] systemd[1]: Mounting /sysroot/nix/.rw-store...
+vm-test-run-xyn-control-preview> machine # [   16.714270] usbcore: registered new interface driver usbhid
+vm-test-run-xyn-control-preview> machine # [   16.714468] usbhid: USB HID core driver
+vm-test-run-xyn-control-preview> machine # [   16.717737] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+vm-test-run-xyn-control-preview> machine # [   16.749234] cdrom: Uniform CD-ROM driver Revision: 3.20
+vm-test-run-xyn-control-preview> machine # [   16.753703] systemd[1]: Mounting /sysroot/run...
+vm-test-run-xyn-control-preview> machine # [   16.856695] systemd[1]: Mounting /sysroot/tmp/shared...
+vm-test-run-xyn-control-preview> machine # [   16.955495] systemd[1]: Mounting /sysroot/tmp/xchg...
+vm-test-run-xyn-control-preview> machine # [   17.058863] systemd[1]: Starting Mountpoints Configured in the Real Root...
+vm-test-run-xyn-control-preview> machine # [   17.442017] systemd-sysroot-fstab-check[202]: /sysroot should be mounted in the initrd, will request daemon-reload.
+vm-test-run-xyn-control-preview> machine # [   17.562430] systemd[1]: Mounted /sysroot/nix/.ro-store.
+vm-test-run-xyn-control-preview> machine # [   17.565816] systemd[1]: Mounted /sysroot/nix/.rw-store.
+vm-test-run-xyn-control-preview> machine # [   17.568858] systemd[1]: Mounted /sysroot/run.
+vm-test-run-xyn-control-preview> machine # [   17.574324] systemd[1]: Mounted /sysroot/tmp/shared.
+vm-test-run-xyn-control-preview> machine # [   17.577345] systemd[1]: Mounted /sysroot/tmp/xchg.
+vm-test-run-xyn-control-preview> machine # [   17.616404] systemd[1]: Reload requested from client PID 202 ('systemd-sysroot') (unit initrd-parse-etc.service)...
+vm-test-run-xyn-control-preview> machine # [   17.619346] systemd[1]: Reloading...
+vm-test-run-xyn-control-preview> machine # [   18.344290] systemd[1]: Reloading finished in 719 ms.
+vm-test-run-xyn-control-preview> machine # [   18.412320] systemd-sysroot-fstab-check[202]: Requesting initrd-fs.target/start/replace...
+vm-test-run-xyn-control-preview> machine # [   18.440788] systemd-sysroot-fstab-check[202]: Requesting swap.target/start/replace...
+vm-test-run-xyn-control-preview> machine # [   18.461001] systemd[1]: initrd-parse-etc.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   18.467477] systemd[1]: Finished Mountpoints Configured in the Real Root.
+vm-test-run-xyn-control-preview> machine # [   18.472331] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.
+vm-test-run-xyn-control-preview> machine # [   18.506357] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-xyn-control-preview> machine # [   18.672916] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   18.678960] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-xyn-control-preview> machine # [   18.718476] systemd[1]: Mounting /sysroot/nix/store...
+vm-test-run-xyn-control-preview> machine # [   19.181720] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:1d.7/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input2
+vm-test-run-xyn-control-preview> machine # [   19.145508] systemd[1]: Mounted /sysroot/nix/store.
+vm-test-run-xyn-control-preview> machine # [   19.159490] systemd[1]: Reached target Initrd File Systems.[   19.201501] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:1d.7-1/input0
+vm-test-run-xyn-control-preview> machine # 
+vm-test-run-xyn-control-preview> machine # [   19.183344] systemd[1]: Starting Find NixOS closure...
+vm-test-run-xyn-control-preview> machine # [   19.212274] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...
+vm-test-run-xyn-control-preview> machine # [   19.484357] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.
+vm-test-run-xyn-control-preview> machine # [   19.508354] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   19.713826] systemd[1]: Finished Find NixOS closure.
+vm-test-run-xyn-control-preview> machine # [   19.726564] systemd[1]: Reached target Initrd Default Target.
+vm-test-run-xyn-control-preview> machine # [   19.744610] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...
+vm-test-run-xyn-control-preview> machine # [   19.953820] systemd[1]: Stopped target Initrd Default Target.
+vm-test-run-xyn-control-preview> machine # [   19.957781] systemd[1]: Stopped target Basic System.
+vm-test-run-xyn-control-preview> machine # [   19.961435] systemd[1]: Stopped target Initrd Root Device.
+vm-test-run-xyn-control-preview> machine # [   19.966017] systemd[1]: Stopped target Path Units.
+vm-test-run-xyn-control-preview> machine # [   19.967487] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   19.974006] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-control-preview> machine # [   19.982505] systemd[1]: Stopped target Slice Units.
+vm-test-run-xyn-control-preview> machine # [   19.986577] systemd[1]: Stopped target Socket Units.
+vm-test-run-xyn-control-preview> machine # [   19.991182] systemd[1]: Stopped target System Initialization.
+vm-test-run-xyn-control-preview> machine # [   19.994464] systemd[1]: Stopped target Swaps.
+vm-test-run-xyn-control-preview> machine # [   20.000287] systemd[1]: Stopped target Timer Units.
+vm-test-run-xyn-control-preview> machine # [   20.004788] systemd[1]: dbus.socket: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.010815] systemd[1]: Closed D-Bus System Message Bus Socket.
+vm-test-run-xyn-control-preview> machine # [   20.015963] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.022451] systemd[1]: Stopped Find NixOS closure.
+vm-test-run-xyn-control-preview> machine # [   20.036978] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-xyn-control-preview> machine # [   20.041157] systemd[1]: systemd-sysctl.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.046868] systemd[1]: Stopped Apply Kernel Variables.
+vm-test-run-xyn-control-preview> machine # [   20.054034] systemd[1]: systemd-modules-load.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.062741] systemd[1]: Stopped Load Kernel Modules.
+vm-test-run-xyn-control-preview> machine # [   20.069225] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.074456] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.
+vm-test-run-xyn-control-preview> machine # [   20.082205] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.086779] systemd[1]: Stopped Create System Files and Directories.
+vm-test-run-xyn-control-preview> machine # [   20.094402] systemd[1]: Stopped target Local File Systems.
+vm-test-run-xyn-control-preview> machine # [   20.099467] systemd[1]: Stopped target Preparation for Local File Systems.
+vm-test-run-xyn-control-preview> machine # [   20.104357] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.109703] systemd[1]: Stopped Coldplug All udev Devices.
+vm-test-run-xyn-control-preview> machine # [   20.117478] systemd[1]: systemd-udev-trigger.service: Consumed 1.244s CPU time over 14.689s wall clock time, 3.2M memory peak.
+vm-test-run-xyn-control-preview> machine # [   20.132585] systemd[1]: Stopping Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-control-preview> machine # [   20.136937] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.143844] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-xyn-control-preview> machine # [   20.275695] systemd[1]: systemd-udevd.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.286596] systemd[1]: Stopped Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-control-preview> machine # [   20.296528] systemd[1]: systemd-udevd.service: Consumed 6.296s CPU time over 13.398s wall clock time, 19M memory peak.
+vm-test-run-xyn-control-preview> machine # [   20.332242] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.336272] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-xyn-control-preview> machine # [   20.369853] systemd[1]: initrd-cleanup.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.374338] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.
+vm-test-run-xyn-control-preview> machine # [   20.390426] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.394312] systemd[1]: Closed udev Varlink Socket.
+vm-test-run-xyn-control-preview> machine # [   20.402910] systemd[1]: Starting Cleanup udev Database...
+vm-test-run-xyn-control-preview> machine # [   20.405318] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.409393] systemd[1]: Stopped Create Static Device Nodes in /dev.
+vm-test-run-xyn-control-preview> machine # [   20.411508] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.413889] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-control-preview> machine # [   20.416337] systemd[1]: kmod-static-nodes.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.418880] systemd[1]: Stopped Create List of Static Device Nodes.
+vm-test-run-xyn-control-preview> machine # [   20.506319] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   20.510312] systemd[1]: Finished Cleanup udev Database.
+vm-test-run-xyn-control-preview> machine # [   20.514907] systemd[1]: Reached target Switch Root.
+vm-test-run-xyn-control-preview> machine # [   20.526952] systemd[1]: Starting NixOS Activation...
+vm-test-run-xyn-control-preview> machine # [   21.183236] initrd-nixos-activation-start[256]: booting system configuration /nix/store/lbm86d3a5fhiigky2nnzg0l6pk5v3yxn-nixos-system-machine-test
+vm-test-run-xyn-control-preview> machine # [   21.396931] initrd-nixos-activation-start[256]: running activation script...
+vm-test-run-xyn-control-preview> machine # [   23.319742] initrd-nixos-activation-start[279]: setting up /etc...
+vm-test-run-xyn-control-preview> machine # [   24.193343] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   24.196572] systemd[1]: Finished NixOS Activation.
+vm-test-run-xyn-control-preview> machine # [   24.198805] systemd[1]: initrd-nixos-activation.service: Consumed 2.668s CPU time over 3.665s wall clock time, 26.9M memory peak.
+vm-test-run-xyn-control-preview> machine # [   24.210403] systemd[1]: Starting Switch Root...
+vm-test-run-xyn-control-preview> machine # [   24.292561] systemd[1]: Switching root.
+vm-test-run-xyn-control-preview> machine # [   24.512139] systemd-journald[83]: Received SIGTERM from PID 1 (systemd).
+vm-test-run-xyn-control-preview> machine # [   24.879392] NET: Registered PF_VSOCK protocol family
+vm-test-run-xyn-control-preview> machine # [   25.059289] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-xyn-control-preview> machine # [   25.060083] systemd[1]: Detected virtualization qemu.
+vm-test-run-xyn-control-preview> machine # [   25.060633] systemd[1]: Detected architecture x86-64.
+vm-test-run-xyn-control-preview> machine # [   25.061109] systemd[1]: Detected first boot.
+vm-test-run-xyn-control-preview> machine # [   25.072930] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-xyn-control-preview> machine # [   28.233204] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-xyn-control-preview> [30.71s] machine: Guest root shell did not produce any data yet...
+vm-test-run-xyn-control-preview> [30.72s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-xyn-control-preview> machine # [   28.890806] systemd[1]: Applying preset policy.
+vm-test-run-xyn-control-preview> machine # [   29.890597] systemd[1]: Populated /etc with preset unit settings.
+vm-test-run-xyn-control-preview> machine # [   31.392960] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   31.395382] systemd[1]: Stopped initrd-switch-root.service.
+vm-test-run-xyn-control-preview> machine # [   31.408696] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+vm-test-run-xyn-control-preview> machine # [   31.417746] systemd[1]: Created slice Slice /system/getty.
+vm-test-run-xyn-control-preview> machine # [   31.422889] systemd[1]: Created slice User and Session Slice.
+vm-test-run-xyn-control-preview> machine # [   31.424939] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-control-preview> machine # [   31.425835] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+vm-test-run-xyn-control-preview> machine # [   31.426597] systemd[1]: Expecting device /dev/hvc0...
+vm-test-run-xyn-control-preview> machine # [   31.426899] systemd[1]: Expecting device /dev/ttyS0...
+vm-test-run-xyn-control-preview> machine # [   31.427271] systemd[1]: Reached target Local Encrypted Volumes.
+vm-test-run-xyn-control-preview> machine # [   31.427699] systemd[1]: Stopped target initrd-fs.target.
+vm-test-run-xyn-control-preview> machine # [   31.428008] systemd[1]: Stopped target initrd-root-fs.target.
+vm-test-run-xyn-control-preview> machine # [   31.428377] systemd[1]: Stopped target initrd-switch-root.target.
+vm-test-run-xyn-control-preview> machine # [   31.428648] systemd[1]: Reached target Virtual Machines and Containers.
+vm-test-run-xyn-control-preview> machine # [   31.428957] systemd[1]: Reached target Path Units.
+vm-test-run-xyn-control-preview> machine # [   31.429358] systemd[1]: Reached target Remote File Systems.
+vm-test-run-xyn-control-preview> machine # [   31.429665] systemd[1]: Reached target Slice Units.
+vm-test-run-xyn-control-preview> machine # [   31.429920] systemd[1]: Reached target Swaps.
+vm-test-run-xyn-control-preview> machine # [   31.439728] systemd[1]: Listening on Query the User Interactively for a Password.
+vm-test-run-xyn-control-preview> machine # [   31.451392] systemd[1]: Listening on Process Core Dump Socket.
+vm-test-run-xyn-control-preview> machine # [   31.459907] systemd[1]: Listening on Credential Encryption/Decryption.
+vm-test-run-xyn-control-preview> machine # [   31.468467] systemd[1]: Listening on Factory Reset Management.
+vm-test-run-xyn-control-preview> machine # [   31.469663] systemd[1]: Listening on Hostname Service Socket.
+vm-test-run-xyn-control-preview> machine # [   31.486622] systemd[1]: Starting Journal Log Access Socket...
+vm-test-run-xyn-control-preview> machine # [   31.495715] systemd[1]: Listening on Journal Audit Socket.
+vm-test-run-xyn-control-preview> machine # [   31.512998] systemd[1]: Listening on Console Output Muting Service Socket.
+vm-test-run-xyn-control-preview> machine # [   31.515016] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+vm-test-run-xyn-control-preview> machine # [   31.516315] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [   31.516790] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+vm-test-run-xyn-control-preview> machine # [   31.536847] systemd[1]: Listening on Disk Repartitioning Service Socket.
+vm-test-run-xyn-control-preview> machine # [   31.538388] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-xyn-control-preview> machine # [   31.557009] systemd[1]: Mounting Huge Pages File System...
+vm-test-run-xyn-control-preview> machine # [   31.603709] systemd[1]: Mounting POSIX Message Queue File System...
+vm-test-run-xyn-control-preview> machine # [   31.636730] systemd[1]: Mounting Kernel Debug File System...
+vm-test-run-xyn-control-preview> machine # [   31.691921] systemd[1]: Mounting Kernel Trace File System...
+vm-test-run-xyn-control-preview> machine # [   31.777436] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-xyn-control-preview> machine # [   31.865287] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-xyn-control-preview> machine # [   31.866009] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+vm-test-run-xyn-control-preview> machine # [   31.877797] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-xyn-control-preview> machine # [   31.890977] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-xyn-control-preview> machine # [   31.997579] systemd[1]: Mounting FUSE Control File System...
+vm-test-run-xyn-control-preview> machine # [   32.015520] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-xyn-control-preview> machine # [   32.266729] systemd[1]: Starting Journal Service...
+vm-test-run-xyn-control-preview> machine # [   32.384567] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-xyn-control-preview> machine # [   32.865739] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+vm-test-run-xyn-control-preview> machine # [   33.003385] systemd[1]: Starting Remount Root and Kernel File Systems...
+vm-test-run-xyn-control-preview> machine # [   33.004094] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [   33.277726] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-xyn-control-preview> machine # [   33.382100] systemd[1]: Listening on Journal Log Access Socket.
+vm-test-run-xyn-control-preview> machine # [   33.389583] systemd[1]: Mounted Huge Pages File System.
+vm-test-run-xyn-control-preview> machine # [   33.392973] systemd[1]: Mounted POSIX Message Queue File System.
+vm-test-run-xyn-control-preview> machine # [   33.402571] systemd[1]: Mounted Kernel Debug File System.
+vm-test-run-xyn-control-preview> machine # [   33.410049] systemd[1]: Mounted Kernel Trace File System.
+vm-test-run-xyn-control-preview> machine # [   33.480929] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-xyn-control-preview> machine # [   33.545802] systemd-journald[350]: Collecting audit messages is enabled.
+vm-test-run-xyn-control-preview> machine # [   33.571755] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   33.603699] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-xyn-control-preview> machine # [   33.629320] systemd[1]: Mounted FUSE Control File System.
+vm-test-run-xyn-control-preview> machine # [   33.735269] systemd[1]: Mounting Kernel Configuration File System...
+vm-test-run-xyn-control-preview> machine # [   33.888521] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-xyn-control-preview> machine # [   33.905831] systemd[1]: Queued start job for default target Multi-User System.
+vm-test-run-xyn-control-preview> machine # [   33.965835] loop: module loaded
+vm-test-run-xyn-control-preview> machine # [   33.969257] systemd[1]: Started Journal Service.
+vm-test-run-xyn-control-preview> machine # [   33.973942] EXT4-fs (vda): re-mounted 4ea880bc-9da0-4a82-9ab9-eb459ee23580.
+vm-test-run-xyn-control-preview> machine # [   33.937161] systemd[1]: systemd-journald.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   33.951881] systemd[1]: systemd-journald.service: Consumed 1.002s CPU time over 26.109s wall clock time, 6.2M memory peak.
+vm-test-run-xyn-control-preview> machine # [   34.039618] systemd-modules-load[351]: Module 'cpufreq_performance' is built in
+vm-test-run-xyn-control-preview> machine # [   34.061465] systemd-modules-load[351]: Inserted module 'loop'
+vm-test-run-xyn-control-preview> machine # [   34.548807] systemd[1]: Finished Remount Root and Kernel File Systems.
+vm-test-run-xyn-control-preview> machine # [   34.877481] systemd-modules-load[351]: Inserted module 'snd_rawmidi'
+vm-test-run-xyn-control-preview> machine # [   34.981558] systemd-oomd[353]: No swap; memory pressure usage will be degraded
+vm-test-run-xyn-control-preview> machine # [   35.008875] systemd[1]: Listening on Disk Image Download Service Socket.
+vm-test-run-xyn-control-preview> machine # [   35.103358] systemd[1]: Starting Flush Journal to Persistent Storage...
+vm-test-run-xyn-control-preview> machine # [   35.121273] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-xyn-control-preview> machine # [   35.140842] systemd-modules-load[351]: Inserted module 'snd_seq'
+vm-test-run-xyn-control-preview> machine # [   35.250314] systemd[1]: Starting Load/Save OS Random Seed...
+vm-test-run-xyn-control-preview> machine # [   35.256842] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [   35.331254] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.
+vm-test-run-xyn-control-preview> machine # [   35.369026] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-xyn-control-preview> machine # [   35.392016] systemd[1]: Mounted Kernel Configuration File System.
+vm-test-run-xyn-control-preview> machine # [   35.440877] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-control-preview> machine # [   35.647738] systemd[1]: Starting Firewall...
+vm-test-run-xyn-control-preview> machine # [   35.694454] systemd-journald[350]: Received client request to flush runtime journal.
+vm-test-run-xyn-control-preview> machine # [   37.614352] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-xyn-control-preview> machine # [   37.630157] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-xyn-control-preview> machine # [   37.650799] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-xyn-control-preview> machine # [   37.667246] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-xyn-control-preview> machine # [   37.681591] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-xyn-control-preview> machine # [   37.698503] systemd[1]: Mounting /run/wrappers...
+vm-test-run-xyn-control-preview> machine # [   37.706020] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-control-preview> machine # [   37.714622] systemd[1]: Finished Load/Save OS Random Seed.
+vm-test-run-xyn-control-preview> machine # [   37.721941] systemd[1]: Reached target First Boot Complete.
+vm-test-run-xyn-control-preview> machine # [   37.727457] systemd[1]: Mounted /run/wrappers.
+vm-test-run-xyn-control-preview> machine # [   37.737499] systemd[1]: Reached target Local File Systems.
+vm-test-run-xyn-control-preview> machine # [   37.738668] systemd[1]: Listening on Boot Loader Control Service Socket.
+vm-test-run-xyn-control-preview> machine # [   37.751801] systemd[1]: Starting register-nix-paths.service...
+vm-test-run-xyn-control-preview> machine # [   37.755904] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-xyn-control-preview> machine # [   37.762389] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-xyn-control-preview> machine # [   37.825794] systemd[1]: Starting Save Transient machine-id to Disk...
+vm-test-run-xyn-control-preview> machine # [   38.068847] systemd[1]: Finished Flush Journal to Persistent Storage.
+vm-test-run-xyn-control-preview> machine # [   38.112934] systemd-udevd[381]: Using default interface naming scheme 'v261'.
+vm-test-run-xyn-control-preview> machine # [   38.416639] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-xyn-control-preview> machine # [   39.935489] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-control-preview> machine # [   40.116000] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-xyn-control-preview> machine # [   40.277644] systemd[1]: Starting Rebuild Journal Catalog...
+vm-test-run-xyn-control-preview> machine # [   40.359203] systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+vm-test-run-xyn-control-preview> machine # [   40.721917] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-xyn-control-preview> machine # [   41.509286] systemd[1]: Finished Record System Boot/Shutdown in UTMP.
+vm-test-run-xyn-control-preview> machine # [   42.095829] systemd[1]: Finished Rebuild Journal Catalog.
+vm-test-run-xyn-control-preview> machine # [   42.179390] systemd[1]: Starting Update is Completed...
+vm-test-run-xyn-control-preview> machine # [   42.754565] systemd[1]: Finished Update is Completed.
+vm-test-run-xyn-control-preview> machine # [   43.727197] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   43.766307] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-xyn-control-preview> machine # [   45.058457] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-xyn-control-preview> machine # [   46.299018] systemd[1]: Finished Firewall.
+vm-test-run-xyn-control-preview> machine # [   46.514392] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.
+vm-test-run-xyn-control-preview> machine # [   46.790605] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.
+vm-test-run-xyn-control-preview> machine # [   46.926552] (udev-worker)[530]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-xyn-control-preview> machine # [   46.937323] (udev-worker)[530]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-control-preview> machine # [   46.954745] (udev-worker)[559]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-control-preview> machine # [   47.303682] systemd[1]: Condition check resulted in Virtio network device being skipped.
+vm-test-run-xyn-control-preview> machine # [   47.310741] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-xyn-control-preview> machine # [   47.340517] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-xyn-control-preview> machine # [   47.345813] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-xyn-control-preview> machine # [   47.347634] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-xyn-control-preview> machine # [   47.351035] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-xyn-control-preview> machine # [   47.353840] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [   47.357908] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-control-preview> machine # [   47.469587] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   47.499360] systemd[1]: Finished Save Transient machine-id to Disk.
+vm-test-run-xyn-control-preview> machine # [   50.221403] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   50.227448] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-xyn-control-preview> machine # [   50.580392] systemd[1]: Finished register-nix-paths.service.
+vm-test-run-xyn-control-preview> machine # [   50.589412] systemd[1]: Reached target System Initialization.
+vm-test-run-xyn-control-preview> machine # [   50.613385] systemd[1]: Started Discard unused filesystem blocks once a week.
+vm-test-run-xyn-control-preview> machine # [   50.615881] systemd[1]: Started Daily Cleanup of Temporary Directories.
+vm-test-run-xyn-control-preview> machine # [   50.620920] systemd[1]: Reached target Timer Units.
+vm-test-run-xyn-control-preview> machine # [   50.625798] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-xyn-control-preview> machine # [   50.632394] systemd[1]: Listening on Nix Daemon Socket.
+vm-test-run-xyn-control-preview> machine # [   50.666369] systemd[1]: Listening on Authorization Manager Agent Helper.
+vm-test-run-xyn-control-preview> machine # [   50.688403] systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+vm-test-run-xyn-control-preview> machine # [   50.694411] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-xyn-control-preview> machine # [   50.700775] systemd[1]: Reached target Socket Units.
+vm-test-run-xyn-control-preview> machine # [   50.704786] systemd[1]: Reached target Basic System.
+vm-test-run-xyn-control-preview> machine # [   50.733359] systemd[1]: Started backdoor.service.
+vm-test-run-xyn-control-preview> machine # [   50.736797] systemd[1]: CPU Frequency Setup skipped, unmet condition check ConditionVirtualization=false
+vm-test-run-xyn-control-preview> machine # [   50.790169] systemd[1]: Starting Import lastlog data into lastlog2 database...
+vm-test-run-xyn-control-preview> machine # [   50.888722] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-control-preview> machine # [   51.034379] systemd[1]: Starting Post-Boot Actions...
+vm-test-run-xyn-control-preview> machine # [   51.249888] systemd[1]: Started Reset console on configuration changes.
+vm-test-run-xyn-control-preview> machine # [   51.424601] systemd[1]: Starting resolvconf update...
+vm-test-run-xyn-control-preview> machine # connecting to host...
+vm-test-run-xyn-control-preview> machine # [   51.636997] systemd[1]: Starting SSH Host Keys Generation...
+vm-test-run-xyn-control-preview> [53.69s] machine: Guest shell says: b'Spawning backdoor root shell...\n'
+vm-test-run-xyn-control-preview> [53.69s] machine: connected to guest root shell
+vm-test-run-xyn-control-preview> [53.69s] machine: (connecting took 52.98 seconds)
+vm-test-run-xyn-control-preview> [53.69s] machine: (finished: waiting for the VM to finish booting, in 53.69 seconds)
+vm-test-run-xyn-control-preview> machine # [   52.140533] systemd[1]: Finished Post-Boot Actions.
+vm-test-run-xyn-control-preview> machine # [   52.202585] mousedev: PS/2 mouse device common for all mice
+vm-test-run-xyn-control-preview> machine # [   52.189843] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-control-preview> machine # [   52.220204] nsncd[658]: Dec 19 04:18:59.861 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-xyn-control-preview> machine # [   52.750596] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   52.751768] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   52.782542] systemd[1]: Starting D-Bus System Message Bus...
+vm-test-run-xyn-control-preview> machine # [   53.185200] systemd[1]: Starting User Login Management...
+vm-test-run-xyn-control-preview> machine # [   53.292385] systemd[1]: Finished Import lastlog data into lastlog2 database.
+vm-test-run-xyn-control-preview> machine # [   54.390096] dbus-broker-launch[690]: Looking up NSS user entry for 'systemd-timesync'...
+vm-test-run-xyn-control-preview> machine # [   54.550551] dbus-broker-launch[690]: NSS returned no entry for 'systemd-timesync'
+vm-test-run-xyn-control-preview> machine # [   54.557691] dbus-broker-launch[690]: Invalid user-name in /nix/store/qkccgcd2776865c8yfpr19i3lc806kfz-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"
+vm-test-run-xyn-control-preview> machine # [   54.846522] dbus-broker-launch[690]: Ignoring duplicate name 'org.freedesktop.RealtimeKit1' in service file '/nix/store/zvdwqm9ixf0i4s1wbvkwwaiwm1rm55xw-rtkit-0.14/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service'
+vm-test-run-xyn-control-preview> machine # [   54.867048] dbus-broker-launch[690]: Ignoring duplicate name 'org.freedesktop.PolicyKit1' in service file '/nix/store/ylgd6gwn87ff2ixyi7ffsb5vkaciqsgs-polkit-128/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service'
+vm-test-run-xyn-control-preview> machine # [   54.913835] systemd[1]: Started D-Bus System Message Bus.
+vm-test-run-xyn-control-preview> machine # [   55.357676] systemd[1]: Stopped target Host and Network Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   55.367653] systemd[1]: Stopping Host and Network Name Lookups...
+vm-test-run-xyn-control-preview> machine # [   55.373724] systemd[1]: Stopped target User and Group Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   55.380850] systemd[1]: Stopping User and Group Name Lookups...
+vm-test-run-xyn-control-preview> machine # [   55.393006] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-control-preview> machine # [   55.443341] systemd[1]: nscd.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   55.472432] systemd[1]: Stopped Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-control-preview> machine # [   55.679556] systemd-logind[693]: New seat seat0.
+vm-test-run-xyn-control-preview> machine # [   55.755280] dbus-broker-launch[690]: Ready
+vm-test-run-xyn-control-preview> machine # [   55.795380] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-control-preview> machine # [   55.830462] systemd[1]: Started User Login Management.
+vm-test-run-xyn-control-preview> machine # [   55.987495] systemd[1]: Starting linger-users.service...
+vm-test-run-xyn-control-preview> machine # [   56.341823] systemd[1]: Finished resolvconf update.
+vm-test-run-xyn-control-preview> machine # [   56.395050] systemd[1]: Reached target Preparation for Network.
+vm-test-run-xyn-control-preview> machine # [   56.554363] systemd[1]: Starting DHCP Client...
+vm-test-run-xyn-control-preview> machine # [   56.744682] nsncd[762]: Dec 19 04:19:04.471 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-xyn-control-preview> machine # [   56.778196] systemd[1]: Starting Address configuration of eth1...
+vm-test-run-xyn-control-preview> machine # [   57.047621] systemd[1]: Starting Extra networking commands....
+vm-test-run-xyn-control-preview> machine # [   57.145433] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-control-preview> machine # [   57.898518] systemd[1]: linger-users.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   57.919662] systemd[1]: Finished linger-users.service.
+vm-test-run-xyn-control-preview> machine # [   58.085894] systemd[1]: Created slice Slice /user/1000.
+vm-test-run-xyn-control-preview> machine # [   58.115802] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   58.142324] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-xyn-control-preview> machine # [   58.158694] systemd[1]: Starting User Runtime Directory /run/user/1000...
+vm-test-run-xyn-control-preview> machine # [   58.344982] network-addresses-eth1-start[788]: adding address 192.168.1.1/24... done
+vm-test-run-xyn-control-preview> machine # [   58.678615] network-addresses-eth1-start[788]: adding address 2001:db8:1::1/64... done
+vm-test-run-xyn-control-preview> machine # [   58.889344] systemd[1]: Finished User Runtime Directory /run/user/1000.
+vm-test-run-xyn-control-preview> machine # [   58.935583] systemd[1]: Starting User Manager for UID 1000...
+vm-test-run-xyn-control-preview> machine # [   59.176290] systemd[1]: Finished Address configuration of eth1.
+vm-test-run-xyn-control-preview> machine # [   59.635378] (systemd)[823]: pam_unix(systemd-user:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   59.850040] systemd-logind[693]: New session '1' of user 'developer' with class 'manager' and type 'unspecified'.
+vm-test-run-xyn-control-preview> machine # [   62.670570] systemd[823]: Queued start job for default target Main User Target.
+vm-test-run-xyn-control-preview> machine # [   63.200465] systemd[823]: Created slice User Application Slice.
+vm-test-run-xyn-control-preview> machine # [   63.242606] systemd[823]: Started Daily Cleanup of User's Temporary Directories.
+vm-test-run-xyn-control-preview> machine # [   63.286607] systemd[823]: Reached target Paths.
+vm-test-run-xyn-control-preview> machine # [   63.319467] systemd[823]: Reached target Timers.
+vm-test-run-xyn-control-preview> machine # [   63.324905] systemd[823]: Starting D-Bus User Message Bus Socket...
+vm-test-run-xyn-control-preview> machine # [   63.353179] systemd[823]: Listening on PipeWire PulseAudio.
+vm-test-run-xyn-control-preview> machine # [   63.361968] systemd[823]: Listening on PipeWire Multimedia System Sockets.
+vm-test-run-xyn-control-preview> machine # [   63.434973] systemd[1]: Finished Extra networking commands..
+vm-test-run-xyn-control-preview> machine # [   63.502346] systemd[1]: Reached target Network.
+vm-test-run-xyn-control-preview> machine # [   63.548262] systemd[823]: Listening on Query the User Interactively for a Password.
+vm-test-run-xyn-control-preview> machine # [   63.577807] systemd[823]: Listening on Disk Image Download Service Socket.
+vm-test-run-xyn-control-preview> machine # [   63.606598] systemd[1]: Starting Permit User Sessions...
+vm-test-run-xyn-control-preview> machine # [   63.641480] systemd[823]: Listening on Journal Log Access Socket.
+vm-test-run-xyn-control-preview> machine # [   63.753846] systemd[823]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-xyn-control-preview> machine # [   63.784996] systemd[823]: Listening on Simple File System Backed Storage Provider.
+vm-test-run-xyn-control-preview> machine # [   63.861380] input: Power Button as /devices/platform/LNXPWRBN:00/input/input3
+vm-test-run-xyn-control-preview> machine # [   63.852350] systemd[823]: Starting Create User Files and Directories...
+vm-test-run-xyn-control-preview> machine # [   63.907690] ACPI: button: Power Button [PWRF]
+vm-test-run-xyn-control-preview> machine # [   63.895920] systemd[823]: Listening on D-Bus User Message Bus Socket.
+vm-test-run-xyn-control-preview> machine # [   63.930514] systemd[823]: Reached target Sockets.
+vm-test-run-xyn-control-preview> machine # [   63.964236] systemd[823]: Finished Create User Files and Directories.
+vm-test-run-xyn-control-preview> machine # [   63.979924] systemd[823]: Reached target Basic System.
+vm-test-run-xyn-control-preview> machine # [   64.016751] systemd[1]: Started User Manager for UID 1000.
+vm-test-run-xyn-control-preview> machine # [   64.048344] xyn-control-preview[896]: xyn-control-preview: silent preview, no audio engine; socket /run/user/1000/xyn/control.sock, projects /home/developer/XynOS/Projects
+vm-test-run-xyn-control-preview> machine # [   64.063885] systemd[823]: Starting Run user-specific NixOS activation...
+vm-test-run-xyn-control-preview> machine # [   64.071050] systemd[823]: Started XynOS control service (silent preview, no audio engine).
+vm-test-run-xyn-control-preview> machine # [   64.073997] systemd[823]: Finished Run user-specific NixOS activation.
+vm-test-run-xyn-control-preview> machine # [   64.088310] systemd[823]: Reached target Main User Target.
+vm-test-run-xyn-control-preview> machine # [   64.094471] systemd[823]: Startup finished in 3.485s.
+vm-test-run-xyn-control-preview> machine # [   64.135915] systemd[1]: Finished Permit User Sessions.
+vm-test-run-xyn-control-preview> machine # [   64.178788] systemd[1]: Started Getty on tty1.
+vm-test-run-xyn-control-preview> machine # [   64.189903] systemd[1]: Reached target Login Prompts.
+vm-test-run-xyn-control-preview> machine # [   64.649054] dhcpcd[836]: dhcpcd-10.5.2 starting
+vm-test-run-xyn-control-preview> machine # [   64.736559] dhcpcd[906]: dev: loaded udev
+vm-test-run-xyn-control-preview> machine # [   64.940732] 8021q: 802.1Q VLAN Support v1.8
+vm-test-run-xyn-control-preview> machine # [   64.941139] 8021q: adding VLAN 0 to HW filter on device eth1
+vm-test-run-xyn-control-preview> machine # [   65.641102] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+vm-test-run-xyn-control-preview> machine # [   65.654387] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+vm-test-run-xyn-control-preview> machine # [   65.655104] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+vm-test-run-xyn-control-preview> machine # [   65.664490] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+vm-test-run-xyn-control-preview> machine # [   65.664976] cfg80211: failed to load regulatory.db
+vm-test-run-xyn-control-preview> machine # [   66.634126] rtc_cmos PNP0B00:00: RTC can wake from S4
+vm-test-run-xyn-control-preview> machine # [   66.681328] rtc_cmos PNP0B00:00: registered as rtc0
+vm-test-run-xyn-control-preview> machine # [   66.700079] rtc_cmos PNP0B00:00: setting system clock to 2026-12-19T04:19:14 UTC (1797653954)
+vm-test-run-xyn-control-preview> machine # [   66.720288] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+vm-test-run-xyn-control-preview> machine # [   66.785548] parport_pc 00:02: reported by Plug and Play ACPI
+vm-test-run-xyn-control-preview> machine # [   66.786272] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)]
+vm-test-run-xyn-control-preview> machine # [   67.219900] 8021q: adding VLAN 0 to HW filter on device eth0
+vm-test-run-xyn-control-preview> machine # [   67.207931] dhcpcd[906]: eth0: waiting for carrier
+vm-test-run-xyn-control-preview> machine # [   67.216032] dhcpcd[906]: eth0: carrier acquired
+vm-test-run-xyn-control-preview> machine # [   67.415807] dhcpcd[906]: DUID 00:01:00:01:32:b8:c2:43:52:54:00:12:34:56
+vm-test-run-xyn-control-preview> machine # [   67.425843] dhcpcd[906]: eth0: IAID 00:12:34:56
+vm-test-run-xyn-control-preview> machine # [   67.429003] dhcpcd[906]: eth0: adding address fe80::5054:ff:fe12:3456
+vm-test-run-xyn-control-preview> machine # [   67.825355] dhcpcd[906]: eth0: soliciting a DHCP lease
+vm-test-run-xyn-control-preview> machine # [   67.938765] NET: Registered PF_PACKET protocol family
+vm-test-run-xyn-control-preview> machine # [   67.977339] dhcpcd[906]: eth0: offered 10.0.2.15 from 10.0.2.2
+vm-test-run-xyn-control-preview> machine # [   68.005362] dhcpcd[906]: eth0: probing address 10.0.2.15/24
+vm-test-run-xyn-control-preview> machine # [   68.217613] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console
+vm-test-run-xyn-control-preview> machine # [   68.228087] Console: switching to colour dummy device 80x25
+vm-test-run-xyn-control-preview> machine # [   68.245981] [drm] Found bochs VGA, ID 0xb0c5.
+vm-test-run-xyn-control-preview> machine # [   68.264579] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebd0000.
+vm-test-run-xyn-control-preview> machine # [   68.291962] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:06.0/virtio4/input/input4
+vm-test-run-xyn-control-preview> machine # [   68.324757] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic
+vm-test-run-xyn-control-preview> machine # [   68.324962] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0
+vm-test-run-xyn-control-preview> machine # [   68.666967] lpc_ich 0000:00:1f.0: I/O space for GPIO uninitialized
+vm-test-run-xyn-control-preview> machine # [   68.856783] Console: switching to colour frame buffer device 160x50
+vm-test-run-xyn-control-preview> machine # [   68.941409] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+vm-test-run-xyn-control-preview> machine # [   69.426797] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input5
+vm-test-run-xyn-control-preview> machine # [   69.641985] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+vm-test-run-xyn-control-preview> machine # [   69.648656] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+vm-test-run-xyn-control-preview> machine # [   70.126597] dhcpcd[906]: eth0: soliciting an IPv6 router
+vm-test-run-xyn-control-preview> machine # [   70.143862] dhcpcd[906]: eth0: Router Advertisement from fe80::2
+vm-test-run-xyn-control-preview> machine # [   70.162308] dhcpcd[906]: eth0: adding address fec0::5054:ff:fe12:3456/64
+vm-test-run-xyn-control-preview> machine # [   70.195385] dhcpcd[906]: eth0: adding route to fec0::/64
+vm-test-run-xyn-control-preview> machine # [   70.209374] dhcpcd[906]: eth0: adding default route via fe80::2
+vm-test-run-xyn-control-preview> machine # [   72.196946] systemd-logind[693]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)
+vm-test-run-xyn-control-preview> machine # [   72.532310] systemd-logind[693]: Watching system buttons on /dev/input/event2 (Power Button)
+vm-test-run-xyn-control-preview> machine # [   72.769514] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-control-preview> machine # [   72.818710] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+vm-test-run-xyn-control-preview> machine # [   73.072560] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   73.092626] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-xyn-control-preview> machine # [   73.121771] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-control-preview> machine # [   73.282218] ppdev: user-space parallel port driver
+vm-test-run-xyn-control-preview> machine # [   73.403903] iTCO_wdt iTCO_wdt.1.auto: Found a ICH9 TCO device (Version=2, TCOBASE=0x0660)
+vm-test-run-xyn-control-preview> machine # [   73.426371] iTCO_wdt iTCO_wdt.1.auto: initialized. heartbeat=30 sec (nowayout=0)
+vm-test-run-xyn-control-preview> machine # [   73.750576] dhcpcd[906]: eth0: leased 10.0.2.15 for 86400 seconds
+vm-test-run-xyn-control-preview> machine # [   73.766304] dhcpcd[906]: eth0: adding route to 10.0.2.0/24
+vm-test-run-xyn-control-preview> machine # [   73.776344] dhcpcd[906]: eth0: adding default route via 10.0.2.2
+vm-test-run-xyn-control-preview> machine # [   74.324101] kvm_amd: Nested Virtualization enabled
+vm-test-run-xyn-control-preview> machine # [   74.324461] kvm_amd: Nested Paging enabled
+vm-test-run-xyn-control-preview> machine # [   74.334186] kvm_amd: Virtual GIF supported
+vm-test-run-xyn-control-preview> machine # [   74.334481] kvm_amd: PMU virtualization is disabled
+vm-test-run-xyn-control-preview> machine # [   76.082610] systemd-logind[693]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)
+vm-test-run-xyn-control-preview> machine # [   76.324547] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   76.352526] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-xyn-control-preview> machine # [   76.353709] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-control-preview> machine # [   77.670262] systemd[1]: Starting Authorization Manager...
+vm-test-run-xyn-control-preview> machine # [   79.555513] systemd-vconsole-setup[1055]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-xyn-control-preview> machine # [   79.601572] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-xyn-control-preview> machine # [   80.077263] polkitd[1081]: Started polkitd version 128
+vm-test-run-xyn-control-preview> machine # [   80.414453] systemd[1]: Started Authorization Manager.
+vm-test-run-xyn-control-preview> machine # [   81.725625] systemd[1]: Started DHCP Client.
+vm-test-run-xyn-control-preview> machine # [   82.153288] sshd-keygen-start[702]: Generating public/private rsa key pair.
+vm-test-run-xyn-control-preview> machine # [   82.156958] sshd-keygen-start[702]: Your identification has been saved in /etc/ssh/ssh_host_rsa_key
+vm-test-run-xyn-control-preview> machine # [   82.161844] sshd-keygen-start[702]: Your public key has been saved in /etc/ssh/ssh_host_rsa_key.pub
+vm-test-run-xyn-control-preview> machine # [   82.164804] sshd-keygen-start[702]: The key fingerprint is:
+vm-test-run-xyn-control-preview> machine # [   82.169773] sshd-keygen-start[702]: SHA256:XOSK/I2ITVwy1L1Bw6+1d7y9ej3pWQ32UMYGyZ7YYH4 root@machine
+vm-test-run-xyn-control-preview> machine # [   82.170616] sshd-keygen-start[702]: The key's randomart image is:
+vm-test-run-xyn-control-preview> machine # [   82.172676] sshd-keygen-start[702]: +---[RSA 4096]----+
+vm-test-run-xyn-control-preview> machine # [   82.174534] sshd-keygen-start[702]: |      .. ++  ... |
+vm-test-run-xyn-control-preview> machine # [   82.176475] sshd-keygen-start[702]: |     .  .o+.o oo |
+vm-test-run-xyn-control-preview> machine # [   82.176933] sshd-keygen-start[702]: |      o . o* = .=|
+vm-test-run-xyn-control-preview> machine # [   82.178735] sshd-keygen-start[702]: |     o * o. = E+ |
+vm-test-run-xyn-control-preview> machine # [   82.180923] sshd-keygen-start[702]: |      = S  o o+. |
+vm-test-run-xyn-control-preview> machine # [   82.182912] sshd-keygen-start[702]: |     + o o. ...++|
+vm-test-run-xyn-control-preview> machine # [   82.187223] sshd-keygen-start[702]: |    . o o .  . .O|
+vm-test-run-xyn-control-preview> machine # [   82.188710] sshd-keygen-start[702]: |               ==|
+vm-test-run-xyn-control-preview> machine # [   82.192644] sshd-keygen-start[702]: |             .++o|
+vm-test-run-xyn-control-preview> machine # [   82.193232] sshd-keygen-start[702]: +----[SHA256]-----+
+vm-test-run-xyn-control-preview> machine # [   82.717407] sshd-keygen-start[1143]: Generating public/private ed25519 key pair.
+vm-test-run-xyn-control-preview> machine # [   82.720664] sshd-keygen-start[1143]: Your identification has been saved in /etc/ssh/ssh_host_ed25519_key
+vm-test-run-xyn-control-preview> machine # [   82.722675] sshd-keygen-start[1143]: Your public key has been saved in /etc/ssh/ssh_host_ed25519_key.pub
+vm-test-run-xyn-control-preview> machine # [   82.724483] sshd-keygen-start[1143]: The key fingerprint is:
+vm-test-run-xyn-control-preview> machine # [   82.726492] sshd-keygen-start[1143]: SHA256:zV584mw5dahYJucJZP55x8cJdWIVLxPNgNpQyP4NmH8 root@machine
+vm-test-run-xyn-control-preview> machine # [   82.728950] sshd-keygen-start[1143]: The key's randomart image is:
+vm-test-run-xyn-control-preview> machine # [   82.732241] sshd-keygen-start[1143]: +--[ED25519 256]--+
+vm-test-run-xyn-control-preview> machine # [   82.735250] sshd-keygen-start[1143]: |         . o..o=o|
+vm-test-run-xyn-control-preview> machine # [   82.737862] sshd-keygen-start[1143]: |          + .  o+|
+vm-test-run-xyn-control-preview> machine # [   82.741342] sshd-keygen-start[1143]: |         .o*  =.o|
+vm-test-run-xyn-control-preview> machine # [   82.743645] sshd-keygen-start[1143]: |         *=.o..=.|
+vm-test-run-xyn-control-preview> machine # [   82.745551] sshd-keygen-start[1143]: |        S *oB++ .|
+vm-test-run-xyn-control-preview> machine # [   82.746969] sshd-keygen-start[1143]: |         . &oOE+.|
+vm-test-run-xyn-control-preview> machine # [   82.750265] sshd-keygen-start[1143]: |          o %...=|
+vm-test-run-xyn-control-preview> machine # [   82.753673] sshd-keygen-start[1143]: |           . o ..|
+vm-test-run-xyn-control-preview> machine # [   82.754711] sshd-keygen-start[1143]: |                 |
+vm-test-run-xyn-control-preview> machine # [   82.757010] sshd-keygen-start[1143]: +----[SHA256]-----+
+vm-test-run-xyn-control-preview> machine # [   82.994822] sshd-keygen-start[1154]: Generating public/private mldsa44-ed25519 key pair.
+vm-test-run-xyn-control-preview> machine # [   82.999448] sshd-keygen-start[1154]: Your identification has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key
+vm-test-run-xyn-control-preview> machine # [   83.000242] sshd-keygen-start[1154]: Your public key has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
+vm-test-run-xyn-control-preview> machine # [   83.002011] sshd-keygen-start[1154]: The key fingerprint is:
+vm-test-run-xyn-control-preview> machine # [   83.005642] sshd-keygen-start[1154]: SHA256:warbDe8fvvuq9eWcP4jdyKRH+FH0Ek/Wmleo9DXk44U root@machine
+vm-test-run-xyn-control-preview> machine # [   83.008788] sshd-keygen-start[1154]: The key's randomart image is:
+vm-test-run-xyn-control-preview> machine # [   83.011693] sshd-keygen-start[1154]: +[MLDSA44-ED25519-+
+vm-test-run-xyn-control-preview> machine # [   83.012464] sshd-keygen-start[1154]: |              .o.|
+vm-test-run-xyn-control-preview> machine # [   83.013790] sshd-keygen-start[1154]: |       .    . ++*|
+vm-test-run-xyn-control-preview> machine # [   83.015529] sshd-keygen-start[1154]: |        o  . oE@=|
+vm-test-run-xyn-control-preview> machine # [   83.017553] sshd-keygen-start[1154]: |       . .  . *.*|
+vm-test-run-xyn-control-preview> machine # [   83.018396] sshd-keygen-start[1154]: |      . S   . .+ |
+vm-test-run-xyn-control-preview> machine # [   83.020451] sshd-keygen-start[1154]: |     .     . +   |
+vm-test-run-xyn-control-preview> machine # [   83.020947] sshd-keygen-start[1154]: |    . .   o O *  |
+vm-test-run-xyn-control-preview> machine # [   83.021812] sshd-keygen-start[1154]: |     o + o = @ + |
+vm-test-run-xyn-control-preview> machine # [   83.022365] sshd-keygen-start[1154]: |    . ..=o*=+ +.o|
+vm-test-run-xyn-control-preview> machine # [   83.024625] sshd-keygen-start[1154]: +----[SHA256]-----+
+vm-test-run-xyn-control-preview> machine # [   83.030908] systemd[1]: sshd-keygen.service: Deactivated successfully.
+vm-test-run-xyn-control-preview> machine # [   83.033936] systemd[1]: Finished SSH Host Keys Generation.
+vm-test-run-xyn-control-preview> machine # [   83.039901] systemd[1]: sshd-keygen.service: Consumed 4.765s CPU time over 31.392s wall clock time, 2.9M memory peak.
+vm-test-run-xyn-control-preview> machine # [   83.068214] systemd[1]: Starting SSH Daemon...
+vm-test-run-xyn-control-preview> machine # [   83.236772] sshd[1156]: Server listening on 0.0.0.0 port 22.
+vm-test-run-xyn-control-preview> machine # [   83.249612] sshd[1156]: Server listening on :: port 22.
+vm-test-run-xyn-control-preview> machine # [   83.251905] systemd[1]: Started SSH Daemon.
+vm-test-run-xyn-control-preview> machine # [   83.253916] systemd[1]: Reached target Multi-User System.
+vm-test-run-xyn-control-preview> machine # [   83.255268] systemd[1]: Startup finished in 3.339s (kernel) + 21.303s (initrd) + 58.604s (userspace) = 1min 23.247s.
+vm-test-run-xyn-control-preview> [85.96s] machine: (finished: waiting for unit multi-user.target, in 85.96 seconds)
+vm-test-run-xyn-control-preview> [85.96s] machine: waiting for unit default.target with user developer
+vm-test-run-xyn-control-preview> machine # [   84.260867] su[1164]: Successful su for developer by root
+vm-test-run-xyn-control-preview> machine # [   84.335897] su[1164]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   84.622938] su[1164]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-control-preview> [86.54s] machine: (finished: waiting for unit default.target with user developer, in 0.57 seconds)
+vm-test-run-xyn-control-preview> [86.54s] machine: waiting for unit xyn-control-preview.service with user developer
+vm-test-run-xyn-control-preview> machine # [   84.814917] su[1171]: Successful su for developer by root
+vm-test-run-xyn-control-preview> machine # [   84.937460] su[1171]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   85.540371] su[1171]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-control-preview> [87.44s] machine: (finished: waiting for unit xyn-control-preview.service with user developer, in 0.91 seconds)
+vm-test-run-xyn-control-preview> [87.44s] machine: waiting for file '/run/user/1000/xyn/control.sock'
+vm-test-run-xyn-control-preview> [87.56s] machine: (finished: waiting for file '/run/user/1000/xyn/control.sock', in 0.12 seconds)
+vm-test-run-xyn-control-preview> [87.56s] subtest: the Xyn programs are installed
+vm-test-run-xyn-control-preview> [87.56s] machine: must succeed: command -v xyn
+vm-test-run-xyn-control-preview> [87.64s] machine: (finished: must succeed: command -v xyn, in 0.08 seconds)
+vm-test-run-xyn-control-preview> [87.64s] machine: must succeed: command -v xyn-tui
+vm-test-run-xyn-control-preview> [87.72s] machine: (finished: must succeed: command -v xyn-tui, in 0.08 seconds)
+vm-test-run-xyn-control-preview> [87.72s] machine: must succeed: command -v xyn-render
+vm-test-run-xyn-control-preview> [87.81s] machine: (finished: must succeed: command -v xyn-render, in 0.09 seconds)
+vm-test-run-xyn-control-preview> [87.81s] machine: must succeed: command -v xyn-signal
+vm-test-run-xyn-control-preview> [87.90s] machine: (finished: must succeed: command -v xyn-signal, in 0.09 seconds)
+vm-test-run-xyn-control-preview> [87.90s] machine: must succeed: command -v xyn-control-mcp
+vm-test-run-xyn-control-preview> [87.98s] machine: (finished: must succeed: command -v xyn-control-mcp, in 0.09 seconds)
+vm-test-run-xyn-control-preview> [87.98s] (finished: subtest: the Xyn programs are installed, in 0.42 seconds)
+vm-test-run-xyn-control-preview> [87.98s] subtest: xyn edits, plays and saves through the preview service
+vm-test-run-xyn-control-preview> [87.98s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call track.create "{\"trackId\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Drums\"}"'
+vm-test-run-xyn-control-preview> machine # [   86.239911] runuser[1195]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   86.528581] runuser[1195]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-control-preview> [88.43s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call track.create "{\"trackId\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Drums\"}"', in 0.45 seconds)
+vm-test-run-xyn-control-preview> [88.43s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call transport.play {}'
+vm-test-run-xyn-control-preview> machine # [   86.681027] runuser[1199]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   86.885753] runuser[1199]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-control-preview> [88.79s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call transport.play {}', in 0.35 seconds)
+vm-test-run-xyn-control-preview> [88.79s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call project.save "{\"path\":\"demo.json\"}"'
+vm-test-run-xyn-control-preview> machine # [   87.048047] runuser[1203]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   87.750464] runuser[1203]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-control-preview> [89.65s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call project.save "{\"path\":\"demo.json\"}"', in 0.87 seconds)
+vm-test-run-xyn-control-preview> [89.65s] machine: must succeed: cat /home/developer/XynOS/Projects/demo.json
+vm-test-run-xyn-control-preview> [89.78s] machine: (finished: must succeed: cat /home/developer/XynOS/Projects/demo.json, in 0.13 seconds)
+vm-test-run-xyn-control-preview> [89.78s] (finished: subtest: xyn edits, plays and saves through the preview service, in 1.80 seconds)
+vm-test-run-xyn-control-preview> [89.78s] subtest: recording is refused without an audio engine
+vm-test-run-xyn-control-preview> [89.78s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call track.set "{\"trackId\":\"00000000-0000-4000-8000-000000000001\",\"arm\":true}"'
+vm-test-run-xyn-control-preview> machine # [   88.142589] runuser[1210]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   88.791584] runuser[1210]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-control-preview> [90.69s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'xyn call track.set "{\"trackId\":\"00000000-0000-4000-8000-000000000001\",\"arm\":true}"', in 0.91 seconds)
+vm-test-run-xyn-control-preview> [90.69s] machine: must fail: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 xyn call transport.record {} 2>&1
+vm-test-run-xyn-control-preview> machine # [   88.934472] runuser[1218]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-control-preview> machine # [   89.062083] runuser[1218]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-control-preview> [90.97s] machine: (finished: must fail: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 xyn call transport.record {} 2>&1, in 0.27 seconds)
+vm-test-run-xyn-control-preview> xyn: UNSUPPORTED at revision 3: the silent preview service has no audio engine to record with
+vm-test-run-xyn-control-preview> 
+vm-test-run-xyn-control-preview> [90.97s] (finished: subtest: recording is refused without an audio engine, in 1.18 seconds)
+vm-test-run-xyn-control-preview> [90.97s] (finished: run the VM test script, in 90.96 seconds)
+vm-test-run-xyn-control-preview> [115.28s] test script finished in 115.28s
+vm-test-run-xyn-control-preview> [115.28s] cleanup
+vm-test-run-xyn-control-preview> [115.28s] kill QemuMachine (pid 45)
+vm-test-run-xyn-control-preview> machine # qemu-system-x86_64: terminating on signal 15 from pid 45 (/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14)
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:20:01Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:20:01Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-xyn-control-preview> machine # [2026-12-19T04:20:01Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-xyn-control-preview> [115.38s] (finished: cleanup, in 0.10 seconds)
+/nix/store/4hw404v4g9ri7k8rvxz7r6zizyppmcm0-vm-test-run-xyn-control-preview

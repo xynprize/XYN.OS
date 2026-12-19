@@ -52,7 +52,8 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("multi-user.target")
     machine.wait_until_succeeds("loginctl show-seat seat0 -p ActiveSession | grep '=.'", timeout=60)
     print(machine.succeed("loginctl; ls -l /dev/input; systemctl status fixtures"))
-    machine.succeed("test -c /dev/input/key-a && test -c /dev/input/key-b")
+    machine.succeed("udevadm trigger --action=add --subsystem-match=input; udevadm settle")
+    machine.wait_until_succeeds("test -c /dev/input/key-a && test -c /dev/input/key-b", timeout=60)
     def opened(key: str) -> bool:
         return machine.execute("runuser -u player -- head -c0 /dev/input/"+key)[0] == 0
     assert not opened("key-a") and not opened("key-b") and not opened("xyn-piano")
@@ -74,6 +75,8 @@ pkgs.testers.runNixOSTest {
     print("PASS unplug without fallback")
   '';
 }
+
+
 
 
 
