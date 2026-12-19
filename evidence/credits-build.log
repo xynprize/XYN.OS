@@ -1,0 +1,15 @@
+these 9 derivations will be built:
+  /nix/store/7ismkn9gnlnkl049zf1b8gsfagr4gnb7-xyn-rust-third-party-notices.drv
+  /nix/store/sips2njdb2axslfn6i43nfsb3nd4ahr8-etc.drv
+  /nix/store/fm99vza0j9kblc8zxrhj92nf8lwi1ldq-activate.drv
+  /nix/store/p33m0h61lkm9j1l6vgjpqixfxydv2m7n-nixos-system-machine-test.drv
+  /nix/store/jda1nq41lzcdxas7240n3wa4sqqn2j2q-closure-info.drv
+  /nix/store/bzd32q86b9nnmy6vqmkb9j5byj12v8cz-run-nixos-vm.drv
+  /nix/store/79pkmgywn1rq4c788k6gn38nn230l6g2-nixos-vm.drv
+  /nix/store/xx3vxx1gzn7979l9zma8a7m95vw0w9cn-driverConfiguration.json.drv
+  /nix/store/b160dzyssrw08j2dah6m7idrwfzfqndp-nixos-test-driver-xyn-audio-smoke.drv
+building '/nix/store/7ismkn9gnlnkl049zf1b8gsfagr4gnb7-xyn-rust-third-party-notices.drv'...
+xyn-rust-third-party-notices> Running phase: unpackPhase
+xyn-rust-third-party-notices> unpacking source archive /nix/store/a29dnzaqjr8xh26ardh5f58fnny2w2is-source
+xyn-rust-third-party-notices> source root is source
+xyn-rust-third-party-notices> Executing cargoSetupPostUnpackHook

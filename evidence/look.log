@@ -320,3 +320,503 @@ xyn-shell>    Compiling linebender_resource_handle v0.1.1
 xyn-shell>    Compiling linux-raw-sys v0.4.15
 xyn-shell>    Compiling unicode-segmentation v1.13.3
 xyn-shell>    Compiling cosmic-text v0.15.0
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/net/9p/9pnet.ko.xz
+xyn-shell>    Compiling kamadak-exif v0.6.2
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/9p/9p.ko.xz
+xyn-shell>    Compiling image v0.25.10
+xyn-shell>    Compiling lyon_path v1.0.19
+xyn-shell>    Compiling tiny-skia v0.11.4
+linux> root module: 9pnet_virtio
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/netfs/netfs.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/net/9p/9pnet.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/net/9p/9pnet_virtio.ko.xz
+linux> root module: ahci
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libahci.ko.xz
+xyn-shell>    Compiling half v2.7.1
+xyn-shell>    Compiling tempfile v3.27.0
+xyn-shell>    Compiling calloop v0.14.5
+xyn-shell>    Compiling tiny-xlib v0.2.5
+xyn-shell>    Compiling smithay-client-toolkit v0.20.0
+xyn-shell>    Compiling extended v0.1.0
+xyn-shell>    Compiling strength_reduce v0.2.4
+xyn-shell>    Compiling transpose v0.2.3
+xyn-shell>    Compiling symphonia-format-riff v0.6.1
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/ahci.ko.xz
+linux> root module: ata_piix
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/ata_piix.ko.xz
+linux> root module: atkbd
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/vivaldi-fmap.ko.xz
+xyn-shell>    Compiling calloop-wayland-source v0.4.1
+xyn-shell>    Compiling iced_graphics v0.14.0
+xyn-shell>    Compiling calloop v0.13.0
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/serio.ko.xz
+xyn-shell>    Compiling symphonia-bundle-flac v0.6.1
+xyn-shell>    Compiling symphonia-codec-vorbis v0.6.1
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/libps2.ko.xz
+xyn-shell>    Compiling symphonia-format-ogg v0.6.1
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/keyboard/atkbd.ko.xz
+linux> root module: autofs
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/autofs/autofs4.ko.xz
+linux> root module: efivarfs
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/efivarfs/efivarfs.ko.xz
+xyn-shell>    Compiling primal-check v0.3.4
+xyn-shell>    Compiling nix v0.30.1
+xyn-shell>    Compiling wayland-protocols-misc v0.3.12
+linux> root module: ehci_hcd
+xyn-shell>    Compiling wayland-protocols-experimental v20250721.0.1
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-hcd.ko.xz
+xyn-shell>    Compiling symphonia-codec-pcm v0.6.1
+xyn-shell>    Compiling symphonia-bundle-mp3 v0.6.1
+linux> root module: ehci_pci
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-hcd.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-pci.ko.xz
+linux> root module: ext2
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/mbcache.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/ext2/ext2.ko.xz
+linux> root module: ext4
+xyn-shell>    Compiling enumflags2_derive v0.7.12
+xyn-shell>    Compiling smithay-client-toolkit v0.19.2
+xyn-shell>    Compiling ebur128 v0.1.11
+xyn-shell>    Compiling dasp_sample v0.11.0
+xyn-shell>    Compiling ctor v0.10.1
+xyn-shell>    Compiling simd-adler32 v0.3.10
+xyn-shell>    Compiling dasp_frame v0.11.0
+xyn-shell>    Compiling enumflags2 v0.7.12
+xyn-shell>    Compiling symphonia v0.6.1
+xyn-shell>    Compiling rustfft v6.4.1
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/jbd2/jbd2.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/mbcache.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/lib/crc/crc16.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/ext4/ext4.ko.xz
+xyn-shell>    Compiling calloop-wayland-source v0.3.0
+xyn-shell>    Compiling iced_debug v0.14.0
+xyn-shell>    Compiling rubato v0.16.2
+xyn-shell>    Compiling owned_ttf_parser v0.25.1
+xyn-shell>    Compiling ahash v0.8.15
+xyn-shell>    Compiling x11-dl v2.21.0
+xyn-shell>    Compiling crc32fast v1.5.6
+xyn-shell>    Compiling ab_glyph_rasterizer v0.1.10
+xyn-shell>    Compiling adler2 v2.0.1
+xyn-shell>    Compiling bitflags v1.3.2
+xyn-shell>    Compiling xyn-media v0.0.0 (/build/source/crates/xyn-media)
+linux> root module: hid_apple
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/leds/led-class.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+xyn-shell>    Compiling ab_glyph v0.2.32
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-apple.ko.xz
+linux> root module: hid_cherry
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-cherry.ko.xz
+linux> root module: hid_corsair
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/leds/led-class.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/usbhid/usbhid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-corsair.ko.xz
+linux> root module: hid_generic
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-generic.ko.xz
+xyn-shell>    Compiling smithay-clipboard v0.7.3
+linux> root module: hid_lenovo
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/leds/led-class.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-lenovo.ko.xz
+xyn-shell>    Compiling landlock v0.4.8
+linux> root module: hid_logitech_dj
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/usbhid/usbhid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-logitech-dj.ko.xz
+xyn-shell>    Compiling softbuffer v0.4.8
+linux> root module: hid_logitech_hidpp
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/usbhid/usbhid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-logitech-hidpp.ko.xz
+linux> root module: hid_microsoft
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/ff-memless.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-microsoft.ko.xz
+linux> root module: hid_roccat
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid-roccat.ko.xz
+linux> root module: i8042
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/serio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/i8042.ko.xz
+xyn-shell>    Compiling winit v0.30.13
+xyn-shell>    Compiling kurbo v0.10.4
+xyn-shell>    Compiling seccompiler v0.5.0
+xyn-shell>    Compiling bigdecimal v0.4.11
+xyn-shell>    Compiling xyn-midi-sched v0.0.0 (/build/source/crates/xyn-midi-sched)
+xyn-shell>    Compiling rtrb v0.3.6
+xyn-shell>    Compiling xyn-sampler v0.0.0 (/build/source/crates/xyn-sampler)
+xyn-shell>    Compiling iced_tiny_skia v0.14.1
+xyn-shell>    Compiling xyn-plugin-scan v0.0.0 (/build/source/crates/xyn-plugin-scan)
+xyn-shell>    Compiling clipboard_wayland v0.2.2
+xyn-shell>    Compiling sctk-adwaita v0.10.1
+xyn-shell>    Compiling xyn-meter v0.0.0 (/build/source/crates/xyn-meter)
+xyn-shell>    Compiling miniz_oxide v0.9.1
+xyn-shell>    Compiling xyn-protocol v0.0.0 (/build/source/crates/xyn-protocol)
+xyn-shell>    Compiling clipboard_x11 v0.4.3
+xyn-shell>    Compiling iced_runtime v0.14.0
+xyn-shell>    Compiling xkbcommon-dl v0.4.2
+xyn-shell>    Compiling num-bigint v0.4.8
+xyn-shell>    Compiling wayland-protocols-plasma v0.3.12
+xyn-shell>    Compiling percent-encoding v2.3.2
+xyn-shell>    Compiling dpi v0.1.2
+xyn-shell>    Compiling xyn-take v0.0.0 (/build/source/crates/xyn-take)
+xyn-shell>    Compiling iced_program v0.14.0
+xyn-shell>    Compiling window_clipboard v0.5.1
+xyn-shell>    Compiling flate2 v1.1.11
+xyn-shell>    Compiling xyn-render v0.0.0 (/build/source/crates/xyn-render)
+xyn-shell>    Compiling xyn-plugin-lab v0.0.0 (/build/source/crates/xyn-plugin-lab)
+xyn-shell>    Compiling iced_renderer v0.14.0
+xyn-shell>    Compiling xyn-recall v0.0.0 (/build/source/crates/xyn-recall)
+xyn-shell>    Compiling miniz_oxide v0.8.9
+xyn-shell>    Compiling fdeflate v0.3.7
+xyn-shell>    Compiling xyn-trace v0.0.0 (/build/source/crates/xyn-trace)
+xyn-shell>    Compiling xyn-model v0.0.0 (/build/source/crates/xyn-model)
+xyn-shell>    Compiling xyn-control v0.0.0 (/build/source/crates/xyn-control)
+xyn-shell>    Compiling png v0.18.1
+xyn-shell>    Compiling iced_widget v0.14.2
+xyn-shell>    Compiling iced_winit v0.14.1
+xyn-shell>    Compiling iced v0.14.0
+xyn-shell>    Compiling xyn-shell-core v0.0.0 (/build/source/shell/core)
+linux> root module: mmc_block
+xyn-shell>    Compiling xyn-shell v0.0.0 (/build/source/shell/app)
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/mmc/core/mmc_core.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/misc/rpmb-core.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/mmc/core/mmc_block.ko.xz
+linux> root module: nvme
+xyn-shell>     Finished `release` profile [optimized] target(s) in 6m 33s
+xyn-shell> /build/source
+xyn-shell> Executing cargoInstallPostBuildHook
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/crypto/hkdf.ko.xz
+xyn-shell> Finished cargoInstallPostBuildHook
+xyn-shell> Finished cargoBuildHook
+xyn-shell> buildPhase completed in 6 minutes 35 seconds
+xyn-shell> Running phase: checkPhase
+xyn-shell> Executing cargoCheckHook
+xyn-shell> /build/source/shell /build/source
+xyn-shell> cargoCheckHook flags: -j 2 --profile release --target x86_64-unknown-linux-gnu --offline --workspace --
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/nvme/common/nvme-auth.ko.xz
+xyn-shell>    Compiling x11rb-protocol v0.13.2
+xyn-shell>    Compiling iced_graphics v0.14.0
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/nvme/common/nvme-keyring.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/nvme/host/nvme-core.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/nvme/host/nvme.ko.xz
+linux> root module: ohci_hcd
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ohci-hcd.ko.xz
+linux> root module: ohci_pci
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ohci-hcd.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-hcd.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-pci.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ohci-pci.ko.xz
+linux> root module: overlay
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/overlayfs/overlay.ko.xz
+linux> root module: pata_marvell
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/pata_marvell.ko.xz
+linux> root module: pcips2
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/serio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/input/serio/pcips2.ko.xz
+linux> root module: sata_nv
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/sata_nv.ko.xz
+linux> root module: sata_sis
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/pata_sis.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/sata_sis.ko.xz
+linux> root module: sata_uli
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/sata_uli.ko.xz
+linux> root module: sata_via
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/libata.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/ata/sata_via.ko.xz
+linux> root module: sd_mod
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/sd_mod.ko.xz
+xyn-shell>    Compiling iced_program v0.14.0
+xyn-shell>    Compiling iced_selector v0.14.0
+xyn-shell>    Compiling nom v8.0.0
+xyn-shell>    Compiling xyn-shell-core v0.0.0 (/build/source/shell/core)
+xyn-shell>    Compiling x11rb v0.13.2
+linux> root module: sr_mod
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/cdrom/cdrom.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/sr_mod.ko.xz
+linux> root module: tpm-crb
+linux>   builtin dependency: tpm_crb
+linux> root module: tpm-tis
+linux>   builtin dependency: tpm_tis
+linux> root module: uhci_hcd
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-hcd.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/ehci-pci.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/uhci-hcd.ko.xz
+linux> root module: usbhid
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/hid.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/hid/usbhid/usbhid.ko.xz
+linux> root module: virtio_blk
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/block/virtio_blk.ko.xz
+linux> root module: virtio_mmio
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_mmio.ko.xz
+linux> root module: virtio_net
+xyn-shell>    Compiling softbuffer v0.4.8
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/net/core/failover.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/net/net_failover.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/net/virtio_net.ko.xz
+linux> root module: virtio_pci
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_pci_modern_dev.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_pci_legacy_dev.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_pci.ko.xz
+linux> root module: virtio_scsi
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_common.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/scsi_mod.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/scsi/virtio_scsi.ko.xz
+linux> root module: virtiofs
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/fuse/fuse.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/fuse/virtiofs.ko.xz
+linux> root module: xhci_hcd
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/xhci-hcd.ko.xz
+xyn-shell>    Compiling iced_tiny_skia v0.14.1
+linux> root module: xhci_pci
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/xhci-hcd.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/usb/host/xhci-pci.ko.xz
+linux> root module: bochs
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/gpu/drm/tiny/bochs.ko.xz
+linux> root module: dm_mod
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/md/dm-mod.ko.xz
+linux> root module: virtio_balloon
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_balloon.ko.xz
+linux> root module: virtio_console
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/char/virtio_console.ko.xz
+linux> root module: virtio_gpu
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_dma_buf.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.xz
+linux> root module: virtio_rng
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio_ring.ko.xz
+linux>   dependency already copied: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/virtio/virtio.ko.xz
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/drivers/char/hw_random/virtio-rng.ko.xz
+linux> lib/firmware/edid not found, skipping.
+building '/nix/store/5m7ldd6s448wdi96snkh4xj548c6abf0-udev-rules.drv'...
+udev-rules> Adding rules for package /nix/store/q4djnqklmhw2xr89yzakqsj9r3bmgi2j-libmtp-1.1.23
+udev-rules> Copying /nix/store/q4djnqklmhw2xr89yzakqsj9r3bmgi2j-libmtp-1.1.23/lib/udev/rules.d/69-libmtp.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/69-libmtp.rules
+udev-rules> Adding rules for package /nix/store/pqigya4iynh95bdf6w97iha9g7d217gi-media-player-info-26
+udev-rules> Copying /nix/store/pqigya4iynh95bdf6w97iha9g7d217gi-media-player-info-26/lib/udev/rules.d/40-usb-media-players.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/40-usb-media-players.rules
+udev-rules> Adding rules for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules/etc/udev/rules.d/98-ipv6-privacy-extensions.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/98-ipv6-privacy-extensions.rules
+xyn-shell>    Compiling iced_renderer v0.14.0
+xyn-shell>    Compiling clipboard_x11 v0.4.3
+xyn-shell>    Compiling window_clipboard v0.5.1
+xyn-shell>    Compiling winit v0.30.13
+udev-rules> Adding rules for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules/etc/udev/rules.d/99-ipv6-privacy-extensions.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/99-ipv6-privacy-extensions.rules
+udev-rules> Adding rules for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/10-dm.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/10-dm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/11-dm-lvm.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/11-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/13-dm-disk.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/13-dm-disk.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/69-dm-lvm.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/69-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/95-dm-notify.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/95-dm-notify.rules
+udev-rules> Adding rules for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+udev-rules> Copying /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1/lib/udev/rules.d/69-bcache.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/69-bcache.rules
+udev-rules> Adding rules for package /nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5
+udev-rules> Copying /nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5/lib/udev/rules.d/60-upower-battery.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-upower-battery.rules
+udev-rules> Copying /nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5/lib/udev/rules.d/95-upower-hid.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/95-upower-hid.rules
+udev-rules> Copying /nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5/lib/udev/rules.d/95-upower-wup.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/95-upower-wup.rules
+udev-rules> Adding rules for package /nix/store/0z2bnmmdvq2x9pvgrjvis4kg5az8qwxc-udisks-2.11.2
+udev-rules> Copying /nix/store/0z2bnmmdvq2x9pvgrjvis4kg5az8qwxc-udisks-2.11.2/lib/udev/rules.d/80-udisks2.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/80-udisks2.rules
+udev-rules> Adding rules for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/50-udev-default.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/50-udev-default.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-autosuspend.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-autosuspend.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-block.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-block.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-cdrom_id.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-cdrom_id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-dmi-id.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-dmi-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-drm.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-drm.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-evdev.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-evdev.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-fido-id.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-fido-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-gpiochip.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-gpiochip.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-infiniband.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-infiniband.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-input-id.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-input-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-alsa.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-alsa.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-hidraw.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-hidraw.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-input.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-input.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-media-controller.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-media-controller.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-mtd.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-storage-mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-tape.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-storage-tape.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-storage.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-v4l.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-persistent-v4l.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-sensor.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-sensor.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-serial.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-serial.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-tpm2-id.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/60-tpm2-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/64-btrfs.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/64-btrfs.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/65-integration.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/65-integration.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-camera.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-camera.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-joystick.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-joystick.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-memory.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-memory.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-mouse.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-mouse.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-power-switch.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-power-switch.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-touchpad.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-touchpad.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-uaccess.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/70-uaccess.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/71-seat.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/71-seat.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/73-seat-late.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/73-seat-late.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-net-description.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/75-net-description.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-probe_mtd.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/75-probe_mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/78-sound-card.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/78-sound-card.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-drivers.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/80-drivers.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-net-setup-link.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/80-net-setup-link.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-bridge.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/81-net-bridge.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-dhcp.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/81-net-dhcp.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/82-net-auto-link-local.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/82-net-auto-link-local.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-image-dissect.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/90-image-dissect.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-iocost.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/90-iocost.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-vconsole.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/90-vconsole.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/99-systemd.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/99-systemd.rules
+udev-rules> Adding rules for package /nix/store/56wr2mkyhnpci4rzv20lkgj2l90aiq05-extra-udev-rules
+udev-rules> Copying /nix/store/56wr2mkyhnpci4rzv20lkgj2l90aiq05-extra-udev-rules/etc/udev/rules.d/99-local.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/99-local.rules
+udev-rules> Adding rules for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+udev-rules> Adding rules for package /nix/store/5s5dc0ydqzdhk0r28a1hq4hdp3wnkkpc-power-profiles-daemon-0.30
+udev-rules> Adding rules for package /nix/store/cbjjh37wb0scwg7mn2819cknjivw1gp8-libinput-1.31.3
+udev-rules> Copying /nix/store/cbjjh37wb0scwg7mn2819cknjivw1gp8-libinput-1.31.3/lib/udev/rules.d/80-libinput-device-groups.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/80-libinput-device-groups.rules
+udev-rules> Copying /nix/store/cbjjh37wb0scwg7mn2819cknjivw1gp8-libinput-1.31.3/lib/udev/rules.d/90-libinput-fuzz-override.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/90-libinput-fuzz-override.rules
+udev-rules> Adding rules for package /nix/store/pf42znmqxz9hknyx1scygapc0vggl622-fwupd-2.1.10
+udev-rules> Adding rules for package /nix/store/qldfad58fzh5k560r4fql9x1iqcynzav-pipewire-1.6.11
+udev-rules> Copying /nix/store/qldfad58fzh5k560r4fql9x1iqcynzav-pipewire-1.6.11/lib/udev/rules.d/90-pipewire-alsa.rules to /nix/store/7scrcjl153chjfk87wk5615345rsxa05-udev-rules/90-pipewire-alsa.rules
+udev-rules> Checking that all programs called by relative paths in udev rules exist in /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev... OK
+udev-rules> Checking that all programs called by absolute paths in udev rules exist... OK
+udev-rules> Verifying udev rules using udevadm verify...
+udev-rules> 
+udev-rules> 64 udev rules files have been checked.
+udev-rules>   Success: 64
+udev-rules>   Fail:    0
+udev-rules> OK
+building '/nix/store/nhv24pjaglxsrfrh8c1mkxyk0pxddpyz-initrd-system.conf.drv'...
+building '/nix/store/fjscx6sb3h7rqj0m1hxg4am2i13w686r-X-Restart-Triggers-systemd-udevd.drv'...
+building '/nix/store/z51k81p0ragbg1rlzj73781m21662q3y-unit-initrd-parse-etc.service.drv'...
+building '/nix/store/z84ikldw8g715mykc68z8qy58m0va7j3-unit-systemd-udevd.service.drv'...
+building '/nix/store/jkis8dgj84n2vvdmvk9gyxg5fzl3nc6k-dry-activate.drv'...
+building '/nix/store/0hfizwj5mz85qwn44i6fqcp8wbxbb7aq-unit-plymouth-start.service.drv'...
+building '/nix/store/9z39w1lz4y5fa11xmr52n2cgqxyf1cqi-X-Restart-Triggers-systemd-sysctl.drv'...
+building '/nix/store/kdan4cl35sy61zajz1fpm98fhi45ib9m-initrd-units.drv'...
+xyn-shell>    Compiling iced_winit v0.14.1
+xyn-shell>    Compiling iced_widget v0.14.2
+xyn-shell>    Compiling iced v0.14.0
+xyn-shell>    Compiling iced_test v0.14.0
+xyn-shell>    Compiling xyn-editor-probe v0.0.0 (/build/source/shell/editor-probe)
+xyn-shell>    Compiling xyn-shell v0.0.0 (/build/source/shell/app)
+building '/nix/store/x4rvin2gc3qffxrhzafj8ghkk95k3i72-unit-systemd-sysctl.service.drv'...
+building '/nix/store/lrszvxi2ckqwk65wgwim4bi7ghvy7py7-initrd-linux-6.18.65.drv'...
+initrd-linux> /bin -> /nix/store/l7jcfjl4g54i7482vgg29wd5gss3ypip-initrd-bin-env/bin
+initrd-linux> /etc/dbus-1 -> /nix/store/4yhnsay97kdcbg30wq2g4sz3nrryc5dy-dbus-1
+initrd-linux> /etc/fonts/fonts.conf -> /nix/store/5h9f785y7237b8l14sz48dkvd2srxqky-initrd-fonts.conf
+initrd-linux> /etc/group -> /nix/store/h6p7iplpqf15q9bz24xg95l2c3x86kzl-initrd-group
+initrd-linux> /etc/hostname -> /nix/store/2jm8x6klbvn68c409p6kgwfphiwihwx5-initrd-hostname
+initrd-linux> /etc/initrd-release -> /nix/store/88fqi9hl226imk5klpbfnl28pp911zhb-initrd-release
+initrd-linux> /etc/kbd/keymaps -> /nix/store/v4y5dv8a16m3zy92a16lmkq1prr640vb-console-env/share/keymaps
+initrd-linux> /etc/modprobe.d/debian.conf -> /nix/store/6z2ff9cnq2ri5rkkvqg6l1ry2vd9qzyv-kmod-debian-aliases.conf-30+20230601-2
+initrd-linux> /etc/modprobe.d/nixos.conf -> /nix/store/2wr02vv1xf7n9q24jxbxaa79ifjy5q90-etc-modprobe.d-nixos.conf
+initrd-linux> /etc/modprobe.d/systemd.conf -> /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/modprobe.d/systemd.conf
+initrd-linux> /etc/modprobe.d/ubuntu.conf -> /nix/store/jkdsc3bbiw1y54fa2yzxm6q7b93sza27-kmod-blacklist-31+20240202-2ubuntu8/modprobe.conf
+initrd-linux> /etc/modules-load.d/nixos.conf -> /nix/store/7n6k1xgnxrlmr0mkcdly5zaf2i3gxxas-initrd-nixos.conf
+initrd-linux> /etc/os-release -> /nix/store/88fqi9hl226imk5klpbfnl28pp911zhb-initrd-release
+initrd-linux> /etc/passwd -> /nix/store/3r16jkddkzllq27a00pqcmhgfxf1l34h-initrd-passwd
+initrd-linux> /etc/plymouth/fonts -> /nix/store/87a2zxjqh1rn5xqilrwdm8am6csy690j-plymouth-initrd-fonts
+initrd-linux> /etc/plymouth/logo.png -> /nix/store/rjmd8lyf9drn0zh7i90xwcywsizvi5yl-nixos-icons-0-unstable-2025-06-28/share/icons/hicolor/48x48/apps/nix-snowflake-white.png
+initrd-linux> /etc/plymouth/plugins -> /nix/store/w2l049d6242d3p0qjrsrra7iri2vxxp8-plymouth-initrd-plugins
+initrd-linux> /etc/plymouth/plymouthd.conf -> /nix/store/b15rgnzzhip62f1dslv44xx4c8g6jjs6-plymouthd.conf
+initrd-linux> /etc/plymouth/plymouthd.defaults -> /nix/store/bhlwjrvfjnflak8bbslv8ngw3p0xg3cl-plymouth-26.134.222/share/plymouth/plymouthd.defaults
+initrd-linux> /etc/plymouth/themes -> /nix/store/6fyypmjxzw9dngpjxvys184vj8h9hlfh-plymouth-initrd-themes
+initrd-linux> /etc/shadow -> /nix/store/pyfv3giw2a9ka1gvvkri16m7kd6bmbch-initrd-shadow
+initrd-linux> /etc/shells -> /nix/store/mn5pmzl87h9kv1bp3ics7lsy4hj6k6db-initrd-shells
+initrd-linux> /etc/sysctl.d/nixos.conf -> /nix/store/q7slsqx7dgw8iv3csq5vpvrb9hv6gwkl-initrd-nixos.conf
+initrd-linux> /etc/systemd/journald.conf -> /nix/store/ypnppw03bvnijxhxf7qwhy28hkj9f3s5-initrd-journald.conf
+initrd-linux> /etc/systemd/network/40-eth1.link -> /nix/store/mlw5bx06rq1vd8r7fi6vwzp6jvrvwkwk-unit-40-eth1.link/40-eth1.link
+initrd-linux> /etc/systemd/system -> /nix/store/2171xvwvibd20mrkhpj71x2fh38nj01v-initrd-units
+initrd-linux> /etc/systemd/system.conf -> /nix/store/gbqyxg07z42d9hl0xla9c74yfwmgdyrf-initrd-system.conf
+initrd-linux> /etc/terminfo/l/linux -> /nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/share/terminfo/l/linux
+initrd-linux> /etc/terminfo/v/vt100 -> /nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/share/terminfo/v/vt100
+initrd-linux> /etc/terminfo/v/vt102 -> /nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/share/terminfo/v/vt102
+initrd-linux> /etc/terminfo/v/vt220 -> /nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/share/terminfo/v/vt220
+initrd-linux> /etc/udev/rules.d -> /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules
+initrd-linux> /etc/vconsole.conf -> /nix/store/9z6z1dy8zgyxvhzhp623r6b83sffa22n-vconsole.conf
+initrd-linux> /init -> /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/systemd/systemd
+initrd-linux> /lib -> /nix/store/nabs6cc1h2p9vj4jdi2vv1xzf1656yks-linux-6.18.65-modules-shrunk/lib
+initrd-linux> /sbin -> /nix/store/l7jcfjl4g54i7482vgg29wd5gss3ypip-initrd-bin-env/sbin
+initrd-linux> /usr/bin -> /nix/store/l7jcfjl4g54i7482vgg29wd5gss3ypip-initrd-bin-env/bin
+initrd-linux> /usr/sbin -> /nix/store/l7jcfjl4g54i7482vgg29wd5gss3ypip-initrd-bin-env/sbin
+xyn-shell>     Finished `release` profile [optimized] target(s) in 45.56s
+xyn-shell>      Running unittests src/main.rs (/build/source/target/x86_64-unknown-linux-gnu/release/deps/xyn_editor_probe-335850a700da7c3e)
+xyn-shell> 
+xyn-shell> running 0 tests
+xyn-shell> 
+xyn-shell> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-shell> 
+xyn-shell>      Running unittests src/main.rs (/build/source/target/x86_64-unknown-linux-gnu/release/deps/xyn_shell-bd60293a71db83f4)
+xyn-shell> 
+xyn-shell> running 32 tests
+xyn-shell> test settings::tests::apply_saves_what_the_engine_reads_and_restarts_it ... ok
+xyn-shell> test settings::tests::a_chosen_midi_input_that_is_unplugged_can_still_be_switched_off ... ok
+xyn-shell> test settings::tests::keymap_targets_read_as_words ... ok
+xyn-shell> test settings::tests::refresh_keeps_a_change_not_applied_and_apply_is_off_away_from_the_service ... ok
+xyn-shell> test tests::a_drag_of_a_fader_follows_the_pointer_and_is_one_step_for_undo ... ok
+xyn-shell> test tests::a_held_fader_stays_on_its_track_when_a_strip_before_it_goes ... ok
+xyn-shell> test tests::a_press_on_a_note_that_does_not_move_only_selects_it ... ok
+xyn-shell> test tests::a_press_on_a_strip_does_what_the_service_can_do_and_nothing_else ... ok
+xyn-shell> test tests::a_shell_opened_on_a_looping_pattern_keeps_its_playhead_running ... ok
+xyn-shell> test tests::a_step_pressed_on_a_rack_that_is_behind_the_session_does_not_undo_the_newer_edit ... ok
+xyn-shell> test tests::an_undo_that_takes_back_a_track_made_elsewhere_gives_a_new_layout ... ok
+xyn-shell> test tests::channel_settings_open_from_the_rack_and_act_on_the_sampler ... ok
+xyn-shell> test tests::f10_opens_settings_its_controls_act_and_each_tab_is_drawn ... ok
+xyn-shell> test tests::f6_shows_the_channel_rack_and_a_press_on_a_step_lights_it_in_the_session ... ok
+xyn-shell> test tests::pat_and_song_switch_the_engine_and_the_picker_takes_the_wheel_and_keys ... ok
+xyn-shell> test tests::play_and_stop_reach_the_session ... ok
+xyn-shell> test tests::settings_and_channel_settings_are_windows_like_the_others ... ok
+xyn-shell> test tests::the_frame_plays_and_keeps_presses_on_the_mixer_from_the_playlist ... ok
+xyn-shell> test tests::the_hint_line_names_what_the_pointer_is_on_and_follows_its_value ... ok
+xyn-shell> test tests::the_hint_line_shows_the_keymaps_shortcut_and_the_keys_do_what_it_says ... ok
+xyn-shell> test tests::the_last_strip_of_a_project_wider_than_the_window_is_reached_by_scrolling ... ok
+xyn-shell> test tests::the_page_fits_the_window_as_it_is_laid_out_and_an_old_size_is_ignored ... ok
+xyn-shell> test tests::the_piano_roll_draws_moves_and_deletes_notes_through_the_session ... ok
+xyn-shell> test tests::the_playlist_names_the_bar_a_press_would_land_on ... ok
+xyn-shell> test tests::the_playlist_places_patterns_moves_the_playhead_and_mutes ... ok
+xyn-shell> test tests::the_rack_and_the_mixer_keep_presses_from_what_lies_under_them ... ok
+xyn-shell> test tests::the_rack_and_the_roll_are_drawn_from_what_the_session_holds ... ok
+xyn-shell> test tests::the_strips_are_drawn_and_the_picture_is_kept ... ok
+xyn-shell> test tests::the_wheel_turns_faders_and_zooms_and_right_click_solos_and_resets ... ok
+xyn-shell> test tests::the_window_is_drawn_for_the_demo_and_for_a_new_project ... ok
+xyn-shell> test tests::windows_move_by_their_title_bars_and_the_f_keys_open_and_close_them ... ok
+shutting down[Kerror: interrupted by the user

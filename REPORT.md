@@ -58,3 +58,7 @@ Authorize resolving the #149 documentation conflict on the integration branch or
 ## Resume checkpoint
 
 CONTINUE NEEDED: finish look-vm.driver (evidence/look.log), run its bin/nixos-test-driver -o with an absolute evidence/look-vm output directory, and retry daos-smoke if usage permits. Check for an existing nix process first. No desktop screenshots yet. Preserve 0886980 as the tested source. The current report and logs are on hermes/vm-verify-1218. Do not duplicate PR comments.
+
+## Credits addition, December 19
+
+Merged #71 (ee53d54) cleanly by explicit follow-up authorization. The follow-up image uses 2a94e7d88acba68c13c89101d3eeb534ec08c056, archived without REPORT.md and evidence/. Earlier checks remain on 0886980. Build audio-smoke.driver with the flags above, then use its bin/nixos-test-driver --test-script /absolute/path/to/evidence/credits.py -o /absolute/path/to/evidence/credits-out. This boots the shared XynOS NixOS configuration headless.
