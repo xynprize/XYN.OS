@@ -99,6 +99,11 @@ pub fn action(route: &str) -> Option<Action<'_>> {
             json!(["candidateId"]),
         ),
         "engine.status" => ("Read engine health", json!({}), json!([])),
+        "service.paths" => (
+            "Read project and sample import directories",
+            json!({}),
+            json!([]),
+        ),
         "engine.restart" => (
             "Restart the engine and restore the project",
             json!({}),
@@ -748,6 +753,12 @@ pub struct KeyAction {
 
 /// Local terminal actions have simple, terminal-focused default keys.
 pub const TERMINAL_ACTIONS: &[KeyAction] = &[
+    KeyAction {
+        id: "route.call",
+        label: "Call route",
+        help: "Call a native route with optional JSON arguments and show its result",
+        keys: &[":"],
+    },
     KeyAction {
         id: "select.up",
         label: "Up",

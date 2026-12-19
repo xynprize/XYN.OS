@@ -724,6 +724,19 @@ transport and model edits, and refuses audio recording and plug-in hosting
 with `UNSUPPORTED`. An existing plug-in instance can still be removed
 from the model.
 
+`service.paths {}` requires read scope and returns the daemon's resolved
+absolute `projectsRoot` and `sampleImportDir` (the `Samples` child). It
+works without an open project and while the engine is offline. Use the
+sample directory to stage imports and send `asset.register` a path such
+as `Samples/<sha256>.wav`, including while editing a bundle. The service
+marks the asset `rootRelative` in the project. The route reports paths without creating directories or
+accepting writes over the socket. The client can reuse its local WAV
+conversion and the ordinary asset registration and transaction routes.
+An unconfigured store returns `UNSUPPORTED` with `project storage is not
+configured`. A store without an absolute path or with a non-UTF-8 path
+returns `project root is not available` or `project root is not valid
+UTF-8`, respectively.
+
 The default socket scope grants all four native capabilities. The host can
 set a narrower profile in `DaemonConfig`. A connection can narrow it
 further with the existing `session.restrict` handshake.
@@ -854,6 +867,18 @@ per-tap per-channel sample peak, RMS, true peak and clip count together.
 The adapter advertises no meter source until Maolan exposes those values
 or a suitable off-thread audio view.
 
+| Control route | Maolan daemon behavior |
+| --- | --- |
+| `track.create`, `track.remove`, `track.set` (`gainDb`, `muted`, `arm`, `inputMonitor`) | Applies the live strip or capture settings for the supported track type. Master gain and mute use hardware output. |
+| `track.set` (`pan`, `phaseInvert`, `swapLR`, `stereoSeparation`, `solo`, `soloSafe`) | Plays on ordinary strips. Unsupported master fields report `the master field FIELD (hardware output has gain and mute only) is not supported by the Maolan engine adapter yet`. |
+| `track.set` (`name`, `colour`, `displayOrder`, `rowHeight`, `folded`, `meterTap`, `fxOff`), `track.reorder`, `track.setInput` | Stores project state. Live audio uses the configured capture source. `fxOff` is held for live inserts. Meter subscriptions have no Maolan frames. |
+| `track.set` (custom `mainOutput`, non-neutral `busKind`) | `UNSUPPORTED` with ``the track field `FIELD` is not supported by the Maolan engine adapter yet``. |
+| `bus.create`, `send.add`, `send.set`, `send.remove`, `route.connect`, `route.disconnect` | `UNSUPPORTED` with `a bus`, `a send` or `custom routing` followed by `is not supported by the Maolan engine adapter yet`. |
+| `fx.add`, `fx.move`, `fx.remove`, `fx.bypass`, `fx.setParam`, `fx.setParamValue`, `fx.setMix` | Live inserts are unavailable. The adapter returns `a plug-in insert is not supported by the Maolan engine adapter yet` for native insert edits and `this command is not supported by the Maolan engine adapter yet` for `fx.setMix`. Model or registry validation may refuse the edit earlier. |
+| `transport.play`, `transport.stop`, `transport.seek`, `transport.setTempo`, `transport.setPlayMode`, `loop.set`, `loop.clear` | Drives the live transport or loop. `transport.record` requires an open capture source. With no input, the returned `UNSUPPORTED` message starts with `no audio input is open`. |
+| `project.undo`, `project.redo`, `project.open`, `engine.restart` | Rebuilds the live graph where applicable under the existing project history, asset and queued-take rules. |
+| `engine.status`, `project.audit`, `service.paths`, library routes, `render.export`, `render.stems`, `render.cancel` | Reads service state or runs service-side work. Offline export uses the renderer's own limits and refusals. |
+
 #### Mixer fields
 
 `project.get` returns every strip's mixer settings, including these neutral values.
@@ -972,10 +997,11 @@ or `"postFader"`. Schema 14 persists it and older checkpoints default
 to post-fader.
 
 Daemon recovery can serve a recovered model with the engine offline.
-The initial `project.get` returns `journalWarning` for a degraded startup,
-and the engine event feed reports the reason. Engine mutations and preview
-remain gated until restart restores the graph. Restart publishes a
-transport event with `reset: true` before attempting that restore. A
+Each first page of `project.get` includes `journalWarning` for a degraded
+startup until the project is replaced. The engine event feed reports the
+reason. Engine mutations and preview remain gated until restart restores the
+graph. Restart publishes a transport event with `reset: true` before attempting
+that restore. A
 missing remembered checkpoint starts an empty session and reports a startup
 warning. A healthy engine remains available, and the previous path stays
 remembered until an explicit attachment change succeeds. The socket client
@@ -1011,6 +1037,18 @@ checks authorization through publication. Sampler exports return the
 The daemon renews a spent scan budget once the active child finishes, with
 at least one second between budget renewals. Retry delays and quarantine
 state carry across batches.
+
+`plugin.scan` returns `status: "queued"` for an accepted candidate or
+`"alreadyKnown"` for one already tracked by the queue. Both results and
+`plugin.list` include `scanBudgetExhausted` when the scanner is configured.
+When it is `true`, waiting candidates resume automatically on the next
+batch. Use `plugin.list` to read the current `scanStatus` and budget state
+without resubmitting. Without a configured supervisor, `plugin.scan`
+returns `UNSUPPORTED` with `Plugin scanner is not configured`. No audio
+engine operation is required for either route. The standard `xynd` and
+`xynd-maolan` startup currently loads the installed plug-in registry. The
+host still needs to provide the supervisor and approved candidate inventory
+for live scan submission and progress.
 
 `plugin.list` pages through `installed` descriptions, individual `labBuild`
 records and `scanCandidate` entries. A Lab record includes `hash`, `format`,
@@ -1058,9 +1096,17 @@ All registered actions are listed by `xyn --help` and available as
 standalone `call("route.name", "JSON object")` with the current project
 revision. For example, `xyn -c 'call("engine.status", "{}")'` reads
 engine status. Escape embedded JSON quotes in XynScript strings.
+The `track` namespace reserves only `create`, `reorder` and `setInput` as
+methods. Other mixer methods still resolve a track alias, for example
+`let track = channel2; track.route(channel8)`.
 `events.subscribe` streams on the CLI when run directly, with
 `xyn -c` or from a file using `xyn run`. Reversible multi-edit
 XynScript programs continue to use transactions.
+The CLI prints a `journalWarning` to stderr, including one received while
+reading a snapshot for script planning or REPL completion. A printed JSON
+response keeps the field on stdout. Startup recovery warnings remain in
+snapshots across clients until a successful project open, new project or
+snapshot restore.
 
 The terminal mixer reads the initial engine status from `project.get`
 and follows subsequent engine and transport events. Its help includes
@@ -1068,6 +1114,13 @@ solo, pan, phase inversion, channel swap, stereo separation and FX-off.
 Edits use the current revision and displays refresh from acknowledged
 state. The peak readout follows the latest metering snapshot when
 available. Its meter feed is opt-in at 30 Hz.
+The TUI subscribes to `record.take` and `record.warning` and reports take
+imports in the status line. Open the mixer route prompt with `:` to call
+`service.paths`, `plugin.scan {"candidateId":"…"}`, `plugin.list`, and
+other native routes and read their JSON results. The mixer manages its own
+event subscription and sets the envelope transaction ID for
+`project.preview` and `project.transaction`. MCP clients use the same command and event schemas,
+including `xyn_service_paths` and `xyn_plugin_scan`.
 
 #### Recorded takes
 
@@ -1111,8 +1164,14 @@ project store. It verifies a portable hash-named WAV before creating a
 temporary `.wav` symlink in the engine's private cache. Project paths and
 asset IDs retain their stored spelling.
 
-Pattern clip edits update the model and export. The pattern playback thread
-owns live pattern playback.
+Maolan plays `clip.place` with the supported Xyn Sampler. The live adapter
+currently refuses `clip.move`, `clip.resize` and `clip.remove` with
+`UNSUPPORTED` and `this command is not supported by the Maolan engine adapter yet`.
+Those edits are available in the model and work with compatible engines.
+`audioClip.place`, `audioClip.trim`, `audioClip.split`, `audioClip.move` and
+`audioClip.remove` play live with verified WAVs at the device rate.
+`audioClip.fade` returns `UNSUPPORTED` with
+`an audio clip fade is not supported by the Maolan engine adapter yet`.
 
 Pattern and audio clips retain separate edit routes. These Edit-scoped
 commands each use the existing transaction, history and journal paths.

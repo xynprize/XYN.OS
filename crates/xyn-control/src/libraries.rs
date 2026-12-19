@@ -349,7 +349,11 @@ impl LibraryServices {
                 json!({"kind":"scanCandidate","candidateId":id,"format":candidate.format,"scanStatus":state})
             })
         });
-        page(descriptors.chain(builds).chain(candidates), cursor)
+        let mut result = page(descriptors.chain(builds).chain(candidates), cursor);
+        if let Some(scans) = &self.scans {
+            result["scanBudgetExhausted"] = json!(scans.queue.budget_exhausted());
+        }
+        result
     }
 
     pub(crate) fn plugin_scan(&mut self, id: &str) -> Result<Value, Error> {
@@ -379,7 +383,8 @@ impl LibraryServices {
                 ));
             }
         };
-        Ok(json!({"candidateId":id,"status":result}))
+        Ok(json!({"candidateId":id,"status":result,
+            "scanBudgetExhausted":scans.queue.budget_exhausted()}))
     }
 }
 
@@ -639,11 +644,11 @@ mod tests {
             )["entries"]
                 .is_array()
         );
-        assert_eq!(
-            apply("plugin.scan", json!({"candidateId":"clip"}))["status"],
-            "queued"
-        );
+        let scan = apply("plugin.scan", json!({"candidateId":"clip"}));
+        assert_eq!(scan["status"], "queued");
+        assert_eq!(scan["scanBudgetExhausted"], false);
         let plugins = apply("plugin.list", json!({}));
+        assert_eq!(plugins["scanBudgetExhausted"], false);
         assert_eq!(plugins["entries"][0]["pluginId"], "fixture:known");
         assert_eq!(plugins["entries"][1]["scanStatus"], "waiting");
         let track = "00000000-0000-4000-8000-000000000001";
@@ -663,6 +668,45 @@ mod tests {
         let state = apply("project.get", json!({}));
         assert!(state["tracks"][track]["effects"][known]["missing"].is_null());
         assert_eq!(state["tracks"][track]["effects"][missing]["missing"], true);
+    }
+
+    #[test]
+    fn scan_routes_report_an_exhausted_budget_and_keep_candidates_waiting() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut libraries = LibraryServices::default();
+        let supervisor =
+            xyn_plugin_scan::Supervisor::new("/bin/false".into(), Default::default()).unwrap();
+        let queue = ScanQueue::new(
+            supervisor,
+            xyn_plugin_scan::queue::Limits {
+                max_jobs: 1,
+                max_attempts: 1,
+                initial_backoff_ms: 10,
+                max_backoff_ms: 100,
+                batch_attempt_budget: 0,
+            },
+        );
+        libraries.set_scanner(
+            queue,
+            BTreeMap::from([(
+                "approved".into(),
+                Candidate {
+                    path: directory.path().join("approved.clap"),
+                    bundle: None,
+                    hash: [3; 32],
+                    format: xyn_plugin_scan::Format::Clap,
+                    moduleinfo: None,
+                },
+            )]),
+        );
+
+        let queued = libraries.plugin_scan("approved").unwrap();
+        assert_eq!(queued["status"], "queued");
+        assert_eq!(queued["scanBudgetExhausted"], true);
+        libraries.poll();
+        let listed = libraries.plugin_list(0);
+        assert_eq!(listed["scanBudgetExhausted"], true);
+        assert_eq!(listed["entries"][0]["scanStatus"], "waiting");
     }
 
     #[test]

@@ -134,6 +134,7 @@ impl<E: EngineControl> Session<E> {
         self.project = saved.project;
         self.project_generation = next;
         self.active_file = None;
+        self.startup_warning = None;
         self.history = History::default();
         self.launches = super::launch::LaunchSchedule::default();
         self.revision = next;

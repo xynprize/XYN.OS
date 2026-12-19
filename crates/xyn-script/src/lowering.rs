@@ -465,7 +465,9 @@ impl<'a, F: FnMut() -> String> Planner<'a, F> {
         let ExprKind::Member { object, name } = &callee.kind else {
             return Err(at(callee.span, "unsupported function"));
         };
-        if matches!(object.kind, ExprKind::Identifier("track")) {
+        if matches!(object.kind, ExprKind::Identifier("track"))
+            && matches!(*name, "create" | "reorder" | "setInput")
+        {
             return self.track_action(name, args, expr.span);
         }
         if let Some(result) = self.timeline_action(object, name, args, expr.span) {
@@ -940,6 +942,7 @@ mod native_calls {
         };
         for (route, args) in [
             ("engine.status", json!({})),
+            ("service.paths", json!({})),
             ("engine.restart", json!({})),
             ("render.export", json!({"path":"Mix"})),
             ("render.stems", json!({"path":"Stems","trackIds":["track"]})),
