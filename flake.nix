@@ -30,6 +30,7 @@
       sharedModules = [
         musnix.nixosModules.musnix
         self.nixosModules.default
+        { xyn.credits.rustNotices = rust.notices; }
       ];
 
       mkHost =
@@ -73,6 +74,8 @@
         xyn-shell = pkgs.callPackage ./shell { };
         # Boot splash, login screen, Plasma look and colours, cut from the boot clip (design/os).
         xyn-look = pkgs.callPackage ./design/os { };
+        # Rust third-party licence notices (licensing/README.md).
+        third-party-notices = rust.notices;
         # D04 spike (not a check: it records verdicts instead of failing, and boots a VM).
         maolan-spike = pkgs.callPackage ./spikes/maolan { };
         maolan-spike-vm = import ./tests/nixos/maolan-spike.nix {
@@ -120,6 +123,7 @@
         shell-clippy = self.packages.${system}.xyn-shell.clippy;
         shell-fmt = self.packages.${system}.xyn-shell.fmt;
         look = self.packages.${system}.xyn-look;
+        rust-notices = rust.notices;
         # Boots a headless XynOS guest and checks the PipeWire/JACK audio path (D02). Needs KVM to be fast.
         audio-smoke = import ./tests/nixos/audio-smoke.nix {
           inherit pkgs sharedModules;

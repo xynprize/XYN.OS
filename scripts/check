@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fast local gate, same as CI: evaluate every output, Nix lint, Rust fmt/clippy/test, fixtures. No VMs.
+# Fast local gate, same as CI: evaluate every output, Nix lint, Rust fmt/clippy/test/licence notices, fixtures. No VMs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 nix flake check --no-build
@@ -8,5 +8,6 @@ nix build --no-link -L \
   .#checks.x86_64-linux.rust-fmt \
   .#checks.x86_64-linux.rust-clippy \
   .#checks.x86_64-linux.rust-test \
+  .#checks.x86_64-linux.rust-notices \
   .#checks.x86_64-linux.fixtures
 echo "check: ok"

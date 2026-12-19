@@ -43,18 +43,22 @@ checks it isn't silent, and checks `pw-jack` sees the graph. Without `/dev/kvm` 
 In WSL, from the repo:
 ```
 scripts/build-vbox
-mkdir -p /mnt/c/XynOS && cp -L result-vbox/*.ova /mnt/c/XynOS/
+mkdir -p /mnt/d/XynOS && cp -L result-vbox/*.ova /mnt/d/XynOS/
 ```
+The appliance and the VM disk need tens of GB, so this runbook keeps everything on the `D:` drive.
+Any drive with space works; replace `D:` (and `/mnt/d`) throughout.
 The first build downloads several GB from cache.nixos.org and takes a while.
 
 ## 3. Import and configure in VirtualBox
 
 1. **(installs)** VirtualBox 7.1 or newer.
-2. File → Import Appliance → `C:\XynOS\xynos*.ova`. Keep the defaults (8 GB RAM, 6 vCPU).
+2. File → Import Appliance → `D:\XynOS\xynos*.ova`. Keep the defaults (8 GB RAM, 6 vCPU), and set
+   **Machine Base Folder** to `D:\XynOS\VMs` so the VM disk lands on `D:` too. An existing VM can be
+   moved later with Machine → Move.
 3. Settings → Audio: Host Audio Driver **Windows Audio Session (WASAPI)**, Controller **Intel HD Audio**,
    tick **Enable Audio Output** and **Enable Audio Input**.
 4. Optional shared folder for your own test audio: Settings → Shared Folders → add
-   `C:\XynOS\audio`, name `audio`, tick **Auto-mount**. It appears in the guest at `/media/sf_audio`.
+   `D:\XynOS\audio`, name `audio`, tick **Auto-mount**. It appears in the guest at `/media/sf_audio`.
 5. Optional SSH from Windows: Settings → Network → Adapter 1 (NAT) → Port Forwarding → host
    `127.0.0.1:2222` → guest `22`. SSH is key-only. Keys trusted on the test guests live in
    `hosts/test-guest-keys.nix`; add yours there (public key only) and rebuild the OVA, or deploy to the
