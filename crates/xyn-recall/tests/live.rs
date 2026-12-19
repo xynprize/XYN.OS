@@ -12,6 +12,9 @@ use xyn_recall::{
     policy::{Descriptor, GrantHandle, PolicyRegistry, SourceClass, SourceId},
 };
 
+// A concurrent fork can inherit a writable script descriptor until exec, causing ETXTBSY.
+static RECORDER: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 const ID: SourceId = SourceId(4);
 const SAMPLES: [f32; 4] = [0.25, -0.5, 1.0, -0.0];
 
@@ -75,6 +78,7 @@ fn until(mut check: impl FnMut() -> bool) {
 
 #[test]
 fn split_raw_samples_are_exact_and_child_failure_ends_the_source() {
+    let _recorder = RECORDER.lock().unwrap();
     let fake = Fake::new("crash", "exit 7");
     let (mut registry, grant) = setup();
     grant.grant(0, None).unwrap();
@@ -97,6 +101,7 @@ fn split_raw_samples_are_exact_and_child_failure_ends_the_source() {
 
 #[test]
 fn revoke_signals_the_child_before_polling_and_regrant_cannot_drain_old_bytes() {
+    let _recorder = RECORDER.lock().unwrap();
     let fake = Fake::new("revoke", "exec sleep 30");
     let (mut registry, grant) = setup();
     grant.grant(0, None).unwrap();
@@ -123,6 +128,7 @@ fn revoke_signals_the_child_before_polling_and_regrant_cannot_drain_old_bytes() 
 
 #[test]
 fn expired_grant_refuses_launch_and_clock_expiry_stops_the_live_child() {
+    let _recorder = RECORDER.lock().unwrap();
     let fake = Fake::new("expiry", "exec sleep 30");
     let (mut registry, grant) = setup();
     grant.grant(0, Some(2)).unwrap();
