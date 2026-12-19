@@ -1,6 +1,9 @@
 use std::{
     env, fs, io,
-    os::unix::net::{UnixDatagram, UnixStream},
+    os::unix::{
+        fs::DirBuilderExt,
+        net::{UnixDatagram, UnixStream},
+    },
     path::{Path, PathBuf},
     process::{Child, Command as Process, ExitStatus, Stdio},
     sync::atomic::{AtomicUsize, Ordering},
@@ -24,14 +27,24 @@ struct Fixture(PathBuf);
 
 impl Fixture {
     fn new() -> Self {
+        // Each edit fsyncs before replying. Keep host disk stalls out of the
+        // three-second socket deadline without retrying an ambiguous edit.
+        Self::in_roots(Path::new("/dev/shm"), &env::temp_dir())
+    }
+
+    fn in_roots(preferred: &Path, fallback: &Path) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let root = env::temp_dir().join(format!(
+        let name = format!(
             "xynd-life-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        fs::create_dir(&root).unwrap();
-        Self(root)
+        );
+        let create = |base: &Path| -> io::Result<Self> {
+            let root = base.join(&name);
+            fs::DirBuilder::new().mode(0o700).create(&root)?;
+            Ok(Self(root))
+        };
+        create(preferred).or_else(|_| create(fallback)).unwrap()
     }
 
     fn socket(&self) -> PathBuf {
@@ -91,6 +104,19 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
+}
+
+#[test]
+fn lifecycle_storage_prefers_shared_memory_and_falls_back_when_unavailable() {
+    let base = Fixture::new();
+    let preferred = base.0.join("shm");
+    fs::create_dir(&preferred).unwrap();
+    let first = Fixture::in_roots(&preferred, &base.0);
+    assert_eq!(first.0.parent(), Some(preferred.as_path()));
+    drop(first);
+    fs::remove_dir(&preferred).unwrap();
+    let second = Fixture::in_roots(&preferred, &base.0);
+    assert_eq!(second.0.parent(), Some(base.0.as_path()));
 }
 
 struct DaemonChild(Child);
