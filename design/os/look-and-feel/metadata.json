@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "XynOS" }],
+        "Description": "XynOS: Xyn Dark colours, the hand and coins as wallpaper, and the end of the boot clip as the splash",
+        "Id": "org.xynos.desktop",
+        "License": "XynOS mark: licence not yet decided (design/brand/README.md)",
+        "Name": "XynOS",
+        "Version": "0.1",
+        "Website": "https://github.com/ethanrxla/XYN.OS"
+    },
+    "X-Plasma-APIVersion": "2"
+}

@@ -35,33 +35,53 @@ impl Project {
     pub(crate) fn descriptors(&self) -> BTreeSet<&str> {
         self.tracks
             .values()
-            .flat_map(|track| track.effects.values())
-            .map(|effect| effect.plugin_id.as_str())
+            .flat_map(|track| {
+                track.plugin_id.as_deref().into_iter().chain(
+                    track
+                        .effects
+                        .values()
+                        .map(|effect| effect.plugin_id.as_str()),
+                )
+            })
             .collect()
     }
 
     /// O(instances × descriptor lookup). The marker is runtime state only.
     pub(crate) fn mark_missing_plugins(&mut self, available: impl Fn(&str) -> bool) {
-        for effect in self
-            .tracks
-            .values_mut()
-            .flat_map(|track| track.effects.values_mut())
-        {
-            effect.missing = !available(&effect.plugin_id);
+        for track in self.tracks.values_mut() {
+            track.plugin_missing = track.plugin_id.as_deref().is_some_and(|id| !available(id));
+            for effect in track.effects.values_mut() {
+                effect.missing = !available(&effect.plugin_id);
+            }
         }
     }
 
-    /// O(instances), emitting stable track and instance identifiers.
+    /// O(tracks + effects), emitting stable identifiers.
     pub(crate) fn missing_plugins(&self) -> impl Iterator<Item = Value> + '_ {
         self.tracks.iter().flat_map(|(track, model)| {
-            model.effects.iter().filter(|(_,effect)| effect.missing).map(move |(instance, effect)|
-                json!({"trackId":track,"instanceId":instance,"pluginId":effect.plugin_id}))
+            let instrument = model
+                .plugin_id
+                .as_ref()
+                .filter(|_| model.plugin_missing)
+                .map(|plugin| json!({"trackId":track,"pluginId":plugin}));
+            instrument.into_iter().chain(
+                model
+                    .effects
+                    .iter()
+                    .filter(|(_, effect)| effect.missing)
+                    .map(move |(instance, effect)| {
+                        json!({"trackId":track,"instanceId":instance,"pluginId":effect.plugin_id})
+                    }),
+            )
         })
     }
 
     /// Keep checkpoint data byte-stable. Only adapter/view payloads add the marker.
     pub(crate) fn decorate_missing_plugins(&self, payload: &mut Value, engine: bool) {
         for (track_id, track) in &self.tracks {
+            if track.plugin_missing {
+                payload["tracks"][track_id]["pluginMissing"] = true.into();
+            }
             for (instance, effect) in &track.effects {
                 if effect.missing {
                     let view = &mut payload["tracks"][track_id]["effects"][instance];

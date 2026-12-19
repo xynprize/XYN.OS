@@ -172,6 +172,16 @@ impl Wave {
             // real metadata, so the appended bytes cannot safely be guessed.
             return Err(Error::AmbiguousRecovery);
         }
+        if self.data_bytes == 0 && available >= 8 {
+            let header = at::<8>(file, self.data_offset, self.physical_bytes)?;
+            if matches!(
+                &header[..4],
+                b"LIST" | b"JUNK" | b"fact" | b"bext" | b"cue " | b"data" | b"smpl" | b"iXML"
+            ) && 8 + padded(u64::from(le32(&header, 4))) <= available
+            {
+                return Err(Error::AmbiguousRecovery);
+            }
+        }
         if self.data_bytes == 0
             && let Some((_, count)) = self.fact
             && count > 0
@@ -184,16 +194,6 @@ impl Wave {
                     _ => Error::AmbiguousRecovery,
                 })?;
                 return Ok(bytes);
-            }
-        }
-        if self.data_bytes == 0 && available >= 8 {
-            let header = at::<8>(file, self.data_offset, self.physical_bytes)?;
-            if matches!(
-                &header[..4],
-                b"LIST" | b"JUNK" | b"fact" | b"bext" | b"cue " | b"data" | b"smpl" | b"iXML"
-            ) && 8 + padded(u64::from(le32(&header, 4))) <= available
-            {
-                return Err(Error::AmbiguousRecovery);
             }
         }
         let known = if padded(self.data_bytes) == available && self.data_bytes != 0 {

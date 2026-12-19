@@ -84,7 +84,7 @@ The effort is also the first line of each prompt file.
 
 ## Blockers and workarounds
 
-- Engine: Maolan 0.4.29 with patches is the lead (ADR 004, Claude, due 15 Dec). Claude builds the adapter in `engine/maolan/`, outside this workspace, because it needs Nix and audio headers that Codex Cloud lacks. Never depend on Maolan, `engine/` or `spikes/maolan`; everything goes through the `EngineControl` trait and mock engines.
+- Engine: Maolan 0.4.29, patched upstream-first, is the engine (ADR 004, accepted 30 Nov 2026). Claude builds the adapter in `engine/maolan/`, outside this workspace, because it needs Nix and audio headers that Codex Cloud lacks. Never depend on Maolan, `engine/` or `spikes/maolan`; everything goes through the `EngineControl` trait and mock engines.
 - No RXLA test build. Never obtain, download or imitate RXLA binaries. Use the open CC0-1.0 test manifest from prompt 10 under `tests/fixtures/`.
 - No Nix in Codex Cloud. Report `scripts/check`, lint and VM tests as "pending: Claude runs scripts/check". Never claim they passed.
 - Codex Cloud cannot open pull requests (api.github.com is blocked). Push and move on; Claude opens the draft PR for each branch, stacked on the previous one. Do not retry api.github.com or look for another route.
