@@ -18,6 +18,17 @@ XynOS open source, desktop-first, no mandatory purchase. No cracks, pirated samp
 | Ardour / LMMS | Copyleft; reference or fork with compliance, never wholesale combine without review. |
 | REAPER, FL Studio, Pro Tools, Ableton, Studio One, Bitwig | Proprietary; workflow inspiration/independent tests only, no copying proprietary source/assets. |
 
+### Credits and notices
+
+How this is done in practice (see [`CREDITS.md`](../CREDITS.md) and [`licensing/README.md`](../licensing/README.md)):
+
+- `CREDITS.md` credits Nix, NixOS, Nixpkgs and every upstream XynOS uses directly, and says each component keeps its own licence.
+- Rust: `nix build .#third-party-notices` generates notices for every shipped crate with cargo-about. The `rust-notices` check fails on any licence not accepted in `licensing/about.toml`; review a new licence here before accepting it.
+- Images: the `xyn.credits` module ships `CREDITS.md`, `LICENSE`, the Rust notices and a package licence list in `/etc/xynos/credits/` for the About XynOS view.
+- SBOM: `scripts/sbom` writes SPDX/CycloneDX for a host's full runtime closure. Run it for each release and publish it with the image.
+- NixOS name: NixOS is an EU-registered trademark of the NixOS Foundation (June 2026) and its usage policy is still being drafted. Until it is published, use the name only descriptively ("built on NixOS"), never in the product name or branding, never with the NixOS logo, and with the non-affiliation line from `CREDITS.md`. Re-check when the policy lands.
+- Before distributing a public ISO or OVA: GPL and LGPL packages need their corresponding source available. Decide how (mirror the sources for the exact `flake.lock`, or a written offer) and record it here before the first public image.
+
 Open source does not automatically solve license incompatibility. AGPL/GPL combined work compatibility depends on exact terms and architecture; process separation not automatic exemption. No definitive legal advice here. Before release review source offers/network obligations, transitive deps, plugin-host relationship and any commercial terms. Public distro should work with open test plugins, RXLA independently installed only if rights allow. Never bundle private RXLA repos/keys/licensed content without approval. If Sushi's policy conflicts with proprietary plans, seek written clarification, alternative engine or commercial license only if budget/owner approves. See [R09, R11–R14](11-references.md).
 
 ## Upstream-first policy

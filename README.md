@@ -70,4 +70,5 @@ Rust is the default for new Xyn-owned code, not a requirement to rewrite Linux, 
 ## Licence
 
 Xyn-owned code is licensed [AGPL-3.0-or-later](LICENSE) ([ADR 018](docs/adr/018-license.md)). Third-party
-components keep their own licences.
+components keep their own licences. XynOS is built on NixOS; [CREDITS.md](CREDITS.md) credits the
+projects it uses and says where the full generated lists live.
