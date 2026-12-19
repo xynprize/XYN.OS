@@ -13,6 +13,7 @@ xyn-shell-core.workspace = true
 iced = { version = "=0.14.0", default-features = false, features = ["tiny-skia", "thread-pool", "x11", "wayland", "canvas", "image-without-codecs"] }
 
 [dev-dependencies]
+xyn-sampler = { path = "../../crates/xyn-sampler" }
 iced_test = "=0.14.0"
 xyn-control.workspace = true
 xyn-protocol.workspace = true

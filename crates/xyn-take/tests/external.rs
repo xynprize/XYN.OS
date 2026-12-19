@@ -104,7 +104,7 @@ fn imports_peaks_and_applies_asset_and_clip_in_one_mock_transaction() {
     let mut request = tool_request(
         "take".into(),
         "project.transaction".into(),
-        json!({"commands":take.commands(|_| false)}),
+        json!({"commands":take.commands_with_registry(|_| false)}),
         None,
     );
     request.transaction_id = Some("record-take".into());
@@ -114,7 +114,7 @@ fn imports_peaks_and_applies_asset_and_clip_in_one_mock_transaction() {
     spec.clip_id = "00000000-0000-4000-8000-000000000014".into();
     spec.start_sample += 128;
     let second = import_take(&path, &spec).unwrap();
-    let commands = second.commands(|hash| hash == take.asset.sha256);
+    let commands = second.commands_with_registry(|hash| hash == take.asset.sha256);
     assert_eq!(commands.len(), 1);
     let mut request = tool_request(
         "second".into(),
@@ -239,4 +239,62 @@ fn missing_data_size_uses_fact_and_excludes_empty_junk() {
     let copy = dir.path().join("take.recovered.wav");
     assert_eq!(fs::read(&copy).unwrap().len(), 56 + 12 * 8);
     import_take(copy, &expected(dir.path(), 12)).unwrap();
+}
+
+#[test]
+fn salvage_stops_at_the_fact_boundary_before_valid_trailing_chunks() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("take.wav");
+    let mut bytes = b"RIFF\0\0\0\0WAVEfmt ".to_vec();
+    bytes.extend(16_u32.to_le_bytes());
+    bytes.extend([3, 0, 1, 0]);
+    bytes.extend(48_000_u32.to_le_bytes());
+    bytes.extend(192_000_u32.to_le_bytes());
+    bytes.extend([4, 0, 32, 0]);
+    bytes.extend(b"fact");
+    bytes.extend(4_u32.to_le_bytes());
+    bytes.extend(480_u32.to_le_bytes());
+    bytes.extend(b"data\0\0\0\0");
+    let data_offset = bytes.len();
+    for sample in 0..480 {
+        bytes.extend((sample as f32 / 480.0).to_le_bytes());
+    }
+    let data_end = bytes.len();
+    bytes.extend(b"JUNK\0\0\0\0");
+    fs::write(&path, &bytes).unwrap();
+
+    let reports = salvage(dir.path());
+    let [
+        Salvaged::Recovered {
+            copy, frames: 480, ..
+        },
+    ] = reports.as_slice()
+    else {
+        panic!("expected only the 480 capture frames: {reports:?}");
+    };
+    let repaired = fs::read(copy).unwrap();
+    assert_eq!(repaired.len(), data_end);
+    assert_eq!(&repaired[data_offset..], &bytes[data_offset..data_end]);
+    assert_eq!(fs::read(path).unwrap(), bytes);
+}
+
+#[test]
+fn missing_data_size_rejects_leading_metadata_even_when_fact_fits() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("take.wav");
+    let mut data = wave(1);
+    data[40..44].fill(0);
+    data[44..].copy_from_slice(b"JUNK\0\0\0\0");
+    data.splice(36..36, *b"fact\x04\0\0\0\x01\0\0\0");
+    fs::write(&path, &data).unwrap();
+
+    assert!(matches!(
+        salvage(dir.path()).as_slice(),
+        [Salvaged::Unrecoverable {
+            error: TakeImportError::AmbiguousRecovery,
+            ..
+        }]
+    ));
+    assert!(!dir.path().join("take.recovered.wav").exists());
+    assert_eq!(fs::read(path).unwrap(), data);
 }
