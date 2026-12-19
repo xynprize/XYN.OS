@@ -31,3 +31,11 @@ CI vm-test comprises audio-smoke, control-preview and daos-smoke. Build command 
 * PASS #116 inactive seat denied new opens, restored on tty1, then unplug without fallback. See evidence/piano.nix and evidence/seat3.log, using the same --impure --file command. The earlier seat2.log failed fixture setup before the assertions. Retried after adding udev trigger, settle and a bounded wait. This checks new opens only. The uaccess grant covers other processes running as the active user, as demonstrated by head -c0.
 * PASS on retry for control-preview (evidence/control-retry.log). First attempt failed at tests/nixos/control-preview.nix:62, see evidence/control-preview.log. Same command and source.
 
+## Stack coverage
+
+The Nix workspace ran 40 xyn-input tests. PASS for #115 modes (7), #117 keymaps (5), #148 macros (7), #116 Piano (16) and 5 unit tests. #143 and #146 were included in this regression run. No standalone replay or benchmark measurements. See evidence/audio-smoke.log. PR comment URLs are in evidence/comments.txt.
+
+## Bugs found
+
+Intermittent guest failure at tests/nixos/control-preview.nix line 62. Reproduce with the control-preview attribute on 0886980. After editing and playing through the preview service, xyn call project.save for demo.json returned exit 1 with /run/user/1000/xyn/control.sock reporting Resource temporarily unavailable (os error 11). One failure in two runs, cause unconfirmed. No product changes.
+

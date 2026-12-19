@@ -1,0 +1,40 @@
+these 22 derivations will be built:
+  /nix/store/kmqj5gy8f2s4iapiv0n9dl9w85z0ifgd-xyn-engine-maolan-0.0.0.drv
+  /nix/store/zk0byc5ccfr7q19ynj07z326mn7rxyi7-xyn-sampler-clap-0.0.0.drv
+  /nix/store/c1f79r55256ag0xzan6y4bnd6f5rzr9s-system-path.drv
+  /nix/store/j174wwa0kcryg17vd4hw9mga4y58gp4b-dbus-1.drv
+  /nix/store/6k8xz4y0xrjdr838k3mx5kv98izcvnns-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/62q3s3n3wr2iydczj7dbwpm6x3p0cgdh-unit-dbus-broker.service.drv
+  /nix/store/f4cdzcsdv9906gkk7nw248r9l84zycra-unit-xynd.service.drv
+  /nix/store/0s3s4xvh52g47l0bj1wdxkjs2lfx8aqb-user-units.drv
+  /nix/store/45i5nd65v8slcx93z0n8bmabfp3ql6im-unit-dbus-broker.service.drv
+  /nix/store/v9fdc8hbn96kgiywchgp9gh387x215rh-X-Restart-Triggers-polkit.drv
+  /nix/store/4bcapbp7334sk3rrli87jzqka0cg2dfi-unit-polkit.service.drv
+  /nix/store/kv1143pa3hgc7xnjjr0ncwws1i822wq9-system-units.drv
+  /nix/store/x4wn0rpmhd2xs1hhkidiqs0yd342bfil-etc.drv
+  /nix/store/fp7fz11bwy6dzw89a7pwadd0k7fdlnas-activate.drv
+  /nix/store/lfzv4x0hlyp3236q3agkmfm48c8nsn9p-nixos-system-machine-test.drv
+  /nix/store/8rgld96w03ds4kkdggwq6waaf9pzg4ws-closure-info.drv
+  /nix/store/fakfr83lx4mnixcpg5n06xbnci7ajavw-test-script.drv
+  /nix/store/mg9r4sg0j61yc8i0p6q5lmgsqgb13p0f-run-nixos-vm.drv
+  /nix/store/l8l8ljwwhf0iiwbb3l0ggh0j81smd4vv-nixos-vm.drv
+  /nix/store/n8ymyrlif61vjv6w0pkfmz6kla6f79jn-driverConfiguration.json.drv
+  /nix/store/nmxhd0vcvbyn6hfrajczi1vlqfcbxl7l-nixos-test-driver-xyn-daos-smoke.drv
+  /nix/store/8w6jk02njsxwvs7y6fjfbhvak4qzv3h8-vm-test-run-xyn-daos-smoke.drv
+these 2 paths will be fetched (58.9 KiB download, 90.0 KiB unpacked):
+  /nix/store/bl47pyzdajqjqamx8wjxdzrxh4a28gvg-jq-1.8.2-doc
+  /nix/store/p1dl3zwhpc4dc17x0zzzfv1cc8mx1ywm-jq-1.8.2-man
+building '/nix/store/fakfr83lx4mnixcpg5n06xbnci7ajavw-test-script.drv'...
+copying path '/nix/store/bl47pyzdajqjqamx8wjxdzrxh4a28gvg-jq-1.8.2-doc' from 'https://cache.nixos.org'...
+copying path '/nix/store/p1dl3zwhpc4dc17x0zzzfv1cc8mx1ywm-jq-1.8.2-man' from 'https://cache.nixos.org'...
+building '/nix/store/kmqj5gy8f2s4iapiv0n9dl9w85z0ifgd-xyn-engine-maolan-0.0.0.drv'...
+building '/nix/store/zk0byc5ccfr7q19ynj07z326mn7rxyi7-xyn-sampler-clap-0.0.0.drv'...
+xyn-sampler-clap> Running phase: unpackPhase
+xyn-sampler-clap> unpacking source archive /nix/store/a29dnzaqjr8xh26ardh5f58fnny2w2is-source
+xyn-engine-maolan> Running phase: unpackPhase
+xyn-engine-maolan> unpacking source archive /nix/store/ya33d7yyr5zj9dgfc6283wws7i867rg2-source
+xyn-engine-maolan> source root is source
+xyn-engine-maolan> Executing cargoSetupPostUnpackHook
+xyn-sampler-clap> source root is source
+xyn-sampler-clap> Executing cargoSetupPostUnpackHook
+shutting down[Kerror: interrupted by the user
