@@ -1,6 +1,6 @@
 # ADR 019 — Haskell for the offline score compiler
 
-**Status** — Proposed, 17 December 2026. Scoped exception to [LANGSYS-01](../01-product.md#rust-first-implementation-requirement-langsys-01-p0).
+**Status** — Accepted by the founder, 19 December 2026 (proposed 17 December 2026). Scoped exception to [LANGSYS-01](../01-product.md#rust-first-implementation-requirement-langsys-01-p0).
 
 ## Context
 
