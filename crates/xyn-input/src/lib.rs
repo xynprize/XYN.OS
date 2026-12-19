@@ -2,6 +2,7 @@
 //! The shell supplies focus and physical key events and renders the indicator.
 
 mod key;
+mod keymap;
 mod live;
 mod piano;
 mod resolver;
@@ -19,3 +20,8 @@ pub use source::{InputError, InputEvent, InputSource};
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 pub use source::EvdevSource;
+
+pub use keymap::{
+    Action, ActionCatalog, ActionKind, Description, Gap, KeymapFile, LoadError, LoadedKeymap,
+    Preset, load_keymap,
+};

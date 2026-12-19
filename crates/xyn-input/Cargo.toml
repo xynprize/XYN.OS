@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 rtrb = "0.3"
+toml = "0.9"
 
 [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
 rustix = { version = "1", features = ["fs", "time"] }

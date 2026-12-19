@@ -88,3 +88,37 @@ Prepare and destroy the endpoints off the audio thread.
 
 Fixture tests cover focus, clock-to-frame placement, queue overflow,
 and allocation counts. Shell/audio integration remains pending.
+
+## Keymap presets
+
+Call `load_keymap(Preset::default().file(), user, catalog)` to load
+the XynOS preset, or select `Preset::FlStudio` or `Preset::ProTools`.
+The shell supplies the action catalog and dispatches returned IDs. Targets
+missing from the catalog appear in `gaps`. Routes that need arguments
+cannot be bound directly. The save shortcut uses a shell action so the
+shell can supply the current project path or offer Save As.
+
+The XynOS and FL Studio presets map Space to playback toggle, Ctrl+S
+to save, and F5 through F9 to Arrange, Channel Rack, Piano Roll, Plugin
+Picker, and Mixer. The plain shortcuts apply in Studio. Typing keeps
+letters and space available to the focused widget.
+
+Use the same sections in a user TOML to override physical chords.
+`[studio]` applies in Studio, `[piano]` selects notes and piano adjustments,
+`[chords]` applies modifier chords across layers, and `[toggles]` binds
+the mode controls. For example:
+
+```toml
+[studio]
+T = "none"
+
+[chords]
+"Ctrl+S" = "view:project.save" # source: my keymap
+```
+
+`describe()` exposes the resolved targets, labels and source comments.
+`PianoInput::replace_keymap` queues note-offs before installing the new
+bindings. A held physical key must be released before it can play again.
+
+Preset sources: [Image-Line shortcut manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm)
+and [Avid Pro Tools Shortcuts Guide](https://resources.avid.com/SupportFiles/PT/Pro_Tools_Shortcuts_2025.10.pdf).

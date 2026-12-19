@@ -1,0 +1,72 @@
+[studio]
+"A" = "view:edit.trim-start" # source: Avid Pro Tools Shortcuts guide
+"S" = "view:edit.trim-end" # source: Avid Pro Tools Shortcuts guide
+"D" = "view:edit.fade-in" # source: Avid Pro Tools Shortcuts guide
+"G" = "view:edit.fade-out" # source: Avid Pro Tools Shortcuts guide
+"F" = "view:edit.fade" # source: Avid Pro Tools Shortcuts guide
+"B" = "view:edit.separate" # source: Avid Pro Tools Shortcuts guide
+"C" = "view:edit.copy" # source: Avid Pro Tools Shortcuts guide
+"X" = "view:edit.cut" # source: Avid Pro Tools Shortcuts guide
+"V" = "view:edit.paste" # source: Avid Pro Tools Shortcuts guide
+"R" = "view:edit.zoom-out" # source: Avid Pro Tools Shortcuts guide
+"T" = "view:edit.zoom-in" # source: Avid Pro Tools Shortcuts guide
+"E" = "view:edit.zoom-toggle" # source: Avid Pro Tools Shortcuts guide
+"Z" = "route:project.undo" # source: Avid Pro Tools Shortcuts guide
+"Space" = "view:transport.toggle" # source: Avid Pro Tools Shortcuts guide
+"F1" = "view:edit-mode.shuffle" # source: Avid Pro Tools Shortcuts guide
+"F2" = "view:edit-mode.slip" # source: Avid Pro Tools Shortcuts guide
+"F3" = "view:edit-mode.spot" # source: Avid Pro Tools Shortcuts guide
+"F4" = "view:edit-mode.grid" # source: Avid Pro Tools Shortcuts guide
+"F5" = "view:tool.zoom" # source: Avid Pro Tools Shortcuts guide
+"F6" = "view:tool.trim" # source: Avid Pro Tools Shortcuts guide
+"F7" = "view:tool.select" # source: Avid Pro Tools Shortcuts guide
+"F8" = "view:tool.grab" # source: Avid Pro Tools Shortcuts guide
+"F9" = "view:tool.scrub" # source: Avid Pro Tools Shortcuts guide
+"F10" = "view:tool.pencil" # source: Avid Pro Tools Shortcuts guide
+
+[piano]
+"Z" = "note:0" # source: XynOS prompt 38 defaults
+"S" = "note:1" # source: XynOS prompt 38 defaults
+"X" = "note:2" # source: XynOS prompt 38 defaults
+"D" = "note:3" # source: XynOS prompt 38 defaults
+"C" = "note:4" # source: XynOS prompt 38 defaults
+"V" = "note:5" # source: XynOS prompt 38 defaults
+"G" = "note:6" # source: XynOS prompt 38 defaults
+"B" = "note:7" # source: XynOS prompt 38 defaults
+"H" = "note:8" # source: XynOS prompt 38 defaults
+"N" = "note:9" # source: XynOS prompt 38 defaults
+"J" = "note:10" # source: XynOS prompt 38 defaults
+"M" = "note:11" # source: XynOS prompt 38 defaults
+"Q" = "note:12" # source: XynOS prompt 38 defaults
+"2" = "note:13" # source: XynOS prompt 38 defaults
+"W" = "note:14" # source: XynOS prompt 38 defaults
+"3" = "note:15" # source: XynOS prompt 38 defaults
+"E" = "note:16" # source: XynOS prompt 38 defaults
+"R" = "note:17" # source: XynOS prompt 38 defaults
+"5" = "note:18" # source: XynOS prompt 38 defaults
+"T" = "note:19" # source: XynOS prompt 38 defaults
+"6" = "note:20" # source: XynOS prompt 38 defaults
+"Y" = "note:21" # source: XynOS prompt 38 defaults
+"7" = "note:22" # source: XynOS prompt 38 defaults
+"U" = "note:23" # source: XynOS prompt 38 defaults
+"I" = "note:24" # source: XynOS prompt 38 defaults
+"9" = "note:25" # source: XynOS prompt 38 defaults
+"O" = "note:26" # source: XynOS prompt 38 defaults
+"0" = "note:27" # source: XynOS prompt 38 defaults
+"P" = "note:28" # source: XynOS prompt 38 defaults
+"-" = "piano:octave-down" # source: XynOS prompt 38 defaults
+"=" = "piano:octave-up" # source: XynOS prompt 38 defaults
+"[" = "piano:velocity-down" # source: XynOS prompt 38 defaults
+"]" = "piano:velocity-up" # source: XynOS prompt 38 defaults
+
+[chords]
+"Ctrl+Z" = "route:project.undo" # source: Avid Pro Tools Shortcuts guide
+"Ctrl+S" = "view:project.save" # source: Avid Pro Tools Shortcuts guide
+"Ctrl+E" = "view:edit.separate" # source: Avid Pro Tools Shortcuts guide
+"Ctrl+D" = "view:edit.duplicate" # source: Avid Pro Tools Shortcuts guide
+"Ctrl+=" = "view:edit-mix.toggle" # source: Avid Pro Tools Shortcuts guide
+"Ctrl+Space" = "route:transport.record" # source: prompt 39 Windows/Linux mapping; unverified
+
+[toggles]
+"Ctrl+T" = "piano" # source: XynOS prompt 37 defaults
+"Ctrl+Shift+T" = "off" # source: XynOS prompt 37 defaults
