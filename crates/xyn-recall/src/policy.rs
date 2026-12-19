@@ -91,6 +91,7 @@ pub(crate) struct Authority {
     callback_tick: AtomicU64,
     control_tick: AtomicU64,
     audit: Arc<Mutex<Audit>>,
+    pub(crate) live_child: Mutex<Option<crate::live::LiveChild>>,
 }
 
 #[derive(Debug)]
@@ -133,7 +134,7 @@ impl Authority {
         publication.allowed().then_some(publication)
     }
 
-    fn tick(&self, tick: u64) {
+    pub(crate) fn tick(&self, tick: u64) {
         self.control_tick.fetch_max(tick, Ordering::AcqRel);
     }
 
@@ -179,6 +180,10 @@ impl GrantHandle {
     /// O(1). The next callback observes the new deadline without locks or syscalls.
     pub fn revoke(&self, now: u64) {
         let authority = &self.0;
+        let mut live = authority.live_child.lock().unwrap();
+        if let Some(child) = live.as_mut() {
+            child.stop();
+        }
         authority.deadline.store(0, Ordering::Release);
         authority.revocation.fetch_add(1, Ordering::AcqRel);
         authority.tick(now);
@@ -192,7 +197,13 @@ impl GrantHandle {
 
     /// Advance the injected clock when callbacks are paused or absent.
     pub fn advance_clock(&self, tick: u64) {
+        let mut live = self.0.live_child.lock().unwrap();
         self.0.tick(tick);
+        if !self.0.allowed()
+            && let Some(child) = live.as_mut()
+        {
+            child.stop();
+        }
     }
 }
 
@@ -244,6 +255,7 @@ impl<const N: usize> PolicyRegistry<N> {
             callback_tick: AtomicU64::new(0),
             control_tick: AtomicU64::new(0),
             audit: self.audit.clone(),
+            live_child: Mutex::new(None),
         });
         self.sources
             .insert(descriptor.id, (authority.clone(), false));
@@ -318,10 +330,21 @@ impl<const N: usize> PolicyRegistry<N> {
 #[derive(Debug)]
 pub struct Session<'a, const N: usize> {
     capture: Capture<'a, N>,
-    authority: &'a Authority,
+    pub(crate) authority: &'a Authority,
 }
 
 impl<const N: usize> Session<'_, N> {
+    pub(crate) fn live_allowed(&self) -> bool {
+        self.authority.descriptor.class != SourceClass::MidiPort
+            && self.authority.allowed()
+            && !self.capture.producer.disconnected
+    }
+
+    pub(crate) fn disconnect_live(&mut self) {
+        self.capture.producer.disconnect();
+        self.capture.worker.drain();
+    }
+
     /// O(1). Split the policy-managed producer from the worker and export access.
     pub fn split(&mut self) -> (PolicyProducer<'_, N>, PolicyWorker<'_, N>) {
         (

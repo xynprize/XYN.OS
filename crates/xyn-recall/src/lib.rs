@@ -9,6 +9,7 @@
 //! endpoints off the audio thread. Read segments borrow the ring and allocate no snapshots.
 
 pub mod export;
+pub mod live;
 pub mod policy;
 pub mod registry;
 pub mod timeline;
