@@ -233,3 +233,15 @@ the last graph stale and schedules a fresh connection with bounded backoff.
 A new connection rebuilds its registry so removed objects cannot survive a
 restart. The stream bounds each line to 64 KiB, each batch and registry
 payload to 1 MiB, and the registry to 4,096 objects and pending identities.
+
+## Live Patch application
+
+`patch_apply::Applier` accepts a validated `Plan` and a fresh live monitor.
+Dry-run returns exact argv and the expected graph. Apply verifies the
+graph and endpoint identities before each invocation and waits for monitor
+confirmation after it. On failure it reverses confirmed changes in reverse
+order, checks connection generation and identities before every rollback,
+and reports the observed graph and any unresolved rollback. Removals use
+the individual link ID. Explicit successful removals are removed from
+device hotplug history. Recording defers live route changes. Delay,
+downmix and other channel transforms require a different adapter.

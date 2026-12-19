@@ -4,6 +4,7 @@ pub mod device;
 pub mod events;
 pub mod live;
 pub mod patch;
+pub mod patch_apply;
 pub mod stats;
 mod topology;
 
