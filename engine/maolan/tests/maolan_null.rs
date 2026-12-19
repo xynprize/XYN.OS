@@ -262,3 +262,81 @@ fn a_take_recorded_by_the_real_engine_becomes_a_clip() {
     let model = call(&mut session, "project.get", json!({}));
     assert_eq!(model["audioClips"].as_object().unwrap().len(), 1);
 }
+
+/// ALSA configuration is process-global. Keep the file PCMs isolated from
+/// parallel tests and never open a real microphone or speaker.
+#[test]
+fn stopped_monitor_passes_live_audio_without_moving_the_playhead() {
+    use std::time::{Duration, Instant};
+
+    if std::env::var_os("XYN_MONITOR_CHILD").is_none() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::write(
+            root.join("alsa.conf"),
+            r#"pcm.null { type null }
+               pcm.source { type file slave.pcm "null" file "/dev/null" infile "in.raw" format "raw" }
+               pcm.sink { type file slave.pcm "null" file "out.raw" format "raw" }
+            "#,
+        ).unwrap();
+        let tone: Vec<u8> = (0..48000)
+            .flat_map(|i| {
+                let sample = ((i as f32 * 0.1).sin() * 200_000_000.0) as i32;
+                sample.to_le_bytes().repeat(2)
+            })
+            .collect();
+        std::fs::write(root.join("in.raw"), tone.repeat(10)).unwrap();
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .current_dir(root)
+            .env("ALSA_CONFIG_PATH", root.join("alsa.conf"))
+            .env("XYN_MONITOR_CHILD", "1")
+            .args([
+                "--exact",
+                "stopped_monitor_passes_live_audio_without_moving_the_playhead",
+            ])
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+    let root = std::env::current_dir().unwrap();
+    let device = DeviceConfig {
+        device: "sink".into(),
+        input_device: Some("source".into()),
+        ..DeviceConfig::default()
+    };
+    let mut engine = MaolanEngine::start(device, &root.join("engine"), &root).unwrap();
+    engine
+        .apply(&command(
+            "track.create",
+            json!({"trackId": A, "name":"Mic"}),
+        ))
+        .unwrap();
+    engine.transport(TransportCommand::Seek(960)).unwrap();
+    let monitor = |mode: &str| command("track.set", json!({"trackId": A, "inputMonitor":mode}));
+    engine.apply(&monitor("on")).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let data = std::fs::read("out.raw").unwrap();
+        if data
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|s| i32::from_le_bytes(*s).unsigned_abs() > 1_000_000)
+        {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "no monitored signal while stopped"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let stop = engine.transport(TransportCommand::Stop).unwrap();
+    assert_eq!(
+        (stop.mode, stop.position_ticks),
+        (TransportMode::Stopped, 960)
+    );
+    engine.apply(&monitor("off")).unwrap();
+    assert!(engine.failure().is_none());
+}

@@ -1294,22 +1294,29 @@ fn an_input_that_refuses_is_not_tried_again_on_every_arm() {
 }
 
 #[test]
-fn a_stall_as_the_recording_stops_says_the_take_is_lost() {
-    let mut rig = recording_rig();
-    rig.ok("track.create", create(A));
-    rig.ok("track.set", json!({"trackId": A, "arm": true}));
-    rig.ok("transport.record", json!({}));
-    rig.fake
-        .borrow_mut()
-        .fail_on("stop recording", BackendError::Stalled { sample: 0 });
-    let err = rig.refused("transport.stop", json!({}));
-    assert_eq!(err.code, ErrorCode::RtBusy);
-    assert!(err.message.contains("take is lost"), "{}", err.message);
-    assert!(audio_clips(&mut rig).is_empty());
-    // A fresh engine holds the project, stopped, and records again.
-    assert_eq!(rig.ok("transport.record", json!({}))["mode"], "recording");
-    rig.ok("transport.stop", json!({}));
-    assert_eq!(audio_clips(&mut rig).len(), 1);
+fn recording_stop_preserves_takes_across_transient_and_persistent_stalls() {
+    for stalls in [1, 2] {
+        let mut rig = recording_rig();
+        rig.ok("track.create", create(A));
+        rig.ok("track.set", json!({"trackId": A, "arm": true}));
+        rig.ok("transport.record", json!({}));
+        let restarts = rig.fake.borrow().restarts;
+        for _ in 0..stalls {
+            rig.fake
+                .borrow_mut()
+                .fail_on("stop recording", BackendError::Stalled { sample: 0 });
+        }
+        if stalls == 2 {
+            let err = rig.refused("transport.stop", json!({}));
+            assert_eq!(err.code, ErrorCode::RtBusy);
+            assert!(err.message.contains("retry Stop"), "{}", err.message);
+        }
+        assert_eq!(rig.ok("transport.stop", json!({}))["mode"], "stopped");
+        assert_eq!(rig.fake.borrow().restarts, restarts);
+        assert_eq!(audio_clips(&mut rig).len(), 1);
+        rig.ok("transport.stop", json!({}));
+        assert_eq!(audio_clips(&mut rig).len(), 1);
+    }
 }
 
 #[test]

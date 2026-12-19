@@ -1035,16 +1035,32 @@ impl<B: Backend> EngineControl for Adapter<B> {
             TransportCommand::Play => self.backend.play().map(|()| {
                 next.mode = TransportMode::Playing;
             }),
-            TransportCommand::Stop if recording => self.backend.stop_recording().and_then(|stop| {
-                next.mode = TransportMode::Stopped;
-                if let Some(tick) = self.live.mirror.tempo_map.sample_to_tick(stop.sample, rate) {
-                    next.position_ticks = tick;
+            TransportCommand::Stop if recording => {
+                // A responsive engine can still own the only copy of a
+                // take. Give its pending Stop one more bounded probe before
+                // returning control. Never replace it on a live stall.
+                let stop = match self.backend.stop_recording() {
+                    Err(BackendError::Stalled { .. }) => self.backend.stop_recording(),
+                    other => other,
+                };
+                if let Err(BackendError::Stalled { .. }) = stop {
+                    return Err(error(
+                        ErrorCode::RtBusy,
+                        "recording Stop still pending, retry Stop to collect the takes",
+                    ));
                 }
-                for why in &stop.failures {
-                    tracing::error!(%why, "the engine could not write a take; it is lost");
-                }
-                self.collect_takes(stop.takes)
-            }),
+                stop.and_then(|stop| {
+                    next.mode = TransportMode::Stopped;
+                    if let Some(tick) = self.live.mirror.tempo_map.sample_to_tick(stop.sample, rate)
+                    {
+                        next.position_ticks = tick;
+                    }
+                    for why in &stop.failures {
+                        tracing::error!(%why, "the engine could not write a take; it is lost");
+                    }
+                    self.collect_takes(stop.takes)
+                })
+            }
             TransportCommand::Stop => self.backend.stop().map(|sample| {
                 next.mode = TransportMode::Stopped;
                 if let Some(tick) = self.live.mirror.tempo_map.sample_to_tick(sample, rate) {

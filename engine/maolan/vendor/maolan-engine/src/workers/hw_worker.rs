@@ -690,7 +690,12 @@ impl<B: Backend> HwWorker<B> {
                 }
                 crate::cycle_trace::mark(crate::cycle_trace::TracePoint::HwCycleEnd);
                 crate::cycle_trace::mark(crate::cycle_trace::TracePoint::HwFinishedSent);
-                if let Err(e) = self.tx.send(Message::HWFinished).await {
+                let completion = if self.driver_mut().capture_stalled() {
+                    Message::HWCaptureStalled
+                } else {
+                    Message::HWFinished
+                };
+                if let Err(e) = self.tx.send(completion).await {
                     error!(
                         "{} worker failed to send HWFinished to engine: {}",
                         B::LABEL,

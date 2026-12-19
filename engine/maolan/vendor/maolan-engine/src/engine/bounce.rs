@@ -22,6 +22,12 @@ impl Engine {
 
     /// Replay requests only while the shared track graph has no bounce owner.
     pub(crate) async fn drain_pending_requests_if_idle(&mut self) {
+        // Worker Ready also calls here. It is not a safe boundary while
+        // the pool or hardware still owns the current period.
+        if self.transport.awaiting_hwfinished || !self.executor.cycle_complete() {
+            return;
+        }
+        let had_requests = !self.dispatch.pending_requests.is_empty();
         // Bound retries: a bounce with no available worker requeues itself.
         for _ in 0..self.dispatch.pending_requests.len() {
             if !self.dispatch.offline_bounce_jobs.is_empty() {
@@ -31,6 +37,11 @@ impl Engine {
                 break;
             };
             self.handle_request(next).await;
+        }
+        // Monitor toggles, track removal and Stop all pass this boundary.
+        // Reconcile once per batch, never from the audio callback.
+        if had_requests && self.dispatch.offline_bounce_jobs.is_empty() {
+            self.sync_stopped_monitor().await;
         }
     }
 
