@@ -54,3 +54,7 @@ Authorize resolving the #149 documentation conflict on the integration branch or
 * The active user's other processes can open the selected keyboard. No per-application isolation. Existing descriptors after seat change were not tested.
 * origin/main advanced after the initial checkout. All test runs use 0886980.
 * VirtualBox XynOS stayed saved. No snapshot or rebuild needed for WSL guest checks. No host permissions changed.
+
+## Resume checkpoint
+
+CONTINUE NEEDED: finish look-vm.driver (evidence/look.log), run its bin/nixos-test-driver -o with an absolute evidence/look-vm output directory, and retry daos-smoke if usage permits. Check for an existing nix process first. No desktop screenshots yet. Preserve 0886980 as the tested source. The current report and logs are on hermes/vm-verify-1218. Do not duplicate PR comments.

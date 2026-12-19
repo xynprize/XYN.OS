@@ -1,0 +1,322 @@
+these 56 derivations will be built:
+  /nix/store/9h7xyp5fcqq8504shg4kjh8d6zdj6rzi-unit-script-plymouth-start-pre-start.drv
+  /nix/store/0hfizwj5mz85qwn44i6fqcp8wbxbb7aq-unit-plymouth-start.service.drv
+  /nix/store/xyp202y34yc9wsxrjyvs9kq652srfkq4-unit-script-suid-sgid-wrappers-start.drv
+  /nix/store/0p5ksk0nwgaqdh5016gai0hwgkrj2x58-unit-suid-sgid-wrappers.service.drv
+  /nix/store/70k3vsd4lig8byd3gwlsj2lx6z9m9cpg-extra-udev-rules.drv
+  /nix/store/5m7ldd6s448wdi96snkh4xj548c6abf0-udev-rules.drv
+  /nix/store/6f109j02yciv69sx88a20aigw9ymnmkk-set-environment.drv
+  /nix/store/bh2disr2m2yksjq6khml1r48jgr97hbz-xyn-shell-0.0.0.drv
+  /nix/store/dm5i402pgqvvdcw6svzlfpwlngv9c6k3-system-path.drv
+  /nix/store/74gdrhmrazcfbbf9daiy091ap7d14kik-dbus-1.drv
+  /nix/store/zphdaqhi88dy1yhqx3f0j43659a1cb9g-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/dymcncp7hgfla2vzsqphwdqckg8193v5-unit-dbus-broker.service.drv
+  /nix/store/2q6dz5jjhv6fgcfjf2ibd462llfh661x-X-Restart-Triggers-polkit.drv
+  /nix/store/mk91wn5r0sgcxi2xv3c11ckq6y1cl5va-unit-polkit.service.drv
+  /nix/store/pnl7mygbv2j8k86068yv5km1sligh42n-unit-accounts-daemon.service.drv
+  /nix/store/kcn160q1dlzba3vy58g2vaqa3ag1ddf2-etc-sysctl.d-60-nixos.conf.drv
+  /nix/store/9z39w1lz4y5fa11xmr52n2cgqxyf1cqi-X-Restart-Triggers-systemd-sysctl.drv
+  /nix/store/x4rvin2gc3qffxrhzafj8ghkk95k3i72-unit-systemd-sysctl.service.drv
+  /nix/store/fjscx6sb3h7rqj0m1hxg4am2i13w686r-X-Restart-Triggers-systemd-udevd.drv
+  /nix/store/z84ikldw8g715mykc68z8qy58m0va7j3-unit-systemd-udevd.service.drv
+  /nix/store/8fb2lyjfhsr7q8zfvjka6c8mfn973l8q-system-units.drv
+  /nix/store/drfyki203nv1hdf25rn4q2ssvxpbwwi3-sddm.conf.drv
+  /nix/store/gdy95smzw0p4bzr79zz6b8cmbba6pvpl-etc-pam-environment.drv
+  /nix/store/ps4phkx3b41z8ap14cg0x1zlrn25ky5q-etc-profile.drv
+  /nix/store/ry45wfk6a6gh51rz2j1104rgynz7pd2l-hwdb.bin.drv
+  /nix/store/8nbj6xp0ab7xjcx97alfdk5clrvirfcg-unit-xyn-shell.service.drv
+  /nix/store/hlr2aw8x8rb0sp9kqli2m39ii8092qk4-unit-dbus-broker.service.drv
+  /nix/store/x6l6jvbwcz2460s6bsznm6igklb77zfm-user-units.drv
+  /nix/store/1w0nr5inb2hgmq1fwflplbw0dvlcfb5r-etc.drv
+  /nix/store/3r2gjka32qq88zbkn62nfjg0350a1lcc-initrd-journald.conf.drv
+  /nix/store/dqdqwlh0c3czmgadvcnk2cm15p0alffb-users-groups.json.drv
+  /nix/store/81izk688gsj0zn63sl83dgkl1m3b78b8-activate.drv
+  /nix/store/rqqzpf00dbhsjpicgwswdmb3j5irfqxg-grub-config.xml.drv
+  /nix/store/9s92p6yknsx9vy9akh1bk2ymwyadll1v-install-grub.sh.drv
+  /nix/store/jkis8dgj84n2vvdmvk9gyxg5fzl3nc6k-dry-activate.drv
+  /nix/store/a9v9rifc24vjc16qjq1qpq1ss1xw9jxy-initrd-fstab.drv
+  /nix/store/g8qz461rq4q4awh5555kqiwf011s7lkz-initrd-udev-rules.drv
+  /nix/store/j8hcdxj6x975g0ywzch79g3y1kcwx2mg-initrd-udev-rules.drv
+  /nix/store/arbb1pdg69p5fzinb4x6dw0pwnldynzy-unit-rw-sysroot-nix-store.service.drv
+  /nix/store/z51k81p0ragbg1rlzj73781m21662q3y-unit-initrd-parse-etc.service.drv
+  /nix/store/kdan4cl35sy61zajz1fpm98fhi45ib9m-initrd-units.drv
+  /nix/store/ly7m222zxa9kdzavmyip5cpyaw57xbnr-initrd-fonts.conf.drv
+  /nix/store/nhv24pjaglxsrfrh8c1mkxyk0pxddpyz-initrd-system.conf.drv
+  /nix/store/q46l2y6rmbp78l3h7pcw1v0dvvhwyljm-initrd-hostname.drv
+  /nix/store/rmhgjfsla68yjmrn910ny7qwwj83gr48-linux-6.18.65-modules-shrunk.drv
+  /nix/store/yshj6207wk4yqy00b2dd5k7x1phn5ch5-initrd-nixos.conf.drv
+  /nix/store/lrszvxi2ckqwk65wgwim4bi7ghvy7py7-initrd-linux-6.18.65.drv
+  /nix/store/lrv4nv7fwhmipzijccx7q90i6si9djz8-ensure-wrapper-integrity.drv
+  /nix/store/yxbjahcap1dmzdhyk8p2v5rrpxcrdg8q-boot.json.drv
+  /nix/store/njfvvjnzxvm3vz1ixhzbqxdsl5771dvl-nixos-system-machine-test.drv
+  /nix/store/w3w9av89chnwksnkc1hmh6rijyzv92qy-closure-info.drv
+  /nix/store/s5nj0ajn6kqlfq8m9blanbwdqs83cilh-run-nixos-vm.drv
+  /nix/store/4pyn6wc72h1c2xsg4nnxjd77s1ygg98w-nixos-vm.drv
+  /nix/store/i8camkmrd4nw19jfci3l0ss3v3nai1hq-test-script.drv
+  /nix/store/i07h7rq9i0vwpk8dndaq2immc5axhpkp-driverConfiguration.json.drv
+  /nix/store/qqfp1729wxv9g1h06nlqbjhwn096bcsj-nixos-test-driver-xyn-look.drv
+building '/nix/store/i8camkmrd4nw19jfci3l0ss3v3nai1hq-test-script.drv'...
+building '/nix/store/lrv4nv7fwhmipzijccx7q90i6si9djz8-ensure-wrapper-integrity.drv'...
+building '/nix/store/70k3vsd4lig8byd3gwlsj2lx6z9m9cpg-extra-udev-rules.drv'...
+building '/nix/store/bh2disr2m2yksjq6khml1r48jgr97hbz-xyn-shell-0.0.0.drv'...
+xyn-shell> Running phase: unpackPhase
+xyn-shell> unpacking source archive /nix/store/fzscni94ikkjd8c7zbcmzbz4df869xc7-source
+xyn-shell> source root is source
+xyn-shell> Executing cargoSetupPostUnpackHook
+ensure-wrapper-integrity> Checking that Nix store paths of all wrapped programs exist and are ELF executables... OK
+ensure-wrapper-integrity> Checking that all capabilities of all wrapped programs are valid... OK
+building '/nix/store/arbb1pdg69p5fzinb4x6dw0pwnldynzy-unit-rw-sysroot-nix-store.service.drv'...
+building '/nix/store/g8qz461rq4q4awh5555kqiwf011s7lkz-initrd-udev-rules.drv'...
+building '/nix/store/ly7m222zxa9kdzavmyip5cpyaw57xbnr-initrd-fonts.conf.drv'...
+building '/nix/store/a9v9rifc24vjc16qjq1qpq1ss1xw9jxy-initrd-fstab.drv'...
+building '/nix/store/q46l2y6rmbp78l3h7pcw1v0dvvhwyljm-initrd-hostname.drv'...
+building '/nix/store/ry45wfk6a6gh51rz2j1104rgynz7pd2l-hwdb.bin.drv'...
+xyn-shell> Finished cargoSetupPostUnpackHook
+xyn-shell> Running phase: patchPhase
+xyn-shell> Executing cargoSetupPostPatchHook
+xyn-shell> Validating consistency between /build/source/shell/Cargo.lock and /build/cargo-vendor-dir/Cargo.lock
+xyn-shell> Finished cargoSetupPostPatchHook
+hwdb.bin> Adding hwdb files for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+xyn-shell> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-shell> Running phase: configurePhase
+xyn-shell> Running phase: buildPhase
+xyn-shell> Executing cargoBuildHook
+xyn-shell> /build/source/shell /build/source
+xyn-shell> cargoBuildHook flags: -j 2 --target x86_64-unknown-linux-gnu --offline --profile release --package xyn-shell
+hwdb.bin> Adding hwdb files for package /nix/store/q4djnqklmhw2xr89yzakqsj9r3bmgi2j-libmtp-1.1.23
+hwdb.bin> Adding hwdb files for package /nix/store/pqigya4iynh95bdf6w97iha9g7d217gi-media-player-info-26
+hwdb.bin> Adding hwdb files for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+hwdb.bin> Adding hwdb files for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+hwdb.bin> Adding hwdb files for package /nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5
+xyn-shell>    Compiling proc-macro2 v1.0.107
+xyn-shell>    Compiling unicode-ident v1.0.27
+xyn-shell>    Compiling quote v1.0.47
+hwdb.bin> Adding hwdb files for package /nix/store/0z2bnmmdvq2x9pvgrjvis4kg5az8qwxc-udisks-2.11.2
+hwdb.bin> Adding hwdb files for package /nix/store/56wr2mkyhnpci4rzv20lkgj2l90aiq05-extra-udev-rules
+hwdb.bin> Adding hwdb files for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+hwdb.bin> Adding hwdb files for package /nix/store/5s5dc0ydqzdhk0r28a1hq4hdp3wnkkpc-power-profiles-daemon-0.30
+hwdb.bin> Adding hwdb files for package /nix/store/cbjjh37wb0scwg7mn2819cknjivw1gp8-libinput-1.31.3
+hwdb.bin> Adding hwdb files for package /nix/store/pf42znmqxz9hknyx1scygapc0vggl622-fwupd-2.1.10
+hwdb.bin> Adding hwdb files for package /nix/store/qldfad58fzh5k560r4fql9x1iqcynzav-pipewire-1.6.11
+hwdb.bin> Generating hwdb database...
+xyn-shell>    Compiling bitflags v2.13.2
+xyn-shell>    Compiling cfg-if v1.0.5
+xyn-shell>    Compiling log v0.4.35
+xyn-shell>    Compiling libm v0.2.16
+xyn-shell>    Compiling syn v3.0.10
+hwdb.bin> 
+building '/nix/store/3r2gjka32qq88zbkn62nfjg0350a1lcc-initrd-journald.conf.drv'...
+building '/nix/store/yshj6207wk4yqy00b2dd5k7x1phn5ch5-initrd-nixos.conf.drv'...
+building '/nix/store/dqdqwlh0c3czmgadvcnk2cm15p0alffb-users-groups.json.drv'...
+building '/nix/store/9h7xyp5fcqq8504shg4kjh8d6zdj6rzi-unit-script-plymouth-start-pre-start.drv'...
+building '/nix/store/drfyki203nv1hdf25rn4q2ssvxpbwwi3-sddm.conf.drv'...
+xyn-shell>    Compiling once_cell v1.21.4
+xyn-shell>    Compiling smallvec v1.16.6
+xyn-shell>    Compiling autocfg v1.5.1
+xyn-shell>    Compiling num-traits v0.2.19
+building '/nix/store/gdy95smzw0p4bzr79zz6b8cmbba6pvpl-etc-pam-environment.drv'...
+xyn-shell>    Compiling rustix v1.1.6
+building '/nix/store/kcn160q1dlzba3vy58g2vaqa3ag1ddf2-etc-sysctl.d-60-nixos.conf.drv'...
+xyn-shell>    Compiling linux-raw-sys v0.12.1
+building '/nix/store/rqqzpf00dbhsjpicgwswdmb3j5irfqxg-grub-config.xml.drv'...
+building '/nix/store/6f109j02yciv69sx88a20aigw9ymnmkk-set-environment.drv'...
+xyn-shell>    Compiling bytemuck_derive v1.12.1
+building '/nix/store/xyp202y34yc9wsxrjyvs9kq652srfkq4-unit-script-suid-sgid-wrappers-start.drv'...
+building '/nix/store/j8hcdxj6x975g0ywzch79g3y1kcwx2mg-initrd-udev-rules.drv'...
+initrd-udev-rules> Adding rules for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+initrd-udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/10-dm.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/10-dm.rules
+initrd-udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/11-dm-lvm.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/11-dm-lvm.rules
+initrd-udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/13-dm-disk.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/13-dm-disk.rules
+initrd-udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/69-dm-lvm.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/69-dm-lvm.rules
+xyn-shell>    Compiling bytemuck v1.25.2
+initrd-udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/95-dm-notify.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/95-dm-notify.rules
+initrd-udev-rules> Adding rules for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+initrd-udev-rules> Copying /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1/lib/udev/rules.d/69-bcache.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/69-bcache.rules
+initrd-udev-rules> Adding rules for package /nix/store/aa3xlyind4yb1pmg0fz13qyn6qfjqznx-udev-fido2
+xyn-shell>    Compiling libc v0.2.191
+xyn-shell>    Compiling syn v2.0.119
+initrd-udev-rules> Copying /nix/store/aa3xlyind4yb1pmg0fz13qyn6qfjqznx-udev-fido2/lib/udev/rules.d/60-fido-id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-fido-id.rules
+initrd-udev-rules> Adding rules for package /nix/store/rlw8qjhih6jk9rczaqjm663dhxcmwshn-initrd-plymouth-udev-rules
+initrd-udev-rules> Copying /nix/store/rlw8qjhih6jk9rczaqjm663dhxcmwshn-initrd-plymouth-udev-rules/etc/udev/rules.d/70-uaccess.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-uaccess.rules
+initrd-udev-rules> Copying /nix/store/rlw8qjhih6jk9rczaqjm663dhxcmwshn-initrd-plymouth-udev-rules/etc/udev/rules.d/71-seat.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/71-seat.rules
+initrd-udev-rules> Adding rules for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/50-udev-default.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/50-udev-default.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-autosuspend.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-autosuspend.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-block.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-block.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-cdrom_id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-cdrom_id.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-dmi-id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-dmi-id.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-drm.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-drm.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-evdev.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-evdev.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-fido-id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-fido-id.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-gpiochip.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-gpiochip.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-infiniband.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-infiniband.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-input-id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-input-id.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-alsa.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-alsa.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-hidraw.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-hidraw.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-input.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-input.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-media-controller.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-media-controller.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-mtd.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-storage-mtd.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-tape.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-storage-tape.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-storage.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-v4l.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-persistent-v4l.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-sensor.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-sensor.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-serial.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-serial.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-tpm2-id.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/60-tpm2-id.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/64-btrfs.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/64-btrfs.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/65-integration.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/65-integration.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-camera.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-camera.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-joystick.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-joystick.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-memory.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-memory.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-mouse.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-mouse.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-power-switch.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-power-switch.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-touchpad.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-touchpad.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-uaccess.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/70-uaccess.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/71-seat.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/71-seat.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/73-seat-late.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/73-seat-late.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-net-description.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/75-net-description.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-probe_mtd.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/75-probe_mtd.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/78-sound-card.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/78-sound-card.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-drivers.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/80-drivers.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-net-setup-link.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/80-net-setup-link.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-bridge.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/81-net-bridge.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-dhcp.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/81-net-dhcp.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/82-net-auto-link-local.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/82-net-auto-link-local.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-image-dissect.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/90-image-dissect.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-iocost.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/90-iocost.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-vconsole.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/90-vconsole.rules
+initrd-udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/99-systemd.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/99-systemd.rules
+initrd-udev-rules> Adding rules for package /nix/store/i53yhp2glfxpfn900lbh54njnnzrcj9c-initrd-udev-rules
+initrd-udev-rules> Copying /nix/store/i53yhp2glfxpfn900lbh54njnnzrcj9c-initrd-udev-rules/etc/udev/rules.d/99-local.rules to /nix/store/f9a4bilhzsyzp1kqwgv8f8qhsy5q5pzh-initrd-udev-rules/99-local.rules
+xyn-shell>    Compiling pkg-config v0.3.34
+xyn-shell>    Compiling version_check v0.9.5
+xyn-shell>    Compiling libloading v0.8.9
+xyn-shell>    Compiling shlex v2.0.1
+xyn-shell>    Compiling find-msvc-tools v0.1.16
+xyn-shell>    Compiling cc v1.12.0
+initrd-udev-rules> Checking that all programs called by relative paths in udev rules exist in /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev... OK
+xyn-shell>    Compiling dlib v0.5.3
+xyn-shell>    Compiling wayland-sys v0.31.11
+xyn-shell>    Compiling wayland-backend v0.3.17
+xyn-shell>    Compiling downcast-rs v1.2.1
+xyn-shell>    Compiling memchr v2.8.3
+initrd-udev-rules> Checking that all programs called by absolute paths in udev rules exist... OK
+initrd-udev-rules> Verifying udev rules using udevadm verify...
+initrd-udev-rules> 
+initrd-udev-rules> 53 udev rules files have been checked.
+initrd-udev-rules>   Success: 53
+initrd-udev-rules>   Fail:    0
+initrd-udev-rules> OK
+building '/nix/store/rmhgjfsla68yjmrn910ny7qwwj83gr48-linux-6.18.65-modules-shrunk.drv'...
+xyn-shell>    Compiling scoped-tls v1.0.1
+xyn-shell>    Compiling quick-xml v0.41.0
+xyn-shell>    Compiling wayland-client v0.31.15
+xyn-shell>    Compiling thiserror v2.0.21
+xyn-shell>    Compiling pin-project-lite v0.2.18
+xyn-shell>    Compiling wayland-scanner v0.31.11
+xyn-shell>    Compiling thiserror-impl v2.0.21
+xyn-shell>    Compiling slab v0.4.12
+xyn-shell>    Compiling memmap2 v0.9.12
+xyn-shell>    Compiling core_maths v0.1.1
+xyn-shell>    Compiling num-complex v0.4.6
+linux> kernel version is 6.18.65
+linux> root module: 9p
+xyn-shell>    Compiling tracing-attributes v0.1.31
+xyn-shell>    Compiling tracing-core v0.1.36
+xyn-shell>    Compiling lazy_static v1.5.1
+xyn-shell>    Compiling symphonia-core v0.6.1
+xyn-shell>    Compiling tracing v0.1.44
+xyn-shell>    Compiling generic-array v0.14.7
+xyn-shell>    Compiling futures-sink v0.3.34
+xyn-shell>    Compiling futures-core v0.3.34
+xyn-shell>    Compiling getrandom v0.4.3
+xyn-shell>    Compiling futures-channel v0.3.34
+xyn-shell>    Compiling wayland-protocols v0.32.13
+linux>   copying dependency: /nix/store/jz7np27i1hinhhdc32ri6gdaddv01bf0-linux-6.18.65-modules/lib/modules/6.18.65/kernel/fs/netfs/netfs.ko.xz
+xyn-shell>    Compiling ttf-parser v0.25.1
+xyn-shell>    Compiling polling v3.11.0
+xyn-shell>    Compiling futures-macro v0.3.34
+xyn-shell>    Compiling futures-task v0.3.34
+xyn-shell>    Compiling arrayvec v0.7.9
+xyn-shell>    Compiling typenum v1.20.1
+xyn-shell>    Compiling smol_str v0.2.2
+xyn-shell>    Compiling fastrand v2.5.0
+xyn-shell>    Compiling futures-io v0.3.34
+xyn-shell>    Compiling futures-util v0.3.34
+xyn-shell>    Compiling serde_core v1.0.229
+xyn-shell>    Compiling regex-lite v0.1.9
+xyn-shell>    Compiling cfg_aliases v0.2.2
+xyn-shell>    Compiling zerocopy v0.8.66
+xyn-shell>    Compiling web-time v1.1.0
+xyn-shell>    Compiling lilt v0.8.2
+xyn-shell>    Compiling symphonia-metadata v0.6.1
+xyn-shell>    Compiling futures-executor v0.3.34
+xyn-shell>    Compiling slotmap v1.1.1
+xyn-shell>    Compiling zerocopy-derive v0.8.66
+xyn-shell>    Compiling font-types v0.12.7
+xyn-shell>    Compiling font-types v0.10.1
+xyn-shell>    Compiling num-integer v0.1.47
+xyn-shell>    Compiling bytes v1.12.2
+xyn-shell>    Compiling glam v0.25.0
+xyn-shell>    Compiling rustc-hash v2.1.3
+xyn-shell>    Compiling zmij v1.0.23
+xyn-shell>    Compiling raw-window-handle v0.6.2
+xyn-shell>    Compiling as-raw-xcb-connection v1.0.1
+xyn-shell>    Compiling read-fonts v0.35.0
+xyn-shell>    Compiling iced_core v0.14.0
+xyn-shell>    Compiling read-fonts v0.41.0
+xyn-shell>    Compiling futures v0.3.34
+xyn-shell>    Compiling block-buffer v0.10.4
+xyn-shell>    Compiling crypto-common v0.1.7
+xyn-shell>    Compiling gethostname v1.1.0
+xyn-shell>    Compiling x11rb-protocol v0.13.2
+xyn-shell>    Compiling xcursor v0.3.11
+xyn-shell>    Compiling xkeysym v0.2.1
+xyn-shell>    Compiling serde_json v1.0.154
+xyn-shell>    Compiling cursor-icon v1.2.0
+xyn-shell>    Compiling roxmltree v0.20.0
+xyn-shell>    Compiling fontconfig-parser v0.5.8
+xyn-shell>    Compiling wayland-csd-frame v0.3.0
+xyn-shell>    Compiling wayland-cursor v0.31.14
+xyn-shell>    Compiling digest v0.10.7
+xyn-shell>    Compiling iced_futures v0.14.0
+xyn-shell>    Compiling skrifa v0.44.0
+xyn-shell>    Compiling x11rb v0.13.2
+xyn-shell>    Compiling symphonia-common v0.6.1
+xyn-shell>    Compiling wayland-protocols-wlr v0.3.12
+xyn-shell>    Compiling euclid v0.22.14
+xyn-shell>    Compiling rustix v0.38.44
+xyn-shell>    Compiling pxfm v0.1.30
+xyn-shell>    Compiling cpufeatures v0.2.17
+xyn-shell>    Compiling thiserror v1.0.69
+xyn-shell>    Compiling itoa v1.0.19
+xyn-shell>    Compiling arrayref v0.3.9
+xyn-shell>    Compiling zeno v0.3.3
+xyn-shell>    Compiling tinyvec v1.13.3
+xyn-shell>    Compiling serde v1.0.229
+xyn-shell>    Compiling strict-num v0.1.1
+xyn-shell>    Compiling yazi v0.2.2
+xyn-shell>    Compiling swash v0.2.10
+xyn-shell>    Compiling tiny-skia-path v0.11.4
+xyn-shell>    Compiling fontdb v0.23.0
+xyn-shell>    Compiling moxcms v0.8.1
+xyn-shell>    Compiling sha2 v0.10.9
+xyn-shell>    Compiling lyon_geom v1.0.20
+xyn-shell>    Compiling skrifa v0.37.0
+xyn-shell>    Compiling harfrust v0.3.2
+xyn-shell>    Compiling thiserror-impl v1.0.69
+xyn-shell>    Compiling serde_derive v1.0.229
+xyn-shell>    Compiling self_cell v1.3.0
+xyn-shell>    Compiling rangemap v1.9.0
+xyn-shell>    Compiling unicode-bidi v0.3.18
+xyn-shell>    Compiling unicode-script v0.5.9
+xyn-shell>    Compiling sys-locale v0.3.2
+xyn-shell>    Compiling byteorder-lite v0.1.0
+xyn-shell>    Compiling unicode-linebreak v0.1.5
+xyn-shell>    Compiling mutate_once v0.1.2
+xyn-shell>    Compiling rustc-hash v1.1.0
+xyn-shell>    Compiling linebender_resource_handle v0.1.1
+xyn-shell>    Compiling linux-raw-sys v0.4.15
+xyn-shell>    Compiling unicode-segmentation v1.13.3
+xyn-shell>    Compiling cosmic-text v0.15.0
