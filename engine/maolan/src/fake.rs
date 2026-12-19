@@ -10,7 +10,7 @@ use std::{
 
 use crate::backend::{
     Backend, BackendError, BackendResult, ClipKind, ClipLoad, DeviceInfo, MASTER_OUTPUT,
-    RecordedTake, RecordingStop,
+    RecordedMidi, RecordedTake, RecordingStop,
 };
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -28,6 +28,10 @@ pub(crate) struct FakeTrack {
     pub(crate) instrument_track: bool,
     /// The loaded instrument's state, on an instrument track.
     pub(crate) instrument: Option<Vec<u8>>,
+    /// MIDI input devices routed to the track.
+    pub(crate) midi_from: BTreeSet<String>,
+    /// Whether the instrument hears the live MIDI input.
+    pub(crate) midi_monitoring: bool,
 }
 
 #[derive(Debug)]
@@ -57,6 +61,11 @@ pub(crate) struct Fake {
     /// Fail writing the next take on this engine track, as Maolan reports it.
     pub(crate) fail_take: Option<String>,
     takes: usize,
+    /// Open MIDI input devices.
+    pub(crate) midi_devices: Vec<String>,
+    /// Notes the next recording hears on every routed MIDI input: (start, length) in samples
+    /// from where recording started, pitch and velocity.
+    pub(crate) played: Vec<(u64, u64, u8, u8)>,
 }
 
 impl Default for Fake {
@@ -81,6 +90,8 @@ impl Default for Fake {
             take_frames: 4_800,
             fail_take: None,
             takes: 0,
+            midi_devices: Vec::new(),
+            played: Vec::new(),
         }
     }
 }
@@ -203,6 +214,18 @@ impl Backend for Shared {
     }
     fn want_input(&mut self, on: bool) -> bool {
         self.borrow_mut().want_input(on)
+    }
+    fn midi_input_devices(&self) -> Vec<String> {
+        self.borrow().midi_input_devices()
+    }
+    fn route_midi_input(&mut self, device: &str, track: &str, on: bool) -> BackendResult<()> {
+        self.borrow_mut().route_midi_input(device, track, on)
+    }
+    fn toggle_midi_monitor(&mut self, track: &str) -> BackendResult<()> {
+        self.borrow_mut().toggle_midi_monitor(track)
+    }
+    fn wants_input(&self) -> bool {
+        self.borrow().wants_input()
     }
     fn restart(&mut self) -> BackendResult<()> {
         self.borrow_mut().restart()
@@ -349,6 +372,34 @@ impl Backend for Fake {
                 });
                 stop.takes.push(take);
             }
+            let heard: Vec<String> = self
+                .tracks
+                .iter()
+                .filter(|(_, track)| track.armed && !track.midi_from.is_empty())
+                .map(|(name, _)| name.clone())
+                .collect();
+            if !self.played.is_empty() {
+                for name in heard {
+                    let midi = self.session_dir.clone().unwrap().join("midi");
+                    std::fs::create_dir_all(&midi).unwrap();
+                    self.takes += 1;
+                    let path = midi.join(format!("{name}_{}.mid", self.takes));
+                    write_midi_take(&path, self.rate, &self.played);
+                    self.tracks.get_mut(&name).unwrap().clips.push(ClipLoad {
+                        clip_id: format!("maolan-{}", self.takes),
+                        kind: ClipKind::Midi,
+                        path: path.clone(),
+                        start: self.position,
+                        offset: 0,
+                        length: 1,
+                    });
+                    stop.midi_takes.push(RecordedMidi {
+                        track: name,
+                        path,
+                        start: self.position,
+                    });
+                }
+            }
             self.position += u64::from(self.take_frames);
         }
         self.playing = false;
@@ -476,11 +527,64 @@ impl Backend for Fake {
         Ok(())
     }
 
+    fn midi_input_devices(&self) -> Vec<String> {
+        self.midi_devices.clone()
+    }
+
+    fn route_midi_input(&mut self, device: &str, track: &str, on: bool) -> BackendResult<()> {
+        self.call(format!("route_midi {device} {track} {on}"))?;
+        if !self.midi_devices.iter().any(|open| open == device) {
+            return Err(BackendError::Rejected("no such MIDI input".into()));
+        }
+        let routed = &mut self.track(track)?.midi_from;
+        if on {
+            routed.insert(device.to_owned());
+        } else {
+            routed.remove(device);
+        }
+        Ok(())
+    }
+
+    fn toggle_midi_monitor(&mut self, track: &str) -> BackendResult<()> {
+        self.call(format!("midi_monitor {track}"))?;
+        let track = self.track(track)?;
+        track.midi_monitoring = !track.midi_monitoring;
+        Ok(())
+    }
+
+    fn wants_input(&self) -> bool {
+        self.input_wanted
+    }
+
     fn want_input(&mut self, on: bool) -> bool {
         let changed = self.input_wanted != on;
         self.input_wanted = on;
         changed
     }
+}
+
+/// A MIDI take as Maolan writes one: notes from the start, at 120 BPM.
+fn write_midi_take(path: &std::path::Path, rate: u32, played: &[(u64, u64, u8, u8)]) {
+    let tick = |sample: u64| sample * 1_920 / u64::from(rate);
+    let notes = played
+        .iter()
+        .map(|&(start, length, pitch, velocity)| xyn_midi_file::Note {
+            start: tick(start),
+            length: tick(length).max(1),
+            channel: 0,
+            pitch,
+            velocity,
+        })
+        .collect();
+    let track = xyn_midi_file::Track {
+        notes,
+        tempos: vec![xyn_midi_file::Tempo {
+            tick: 0,
+            micros_per_quarter: 500_000,
+        }],
+        ..xyn_midi_file::Track::default()
+    };
+    std::fs::write(path, xyn_midi_file::write(&[track]).unwrap()).unwrap();
 }
 
 /// A stereo 32-bit float take whose bytes differ per take (`seed` sets the tone).

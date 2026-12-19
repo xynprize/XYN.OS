@@ -218,6 +218,14 @@ impl Project {
     }
 
     /// O(tracks) in the worst case, on the control thread.
+    pub(crate) fn tempo_map(&self) -> &xyn_protocol::TempoMap {
+        &self.tempo_map
+    }
+
+    pub(crate) fn track_name(&self, id: &str) -> Option<&str> {
+        self.tracks.get(id).map(|track| track.name.as_str())
+    }
+
     pub(crate) fn has_armed_track(&self) -> bool {
         self.tracks.values().any(|track| track.armed)
     }

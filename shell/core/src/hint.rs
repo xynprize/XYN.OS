@@ -54,6 +54,7 @@ pub struct Setting {
 pub enum Button {
     Play,
     Stop,
+    Record,
     Position,
     Tempo,
     AddTrack,
@@ -164,6 +165,7 @@ pub struct Now<'a> {
 pub mod action {
     pub const TRANSPORT_TOGGLE: &str = "view:transport.toggle";
     pub const UNDO: &str = "route:project.undo";
+    pub const RECORD: &str = "route:transport.record";
     pub const ARRANGE: &str = "view:arrange";
     pub const CHANNEL_RACK: &str = "view:channel-rack";
     pub const PIANO_ROLL: &str = "view:piano-roll";
@@ -311,6 +313,13 @@ pub fn describe(over: Over, now: Now<'_>) -> Option<Hint> {
                 .value("Playing")
                 .action(action::TRANSPORT_TOGGLE),
             Button::Stop => Hint::named("Stop").value("Stopped"),
+            Button::Record if now.transport.recording => Hint::named("Record")
+                .value("Recording")
+                .does("stop ends the take and places it on its track"),
+            Button::Record => Hint::named("Record")
+                .value("Off")
+                .does("records the armed tracks; the first arm opens the audio input")
+                .action(action::RECORD),
             Button::Position => Hint::named("Song position")
                 .value(format!("bar.beat {}", counter(now.playhead)))
                 .does("click the ruler to move it"),
@@ -656,6 +665,29 @@ mod tests {
                 Line::of(&undo, &Keys::xynos()).shortcut.as_deref(),
                 Some("Ctrl+Z")
             );
+        });
+    }
+
+    #[test]
+    fn record_shows_its_key_until_it_records() {
+        with(|now| {
+            let record = describe(Over::Bar(Button::Record), now).unwrap();
+            let line = Line::of(&record, &Keys::xynos());
+            assert_eq!(line.name, "Record");
+            assert!(line.rest.starts_with("Off"), "{}", line.rest);
+            assert_eq!(line.shortcut.as_deref(), Some("R"));
+            let recording = Transport {
+                playing: true,
+                recording: true,
+                ..*now.transport
+            };
+            let now = Now {
+                transport: &recording,
+                ..now
+            };
+            let record = describe(Over::Bar(Button::Record), now).unwrap();
+            assert_eq!(record.value.as_deref(), Some("Recording"));
+            assert_eq!(Line::of(&record, &Keys::xynos()).shortcut, None);
         });
     }
 

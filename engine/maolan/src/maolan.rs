@@ -37,7 +37,7 @@ use tokio::{
 
 use crate::backend::{
     Backend, BackendError, BackendResult, ClipKind, ClipLoad, DeviceConfig, DeviceInfo,
-    MASTER_OUTPUT, RecordedTake, RecordingStop, SILENT_INPUT,
+    MASTER_OUTPUT, RecordedMidi, RecordedTake, RecordingStop, SILENT_INPUT,
 };
 
 /// The Xyn Sampler's CLAP ID, and the instance ID the adapter gives it on every instrument
@@ -862,6 +862,17 @@ impl Backend for MaolanBackend {
                     name,
                     track_name,
                     start,
+                    kind: Kind::MIDI,
+                    ..
+                }) => stop.midi_takes.push(RecordedMidi {
+                    track: track_name,
+                    path: self.session_dir.join(name),
+                    start: start as u64,
+                }),
+                Ok(Action::AddClip {
+                    name,
+                    track_name,
+                    start,
                     length,
                     kind: Kind::Audio,
                     ..
@@ -901,6 +912,58 @@ impl Backend for MaolanBackend {
             QueryReply::TrackList(names) => Some(names),
             _ => None,
         })
+    }
+
+    fn midi_input_devices(&self) -> Vec<String> {
+        self.midi_inputs
+            .iter()
+            .filter(|input| input.refused.is_none())
+            .map(|input| input.device.clone())
+            .collect()
+    }
+
+    fn route_midi_input(&mut self, device: &str, track: &str, on: bool) -> BackendResult<()> {
+        let (from_track, to_track) = (format!("midi:hw:in:{device}"), track.to_owned());
+        let (from_port, to_port, kind) = (0, 0, Kind::MIDI);
+        if on {
+            let action = Action::Connect {
+                from_track,
+                from_port,
+                to_track,
+                to_port,
+                kind,
+            };
+            self.request(action, "route MIDI input", |a| {
+                matches!(a, Action::Connect { .. })
+            })
+        } else {
+            let action = Action::Disconnect {
+                from_track,
+                from_port,
+                to_track,
+                to_port,
+                kind,
+            };
+            self.request(action, "unroute MIDI input", |a| {
+                matches!(a, Action::Disconnect { .. })
+            })
+        }
+        .map(drop)
+    }
+
+    fn toggle_midi_monitor(&mut self, track: &str) -> BackendResult<()> {
+        let action = Action::TrackToggleMidiInputMonitor {
+            track_name: track.to_owned(),
+            lane: 0,
+        };
+        self.request(action, "MIDI input monitor", |a| {
+            matches!(a, Action::TrackToggleMidiInputMonitor { .. })
+        })
+        .map(drop)
+    }
+
+    fn wants_input(&self) -> bool {
+        self.config.input_device.is_some() || self.input_wanted
     }
 
     fn want_input(&mut self, on: bool) -> bool {

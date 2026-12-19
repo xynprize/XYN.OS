@@ -18,5 +18,8 @@ pub mod unix;
 pub use id::fresh_id;
 pub use libraries::PluginLocation;
 pub use project::render::{PatternEvent, PlacedPattern, placed_patterns};
-pub use session::{EngineControl, FinishedTake, MeterTrack, ProjectContext, Session, WaveEncoding};
+pub use session::{
+    EngineControl, FinishedMidiTake, FinishedTake, MeterTrack, ProjectContext, RecordedNote,
+    Session, WaveEncoding,
+};
 pub use xyn_plugin_scan::Format as PluginFormat;

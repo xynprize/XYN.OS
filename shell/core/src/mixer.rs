@@ -1313,6 +1313,18 @@ impl Mixer {
             .as_ref()
             .and_then(|result| result["journalWarning"].as_str())
             .map(str::to_owned);
+        // A recording that stopped with takes the session could not place (`transport.stop`).
+        let takes: Vec<(String, String)> = answer
+            .result
+            .as_ref()
+            .and_then(|result| result["takeWarnings"].as_array())
+            .into_iter()
+            .flatten()
+            .map(|take| {
+                let field = |name: &str| take[name].as_str().unwrap_or_default().to_owned();
+                (field("trackId"), field("reason"))
+            })
+            .collect();
         match (answer.status, answer.error) {
             (Status::Applied, _) => {
                 self.refused = None;
@@ -1324,6 +1336,25 @@ impl Mixer {
                 self.read()?;
                 if let Some(warning) = warning {
                     self.told = Some(format!("Applied, but not kept: {warning}"));
+                } else if !takes.is_empty() {
+                    let lost: Vec<String> = takes
+                        .iter()
+                        .map(|(track, reason)| {
+                            let name = self
+                                .strip_of(track)
+                                .map_or(track.as_str(), |strip| strip.held.name.as_str());
+                            format!("{name}: {reason}")
+                        })
+                        .collect();
+                    self.told = Some(format!(
+                        "Stopped, but {} not placed: {}",
+                        if lost.len() == 1 {
+                            "a take was"
+                        } else {
+                            "takes were"
+                        },
+                        lost.join("; ")
+                    ));
                 }
                 Ok(())
             }
@@ -1864,6 +1895,29 @@ mod tests {
         );
         mixer.toggle_mute(2).unwrap();
         assert_eq!(mixer.status(), "The session applied the last change");
+    }
+
+    #[test]
+    fn takes_the_session_could_not_place_are_named_in_the_bar() {
+        let mut mixer = Mixer::demo();
+        let strip = mixer.strips()[2].clone();
+        let answer = Response {
+            request_id: "r".into(),
+            status: Status::Applied,
+            revision: 0,
+            result: Some(json!({"takeWarnings": [
+                {"trackId": strip.id, "code": "IO_ERROR", "reason": "the take file is empty"}
+            ]})),
+            error: None,
+        };
+        mixer.take(answer).unwrap();
+        assert_eq!(
+            mixer.status(),
+            format!(
+                "Stopped, but a take was not placed: {}: the take file is empty",
+                strip.held.name
+            )
+        );
     }
 
     #[test]

@@ -223,7 +223,7 @@ Snapshots and checkpoints contain `patterns` and `clips` maps keyed by ID, and a
 
 `transport.play`, `transport.stop` and `transport.record` take empty arguments. Record requires at least one armed track. `transport.seek` takes an integer `tick` from 0 through 4294967295 at 960 PPQ. `transport.setTempo` takes a finite `bpm` from 20 through 400, inclusive.
 
-`transport.setPlayMode` is FL Studio's pattern/song switch. `{"mode":"song"}` plays the playlist. `{"mode":"pattern","patternId","trackId"}` loops that pattern from tick 0 on that instrument track, over the pattern's length, ignoring the playlist and the loop region. Pattern edits are heard at once; other edits keep the mode. The switch moves the playhead to 0, and the response's transport event reports the engine's acknowledged position. When an edit, undo, restore or open removes the pattern or the instrument track, both the session and the engine fall back to song mode and a transport event reports `playMode` song. `NotFound` for an unknown pattern or track, `InvalidArgument` for a track that is not an instrument track; an engine without pattern mode answers `Unsupported`. The mode is outside undo and the saved project, and `project.get` and transport events report it as `playMode`.
+`transport.setPlayMode` is FL Studio's pattern/song switch. `{"mode":"song"}` plays the playlist. `{"mode":"pattern","patternId","trackId"}` loops that pattern from tick 0 on that instrument track, over the pattern's length, ignoring the playlist and the loop region. Pattern edits are heard at once; other edits keep the mode. The switch moves the playhead to 0, and the response's transport event reports the engine's acknowledged position. When an edit, undo, restore or open removes the pattern or the instrument track, both the session and the engine fall back to song mode and a transport event reports `playMode` song. `NotFound` for an unknown pattern or track, `InvalidArgument` for a track that is not an instrument track; an engine without pattern mode answers `Unsupported`. Recording works in song mode only, because a take keeps one pass and a pattern loop would lose all the others: `transport.record` in pattern mode answers `Unsupported`, and switching to pattern mode while recording answers `Busy`. The mode is outside undo and the saved project, and `project.get` and transport events report it as `playMode`.
 
 `EngineControl::transport` returns the acknowledged `mode`, `positionTicks` and `bpm`. The response and `project.get` expose the state the engine actually applied, including a potentially adjusted seek position. Until the first acknowledgment, `project.get` reports `transport: null`. This is the last acknowledged position, not a live playhead feed. A refusal preserves the previous state and revision. Successful actions advance the revision once and use normal request ID receipts. Transport is outside undo/redo, transactions and project checkpoints. The adapter's graph restore must preserve transport and may refuse a graph replacement it cannot safely perform. Engine implementation and audio capture are outside the mock preview.
 
@@ -1096,6 +1096,26 @@ by the new clip. Each committed take emits a record.take event with
 trackId, clipId and lengthSamples. Import failures keep the source
 file and emit record.warning with trackId, code and reason. The
 transport stop result also reports those entries as takeWarnings.
+
+MIDI takes arrive through EngineControl::midi_recording_finished, after
+the audio ones: FinishedMidiTake supplies the track ID, the start sample
+and rate, and the notes played (start and length in samples from the
+take's start, pitch, velocity). The hook defaults to an empty list. The
+session places each take as patterns on its track, starting on the 16th
+at or before the start: whole bars, at most 256 steps and 4,096 notes a
+pattern, so a longer take becomes consecutive patterns (a note crossing
+a cut ends there). Each pattern is named after the track and its first
+bar. A pattern holds one note of a pitch at a time, so a note played
+again before it ended ends at the new one, and two at once are one.
+pattern.create, pattern.setNotes and clip.place commit as one undoable
+transaction for up to ten patterns (160 bars); a longer take commits in
+several. If the clips cannot be placed (one would overlap another clip
+on the track, or the project is full of clips), the patterns are still
+made, without clips, so the notes are kept; the warning says so. The
+adapter's file of the take (FinishedMidiTake::source, in the takes
+directory) is removed once the notes are committed, and kept and named
+in the warning if they could not be. record.take reports trackId, notes
+and placed; warnings carry kind "midi".
 
 At startup with the daemon writer lock held, the service runs xyn-take
 external salvage in the project root's dedicated takes directory.

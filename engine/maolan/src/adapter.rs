@@ -25,13 +25,18 @@ use std::{
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use xyn_control::{EngineControl, FinishedTake, PlacedPattern, ProjectContext, WaveEncoding};
+use xyn_control::{
+    EngineControl, FinishedMidiTake, FinishedTake, PlacedPattern, ProjectContext, RecordedNote,
+    WaveEncoding,
+};
 use xyn_protocol::{
     Command, Error, ErrorCode, PlayMode, Tempo, TransportCommand, TransportMode, TransportState,
 };
 
 use crate::{
-    backend::{Backend, BackendError, ClipKind, ClipLoad, MASTER_OUTPUT, RecordedTake},
+    backend::{
+        Backend, BackendError, ClipKind, ClipLoad, MASTER_OUTPUT, RecordedMidi, RecordedTake,
+    },
     source::Sources,
     state::{
         Context, EngineMix, Mirror, TrackKind, TrackState, error, midi_clip, midi_path, unsupported,
@@ -84,6 +89,9 @@ struct Live {
     /// state, because the two fields change in separate requests.
     monitoring: BTreeSet<String>,
     midi_order: BTreeMap<String, Vec<String>>,
+    /// Instrument tracks the open MIDI inputs are routed to: the armed ones, as an armed audio
+    /// track hears its audio input.
+    midi_routed: BTreeSet<String>,
     /// The loop range the engine holds, in samples.
     loop_samples: Option<(u64, u64)>,
 }
@@ -98,6 +106,7 @@ impl Live {
             audio_loads: BTreeMap::new(),
             monitoring: BTreeSet::new(),
             midi_order: BTreeMap::new(),
+            midi_routed: BTreeSet::new(),
             loop_samples: None,
         }
     }
@@ -116,6 +125,7 @@ impl Live {
         }
         self.midi_order.remove(id);
         self.monitoring.remove(id);
+        self.midi_routed.remove(id);
     }
 }
 
@@ -188,6 +198,8 @@ pub struct Adapter<B> {
     sources: Sources,
     /// Takes from the last recording, until the session collects them.
     finished: Vec<(u64, FinishedTake)>,
+    /// MIDI takes from the last recording, until the session collects them.
+    finished_midi: Vec<FinishedMidiTake>,
 }
 
 fn engine_error(err: &BackendError) -> Error {
@@ -231,6 +243,7 @@ impl<B: Backend> Adapter<B> {
             failed: None,
             sources: Sources::default(),
             finished: Vec::new(),
+            finished_midi: Vec::new(),
         }
     }
 
@@ -368,6 +381,14 @@ impl<B: Backend> Adapter<B> {
                     ErrorCode::Busy,
                     "a track that is recording would be removed or disarmed, and its take lost; \
                      stop recording first",
+                ));
+            }
+            // Opening the audio input replaces the engine, which holds the takes until the stop.
+            if self.opens_input(song) {
+                return Err(error(
+                    ErrorCode::Busy,
+                    "arming an audio track opens the audio input, which restarts the engine and \
+                     would lose the takes being recorded; stop recording first",
                 ));
             }
         }
@@ -795,6 +816,20 @@ impl<B: Backend> Adapter<B> {
             self.backend.toggle_arm(&name)?;
             self.live_track(id).armed = wanted.armed;
         }
+        // An armed instrument track hears the MIDI inputs: its instrument plays them, and a
+        // recording keeps what they played.
+        let hears_midi = wanted.kind == TrackKind::Instrument && wanted.armed;
+        if self.live.midi_routed.contains(id) != hears_midi {
+            for device in self.backend.midi_input_devices() {
+                self.backend.route_midi_input(&device, &name, hears_midi)?;
+            }
+            // Maolan keeps a live MIDI input from the instrument while clips play unless the
+            // track monitors it; an armed instrument track is played as well as recorded.
+            self.backend.toggle_midi_monitor(&name)?;
+            if !self.live.midi_routed.remove(id) {
+                self.live.midi_routed.insert(id.to_owned());
+            }
+        }
         if self.live.monitoring.contains(id) != wanted.hears_input() {
             self.backend.toggle_input_monitor(&name)?;
             if !self.live.monitoring.remove(id) {
@@ -869,11 +904,7 @@ impl<B: Backend> Adapter<B> {
     /// what the old one held, and keeps playing if it was. Once asked, the input stays open
     /// (or refused) until `engine.restart`, so arming never restarts the engine again.
     fn open_input_for(&mut self, target: &Mirror) -> Result<(), BackendError> {
-        let asks = target
-            .tracks
-            .values()
-            .any(|track| track.armed || track.hears_input());
-        if !asks || self.backend.device().capture || !self.backend.want_input(true) {
+        if !self.opens_input(target) || !self.backend.want_input(true) {
             return Ok(());
         }
         tracing::info!("a track asked for the audio input; opening it on a fresh engine");
@@ -893,6 +924,16 @@ impl<B: Backend> Adapter<B> {
             tracing::warn!("the audio input did not open; recording is refused");
         }
         Ok(())
+    }
+
+    /// Whether moving to `target` would open the audio input on a fresh engine: an audio track
+    /// asks for it, and no input is open or already asked for.
+    fn opens_input(&self, target: &Mirror) -> bool {
+        let asks = target
+            .tracks
+            .values()
+            .any(|track| track.kind == TrackKind::Audio && (track.armed || track.hears_input()));
+        asks && !self.backend.device().capture && !self.backend.wants_input()
     }
 
     /// Start over on a fresh engine after the state became unknown. The input closes until a
@@ -949,6 +990,15 @@ impl<B: Backend> Adapter<B> {
                 tracing::warn!(track = %take.track, "a take on a track Xyn did not make");
                 continue;
             };
+            if self.live.mirror.tracks.get(&id).map(|track| track.kind)
+                == Some(TrackKind::Instrument)
+            {
+                // An instrument track has no audio input: whatever audio the engine wrote for
+                // it is not a take. It holds no audio clips of Xyn's, so this one is first.
+                self.backend.remove_clip(&take.track, ClipKind::Audio, 0)?;
+                let _ = std::fs::remove_file(&take.path);
+                continue;
+            }
             let Some(order) = self.live.order.get(&id) else {
                 tracing::warn!(track = %take.track, "a take on a track that is gone");
                 continue;
@@ -975,6 +1025,50 @@ impl<B: Backend> Adapter<B> {
                     %err,
                     path = %take.path.display(),
                     "could not move a take into the project; it stays where the engine wrote it"
+                ),
+            }
+        }
+        Ok(())
+    }
+
+    /// The engine just wrote each armed instrument track's MIDI take and appended it to the
+    /// track's MIDI clips. Take those clips out again and read the notes, which the session
+    /// turns into patterns. The file goes once read: the notes live in the project.
+    /// O(takes) requests plus O(notes log notes).
+    fn collect_midi_takes(&mut self, takes: Vec<RecordedMidi>) -> Result<(), BackendError> {
+        let rate = self.sample_rate();
+        for take in takes {
+            let Some(id) = take.track.strip_prefix("xyn-").map(str::to_owned) else {
+                tracing::warn!(track = %take.track, "a MIDI take on a track Xyn did not make");
+                continue;
+            };
+            let Some(order) = self.live.midi_order.get(&id) else {
+                tracing::warn!(track = %take.track, "a MIDI take on a track that is gone");
+                continue;
+            };
+            self.backend
+                .remove_clip(&take.track, ClipKind::Midi, order.len())?;
+            match read_midi_take(&take.path, rate) {
+                Ok(notes) => {
+                    // The file stays, beside the audio takes, until the notes are in the
+                    // project: the session removes it then.
+                    let source = publish_take(&take.path, &self.asset_root.join(TAKES_DIR))
+                        .inspect_err(|err| {
+                            tracing::warn!(%err, "a MIDI take stays where the engine wrote it");
+                        })
+                        .unwrap_or_else(|_| take.path.clone());
+                    self.finished_midi.push(FinishedMidiTake {
+                        track_id: id,
+                        start_sample: take.start,
+                        sample_rate: rate,
+                        notes,
+                        source: Some(source),
+                    });
+                }
+                Err(err) => tracing::error!(
+                    %err,
+                    path = %take.path.display(),
+                    "could not read a MIDI take; it stays where the engine wrote it"
                 ),
             }
         }
@@ -1043,7 +1137,8 @@ impl<B: Backend> EngineControl for Adapter<B> {
                 for why in &stop.failures {
                     tracing::error!(%why, "the engine could not write a take; it is lost");
                 }
-                self.collect_takes(stop.takes)
+                self.collect_takes(stop.takes)?;
+                self.collect_midi_takes(stop.midi_takes)
             }),
             TransportCommand::Stop => self.backend.stop().map(|sample| {
                 next.mode = TransportMode::Stopped;
@@ -1053,8 +1148,23 @@ impl<B: Backend> EngineControl for Adapter<B> {
             }),
             TransportCommand::Record if recording => Ok(()),
             TransportCommand::Record => {
-                if !self.backend.device().capture {
-                    let armed = self.live.mirror.tracks.values().any(|track| track.armed);
+                let armed = |kind| {
+                    self.live
+                        .mirror
+                        .tracks
+                        .values()
+                        .any(|track| track.armed && track.kind == kind)
+                };
+                let (audio, instrument) = (armed(TrackKind::Audio), armed(TrackKind::Instrument));
+                if instrument && !audio && self.backend.midi_input_devices().is_empty() {
+                    return Err(error(
+                        ErrorCode::Unsupported,
+                        "no MIDI input is open, so an armed instrument track has nothing to \
+                         record: connect a controller and choose it under Settings, MIDI",
+                    ));
+                }
+                if (audio || !instrument) && !self.backend.device().capture {
+                    let armed = audio;
                     return Err(error(
                         ErrorCode::Unsupported,
                         if armed {
@@ -1107,7 +1217,7 @@ impl<B: Backend> EngineControl for Adapter<B> {
                 // Maolan holds takes in memory until it writes them at the stop, and the
                 // engine that held them is gone.
                 if command == TransportCommand::Stop && recording {
-                    let recovery = if self.finished.is_empty() {
+                    let recovery = if !self.has_pending_takes() {
                         "this take is lost"
                     } else {
                         "completed takes are queued; stop again to import them"
@@ -1169,7 +1279,7 @@ impl<B: Backend> EngineControl for Adapter<B> {
         context: &ProjectContext,
         _opening: bool,
     ) -> Result<(), Error> {
-        if context.project_generation != self.project_generation && !self.finished.is_empty() {
+        if context.project_generation != self.project_generation && self.has_pending_takes() {
             return Err(error(
                 ErrorCode::Busy,
                 "stop to import pending takes before replacing the project",
@@ -1209,7 +1319,7 @@ impl<B: Backend> EngineControl for Adapter<B> {
     }
 
     fn has_pending_takes(&self) -> bool {
-        !self.finished.is_empty()
+        !self.finished.is_empty() || !self.finished_midi.is_empty()
     }
 
     fn recording_finished(&mut self) -> Vec<FinishedTake> {
@@ -1222,6 +1332,49 @@ impl<B: Backend> EngineControl for Adapter<B> {
             }
         }).collect()
     }
+
+    fn midi_recording_finished(&mut self) -> Vec<FinishedMidiTake> {
+        std::mem::take(&mut self.finished_midi)
+    }
+}
+
+/// The notes of a MIDI take the engine wrote, in samples from its start. The file's own tempo
+/// map (Maolan writes 120 BPM at 480 PPQ) turns ticks into time. O(notes + tempos).
+fn read_midi_take(path: &Path, rate: u32) -> Result<Vec<RecordedNote>, String> {
+    let bytes = std::fs::read(path).map_err(|err| err.to_string())?;
+    let tracks = xyn_midi_file::read(&bytes).map_err(|err| format!("{err:?}"))?;
+    let mut tempos = tracks
+        .iter()
+        .flat_map(|track| track.tempos.iter().copied())
+        .collect::<Vec<_>>();
+    tempos.sort_by_key(|tempo| tempo.tick);
+    let mut notes = Vec::new();
+    for track in &tracks {
+        let sample = |tick: u64| {
+            // Microseconds up to `tick`, through each tempo in force (120 BPM before the first).
+            let (mut at, mut micros, mut per_quarter) = (0_u64, 0_u128, 500_000_u128);
+            for tempo in tempos.iter().take_while(|tempo| tempo.tick <= tick) {
+                micros += u128::from(tempo.tick - at) * per_quarter;
+                (at, per_quarter) = (tempo.tick, u128::from(tempo.micros_per_quarter));
+            }
+            micros += u128::from(tick - at) * per_quarter;
+            let ppq = u128::from(xyn_midi_file::PPQ);
+            u64::try_from(micros * u128::from(rate) / (ppq * 1_000_000)).unwrap_or(u64::MAX)
+        };
+        for note in &track.notes {
+            let start = sample(note.start);
+            notes.push(RecordedNote {
+                start_sample: start,
+                length_samples: sample(note.start + note.length)
+                    .saturating_sub(start)
+                    .max(1),
+                pitch: note.pitch,
+                velocity: note.velocity,
+            });
+        }
+    }
+    notes.sort_by_key(|note| (note.start_sample, note.pitch));
+    Ok(notes)
 }
 
 /// Move `file` into `dir` under its own name, never over another file (a number goes before
@@ -1236,11 +1389,15 @@ fn publish_take(file: &Path, dir: &Path) -> io::Result<PathBuf> {
     let stem = Path::new(name)
         .file_stem()
         .map_or_else(String::new, |stem| stem.to_string_lossy().into_owned());
+    let extension = Path::new(name).extension().map_or_else(
+        || "wav".into(),
+        |extension| extension.to_string_lossy().into_owned(),
+    );
     for n in 0..1000 {
         let candidate = if n == 0 {
             dir.join(name)
         } else {
-            dir.join(format!("{stem}-{n}.wav"))
+            dir.join(format!("{stem}-{n}.{extension}"))
         };
         if candidate.symlink_metadata().is_ok() {
             continue;
