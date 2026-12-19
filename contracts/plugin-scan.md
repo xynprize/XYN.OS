@@ -193,3 +193,27 @@ supervisor completion and quarantine history in
 O((candidates + jobs) log(candidates + jobs + 2)) time. Queue snapshots
 retain pending order, consult completed children before saving, and spend the
 state file budget on waiting and quarantined entries before known-good caches.
+
+## Installed plug-ins and daemon registry
+
+`paths::SearchPaths::resolve` uses explicit `VST3_PATH`, `LV2_PATH` and
+`CLAP_PATH` entries first, then `~/.vst3`, `~/.lv2` and `~/.clap`,
+then each whitespace-separated `NIX_PROFILES` profile in order. Within a
+profile it tries `lib/vst3`, `lib/lv2` and `lib/clap`. Missing paths and
+relative entries are ignored. Canonical directory aliases are visited once.
+`discover_installation` follows entry symlinks only to canonical targets
+under the configured Nix store. It keeps no-follow bundle inspection and
+default traversal limits. An LV2 bundle is a directory containing a regular
+`manifest.ttl`; its staged identity covers the whole bundle.
+
+The scan registry lives at `$XDG_DATA_HOME/xyn/plugins.json`, or
+`$HOME/.local/share/xyn/plugins.json` if the XDG base is unset or relative.
+Version 1 is an object with `version: 1` and ordered `entries`. Each entry
+has `path` as an array of Unix path bytes, `hash` as 32 unsigned content
+hash bytes, and the validated scanner `manifest` object. Paths must be
+absolute and unique. Duplicate plug-in identifiers at distinct paths
+remain visible to the daemon in search precedence order. Only successful
+verified scans are published. The parser enforces a 1 MiB limit and
+refuses unknown versions. Publication syncs a private sibling file,
+atomically replaces the registry, then syncs the directory. A failure
+before replacement preserves the previous complete registry.

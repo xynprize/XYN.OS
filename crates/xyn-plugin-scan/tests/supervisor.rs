@@ -1234,3 +1234,33 @@ fn exec_errno_retains_the_workers_exit_status() {
     );
     assert_eq!(execution.status.and_then(|status| status.code()), Some(126));
 }
+
+#[test]
+fn preauthorization_failure_reports_typed_stage_after_control_eof() {
+    let report = xyn_plugin_scan::sandbox::Report {
+        setup_error: Some(Stage::Paths),
+        ..Default::default()
+    };
+    let execution = run_sandboxed(
+        scanner(),
+        &Config::system(scanner().to_owned()),
+        Limits::default(),
+        &[
+            "--fixture-path-setup-failure".into(),
+            serde_json::to_string(&report).unwrap().into(),
+        ],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        execution.failure,
+        Some(Failure::SandboxStage {
+            stage: Stage::Paths
+        }),
+        "launcher stderr: {}",
+        String::from_utf8_lossy(&execution.stderr)
+    );
+    assert_eq!(execution.sandbox.setup_error, Some(Stage::Paths));
+    assert!(execution.status.is_none());
+    assert!(execution.stdout.is_empty());
+}
