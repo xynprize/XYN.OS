@@ -1,0 +1,1371 @@
+warning: SQLite database '/nix/var/nix/db/db.sqlite' is busy
+these 56 derivations will be built:
+  /nix/store/yp2vad0h9057qbhxjk2kf34l2cx6h967-users-groups.json.drv
+  /nix/store/0pp3fgmd7m6n56kinscjkha4qbpv48dw-dry-activate.drv
+  /nix/store/2bw4wbqrnyafw0wip38sbbdh4jxv3mc5-unit-systemd-timedated.service.drv
+  /nix/store/sf94x5xriik15jy5pl7sc7gdwj25k6n4-system-path.drv
+  /nix/store/3l9arw2v4bi4asfsn7vab5zda3cjnwn4-dbus-1.drv
+  /nix/store/yz3y9g51f7vwr79njw67bq06q5dspgqc-keys.py.drv
+  /nix/store/4ff5mi9693mgx8m6cmqyh0rwmd7269xf-unit-script-fixtures-start.drv
+  /nix/store/7l96jijsj1g0sqwg9bshg8lq49r9ar1s-fixture-identities.drv
+  /nix/store/flshillli0z2ayw9ahyb76va368p4c6s-extra-udev-rules.drv
+  /nix/store/4ialrvsn9lsm1p7iahkll1bkwxf0k1f0-hwdb.bin.drv
+  /nix/store/4jwjvyxzm342kqjb899l5g3cyp1k5wad-etc-systemd-system.conf.drv
+  /nix/store/5m7r7rpfyng2x6avhic014przjsi565a-unit-getty-.service.drv
+  /nix/store/nbfv9m6xzylpg8fm0hl6392lqv62lw5b-set-environment.drv
+  /nix/store/8034zkyfwm51wn4rmkvd9126ri3998fb-etc-profile.drv
+  /nix/store/n6w6gdpb1l1mvj6r9qmpksjdzlwzzp0v-nixos.conf.drv
+  /nix/store/8hzmhggwsjwik1p58k0xjzz1gzpv2pn9-X-Restart-Triggers-systemd-modules-load.drv
+  /nix/store/v5a279710z8m78yk3yh51hmqyw3dk1wl-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/dcxqs196s04qs7pzxbgcx3sljxb7vwm5-unit-dbus-broker.service.drv
+  /nix/store/8wzxb05pjwg8h60sxl4l27dzmznh7f3h-user-units.drv
+  /nix/store/94sxq4vl8kng55np1z3n8ndj13h0zazy-nix.conf.drv
+  /nix/store/axz53s70naqb0blx5lpr4rn9s6iz1ysv-xyn-piano-keyboard.drv
+  /nix/store/f4nhh4zsa2j2bidbfr8y5k72nqfd9fk5-etc-pam-environment.drv
+  /nix/store/kgn2bckb7kjqngd744jrv1ka6ki6z3ln-udev-rules.drv
+  /nix/store/kl5b314sph6ks0jkmfkyf1cmkjzvmyq8-tmpfiles.d.drv
+  /nix/store/pp89p9d06w36s9bfz1hkdn6a5gsl27lf-etc-sysctl.d-60-nixos.conf.drv
+  /nix/store/cpqg05kcwcy5d46cikhr8crlykn6xkic-unit-serial-getty-.service.drv
+  /nix/store/qvbvbhl05mnc8rsihj2k304s82yimrpp-X-Restart-Triggers-systemd-sysctl.drv
+  /nix/store/cxz9x5spgmz3plq30d6ydya34zvrmy9x-unit-systemd-sysctl.service.drv
+  /nix/store/kw8vhasf2ys90yjkxz982k8p5pywj71b-X-Restart-Triggers-systemd-tmpfiles-resetup.drv
+  /nix/store/dak5ng08fznbbd4q2b42vwinsmg0spra-unit-systemd-tmpfiles-resetup.service.drv
+  /nix/store/qg9a5mcrabfd77x8w3kiiayxr74aw9j4-firewall-start.drv
+  /nix/store/h0ms9g5f3wmvbxc8chyk8apwp9jkqld6-firewall-reload.drv
+  /nix/store/fm4znlidb8j3a15y59zyiyq33pix0aw7-unit-firewall.service.drv
+  /nix/store/k0j97rk4845q1qf6w5k0sw753s859dhf-unit-systemd-modules-load.service.drv
+  /nix/store/9igxg5jkrvq3cy0j300nn106rq0b4ykn-X-Restart-Triggers-nix-daemon.drv
+  /nix/store/kxq7w8i3csafyf1wkhs072jyy60hrypz-unit-nix-daemon.service.drv
+  /nix/store/lkr500apq33gghnh63kbhmr8a5ymii4n-unit-fixtures.service.drv
+  /nix/store/api8fnin61iivmk45cj70rglj92xqz3i-unit-script-suid-sgid-wrappers-start.drv
+  /nix/store/pdw9yv2gbfpjyfbmndwjpimzkfl2iy5l-unit-suid-sgid-wrappers.service.drv
+  /nix/store/skvnz5qr63xqckgwb5cs7g7pjyfckwx6-X-Restart-Triggers-systemd-udevd.drv
+  /nix/store/pnrvmw16q0wqs19xi2w41ga1pvfmyzza-unit-systemd-udevd.service.drv
+  /nix/store/q3fdi1q38v1fqibvz52rfxjzwbd5jjkl-unit-container-getty-.service.drv
+  /nix/store/ypnqn1xs6cnsvdsmd2gr4m1rj9mxmbqr-unit-dbus-broker.service.drv
+  /nix/store/xp01a9nf6jhrnvsnlzgry8fk557q6i4k-system-units.drv
+  /nix/store/yfhkp8raas9v6sf1i1jnl87mfgkrm5d6-etc.drv
+  /nix/store/9dqxwqrj5m8svhh6c93gxrwl35zl5k7b-activate.drv
+  /nix/store/d2lz3q1131mqzp43n29clvy6xj3jx0wi-boot.json.drv
+  /nix/store/zn7537r8wz904f6841kdaiqisax24109-ensure-wrapper-integrity.drv
+  /nix/store/b9hhgra548x9z03f52p2nzjd7kwplbcq-nixos-system-machine-test.drv
+  /nix/store/wbvyzmxcndg1lh1wqqrijajm65blrzvb-closure-info.drv
+  /nix/store/j7rbfj962fq3f8qkjgxps8x10cv1af1v-run-nixos-vm.drv
+  /nix/store/f23241xswj1fxjjkc9ncjnxji1m25lgn-nixos-vm.drv
+  /nix/store/q51vaai5wdfjm4jd2iwm845fpxc12sdp-test-script.drv
+  /nix/store/v7rdidk2iw7wq192g76rwh0vnfcz5l2w-driverConfiguration.json.drv
+  /nix/store/qy9xry90wn5zfhqxi8ai0b45jzswkm31-nixos-test-driver-piano-seat.drv
+  /nix/store/vcjq64crqh1h32sdvadj0rnxnrlspb4c-vm-test-run-piano-seat.drv
+these 5 paths will be fetched (1.4 KiB download, 23.3 KiB unpacked):
+  /nix/store/41nj8xwqmrwrfzf17ibs4h1jk9jm8f47-pam.d
+  /nix/store/b55v23nlv4hy456bmdxwrgik1sw55g2f-system-generators
+  /nix/store/wd75y2m90lmjl4zxb4fj8cy2j6pq7i0k-system-shutdown
+  /nix/store/k3iwfnji2jhzkvzdfxzpscsnhpqxn3j1-systemd-generator-environment.json
+  /nix/store/ar0g2d2vgr6gqj4kbvc3kvbvb755z0hf-user-generators
+building '/nix/store/q51vaai5wdfjm4jd2iwm845fpxc12sdp-test-script.drv'...
+building '/nix/store/d2lz3q1131mqzp43n29clvy6xj3jx0wi-boot.json.drv'...
+copying path '/nix/store/b55v23nlv4hy456bmdxwrgik1sw55g2f-system-generators' from 'https://cache.nixos.org'...
+copying path '/nix/store/wd75y2m90lmjl4zxb4fj8cy2j6pq7i0k-system-shutdown' from 'https://cache.nixos.org'...
+copying path '/nix/store/ar0g2d2vgr6gqj4kbvc3kvbvb755z0hf-user-generators' from 'https://cache.nixos.org'...
+building '/nix/store/zn7537r8wz904f6841kdaiqisax24109-ensure-wrapper-integrity.drv'...
+building '/nix/store/sf94x5xriik15jy5pl7sc7gdwj25k6n4-system-path.drv'...
+copying path '/nix/store/41nj8xwqmrwrfzf17ibs4h1jk9jm8f47-pam.d' from 'https://cache.nixos.org'...
+copying path '/nix/store/k3iwfnji2jhzkvzdfxzpscsnhpqxn3j1-systemd-generator-environment.json' from 'https://cache.nixos.org'...
+ensure-wrapper-integrity> Checking that Nix store paths of all wrapped programs exist and are ELF executables... OK
+ensure-wrapper-integrity> Checking that all capabilities of all wrapped programs are valid... OK
+building '/nix/store/yp2vad0h9057qbhxjk2kf34l2cx6h967-users-groups.json.drv'...
+building '/nix/store/yz3y9g51f7vwr79njw67bq06q5dspgqc-keys.py.drv'...
+building '/nix/store/0pp3fgmd7m6n56kinscjkha4qbpv48dw-dry-activate.drv'...
+building '/nix/store/4ff5mi9693mgx8m6cmqyh0rwmd7269xf-unit-script-fixtures-start.drv'...
+building '/nix/store/2bw4wbqrnyafw0wip38sbbdh4jxv3mc5-unit-systemd-timedated.service.drv'...
+system-path> created 6905 symlinks in user environment
+building '/nix/store/lkr500apq33gghnh63kbhmr8a5ymii4n-unit-fixtures.service.drv'...
+system-path> install-info: warning: no info dir entry in `/nix/store/mnc95zj8vlm9rkmhw76i9cvra6ibjigy-system-path/share/info/gawknotes.info'
+building '/nix/store/f4nhh4zsa2j2bidbfr8y5k72nqfd9fk5-etc-pam-environment.drv'...
+building '/nix/store/pp89p9d06w36s9bfz1hkdn6a5gsl27lf-etc-sysctl.d-60-nixos.conf.drv'...
+building '/nix/store/3l9arw2v4bi4asfsn7vab5zda3cjnwn4-dbus-1.drv'...
+building '/nix/store/4jwjvyxzm342kqjb899l5g3cyp1k5wad-etc-systemd-system.conf.drv'...
+building '/nix/store/qvbvbhl05mnc8rsihj2k304s82yimrpp-X-Restart-Triggers-systemd-sysctl.drv'...
+building '/nix/store/v5a279710z8m78yk3yh51hmqyw3dk1wl-X-Restart-Triggers-dbus-broker.drv'...
+building '/nix/store/94sxq4vl8kng55np1z3n8ndj13h0zazy-nix.conf.drv'...
+building '/nix/store/cxz9x5spgmz3plq30d6ydya34zvrmy9x-unit-systemd-sysctl.service.drv'...
+nix.conf> Validating generated nix.conf
+building '/nix/store/ypnqn1xs6cnsvdsmd2gr4m1rj9mxmbqr-unit-dbus-broker.service.drv'...
+building '/nix/store/dcxqs196s04qs7pzxbgcx3sljxb7vwm5-unit-dbus-broker.service.drv'...
+building '/nix/store/9igxg5jkrvq3cy0j300nn106rq0b4ykn-X-Restart-Triggers-nix-daemon.drv'...
+building '/nix/store/n6w6gdpb1l1mvj6r9qmpksjdzlwzzp0v-nixos.conf.drv'...
+building '/nix/store/8wzxb05pjwg8h60sxl4l27dzmznh7f3h-user-units.drv'...
+building '/nix/store/kxq7w8i3csafyf1wkhs072jyy60hrypz-unit-nix-daemon.service.drv'...
+building '/nix/store/8hzmhggwsjwik1p58k0xjzz1gzpv2pn9-X-Restart-Triggers-systemd-modules-load.drv'...
+building '/nix/store/nbfv9m6xzylpg8fm0hl6392lqv62lw5b-set-environment.drv'...
+building '/nix/store/kl5b314sph6ks0jkmfkyf1cmkjzvmyq8-tmpfiles.d.drv'...
+building '/nix/store/k0j97rk4845q1qf6w5k0sw753s859dhf-unit-systemd-modules-load.service.drv'...
+building '/nix/store/8034zkyfwm51wn4rmkvd9126ri3998fb-etc-profile.drv'...
+building '/nix/store/axz53s70naqb0blx5lpr4rn9s6iz1ysv-xyn-piano-keyboard.drv'...
+building '/nix/store/api8fnin61iivmk45cj70rglj92xqz3i-unit-script-suid-sgid-wrappers-start.drv'...
+building '/nix/store/qg9a5mcrabfd77x8w3kiiayxr74aw9j4-firewall-start.drv'...
+building '/nix/store/pdw9yv2gbfpjyfbmndwjpimzkfl2iy5l-unit-suid-sgid-wrappers.service.drv'...
+building '/nix/store/h0ms9g5f3wmvbxc8chyk8apwp9jkqld6-firewall-reload.drv'...
+building '/nix/store/flshillli0z2ayw9ahyb76va368p4c6s-extra-udev-rules.drv'...
+building '/nix/store/fm4znlidb8j3a15y59zyiyq33pix0aw7-unit-firewall.service.drv'...
+building '/nix/store/7l96jijsj1g0sqwg9bshg8lq49r9ar1s-fixture-identities.drv'...
+building '/nix/store/kw8vhasf2ys90yjkxz982k8p5pywj71b-X-Restart-Triggers-systemd-tmpfiles-resetup.drv'...
+building '/nix/store/q3fdi1q38v1fqibvz52rfxjzwbd5jjkl-unit-container-getty-.service.drv'...
+building '/nix/store/4ialrvsn9lsm1p7iahkll1bkwxf0k1f0-hwdb.bin.drv'...
+building '/nix/store/kgn2bckb7kjqngd744jrv1ka6ki6z3ln-udev-rules.drv'...
+hwdb.bin> Adding hwdb files for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+udev-rules> Adding rules for package /nix/store/d64n16mgaqxwk2qi6414yyvh2aj47gla-fixture-identities
+udev-rules> Copying /nix/store/d64n16mgaqxwk2qi6414yyvh2aj47gla-fixture-identities/lib/udev/rules.d/69-fixture.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/69-fixture.rules
+udev-rules> Adding rules for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules/etc/udev/rules.d/98-ipv6-privacy-extensions.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/98-ipv6-privacy-extensions.rules
+udev-rules> Adding rules for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules/etc/udev/rules.d/99-ipv6-privacy-extensions.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/99-ipv6-privacy-extensions.rules
+udev-rules> Adding rules for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/10-dm.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/10-dm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/11-dm-lvm.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/11-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/13-dm-disk.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/13-dm-disk.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/69-dm-lvm.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/69-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/95-dm-notify.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/95-dm-notify.rules
+udev-rules> Adding rules for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+udev-rules> Copying /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1/lib/udev/rules.d/69-bcache.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/69-bcache.rules
+udev-rules> Adding rules for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/50-udev-default.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/50-udev-default.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-autosuspend.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-autosuspend.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-block.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-block.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-cdrom_id.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-cdrom_id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-dmi-id.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-dmi-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-drm.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-drm.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-evdev.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-evdev.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-fido-id.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-fido-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-gpiochip.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-gpiochip.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-infiniband.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-infiniband.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-input-id.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-input-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-alsa.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-alsa.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-hidraw.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-hidraw.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-input.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-input.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-media-controller.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-media-controller.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-mtd.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-storage-mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-tape.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-storage-tape.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-storage.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-v4l.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-persistent-v4l.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-sensor.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-sensor.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-serial.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-serial.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-tpm2-id.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/60-tpm2-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/64-btrfs.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/64-btrfs.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/65-integration.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/65-integration.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-camera.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-camera.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-joystick.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-joystick.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-memory.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-memory.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-mouse.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-mouse.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-power-switch.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-power-switch.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-touchpad.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-touchpad.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-uaccess.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/70-uaccess.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/71-seat.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/71-seat.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/73-seat-late.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/73-seat-late.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-net-description.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/75-net-description.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-probe_mtd.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/75-probe_mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/78-sound-card.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/78-sound-card.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-drivers.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/80-drivers.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-net-setup-link.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/80-net-setup-link.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-bridge.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/81-net-bridge.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-dhcp.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/81-net-dhcp.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/82-net-auto-link-local.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/82-net-auto-link-local.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-image-dissect.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/90-image-dissect.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-iocost.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/90-iocost.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-vconsole.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/90-vconsole.rules
+hwdb.bin> Adding hwdb files for package /nix/store/d64n16mgaqxwk2qi6414yyvh2aj47gla-fixture-identities
+hwdb.bin> Adding hwdb files for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+hwdb.bin> Adding hwdb files for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+hwdb.bin> Adding hwdb files for package /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules
+hwdb.bin> Adding hwdb files for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/99-systemd.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/99-systemd.rules
+udev-rules> Adding rules for package /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules
+udev-rules> Copying /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules/etc/udev/rules.d/99-local.rules to /nix/store/w4wp6gz52dfijc42w6flw8yl9q712fcd-udev-rules/99-local.rules
+udev-rules> Adding rules for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+hwdb.bin> Generating hwdb database...
+udev-rules> Checking that all programs called by relative paths in udev rules exist in /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev... OK
+udev-rules> Checking that all programs called by absolute paths in udev rules exist... OK
+udev-rules> Verifying udev rules using udevadm verify...
+udev-rules> 
+udev-rules> 56 udev rules files have been checked.
+udev-rules>   Success: 56
+udev-rules>   Fail:    0
+udev-rules> OK
+building '/nix/store/dak5ng08fznbbd4q2b42vwinsmg0spra-unit-systemd-tmpfiles-resetup.service.drv'...
+building '/nix/store/skvnz5qr63xqckgwb5cs7g7pjyfckwx6-X-Restart-Triggers-systemd-udevd.drv'...
+building '/nix/store/5m7r7rpfyng2x6avhic014przjsi565a-unit-getty-.service.drv'...
+building '/nix/store/pnrvmw16q0wqs19xi2w41ga1pvfmyzza-unit-systemd-udevd.service.drv'...
+building '/nix/store/cpqg05kcwcy5d46cikhr8crlykn6xkic-unit-serial-getty-.service.drv'...
+building '/nix/store/xp01a9nf6jhrnvsnlzgry8fk557q6i4k-system-units.drv'...
+hwdb.bin> 
+building '/nix/store/yfhkp8raas9v6sf1i1jnl87mfgkrm5d6-etc.drv'...
+building '/nix/store/9dqxwqrj5m8svhh6c93gxrwl35zl5k7b-activate.drv'...
+building '/nix/store/b9hhgra548x9z03f52p2nzjd7kwplbcq-nixos-system-machine-test.drv'...
+building '/nix/store/wbvyzmxcndg1lh1wqqrijajm65blrzvb-closure-info.drv'...
+building '/nix/store/j7rbfj962fq3f8qkjgxps8x10cv1af1v-run-nixos-vm.drv'...
+building '/nix/store/f23241xswj1fxjjkc9ncjnxji1m25lgn-nixos-vm.drv'...
+building '/nix/store/v7rdidk2iw7wq192g76rwh0vnfcz5l2w-driverConfiguration.json.drv'...
+building '/nix/store/qy9xry90wn5zfhqxi8ai0b45jzswkm31-nixos-test-driver-piano-seat.drv'...
+nixos-test-driver-piano-seat> Running type check (enable/disable: config.skipTypeCheck)
+nixos-test-driver-piano-seat> See https://nixos.org/manual/nixos/stable/#test-opt-skipTypeCheck
+nixos-test-driver-piano-seat> All checks passed!
+nixos-test-driver-piano-seat> Linting test script (enable/disable: config.skipLint)
+nixos-test-driver-piano-seat> See https://nixos.org/manual/nixos/stable/#test-opt-skipLint
+nixos-test-driver-piano-seat> All checks passed!
+building '/nix/store/vcjq64crqh1h32sdvadj0rnxnrlspb4c-vm-test-run-piano-seat.drv'...
+vm-test-run-piano-seat> [0.00s] Machine state will be reset. To keep it, pass --keep-machine-state
+vm-test-run-piano-seat> [0.00s] start all VLans
+vm-test-run-piano-seat> [0.00s] (finished: start all VLans, in 0.00 seconds)
+vm-test-run-piano-seat> [0.00s] Test will time out and terminate in 3600.0 seconds
+vm-test-run-piano-seat> [0.00s] run the VM test script
+vm-test-run-piano-seat> additionally exposed symbols:
+vm-test-run-piano-seat>     machine,
+vm-test-run-piano-seat>     vlan1,
+vm-test-run-piano-seat>     start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+vm-test-run-piano-seat> [0.00s] machine: waiting for unit multi-user.target
+vm-test-run-piano-seat> [0.00s] machine: waiting for the VM to finish booting
+vm-test-run-piano-seat> [0.00s] machine: starting vm
+vm-test-run-piano-seat> machine # Disk image does not exist, creating the virtualisation disk image...
+vm-test-run-piano-seat> machine # Formatting '/build/vm-state-machine/tmp.oARU7HMR7g', fmt=raw size=1073741824
+vm-test-run-piano-seat> [2.40s] machine: QEMU running (pid 45)
+vm-test-run-piano-seat> machine # mke2fs 1.47.4 (6-Mar-2025)
+vm-test-run-piano-seat> machine # Discarding device blocks:      0/262144             done
+vm-test-run-piano-seat> machine # Creating filesystem with 262144 4k blocks and 65536 inodes
+vm-test-run-piano-seat> machine # Filesystem UUID: 402622d1-4ad9-40f9-ad16-a5d6f27df6da
+vm-test-run-piano-seat> machine # Superblock backups stored on blocks:
+vm-test-run-piano-seat> machine #       32768, 98304, 163840, 229376
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # Allocating group tables: 0/8   done
+vm-test-run-piano-seat> machine # Writing inode tables: 0/8   done
+vm-test-run-piano-seat> machine # Creating journal (8192 blocks): done
+vm-test-run-piano-seat> machine # Writing superblocks and filesystem accounting information: 0/8   done
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # Virtualisation disk image created.
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:16Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:17Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:17Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-piano-seat> machine # [2026-12-19T04:12:17Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-piano-seat> machine # qemu-system-x86_64: Could not access KVM kernel module: Permission denied
+vm-test-run-piano-seat> machine # qemu-system-x86_64: failed to initialize kvm: Permission denied
+vm-test-run-piano-seat> machine # qemu-system-x86_64: falling back to tcg
+vm-test-run-piano-seat> machine # cSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+3EFCC750+3EF2C750 CA00
+vm-test-run-piano-seat> machine # Press Ctrl-B to configure iPXE (PCI 00:02.0)...
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # iPXE (http://ipxe.org) 00:05.0 CB00 PCI2.10 PnP PMM 3EFCC750 3EF2C750 CB00
+vm-test-run-piano-seat> machine # Press Ctrl-B to configure iPXE (PCI 00:05.0)...
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # 
+vm-test-run-piano-seat> machine # Booting from ROM...
+vm-test-run-piano-seat> machine # Probing EDD (edd=off to disable)... oc[    0.000000] Linux version 6.18.65 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1795419406
+vm-test-run-piano-seat> machine # [    0.000000] Command line: console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/w8jlnrajzfbp3598c5hg565fdrj80n92-nixos-system-machine-test/init regInfo=/nix/.ro-store/136layvhwvfa5iv10libx6pbly0xqr07-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-provided physical RAM map:
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000003ffd7fff] usable
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x000000003ffd8000-0x000000003fffffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+vm-test-run-piano-seat> machine # [    0.000000] NX (Execute Disable) protection: active
+vm-test-run-piano-seat> machine # [    0.000000] APIC: Static calls initialized
+vm-test-run-piano-seat> machine # [    0.000000] SMBIOS 2.8 present.
+vm-test-run-piano-seat> machine # [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+vm-test-run-piano-seat> machine # [    0.000000] DMI: Memory slots populated: 1/1
+vm-test-run-piano-seat> machine # [    0.000000] tsc: Fast TSC calibration using PIT
+vm-test-run-piano-seat> machine # [    0.000000] tsc: Detected 3792.536 MHz processor
+vm-test-run-piano-seat> machine # [    0.008652] last_pfn = 0x3ffd8 max_arch_pfn = 0x10000000000
+vm-test-run-piano-seat> machine # [    0.009045] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+vm-test-run-piano-seat> machine # [    0.009142] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT
+vm-test-run-piano-seat> machine # [    0.023813] found SMP MP-table at [mem 0x000f5450-0x000f545f]
+vm-test-run-piano-seat> machine # [    0.025018] Using GB pages for direct mapping
+vm-test-run-piano-seat> machine # [    0.027275] RAMDISK: [mem 0x3e453000-0x3ffcffff]
+vm-test-run-piano-seat> machine # [    0.027542] ACPI: Early table checksum verification disabled
+vm-test-run-piano-seat> machine # [    0.027852] ACPI: RSDP 0x00000000000F5270 000014 (v00 BOCHS )
+vm-test-run-piano-seat> machine # [    0.028090] ACPI: RSDT 0x000000003FFE2422 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028514] ACPI: FACP 0x000000003FFE221A 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028849] ACPI: DSDT 0x000000003FFE0040 0021DA (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028890] ACPI: FACS 0x000000003FFE0000 000040
+vm-test-run-piano-seat> machine # [    0.028920] ACPI: APIC 0x000000003FFE230E 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028935] ACPI: HPET 0x000000003FFE2386 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028950] ACPI: MCFG 0x000000003FFE23BE 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.028964] ACPI: WAET 0x000000003FFE23FA 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-piano-seat> machine # [    0.029015] ACPI: Reserving FACP table memory at [mem 0x3ffe221a-0x3ffe230d]
+vm-test-run-piano-seat> machine # [    0.029031] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe2219]
+vm-test-run-piano-seat> machine # [    0.029035] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+vm-test-run-piano-seat> machine # [    0.029039] ACPI: Reserving APIC table memory at [mem 0x3ffe230e-0x3ffe2385]
+vm-test-run-piano-seat> machine # [    0.029043] ACPI: Reserving HPET table memory at [mem 0x3ffe2386-0x3ffe23bd]
+vm-test-run-piano-seat> machine # [    0.029047] ACPI: Reserving MCFG table memory at [mem 0x3ffe23be-0x3ffe23f9]
+vm-test-run-piano-seat> machine # [    0.029051] ACPI: Reserving WAET table memory at [mem 0x3ffe23fa-0x3ffe2421]
+vm-test-run-piano-seat> machine # [    0.032804] No NUMA configuration found
+vm-test-run-piano-seat> machine # [    0.032821] Faking a node at [mem 0x0000000000000000-0x000000003ffd7fff]
+vm-test-run-piano-seat> machine # [    0.033214] NODE_DATA(0) allocated [mem 0x3ffd2780-0x3ffd7cff]
+vm-test-run-piano-seat> machine # [    0.036574] Zone ranges:
+vm-test-run-piano-seat> machine # [    0.036591]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+vm-test-run-piano-seat> machine # [    0.036638]   DMA32    [mem 0x0000000001000000-0x000000003ffd7fff]
+vm-test-run-piano-seat> machine # [    0.036645]   Normal   empty
+vm-test-run-piano-seat> machine # [    0.036654]   Device   empty
+vm-test-run-piano-seat> machine # [    0.036661] Movable zone start for each node
+vm-test-run-piano-seat> machine # [    0.036676] Early memory node ranges
+vm-test-run-piano-seat> machine # [    0.036692]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+vm-test-run-piano-seat> machine # [    0.036784]   node   0: [mem 0x0000000000100000-0x000000003ffd7fff]
+vm-test-run-piano-seat> machine # [    0.036865] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffd7fff]
+vm-test-run-piano-seat> machine # [    0.037559] On node 0, zone DMA: 1 pages in unavailable ranges
+vm-test-run-piano-seat> machine # [    0.037903] On node 0, zone DMA: 97 pages in unavailable ranges
+vm-test-run-piano-seat> machine # [    0.055197] On node 0, zone DMA32: 40 pages in unavailable ranges
+vm-test-run-piano-seat> machine # [    0.055647] ACPI: PM-Timer IO Port: 0x608
+vm-test-run-piano-seat> machine # [    0.055947] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+vm-test-run-piano-seat> machine # [    0.056266] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+vm-test-run-piano-seat> machine # [    0.056354] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+vm-test-run-piano-seat> machine # [    0.056507] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+vm-test-run-piano-seat> machine # [    0.056536] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+vm-test-run-piano-seat> machine # [    0.056590] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+vm-test-run-piano-seat> machine # [    0.056595] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+vm-test-run-piano-seat> machine # [    0.056701] ACPI: Using ACPI (MADT) for SMP configuration information
+vm-test-run-piano-seat> machine # [    0.056727] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+vm-test-run-piano-seat> machine # [    0.057035] CPU topo: Max. logical packages:   1
+vm-test-run-piano-seat> machine # [    0.057046] CPU topo: Max. logical dies:       1
+vm-test-run-piano-seat> machine # [    0.057052] CPU topo: Max. dies per package:   1
+vm-test-run-piano-seat> machine # [    0.057086] CPU topo: Max. threads per core:   1
+vm-test-run-piano-seat> machine # [    0.057176] CPU topo: Num. cores per package:     1
+vm-test-run-piano-seat> machine # [    0.057185] CPU topo: Num. threads per package:   1
+vm-test-run-piano-seat> machine # [    0.057190] CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+vm-test-run-piano-seat> machine # [    0.057725] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+vm-test-run-piano-seat> machine # [    0.057748] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+vm-test-run-piano-seat> machine # [    0.057812] [mem 0x40000000-0xafffffff] available for PCI devices
+vm-test-run-piano-seat> machine # [    0.057842] Booting paravirtualized kernel on bare hardware
+vm-test-run-piano-seat> machine # [    0.058136] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+vm-test-run-piano-seat> machine # [    0.065838] setup_percpu: NR_CPUS:512 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+vm-test-run-piano-seat> machine # [    0.068628] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u2097152
+vm-test-run-piano-seat> machine # [    0.069808] Kernel command line: console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/w8jlnrajzfbp3598c5hg565fdrj80n92-nixos-system-machine-test/init regInfo=/nix/.ro-store/136layvhwvfa5iv10libx6pbly0xqr07-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-piano-seat> machine # [    0.071181] Unknown kernel command line parameters "regInfo=/nix/.ro-store/136layvhwvfa5iv10libx6pbly0xqr07-closure-info/registration", will be passed to user space.
+vm-test-run-piano-seat> machine # [    0.071596] random: crng init done
+vm-test-run-piano-seat> machine # [    0.071646] printk: log buffer data + meta data: 1048576 + 3670016 = 4718592 bytes
+vm-test-run-piano-seat> machine # [    0.071852] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+vm-test-run-piano-seat> machine # [    0.071938] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+vm-test-run-piano-seat> machine # [    0.073822] Fallback order for Node 0: 0
+vm-test-run-piano-seat> machine # [    0.073997] Built 1 zonelists, mobility grouping on.  Total pages: 262006
+vm-test-run-piano-seat> machine # [    0.074008] Policy zone: DMA32
+vm-test-run-piano-seat> machine # [    0.076358] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+vm-test-run-piano-seat> machine # [    0.091760] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+vm-test-run-piano-seat> machine # [    0.095138] allocated 2097152 bytes of page_ext
+vm-test-run-piano-seat> machine # [    0.125038] ftrace: allocating 49059 entries in 192 pages
+vm-test-run-piano-seat> machine # [    0.125163] ftrace: allocated 192 pages with 2 groups
+vm-test-run-piano-seat> machine # [    0.131305] Dynamic Preempt: lazy
+vm-test-run-piano-seat> machine # [    0.134177] rcu: Preemptible hierarchical RCU implementation.
+vm-test-run-piano-seat> machine # [    0.134187] rcu:   RCU event tracing is enabled.
+vm-test-run-piano-seat> machine # [    0.134200] rcu:   RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=1.
+vm-test-run-piano-seat> machine # [    0.134271]        Trampoline variant of Tasks RCU enabled.
+vm-test-run-piano-seat> machine # [    0.134275]        Rude variant of Tasks RCU enabled.
+vm-test-run-piano-seat> machine # [    0.134279]        Tracing variant of Tasks RCU enabled.
+vm-test-run-piano-seat> machine # [    0.134367] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+vm-test-run-piano-seat> machine # [    0.134413] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+vm-test-run-piano-seat> machine # [    0.135236] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-piano-seat> machine # [    0.135255] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-piano-seat> machine # [    0.135262] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-piano-seat> machine # [    0.160323] NR_IRQS: 33024, nr_irqs: 256, preallocated irqs: 16
+vm-test-run-piano-seat> machine # [    0.167759] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+vm-test-run-piano-seat> machine # [    0.168213] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+vm-test-run-piano-seat> machine # [    0.170611] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+vm-test-run-piano-seat> machine # [    0.173989] Console: colour VGA+ 80x25
+vm-test-run-piano-seat> machine # [    0.174231] printk: legacy console [tty0] enabled
+vm-test-run-piano-seat> machine # [    0.179341] printk: legacy console [ttyS0] enabled
+vm-test-run-piano-seat> machine # [    0.185792] ACPI: Core revision 20250807
+vm-test-run-piano-seat> machine # [    0.191056] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+vm-test-run-piano-seat> machine # [    0.192512] APIC: Switch to symmetric I/O mode setup
+vm-test-run-piano-seat> machine # [    0.193061] x2apic: IRQ remapping doesn't support X2APIC mode
+vm-test-run-piano-seat> machine # [    0.198116] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+vm-test-run-piano-seat> machine # [    0.203171] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6d5599742a7, max_idle_ns: 881590428460 ns
+vm-test-run-piano-seat> machine # [    0.203618] Calibrating delay loop (skipped), value calculated using timer frequency.. 7585.07 BogoMIPS (lpj=3792536)
+vm-test-run-piano-seat> machine # [    0.208688] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+vm-test-run-piano-seat> machine # [    0.216281] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+vm-test-run-piano-seat> machine # [    0.216582] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+vm-test-run-piano-seat> machine # [    0.217663] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+vm-test-run-piano-seat> machine # [    0.218311] Speculative Store Bypass: Vulnerable
+vm-test-run-piano-seat> machine # [    0.218584] Spectre V2 : Mitigation: Retpolines
+vm-test-run-piano-seat> machine # [    0.218777] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+vm-test-run-piano-seat> machine # [    0.219009] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+vm-test-run-piano-seat> machine # [    0.221861] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+vm-test-run-piano-seat> machine # [    0.225021] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+vm-test-run-piano-seat> machine # [    0.225174] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+vm-test-run-piano-seat> machine # [    0.225486] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+vm-test-run-piano-seat> machine # [    0.226489] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+vm-test-run-piano-seat> machine # [    0.226662] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+vm-test-run-piano-seat> machine # [    0.226893] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+vm-test-run-piano-seat> machine # [    0.227072] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+vm-test-run-piano-seat> machine # [    0.227486] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+vm-test-run-piano-seat> machine # [    0.227879] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+vm-test-run-piano-seat> machine # [    0.228015] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+vm-test-run-piano-seat> machine # [    0.467215] Freeing SMP alternatives memory: 48K
+vm-test-run-piano-seat> machine # [    0.468086] pid_max: default: 32768 minimum: 301
+vm-test-run-piano-seat> machine # [    0.475006] LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima
+vm-test-run-piano-seat> machine # [    0.476742] landlock: Up and running.
+vm-test-run-piano-seat> machine # [    0.476865] Yama: becoming mindful.
+vm-test-run-piano-seat> machine # [    0.477699] LSM support for eBPF active
+vm-test-run-piano-seat> machine # [    0.479758] VFS: Disk quotas dquot_6.6.0
+vm-test-run-piano-seat> machine # [    0.480023] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+vm-test-run-piano-seat> machine # [    0.480857] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+vm-test-run-piano-seat> machine # [    0.481068] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+vm-test-run-piano-seat> machine # [    0.606466] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+vm-test-run-piano-seat> machine # [    0.616342] Performance Events: PMU not available due to virtualization, using software events only.
+vm-test-run-piano-seat> machine # [    0.617277] signal: max sigframe size: 3632
+vm-test-run-piano-seat> machine # [    0.619901] rcu: Hierarchical SRCU implementation.
+vm-test-run-piano-seat> machine # [    0.620064] rcu:   Max phase no-delay instances is 400.
+vm-test-run-piano-seat> machine # [    0.625756] NMI watchdog: Perf NMI watchdog permanently disabled
+vm-test-run-piano-seat> machine # [    0.627827] smp: Bringing up secondary CPUs ...
+vm-test-run-piano-seat> machine # [    0.629253] smp: Brought up 1 node, 1 CPU
+vm-test-run-piano-seat> machine # [    0.629421] smpboot: Total of 1 processors activated (7585.07 BogoMIPS)
+vm-test-run-piano-seat> machine # [    0.634832] Memory: 935868K/1048024K available (18230K kernel code, 5433K rwdata, 13696K rodata, 6724K init, 3980K bss, 104812K reserved, 0K cma-reserved)
+vm-test-run-piano-seat> machine # [    0.640032] devtmpfs: initialized
+vm-test-run-piano-seat> machine # [    0.643245] x86/mm: Memory block size: 128MB
+vm-test-run-piano-seat> machine # [    0.650814] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+vm-test-run-piano-seat> machine # [    0.651231] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+vm-test-run-piano-seat> machine # [    0.653866] pinctrl core: initialized pinctrl subsystem
+vm-test-run-piano-seat> machine # [    0.659209] PM: RTC time: 04:12:18, date: 2026-12-19
+vm-test-run-piano-seat> machine # [    0.672344] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+vm-test-run-piano-seat> machine # [    0.675437] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+vm-test-run-piano-seat> machine # [    0.676023] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+vm-test-run-piano-seat> machine # [    0.676537] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+vm-test-run-piano-seat> machine # [    0.676832] audit: initializing netlink subsys (disabled)
+vm-test-run-piano-seat> machine # [    0.678684] audit: type=2000 audit(1797653538.484:1): state=initialized audit_enabled=0 res=1
+vm-test-run-piano-seat> machine # [    0.682040] thermal_sys: Registered thermal governor 'fair_share'
+vm-test-run-piano-seat> machine # [    0.682066] thermal_sys: Registered thermal governor 'bang_bang'
+vm-test-run-piano-seat> machine # [    0.682194] thermal_sys: Registered thermal governor 'step_wise'
+vm-test-run-piano-seat> machine # [    0.682354] thermal_sys: Registered thermal governor 'user_space'
+vm-test-run-piano-seat> machine # [    0.682452] thermal_sys: Registered thermal governor 'power_allocator'
+vm-test-run-piano-seat> machine # [    0.682879] cpuidle: using governor menu
+vm-test-run-piano-seat> machine # [    0.684401] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+vm-test-run-piano-seat> machine # [    0.686557] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+vm-test-run-piano-seat> machine # [    0.687147] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+vm-test-run-piano-seat> machine # [    0.688299] PCI: Using configuration type 1 for base access
+vm-test-run-piano-seat> machine # [    0.691577] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+vm-test-run-piano-seat> machine # [    0.701714] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+vm-test-run-piano-seat> machine # [    0.701874] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+vm-test-run-piano-seat> machine # [    0.701998] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+vm-test-run-piano-seat> machine # [    0.702109] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+vm-test-run-piano-seat> machine # [    0.736579] ACPI: Added _OSI(Module Device)
+vm-test-run-piano-seat> machine # [    0.736732] ACPI: Added _OSI(Processor Device)
+vm-test-run-piano-seat> machine # [    0.736803] ACPI: Added _OSI(Processor Aggregator Device)
+vm-test-run-piano-seat> machine # [    0.784402] ACPI: 1 ACPI AML tables successfully acquired and loaded
+vm-test-run-piano-seat> machine # [    0.816267] ACPI: Interpreter enabled
+vm-test-run-piano-seat> machine # [    0.817233] ACPI: PM: (supports S0 S3 S4 S5)
+vm-test-run-piano-seat> machine # [    0.817381] ACPI: Using IOAPIC for interrupt routing
+vm-test-run-piano-seat> machine # [    0.823518] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+vm-test-run-piano-seat> machine # [    0.823697] PCI: Using E820 reservations for host bridge windows
+vm-test-run-piano-seat> machine # [    0.825017] ACPI: Enabled 2 GPEs in block 00 to 3F
+vm-test-run-piano-seat> machine # [    0.863427] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+vm-test-run-piano-seat> machine # [    0.863933] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+vm-test-run-piano-seat> machine # [    0.865093] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+vm-test-run-piano-seat> machine # [    0.865981] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability]
+vm-test-run-piano-seat> machine # [    0.869358] PCI host bridge to bus 0000:00
+vm-test-run-piano-seat> machine # [    0.869701] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+vm-test-run-piano-seat> machine # [    0.869886] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+vm-test-run-piano-seat> machine # [    0.870010] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+vm-test-run-piano-seat> machine # [    0.870140] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
+vm-test-run-piano-seat> machine # [    0.870323] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+vm-test-run-piano-seat> machine # [    0.870486] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+vm-test-run-piano-seat> machine # [    0.870742] pci_bus 0000:00: root bus resource [bus 00-ff]
+vm-test-run-piano-seat> machine # [    0.873246] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.876149] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.877598] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+vm-test-run-piano-seat> machine # [    0.877773] pci 0000:00:01.0: BAR 2 [mem 0xfebd0000-0xfebd0fff]
+vm-test-run-piano-seat> machine # [    0.877904] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+vm-test-run-piano-seat> machine # [    0.878240] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+vm-test-run-piano-seat> machine # [    0.879014] pci 0000:00:02.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.881508] pci 0000:00:02.0: BAR 0 [io  0xc100-0xc11f]
+vm-test-run-piano-seat> machine # [    0.881638] pci 0000:00:02.0: BAR 1 [mem 0xfebd1000-0xfebd1fff]
+vm-test-run-piano-seat> machine # [    0.881785] pci 0000:00:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.881934] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+vm-test-run-piano-seat> machine # [    0.882674] pci 0000:00:03.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.884466] pci 0000:00:03.0: BAR 0 [io  0xc120-0xc13f]
+vm-test-run-piano-seat> machine # [    0.885691] pci 0000:00:03.0: BAR 1 [mem 0xfebd2000-0xfebd2fff]
+vm-test-run-piano-seat> machine # [    0.885827] pci 0000:00:03.0: BAR 4 [mem 0xfe004000-0xfe007fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.886490] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.887492] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
+vm-test-run-piano-seat> machine # [    0.887607] pci 0000:00:04.0: BAR 1 [mem 0xfebd3000-0xfebd3fff]
+vm-test-run-piano-seat> machine # [    0.887691] pci 0000:00:04.0: BAR 4 [mem 0xfe008000-0xfe00bfff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.888649] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.889492] pci 0000:00:05.0: BAR 0 [io  0xc140-0xc15f]
+vm-test-run-piano-seat> machine # [    0.889621] pci 0000:00:05.0: BAR 1 [mem 0xfebd4000-0xfebd4fff]
+vm-test-run-piano-seat> machine # [    0.889734] pci 0000:00:05.0: BAR 4 [mem 0xfe00c000-0xfe00ffff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.889918] pci 0000:00:05.0: ROM [mem 0xfeb80000-0xfebbffff pref]
+vm-test-run-piano-seat> machine # [    0.890921] pci 0000:00:06.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.891807] pci 0000:00:06.0: BAR 1 [mem 0xfebd5000-0xfebd5fff]
+vm-test-run-piano-seat> machine # [    0.891940] pci 0000:00:06.0: BAR 4 [mem 0xfe010000-0xfe013fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.892634] pci 0000:00:07.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.894492] pci 0000:00:07.0: BAR 1 [mem 0xfebd6000-0xfebd6fff]
+vm-test-run-piano-seat> machine # [    0.894624] pci 0000:00:07.0: BAR 4 [mem 0xfe014000-0xfe017fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.895585] pci 0000:00:08.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.897834] pci 0000:00:08.0: BAR 1 [mem 0xfebd7000-0xfebd7fff]
+vm-test-run-piano-seat> machine # [    0.898005] pci 0000:00:08.0: BAR 4 [mem 0xfe018000-0xfe01bfff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.898920] pci 0000:00:09.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.899866] pci 0000:00:09.0: BAR 1 [mem 0xfebd8000-0xfebd8fff]
+vm-test-run-piano-seat> machine # [    0.900004] pci 0000:00:09.0: BAR 4 [mem 0xfe01c000-0xfe01ffff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.900744] pci 0000:00:0a.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.902493] pci 0000:00:0a.0: BAR 0 [io  0xc080-0xc0bf]
+vm-test-run-piano-seat> machine # [    0.902618] pci 0000:00:0a.0: BAR 1 [mem 0xfebd9000-0xfebd9fff]
+vm-test-run-piano-seat> machine # [    0.902728] pci 0000:00:0a.0: BAR 4 [mem 0xfe020000-0xfe023fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.903572] pci 0000:00:0b.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.905485] pci 0000:00:0b.0: BAR 0 [io  0xc160-0xc17f]
+vm-test-run-piano-seat> machine # [    0.905609] pci 0000:00:0b.0: BAR 1 [mem 0xfebda000-0xfebdafff]
+vm-test-run-piano-seat> machine # [    0.905710] pci 0000:00:0b.0: BAR 4 [mem 0xfe024000-0xfe027fff 64bit pref]
+vm-test-run-piano-seat> machine # [    0.906538] pci 0000:00:1d.0: [8086:2934] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.907493] pci 0000:00:1d.0: BAR 4 [io  0xc180-0xc19f]
+vm-test-run-piano-seat> machine # [    0.908051] pci 0000:00:1d.1: [8086:2935] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.909654] pci 0000:00:1d.1: BAR 4 [io  0xc1a0-0xc1bf]
+vm-test-run-piano-seat> machine # [    0.910648] pci 0000:00:1d.2: [8086:2936] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.911122] pci 0000:00:1d.2: BAR 4 [io  0xc1c0-0xc1df]
+vm-test-run-piano-seat> machine # [    0.911799] pci 0000:00:1d.7: [8086:293a] type 00 class 0x0c0320 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.912281] pci 0000:00:1d.7: BAR 0 [mem 0xfebdb000-0xfebdbfff]
+vm-test-run-piano-seat> machine # [    0.912950] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.913666] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+vm-test-run-piano-seat> machine # [    0.914251] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.914787] pci 0000:00:1f.2: BAR 4 [io  0xc1e0-0xc1ff]
+vm-test-run-piano-seat> machine # [    0.915492] pci 0000:00:1f.2: BAR 5 [mem 0xfebdc000-0xfebdcfff]
+vm-test-run-piano-seat> machine # [    0.916060] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+vm-test-run-piano-seat> machine # [    0.916805] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+vm-test-run-piano-seat> machine # [    0.921744] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+vm-test-run-piano-seat> machine # [    0.922440] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+vm-test-run-piano-seat> machine # [    0.922945] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+vm-test-run-piano-seat> machine # [    0.923411] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+vm-test-run-piano-seat> machine # [    0.923903] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+vm-test-run-piano-seat> machine # [    0.924496] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+vm-test-run-piano-seat> machine # [    0.925012] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+vm-test-run-piano-seat> machine # [    0.925580] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+vm-test-run-piano-seat> machine # [    0.925869] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+vm-test-run-piano-seat> machine # [    0.926410] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+vm-test-run-piano-seat> machine # [    0.926640] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+vm-test-run-piano-seat> machine # [    0.926832] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+vm-test-run-piano-seat> machine # [    0.927023] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+vm-test-run-piano-seat> machine # [    0.927201] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+vm-test-run-piano-seat> machine # [    0.927395] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+vm-test-run-piano-seat> machine # [    0.927671] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+vm-test-run-piano-seat> machine # [    0.931330] iommu: Default domain type: Translated
+vm-test-run-piano-seat> machine # [    0.931519] iommu: DMA domain TLB invalidation policy: lazy mode
+vm-test-run-piano-seat> machine # [    0.932593] ACPI: bus type USB registered
+vm-test-run-piano-seat> machine # [    0.933052] usbcore: registered new interface driver usbfs
+vm-test-run-piano-seat> machine # [    0.933391] usbcore: registered new interface driver hub
+vm-test-run-piano-seat> machine # [    0.933591] usbcore: registered new device driver usb
+vm-test-run-piano-seat> machine # [    0.942263] NetLabel: Initializing
+vm-test-run-piano-seat> machine # [    0.942377] NetLabel:  domain hash size = 128
+vm-test-run-piano-seat> machine # [    0.942581] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+vm-test-run-piano-seat> machine # [    0.943211] NetLabel:  unlabeled traffic allowed by default
+vm-test-run-piano-seat> machine # [    0.943398] PCI: Using ACPI for IRQ routing
+vm-test-run-piano-seat> machine # [    0.948341] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+vm-test-run-piano-seat> machine # [    0.948466] pci 0000:00:01.0: vgaarb: bridge control possible
+vm-test-run-piano-seat> machine # [    0.948466] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+vm-test-run-piano-seat> machine # [    0.948509] vgaarb: loaded
+vm-test-run-piano-seat> machine # [    0.949518] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+vm-test-run-piano-seat> machine # [    0.949678] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+vm-test-run-piano-seat> machine # [    0.953854] clocksource: Switched to clocksource tsc-early
+vm-test-run-piano-seat> machine # [    0.961907] pnp: PnP ACPI init
+vm-test-run-piano-seat> machine # [    0.963850] ACPI: IRQ 4 override to edge(!), high(!)
+vm-test-run-piano-seat> machine # [    0.964873] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+vm-test-run-piano-seat> machine # [    0.966732] pnp: PnP ACPI: found 5 devices
+vm-test-run-piano-seat> machine # [    0.986073] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+vm-test-run-piano-seat> machine # [    0.986492] clocksource: Switched to clocksource acpi_pm
+vm-test-run-piano-seat> machine # [    0.987214] NET: Registered PF_INET protocol family
+vm-test-run-piano-seat> machine # [    0.989152] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.033621] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.034078] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.034348] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.035007] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.035247] TCP: Hash tables configured (established 8192 bind 8192)
+vm-test-run-piano-seat> machine # [    1.036749] MPTCP token hash table entries: 1024 (order: 3, 24576 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.037090] UDP hash table entries: 512 (order: 3, 32768 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.037446] UDP-Lite hash table entries: 512 (order: 3, 32768 bytes, linear)
+vm-test-run-piano-seat> machine # [    1.038529] NET: Registered PF_UNIX/PF_LOCAL protocol family
+vm-test-run-piano-seat> machine # [    1.038938] NET: Registered PF_XDP protocol family
+vm-test-run-piano-seat> machine # [    1.039679] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+vm-test-run-piano-seat> machine # [    1.039818] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+vm-test-run-piano-seat> machine # [    1.039907] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+vm-test-run-piano-seat> machine # [    1.040073] pci_bus 0000:00: resource 7 [mem 0x40000000-0xafffffff window]
+vm-test-run-piano-seat> machine # [    1.040224] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+vm-test-run-piano-seat> machine # [    1.040343] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+vm-test-run-piano-seat> machine # [    1.044373] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+vm-test-run-piano-seat> machine # [    1.051682] ACPI: \_SB_.GSIB: Enabled at IRQ 17
+vm-test-run-piano-seat> machine # [    1.054820] ACPI: \_SB_.GSIC: Enabled at IRQ 18
+vm-test-run-piano-seat> machine # [    1.057853] ACPI: \_SB_.GSID: Enabled at IRQ 19
+vm-test-run-piano-seat> machine # [    1.060777] PCI: CLS 0 bytes, default 64
+vm-test-run-piano-seat> machine # [    1.065109] Trying to unpack rootfs image as initramfs...
+vm-test-run-piano-seat> machine # [    1.171358] Initialise system trusted keyrings
+vm-test-run-piano-seat> machine # [    1.175361] Key type blacklist registered
+vm-test-run-piano-seat> machine # [    1.177708] workingset: timestamp_bits=40 max_order=18 bucket_order=0
+vm-test-run-piano-seat> machine # [    1.182941] integrity: Platform Keyring initialized
+vm-test-run-piano-seat> machine # [    1.183301] integrity: Machine keyring initialized
+vm-test-run-piano-seat> machine # [    1.263741] Key type asymmetric registered
+vm-test-run-piano-seat> machine # [    1.263974] Asymmetric key parser 'x509' registered
+vm-test-run-piano-seat> machine # [    1.264373] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+vm-test-run-piano-seat> machine # [    1.267285] io scheduler mq-deadline registered
+vm-test-run-piano-seat> machine # [    1.267591] io scheduler kyber registered
+vm-test-run-piano-seat> machine # [    1.276635] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+vm-test-run-piano-seat> machine # [    1.286634] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+vm-test-run-piano-seat> machine # [    1.296239] Linux agpgart interface v0.103
+vm-test-run-piano-seat> machine # [    1.296771] ACPI: bus type drm_connector registered
+vm-test-run-piano-seat> machine # [    1.304658] usbcore: registered new interface driver usbserial_generic
+vm-test-run-piano-seat> machine # [    1.304942] usbserial: USB Serial support registered for generic
+vm-test-run-piano-seat> machine # [    1.305166] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+vm-test-run-piano-seat> machine # [    1.308474] drop_monitor: Initializing network drop monitor service
+vm-test-run-piano-seat> machine # [    1.311498] NET: Registered PF_INET6 protocol family
+vm-test-run-piano-seat> machine # [    1.329109] Segment Routing with IPv6
+vm-test-run-piano-seat> machine # [    1.329542] In-situ OAM (IOAM) with IPv6
+vm-test-run-piano-seat> machine # [    1.334276] IPI shorthand broadcast: enabled
+vm-test-run-piano-seat> machine # [    1.362777] sched_clock: Marking stable (1337044446, 25339444)->(1370407438, -8023548)
+vm-test-run-piano-seat> machine # [    1.366715] registered taskstats version 1
+vm-test-run-piano-seat> machine # [    1.369526] Loading compiled-in X.509 certificates
+vm-test-run-piano-seat> machine # [    1.428847] Demotion targets for Node 0: null
+vm-test-run-piano-seat> machine # [    1.430087] Key type .fscrypt registered
+vm-test-run-piano-seat> machine # [    1.430232] Key type fscrypt-provisioning registered
+vm-test-run-piano-seat> machine # [    1.433820] ima: No TPM chip found, activating TPM-bypass!
+vm-test-run-piano-seat> machine # [    1.434032] ima: Allocated hash algorithm: sha1
+vm-test-run-piano-seat> machine # [    1.440746] ima: No architecture policies found
+vm-test-run-piano-seat> machine # [    1.444812] PM:   Magic number: 6:56:212
+vm-test-run-piano-seat> machine # [    1.449814] RAS: Correctable Errors collector initialized.
+vm-test-run-piano-seat> machine # [    1.477229] clk: Disabling unused clocks
+vm-test-run-piano-seat> machine # [    1.477531] PM: genpd: Disabling unused power domains
+vm-test-run-piano-seat> machine # [    2.083639] tsc: Refined TSC clocksource calibration: 3792.915 MHz
+vm-test-run-piano-seat> machine # [    2.084047] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6d586777693, max_idle_ns: 881590985284 ns
+vm-test-run-piano-seat> machine # [    2.144212] Freeing initrd memory: 28148K
+vm-test-run-piano-seat> machine # [    2.193784] Freeing unused decrypted memory: 2028K
+vm-test-run-piano-seat> machine # [    2.420336] Freeing unused kernel image (initmem) memory: 6724K
+vm-test-run-piano-seat> machine # [    2.420881] Write protecting the kernel read-only data: 32768k
+vm-test-run-piano-seat> machine # [    2.422140] Freeing unused kernel image (text/rodata gap) memory: 200K
+vm-test-run-piano-seat> machine # [    2.423181] Freeing unused kernel image (rodata/data gap) memory: 640K
+vm-test-run-piano-seat> machine # [    2.522614] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+vm-test-run-piano-seat> machine # [    2.523051] Run /init as init process
+vm-test-run-piano-seat> machine # [    2.652899] autofs4: module verification failed: signature and/or required key missing - tainting kernel
+vm-test-run-piano-seat> machine # [    2.664215] systemd[1]: Inserted module 'autofs4'
+vm-test-run-piano-seat> machine # [    2.741998] fuse: init (API version 7.45)
+vm-test-run-piano-seat> machine # [    2.769679] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+vm-test-run-piano-seat> machine # [    2.773020] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+vm-test-run-piano-seat> machine # [    2.780964] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+vm-test-run-piano-seat> machine # [    2.782948] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+vm-test-run-piano-seat> machine # [    2.787399] virtiofs virtio5: discovered new tag: nix-store
+vm-test-run-piano-seat> machine # [    2.789804] virtiofs virtio5: virtio_fs_setup_dax: No cache capability
+vm-test-run-piano-seat> machine # [    2.794277] virtiofs virtio6: discovered new tag: shared
+vm-test-run-piano-seat> machine # [    2.796284] virtiofs virtio6: virtio_fs_setup_dax: No cache capability
+vm-test-run-piano-seat> machine # [    2.799139] virtiofs virtio7: discovered new tag: xchg
+vm-test-run-piano-seat> machine # [    2.799979] virtiofs virtio7: virtio_fs_setup_dax: No cache capability
+vm-test-run-piano-seat> machine # [    2.871013] systemd[1]: Successfully made /usr/ read-only.
+vm-test-run-piano-seat> machine # [    2.880331] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-piano-seat> machine # [    2.880890] systemd[1]: Detected virtualization qemu.
+vm-test-run-piano-seat> machine # [    2.881243] systemd[1]: Detected architecture x86-64.
+vm-test-run-piano-seat> machine # [    2.881398] systemd[1]: Running in initrd.
+vm-test-run-piano-seat> machine # [    2.886834] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-piano-seat> machine # [    2.888946] systemd[1]: Hostname set to <machine>.
+vm-test-run-piano-seat> machine # [    3.503892] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-piano-seat> machine # [    3.854894] systemd[1]: Queued start job for default target Initrd Default Target.
+vm-test-run-piano-seat> machine # [    3.885183] systemd[1]: Created slice Slice /system/modprobe.
+vm-test-run-piano-seat> machine # [    3.888179] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-piano-seat> machine # [    3.889076] systemd[1]: Expecting device /dev/disk/by-label/nixos...
+vm-test-run-piano-seat> machine # [    3.889613] systemd[1]: Reached target Path Units.
+vm-test-run-piano-seat> machine # [    3.889945] systemd[1]: Reached target Slice Units.
+vm-test-run-piano-seat> machine # [    3.890172] systemd[1]: Reached target Swaps.
+vm-test-run-piano-seat> machine # [    3.890489] systemd[1]: Reached target Timer Units.
+vm-test-run-piano-seat> machine # [    3.892904] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-piano-seat> machine # [    3.894139] systemd[1]: Listening on Journal Socket (/dev/log).
+vm-test-run-piano-seat> machine # [    3.894983] systemd[1]: Listening on Journal Sockets.
+vm-test-run-piano-seat> machine # [    3.895837] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [    3.896622] systemd[1]: Listening on udev Kernel Socket.
+vm-test-run-piano-seat> machine # [    3.897500] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-piano-seat> machine # [    3.897854] systemd[1]: Reached target Socket Units.
+vm-test-run-piano-seat> machine # [    3.913588] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-piano-seat> machine # [    3.927108] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-piano-seat> machine # [    3.977469] systemd[1]: Starting Journal Service...
+vm-test-run-piano-seat> machine # [    4.029214] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-piano-seat> machine # [    4.029658] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [    4.082165] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-piano-seat> machine # [    4.148216] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-piano-seat> machine # [    4.204090] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [    4.212460] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-piano-seat> machine # [    4.239889] systemd[1]: Kernel Configuration File System skipped, unmet condition check ConditionPathExists=/sys/kernel/config
+vm-test-run-piano-seat> machine # [    4.270301] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-piano-seat> machine # [    4.401784] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+vm-test-run-piano-seat> machine # [    4.409326] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+vm-test-run-piano-seat> machine # [    4.545523] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-piano-seat> machine # [    4.559451] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-piano-seat> machine # [    4.581217] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-piano-seat> machine # [    4.599627] systemd-journald[67]: Collecting audit messages is disabled.
+vm-test-run-piano-seat> machine # [    4.612196] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-piano-seat> machine # [    4.850144] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-piano-seat> machine # [    4.859961] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-piano-seat> machine # [    4.865102] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-piano-seat> machine # [    4.865494] systemd[1]: Reached target Local File Systems.
+vm-test-run-piano-seat> machine # [    4.892235] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-piano-seat> machine # [    5.164589] systemd[1]: Started Journal Service.
+vm-test-run-piano-seat> machine # [    5.140463] systemd-modules-load[68]: Inserted module 'dm_mod'
+vm-test-run-piano-seat> machine # [    5.172441] systemd-modules-load[68]: Inserted module 'virtio_balloon'
+vm-test-run-piano-seat> machine # [    5.186485] systemd-modules-load[68]: Inserted module 'virtio_gpu'
+vm-test-run-piano-seat> machine # [    5.192533] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-piano-seat> machine # [    5.348822] systemd-udevd[74]: Using default interface naming scheme 'v261'.
+vm-test-run-piano-seat> machine # [    5.472775] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-piano-seat> machine # [    5.661704] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-piano-seat> machine # [    6.078190] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-piano-seat> machine # [    6.087450] systemd[1]: Reached target System Initialization.
+vm-test-run-piano-seat> machine # [    6.092183] systemd[1]: Reached target Basic System.
+vm-test-run-piano-seat> machine # [    7.327527] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+vm-test-run-piano-seat> machine # [    7.362538] serio: i8042 KBD port at 0x60,0x64 irq 1
+vm-test-run-piano-seat> machine # [    7.362885] serio: i8042 AUX port at 0x60,0x64 irq 12
+vm-test-run-piano-seat> machine # [    7.387377] virtio_blk virtio2: 1/0/0 default/read/poll queues
+vm-test-run-piano-seat> machine # [    7.437737] virtio_blk virtio2: [vda] 2097152 512-byte logical blocks (1.07 GB/1.00 GiB)
+vm-test-run-piano-seat> machine # [    7.499715] ehci-pci 0000:00:1d.7: EHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.500129] ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 1
+vm-test-run-piano-seat> machine # [    7.506104] ehci-pci 0000:00:1d.7: irq 19, io mem 0xfebdb000
+vm-test-run-piano-seat> machine # [    7.516726] ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00
+vm-test-run-piano-seat> machine # [    7.526937] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+vm-test-run-piano-seat> machine # [    7.527173] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-piano-seat> machine # [    7.527314] usb usb1: Product: EHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.527423] usb usb1: Manufacturer: Linux 6.18.65 ehci_hcd
+vm-test-run-piano-seat> machine # [    7.527665] usb usb1: SerialNumber: 0000:00:1d.7
+vm-test-run-piano-seat> machine # [    7.532294] hub 1-0:1.0: USB hub found
+vm-test-run-piano-seat> machine # [    7.535599] hub 1-0:1.0: 6 ports detected
+vm-test-run-piano-seat> machine # [    7.635222] uhci_hcd 0000:00:1d.0: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.635426] uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 2
+vm-test-run-piano-seat> machine # [    7.646726] uhci_hcd 0000:00:1d.0: detected 2 ports
+vm-test-run-piano-seat> machine # [    7.647221] uhci_hcd 0000:00:1d.0: irq 16, io port 0x0000c180
+vm-test-run-piano-seat> machine # [    7.661129] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-piano-seat> machine # [    7.661323] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-piano-seat> machine # [    7.661404] usb usb2: Product: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.661450] usb usb2: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-piano-seat> machine # [    7.662605] usb usb2: SerialNumber: 0000:00:1d.0
+vm-test-run-piano-seat> machine # [    7.674200] hub 2-0:1.0: USB hub found
+vm-test-run-piano-seat> machine # [    7.681601] hub 2-0:1.0: 2 ports detected
+vm-test-run-piano-seat> machine # [    7.699371] uhci_hcd 0000:00:1d.1: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.716321] uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 3
+vm-test-run-piano-seat> machine # [    7.716507] uhci_hcd 0000:00:1d.1: detected 2 ports
+vm-test-run-piano-seat> machine # [    7.717916] uhci_hcd 0000:00:1d.1: irq 17, io port 0x0000c1a0
+vm-test-run-piano-seat> machine # [    7.730284] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-piano-seat> machine # [    7.730447] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-piano-seat> machine # [    7.731345] usb usb3: Product: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.731457] usb usb3: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-piano-seat> machine # [    7.731524] usb usb3: SerialNumber: 0000:00:1d.1
+vm-test-run-piano-seat> machine # [    7.743442] SCSI subsystem initialized
+vm-test-run-piano-seat> machine # [    7.745914] hub 3-0:1.0: USB hub found
+vm-test-run-piano-seat> machine # [    7.749685] hub 3-0:1.0: 2 ports detected
+vm-test-run-piano-seat> machine # [    7.780791] usb 1-1: new high-speed USB device number 2 using ehci-pci
+vm-test-run-piano-seat> machine # [    7.788771] uhci_hcd 0000:00:1d.2: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.788968] uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 4
+vm-test-run-piano-seat> machine # [    7.789124] uhci_hcd 0000:00:1d.2: detected 2 ports
+vm-test-run-piano-seat> machine # [    7.789518] uhci_hcd 0000:00:1d.2: irq 18, io port 0x0000c1c0
+vm-test-run-piano-seat> machine # [    7.808874] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-piano-seat> machine # [    7.809033] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-piano-seat> machine # [    7.809145] usb usb4: Product: UHCI Host Controller
+vm-test-run-piano-seat> machine # [    7.809230] usb usb4: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-piano-seat> machine # [    7.809368] usb usb4: SerialNumber: 0000:00:1d.2
+vm-test-run-piano-seat> machine # [    7.831412] hub 4-0:1.0: USB hub found
+vm-test-run-piano-seat> machine # [    7.835356] hub 4-0:1.0: 2 ports detected
+vm-test-run-piano-seat> machine # [    7.919558] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+vm-test-run-piano-seat> machine # [    7.919840] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+vm-test-run-piano-seat> machine # [    7.919929] usb 1-1: Product: QEMU USB Tablet
+vm-test-run-piano-seat> machine # [    7.919979] usb 1-1: Manufacturer: QEMU
+vm-test-run-piano-seat> machine # [    7.920017] usb 1-1: SerialNumber: 28754-0000:00:1d.7-1
+vm-test-run-piano-seat> machine # [    8.114800] (udev-worker)[85]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-piano-seat> machine # [    8.124687] (udev-worker)[94]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-piano-seat> machine # [    8.133251] (udev-worker)[85]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-piano-seat> machine # [    8.168559] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-piano-seat> machine # [    8.199069] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+vm-test-run-piano-seat> machine # [    8.427924] systemd-vconsole-setup[97]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-piano-seat> machine # [    8.444341] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-piano-seat> machine # [    8.607515] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+vm-test-run-piano-seat> machine # [    8.607751] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+vm-test-run-piano-seat> machine # [    8.611286] ahci 0000:00:1f.2: flags: 64bit ncq only
+vm-test-run-piano-seat> machine # [    8.634618] scsi host0: ahci
+vm-test-run-piano-seat> machine # [    8.638593] scsi host1: ahci
+vm-test-run-piano-seat> machine # [    8.641955] scsi host2: ahci
+vm-test-run-piano-seat> machine # [    8.646162] scsi host3: ahci
+vm-test-run-piano-seat> machine # [    8.651170] scsi host4: ahci
+vm-test-run-piano-seat> machine # [    8.655170] scsi host5: ahci
+vm-test-run-piano-seat> machine # [    8.655817] ata1: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc100 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.658641] ata2: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc180 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.658757] ata3: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc200 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.658841] ata4: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc280 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.659469] ata5: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc300 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.659600] ata6: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc380 irq 47 lpm-pol 1
+vm-test-run-piano-seat> machine # [    8.709373] systemd[1]: Found device /dev/disk/by-label/nixos.
+vm-test-run-piano-seat> machine # [    8.711711] systemd[1]: Reached target Initrd Root Device.
+vm-test-run-piano-seat> machine # [    8.726112] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...
+vm-test-run-piano-seat> machine # [    8.973351] ata2: SATA link down (SStatus 0 SControl 300)
+vm-test-run-piano-seat> machine # [    8.975092] ata1: SATA link down (SStatus 0 SControl 300)
+vm-test-run-piano-seat> machine # [    8.975493] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+vm-test-run-piano-seat> machine # [    8.977557] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+vm-test-run-piano-seat> machine # [    8.977822] ata3.00: applying bridge limits
+vm-test-run-piano-seat> machine # [    8.979469] ata5: SATA link down (SStatus 0 SControl 300)
+vm-test-run-piano-seat> machine # [    8.979687] ata6: SATA link down (SStatus 0 SControl 300)
+vm-test-run-piano-seat> machine # [    8.979843] ata4: SATA link down (SStatus 0 SControl 300)
+vm-test-run-piano-seat> machine # [    8.981315] ata3.00: configured for UDMA/100
+vm-test-run-piano-seat> machine # [    8.992536] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+vm-test-run-piano-seat> machine # [    8.975204] systemd-fsck[133]: nixos: clean, 12/65536 files, 13019/262144 blocks
+vm-test-run-piano-seat> machine # [    9.125986] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.
+vm-test-run-piano-seat> machine # [    9.149791] systemd[1]: Mounting /sysroot...
+vm-test-run-piano-seat> machine # [    9.725424] hid: raw HID events driver (C) Jiri Kosina
+vm-test-run-piano-seat> machine # [    9.732675] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+vm-test-run-piano-seat> machine # [    9.763518] cdrom: Uniform CD-ROM driver Revision: 3.20
+vm-test-run-piano-seat> machine # [    9.819011] EXT4-fs (vda): mounted filesystem 402622d1-4ad9-40f9-ad16-a5d6f27df6da r/w with ordered data mode. Quota mode: none.
+vm-test-run-piano-seat> machine # [    9.835698] usbcore: registered new interface driver usbhid
+vm-test-run-piano-seat> machine # [    9.835953] usbhid: USB HID core driver
+vm-test-run-piano-seat> machine # [    9.829909] systemd[1]: Mounted /sysroot.
+vm-test-run-piano-seat> machine # [    9.838991] systemd[1]: Reached target Initrd Root File System.
+vm-test-run-piano-seat> machine # [    9.878313] systemd[1]: Mounting /sysroot/nix/.ro-store...
+vm-test-run-piano-seat> machine # [    9.901769] systemd[1]: Mounting /sysroot/nix/.rw-store...
+vm-test-run-piano-seat> machine # [    9.969972] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:1d.7/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input2
+vm-test-run-piano-seat> machine # [    9.941878] systemd[1]: Mounting /sysroot/run...
+vm-test-run-piano-seat> machine # [    9.977215] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:1d.7-1/input0
+vm-test-run-piano-seat> machine # [   10.004213] systemd[1]: Mounting /sysroot/tmp/shared...
+vm-test-run-piano-seat> machine # [   10.065226] systemd[1]: Mounting /sysroot/tmp/xchg...
+vm-test-run-piano-seat> machine # [   10.132195] systemd[1]: Starting Mountpoints Configured in the Real Root...
+vm-test-run-piano-seat> machine # [   10.446739] systemd-sysroot-fstab-check[151]: /sysroot should be mounted in the initrd, will request daemon-reload.
+vm-test-run-piano-seat> machine # [   10.510927] systemd[1]: Mounted /sysroot/nix/.ro-store.
+vm-test-run-piano-seat> machine # [   10.519328] systemd[1]: Mounted /sysroot/nix/.rw-store.
+vm-test-run-piano-seat> machine # [   10.521864] systemd[1]: Mounted /sysroot/run.
+vm-test-run-piano-seat> machine # [   10.524474] systemd[1]: Mounted /sysroot/tmp/shared.
+vm-test-run-piano-seat> machine # [   10.526665] systemd[1]: Mounted /sysroot/tmp/xchg.
+vm-test-run-piano-seat> machine # [   10.553887] systemd[1]: Reload requested from client PID 151 ('systemd-sysroot') (unit initrd-parse-etc.service)...
+vm-test-run-piano-seat> machine # [   10.555923] systemd[1]: Reloading...
+vm-test-run-piano-seat> machine # [   11.050312] systemd[1]: Reloading finished in 488 ms.
+vm-test-run-piano-seat> machine # [   11.092943] systemd-sysroot-fstab-check[151]: Requesting initrd-fs.target/start/replace...
+vm-test-run-piano-seat> machine # [   11.103441] systemd-sysroot-fstab-check[151]: Requesting swap.target/start/replace...
+vm-test-run-piano-seat> machine # [   11.113524] systemd[1]: initrd-parse-etc.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.117346] systemd[1]: Finished Mountpoints Configured in the Real Root.
+vm-test-run-piano-seat> machine # [   11.118646] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.
+vm-test-run-piano-seat> machine # [   11.129812] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-piano-seat> machine # [   11.183016] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.186259] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-piano-seat> machine # [   11.197800] systemd[1]: Mounting /sysroot/nix/store...
+vm-test-run-piano-seat> machine # [   11.301432] systemd[1]: Mounted /sysroot/nix/store.
+vm-test-run-piano-seat> machine # [   11.303799] systemd[1]: Reached target Initrd File Systems.
+vm-test-run-piano-seat> machine # [   11.312623] systemd[1]: Starting Find NixOS closure...
+vm-test-run-piano-seat> machine # [   11.323716] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...
+vm-test-run-piano-seat> machine # [   11.447925] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.
+vm-test-run-piano-seat> machine # [   11.460335] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.543478] systemd[1]: Finished Find NixOS closure.
+vm-test-run-piano-seat> machine # [   11.548299] systemd[1]: Reached target Initrd Default Target.
+vm-test-run-piano-seat> machine # [   11.557336] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...
+vm-test-run-piano-seat> machine # [   11.642639] systemd[1]: Stopped target Initrd Default Target.
+vm-test-run-piano-seat> machine # [   11.646293] systemd[1]: Stopped target Basic System.
+vm-test-run-piano-seat> machine # [   11.648504] systemd[1]: Stopped target Initrd Root Device.
+vm-test-run-piano-seat> machine # [   11.650630] systemd[1]: Stopped target Path Units.
+vm-test-run-piano-seat> machine # [   11.652737] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.657788] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.
+vm-test-run-piano-seat> machine # [   11.663475] systemd[1]: Stopped target Slice Units.
+vm-test-run-piano-seat> machine # [   11.666447] systemd[1]: Stopped target Socket Units.
+vm-test-run-piano-seat> machine # [   11.669228] systemd[1]: Stopped target System Initialization.
+vm-test-run-piano-seat> machine # [   11.669888] systemd[1]: Stopped target Swaps.
+vm-test-run-piano-seat> machine # [   11.672693] systemd[1]: Stopped target Timer Units.
+vm-test-run-piano-seat> machine # [   11.674573] systemd[1]: dbus.socket: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.676934] systemd[1]: Closed D-Bus System Message Bus Socket.
+vm-test-run-piano-seat> machine # [   11.680240] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.682386] systemd[1]: Stopped Find NixOS closure.
+vm-test-run-piano-seat> machine # [   11.692969] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-piano-seat> machine # [   11.694922] systemd[1]: systemd-sysctl.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.697686] systemd[1]: Stopped Apply Kernel Variables.
+vm-test-run-piano-seat> machine # [   11.703025] systemd[1]: systemd-modules-load.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.706456] systemd[1]: Stopped Load Kernel Modules.
+vm-test-run-piano-seat> machine # [   11.710535] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.714331] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.
+vm-test-run-piano-seat> machine # [   11.716406] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.722168] systemd[1]: Stopped Create System Files and Directories.
+vm-test-run-piano-seat> machine # [   11.726444] systemd[1]: Stopped target Local File Systems.
+vm-test-run-piano-seat> machine # [   11.728423] systemd[1]: Stopped target Preparation for Local File Systems.
+vm-test-run-piano-seat> machine # [   11.732267] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.735808] systemd[1]: Stopped Coldplug All udev Devices.
+vm-test-run-piano-seat> machine # [   11.743969] systemd[1]: Stopping Rule-based Manager for Device Events and Files...
+vm-test-run-piano-seat> machine # [   11.746289] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.752854] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-piano-seat> machine # [   11.831974] systemd[1]: systemd-udevd.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.839373] systemd[1]: Stopped Rule-based Manager for Device Events and Files.
+vm-test-run-piano-seat> machine # [   11.842375] systemd[1]: systemd-udevd.service: Consumed 3.239s CPU time over 6.967s wall clock time, 16.2M memory peak.
+vm-test-run-piano-seat> machine # [   11.850312] systemd[1]: initrd-cleanup.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.853259] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.
+vm-test-run-piano-seat> machine # [   11.856851] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.859432] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-piano-seat> machine # [   11.876030] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.879382] systemd[1]: Closed udev Varlink Socket.
+vm-test-run-piano-seat> machine # [   11.885670] systemd[1]: Starting Cleanup udev Database...
+vm-test-run-piano-seat> machine # [   11.886693] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.888412] systemd[1]: Stopped Create Static Device Nodes in /dev.
+vm-test-run-piano-seat> machine # [   11.890727] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.893936] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.
+vm-test-run-piano-seat> machine # [   11.895431] systemd[1]: kmod-static-nodes.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.897488] systemd[1]: Stopped Create List of Static Device Nodes.
+vm-test-run-piano-seat> machine # [   11.971269] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   11.974412] systemd[1]: Finished Cleanup udev Database.
+vm-test-run-piano-seat> machine # [   11.981402] systemd[1]: Reached target Switch Root.
+vm-test-run-piano-seat> machine # [   11.989290] systemd[1]: Starting NixOS Activation...
+vm-test-run-piano-seat> machine # [   12.451018] initrd-nixos-activation-start[196]: booting system configuration /nix/store/w8jlnrajzfbp3598c5hg565fdrj80n92-nixos-system-machine-test
+vm-test-run-piano-seat> machine # [   12.633405] initrd-nixos-activation-start[196]: running activation script...
+vm-test-run-piano-seat> machine # [   14.017282] initrd-nixos-activation-start[219]: setting up /etc...
+vm-test-run-piano-seat> machine # [   14.714893] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   14.717968] systemd[1]: Finished NixOS Activation.
+vm-test-run-piano-seat> machine # [   14.720526] systemd[1]: initrd-nixos-activation.service: Consumed 2.019s CPU time over 2.723s wall clock time, 26.8M memory peak.
+vm-test-run-piano-seat> machine # [   14.729387] systemd[1]: Starting Switch Root...
+vm-test-run-piano-seat> machine # [   14.800518] systemd[1]: Switching root.
+vm-test-run-piano-seat> machine # [   14.997913] systemd-journald[67]: Received SIGTERM from PID 1 (systemd).
+vm-test-run-piano-seat> machine # [   15.326847] NET: Registered PF_VSOCK protocol family
+vm-test-run-piano-seat> machine # [   15.473511] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-piano-seat> machine # [   15.474122] systemd[1]: Detected virtualization qemu.
+vm-test-run-piano-seat> machine # [   15.474528] systemd[1]: Detected architecture x86-64.
+vm-test-run-piano-seat> machine # [   15.475061] systemd[1]: Detected first boot.
+vm-test-run-piano-seat> machine # [   15.483105] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-piano-seat> machine # [   16.194207] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-piano-seat> machine # [   16.708534] systemd[1]: Applying preset policy.
+vm-test-run-piano-seat> machine # [   17.496700] systemd[1]: Populated /etc with preset unit settings.
+vm-test-run-piano-seat> machine # [   18.781525] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   18.784597] systemd[1]: Stopped initrd-switch-root.service.
+vm-test-run-piano-seat> machine # [   18.797005] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+vm-test-run-piano-seat> machine # [   18.803704] systemd[1]: Created slice Slice /system/getty.
+vm-test-run-piano-seat> machine # [   18.807836] systemd[1]: Created slice User and Session Slice.
+vm-test-run-piano-seat> machine # [   18.809490] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-piano-seat> machine # [   18.810099] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+vm-test-run-piano-seat> machine # [   18.810855] systemd[1]: Expecting device /dev/hvc0...
+vm-test-run-piano-seat> machine # [   18.811093] systemd[1]: Expecting device /dev/ttyS0...
+vm-test-run-piano-seat> machine # [   18.811880] systemd[1]: Reached target Local Encrypted Volumes.
+vm-test-run-piano-seat> machine # [   18.812299] systemd[1]: Stopped target initrd-fs.target.
+vm-test-run-piano-seat> machine # [   18.812606] systemd[1]: Stopped target initrd-root-fs.target.
+vm-test-run-piano-seat> machine # [   18.812807] systemd[1]: Stopped target initrd-switch-root.target.
+vm-test-run-piano-seat> machine # [   18.813063] systemd[1]: Reached target Virtual Machines and Containers.
+vm-test-run-piano-seat> machine # [   18.813980] systemd[1]: Reached target Path Units.
+vm-test-run-piano-seat> machine # [   18.814280] systemd[1]: Reached target Remote File Systems.
+vm-test-run-piano-seat> machine # [   18.814518] systemd[1]: Reached target Slice Units.
+vm-test-run-piano-seat> machine # [   18.814747] systemd[1]: Reached target Swaps.
+vm-test-run-piano-seat> machine # [   18.822935] systemd[1]: Listening on Query the User Interactively for a Password.
+vm-test-run-piano-seat> machine # [   18.831899] systemd[1]: Listening on Process Core Dump Socket.
+vm-test-run-piano-seat> machine # [   18.839029] systemd[1]: Listening on Credential Encryption/Decryption.
+vm-test-run-piano-seat> machine # [   18.845943] systemd[1]: Listening on Factory Reset Management.
+vm-test-run-piano-seat> machine # [   18.846857] systemd[1]: Listening on Hostname Service Socket.
+vm-test-run-piano-seat> machine # [   18.861681] systemd[1]: Starting Journal Log Access Socket...
+vm-test-run-piano-seat> machine # [   18.869647] systemd[1]: Listening on Journal Audit Socket.
+vm-test-run-piano-seat> machine # [   18.882610] systemd[1]: Listening on Console Output Muting Service Socket.
+vm-test-run-piano-seat> machine # [   18.884031] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+vm-test-run-piano-seat> machine # [   18.884966] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [   18.885489] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+vm-test-run-piano-seat> machine # [   18.903625] systemd[1]: Listening on Disk Repartitioning Service Socket.
+vm-test-run-piano-seat> machine # [   18.904492] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-piano-seat> machine # [   18.919855] systemd[1]: Mounting Huge Pages File System...
+vm-test-run-piano-seat> machine # [   18.940957] systemd[1]: Mounting POSIX Message Queue File System...
+vm-test-run-piano-seat> machine # [   18.970724] systemd[1]: Mounting Kernel Debug File System...
+vm-test-run-piano-seat> machine # [   19.009847] systemd[1]: Mounting Kernel Trace File System...
+vm-test-run-piano-seat> machine # [   19.067898] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-piano-seat> machine # [   19.129142] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-piano-seat> machine # [   19.134746] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+vm-test-run-piano-seat> machine # [   19.135277] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-piano-seat> machine # [   19.143142] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-piano-seat> machine # [   19.242088] systemd[1]: Mounting FUSE Control File System...
+vm-test-run-piano-seat> machine # [   19.259272] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-piano-seat> machine # [   19.523172] systemd[1]: Starting Journal Service...
+vm-test-run-piano-seat> machine # [   19.610448] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-piano-seat> machine # [   20.036328] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+vm-test-run-piano-seat> machine # [   20.135086] systemd[1]: Starting Remount Root and Kernel File Systems...
+vm-test-run-piano-seat> machine # [   20.135578] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [   20.409472] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-piano-seat> machine # [   20.432925] systemd[1]: Listening on Journal Log Access Socket.
+vm-test-run-piano-seat> machine # [   20.436341] systemd[1]: Mounted Huge Pages File System.
+vm-test-run-piano-seat> machine # [   20.439259] systemd[1]: Mounted POSIX Message Queue File System.
+vm-test-run-piano-seat> machine # [   20.440668] systemd[1]: Mounted Kernel Debug File System.
+vm-test-run-piano-seat> machine # [   20.441718] systemd[1]: Mounted Kernel Trace File System.
+vm-test-run-piano-seat> machine # [   20.448068] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-piano-seat> machine # [   20.453644] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   20.460430] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-piano-seat> machine # [   20.462791] systemd[1]: Mounted FUSE Control File System.
+vm-test-run-piano-seat> machine # [   20.586614] systemd[1]: Mounting Kernel Configuration File System...
+vm-test-run-piano-seat> machine # [   20.617415] systemd-journald[290]: Collecting audit messages is enabled.
+vm-test-run-piano-seat> machine # [   20.748801] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-piano-seat> machine # [   20.831922] loop: module loaded
+vm-test-run-piano-seat> machine # [   20.895126] systemd[1]: Started Journal Service.
+vm-test-run-piano-seat> machine # [   20.852914] systemd[1]: Queued start job for default target Multi-User System.
+vm-test-run-piano-seat> machine # [   20.918910] systemd[1]: systemd-journald.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   20.970527] systemd-modules-load[291]: Inserted module 'loop'
+vm-test-run-piano-seat> machine # [   21.257586] EXT4-fs (vda): re-mounted 402622d1-4ad9-40f9-ad16-a5d6f27df6da.
+vm-test-run-piano-seat> machine # [   21.347399] systemd[1]: Finished Remount Root and Kernel File Systems.
+vm-test-run-piano-seat> machine # [   21.385023] systemd-modules-load[291]: Inserted module 'uinput'
+vm-test-run-piano-seat> machine # [   21.440622] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-piano-seat> machine # [   21.488304] systemd[1]: Listening on Disk Image Download Service Socket.
+vm-test-run-piano-seat> machine # [   21.580533] systemd[1]: Starting Firewall...
+vm-test-run-piano-seat> machine # [   21.689755] systemd-oomd[293]: No swap; memory pressure usage will be degraded
+vm-test-run-piano-seat> machine # [   21.711996] systemd[1]: Starting Flush Journal to Persistent Storage...
+vm-test-run-piano-seat> machine # [   21.718662] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-piano-seat> machine # [   21.846998] systemd[1]: Starting Load/Save OS Random Seed...
+vm-test-run-piano-seat> machine # [   21.948344] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-piano-seat> machine # [   21.957480] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [   22.079378] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.
+vm-test-run-piano-seat> machine # [   22.134504] systemd[1]: Mounted Kernel Configuration File System.
+vm-test-run-piano-seat> machine # [   22.182618] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-piano-seat> machine # [   22.239669] systemd-journald[290]: Received client request to flush runtime journal.
+vm-test-run-piano-seat> machine # [   23.098434] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-piano-seat> machine # [   23.104010] systemd[1]: Finished Load/Save OS Random Seed.
+vm-test-run-piano-seat> machine # [   23.112416] systemd[1]: Reached target First Boot Complete.
+vm-test-run-piano-seat> machine # [   23.200132] systemd[1]: Finished Flush Journal to Persistent Storage.
+vm-test-run-piano-seat> machine # [   23.291604] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-piano-seat> machine # [   23.437309] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-piano-seat> machine # [   23.463042] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-piano-seat> machine # [   23.491752] systemd[1]: Mounting /run/wrappers...
+vm-test-run-piano-seat> machine # [   23.550588] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-piano-seat> machine # [   23.935334] systemd[1]: Mounted /run/wrappers.
+vm-test-run-piano-seat> machine # [   23.956927] systemd[1]: Reached target Local File Systems.
+vm-test-run-piano-seat> machine # [   23.993537] systemd[1]: Listening on Boot Loader Control Service Socket.
+vm-test-run-piano-seat> machine # [   24.035367] systemd[1]: Starting register-nix-paths.service...
+vm-test-run-piano-seat> machine # [   24.121865] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-piano-seat> machine # [   24.129937] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-piano-seat> machine # [   24.254630] systemd[1]: Starting Save Transient machine-id to Disk...
+vm-test-run-piano-seat> machine # [   24.455341] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-piano-seat> machine # [   24.575954] systemd-udevd[332]: Using default interface naming scheme 'v261'.
+vm-test-run-piano-seat> [32.43s] machine: Guest root shell did not produce any data yet...
+vm-test-run-piano-seat> [32.44s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-piano-seat> machine # [   47.568608] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-piano-seat> machine # [   48.588231] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-piano-seat> machine # [   48.635397] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-piano-seat> machine # [   48.714989] systemd[1]: Starting Rebuild Journal Catalog...
+vm-test-run-piano-seat> machine # [   48.831524] systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+vm-test-run-piano-seat> machine # [   49.705365] systemd[1]: Finished Record System Boot/Shutdown in UTMP.
+vm-test-run-piano-seat> machine # [   50.323660] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-piano-seat> machine # [   50.638795] systemd[1]: Finished Rebuild Journal Catalog.
+vm-test-run-piano-seat> machine # [   50.711583] systemd[1]: Starting Update is Completed...
+vm-test-run-piano-seat> machine # [   51.112303] systemd[1]: Finished Update is Completed.
+vm-test-run-piano-seat> machine # [   52.511877] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   52.522375] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-piano-seat> machine # [   53.451294] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.
+vm-test-run-piano-seat> machine # [   53.643894] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.
+vm-test-run-piano-seat> machine # [   53.718018] (udev-worker)[474]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-piano-seat> machine # [   53.738693] (udev-worker)[472]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-piano-seat> machine # [   53.743929] (udev-worker)[474]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-piano-seat> machine # [   54.059932] systemd[1]: Finished Firewall.
+vm-test-run-piano-seat> machine # [   54.406151] systemd[1]: Condition check resulted in Virtio network device being skipped.
+vm-test-run-piano-seat> machine # [   54.409723] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-piano-seat> machine # [   54.434327] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-piano-seat> machine # [   54.440155] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-piano-seat> machine # [   54.440978] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-piano-seat> machine # [   54.445822] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-piano-seat> machine # [   54.448627] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [   54.453534] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-piano-seat> machine # [   56.353603] input: Power Button as /devices/platform/LNXPWRBN:00/input/input3
+vm-test-run-piano-seat> machine # [   56.371233] ACPI: button: Power Button [PWRF]
+vm-test-run-piano-seat> machine # [   56.373848] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   56.378502] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-piano-seat> machine # [   56.555583] mousedev: PS/2 mouse device common for all mice
+vm-test-run-piano-seat> machine # [   56.765278] rtc_cmos PNP0B00:00: RTC can wake from S4
+vm-test-run-piano-seat> machine # [   56.812277] rtc_cmos PNP0B00:00: registered as rtc0
+vm-test-run-piano-seat> machine # [   56.812863] rtc_cmos PNP0B00:00: setting system clock to 2026-12-19T04:13:14 UTC (1797653594)
+vm-test-run-piano-seat> machine # [   56.818553] systemd-journald[290]: Time jumped backwards, rotating.
+vm-test-run-piano-seat> machine # [   56.829499] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+vm-test-run-piano-seat> machine # [   57.175072] parport_pc 00:02: reported by Plug and Play ACPI
+vm-test-run-piano-seat> machine # [   57.175746] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)]
+vm-test-run-piano-seat> machine # [   57.198773] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:06.0/virtio4/input/input4
+vm-test-run-piano-seat> machine # [   57.204394] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console
+vm-test-run-piano-seat> machine # [   57.205752] Console: switching to colour dummy device 80x25
+vm-test-run-piano-seat> machine # [   57.207818] [drm] Found bochs VGA, ID 0xb0c5.
+vm-test-run-piano-seat> machine # [   57.207936] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebd0000.
+vm-test-run-piano-seat> machine # [   57.241290] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic
+vm-test-run-piano-seat> machine # [   57.241501] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0
+vm-test-run-piano-seat> machine # [   57.528512] Console: switching to colour frame buffer device 160x50
+vm-test-run-piano-seat> machine # [   57.605671] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+vm-test-run-piano-seat> machine # [   57.713505] lpc_ich 0000:00:1f.0: I/O space for GPIO uninitialized
+vm-test-run-piano-seat> machine # [   57.728952] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+vm-test-run-piano-seat> machine # [   57.731845] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+vm-test-run-piano-seat> machine # [   57.825561] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input5
+vm-test-run-piano-seat> [62.47s] machine: Guest root shell did not produce any data yet...
+vm-test-run-piano-seat> [62.47s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-piano-seat> machine # [   59.565572] ppdev: user-space parallel port driver
+vm-test-run-piano-seat> machine # [   60.114183] kvm_amd: Nested Virtualization enabled
+vm-test-run-piano-seat> machine # [   60.114491] kvm_amd: Nested Paging enabled
+vm-test-run-piano-seat> machine # [   60.114916] kvm_amd: Virtual GIF supported
+vm-test-run-piano-seat> machine # [   60.149279] kvm_amd: PMU virtualization is disabled
+vm-test-run-piano-seat> machine # [   60.330881] iTCO_wdt iTCO_wdt.1.auto: Found a ICH9 TCO device (Version=2, TCOBASE=0x0660)
+vm-test-run-piano-seat> machine # [   60.339425] iTCO_wdt iTCO_wdt.1.auto: initialized. heartbeat=30 sec (nowayout=0)
+vm-test-run-piano-seat> machine # [   61.170454] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-piano-seat> machine # [   61.183297] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   61.194631] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-piano-seat> machine # [   61.202328] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-piano-seat> machine # [   61.211795] systemd-vconsole-setup[605]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-piano-seat> machine # [   61.215960] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-piano-seat> machine # [   62.058108] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   62.082676] systemd[1]: Finished Save Transient machine-id to Disk.
+vm-test-run-piano-seat> machine # [   62.856374] systemd[1]: Finished register-nix-paths.service.
+vm-test-run-piano-seat> machine # [   62.860675] systemd[1]: Reached target System Initialization.
+vm-test-run-piano-seat> machine # [   62.869742] systemd[1]: Started Discard unused filesystem blocks once a week.
+vm-test-run-piano-seat> machine # [   62.871540] systemd[1]: Started Daily Cleanup of Temporary Directories.
+vm-test-run-piano-seat> machine # [   62.873489] systemd[1]: Reached target Timer Units.
+vm-test-run-piano-seat> machine # [   62.883691] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-piano-seat> machine # [   62.887266] systemd[1]: Listening on Nix Daemon Socket.
+vm-test-run-piano-seat> machine # [   62.890926] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-piano-seat> machine # [   62.893605] systemd[1]: Reached target Socket Units.
+vm-test-run-piano-seat> machine # [   62.894568] systemd[1]: Reached target Basic System.
+vm-test-run-piano-seat> machine # [   62.946983] systemd[1]: Started backdoor.service.
+vm-test-run-piano-seat> machine # [   62.970952] systemd[1]: Started fixtures.service.
+vm-test-run-piano-seat> machine # [   63.005357] systemd[1]: Starting Import lastlog data into lastlog2 database...
+vm-test-run-piano-seat> machine # [   63.057955] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-piano-seat> machine # [   63.150616] systemd[1]: Starting Post-Boot Actions...
+vm-test-run-piano-seat> machine # [   63.284503] systemd[1]: Started Reset console on configuration changes.
+vm-test-run-piano-seat> machine # [   63.440581] systemd[1]: Starting resolvconf update...
+vm-test-run-piano-seat> machine # connecting to host...
+vm-test-run-piano-seat> machine # [   63.898866] systemd[1]: Finished Post-Boot Actions.
+vm-test-run-piano-seat> [67.49s] machine: Guest shell says: b'Spawning backdoor root shell...\n'
+vm-test-run-piano-seat> [67.49s] machine: connected to guest root shell
+vm-test-run-piano-seat> [67.49s] machine: (connecting took 65.09 seconds)
+vm-test-run-piano-seat> [67.49s] machine: (finished: waiting for the VM to finish booting, in 67.49 seconds)
+vm-test-run-piano-seat> machine # [   64.210538] nsncd[616]: Dec 19 04:13:21.874 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-piano-seat> machine # [   64.252217] systemd[1]: Starting D-Bus System Message Bus...
+vm-test-run-piano-seat> machine # [   64.270495] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-piano-seat> machine # [   64.311357] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-piano-seat> machine # [   64.316417] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-piano-seat> machine # [   64.544442] systemd[1]: Starting User Login Management...
+vm-test-run-piano-seat> machine # [   64.609417] systemd[1]: Finished Import lastlog data into lastlog2 database.
+vm-test-run-piano-seat> machine # [   65.374914] dbus-broker-launch[640]: Looking up NSS user entry for 'systemd-timesync'...
+vm-test-run-piano-seat> machine # [   65.546534] dbus-broker-launch[640]: NSS returned no entry for 'systemd-timesync'
+vm-test-run-piano-seat> machine # [   65.548657] dbus-broker-launch[640]: Invalid user-name in /nix/store/mnc95zj8vlm9rkmhw76i9cvra6ibjigy-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"
+vm-test-run-piano-seat> machine # [   65.703946] systemd[1]: Started D-Bus System Message Bus.
+vm-test-run-piano-seat> machine # [   66.188187] input: FixtureA as /devices/virtual/input/input6
+vm-test-run-piano-seat> machine # [   66.226662] input: FixtureB as /devices/virtual/input/input7
+vm-test-run-piano-seat> machine # [   66.233661] dbus-broker-launch[640]: Ready
+vm-test-run-piano-seat> machine # [   66.245250] systemd[1]: Stopped target Host and Network Name Lookups.
+vm-test-run-piano-seat> machine # [   66.253442] systemd[1]: Stopping Host and Network Name Lookups...
+vm-test-run-piano-seat> machine # [   66.258473] systemd[1]: Stopped target User and Group Name Lookups.
+vm-test-run-piano-seat> machine # [   66.267672] systemd[1]: Stopping User and Group Name Lookups...
+vm-test-run-piano-seat> machine # [   66.291343] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...
+vm-test-run-piano-seat> machine # [   66.321626] systemd[1]: nscd.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   66.343398] systemd[1]: Stopped Name Service Cache Daemon (nsncd).
+vm-test-run-piano-seat> machine # [   66.383316] systemd-logind[646]: New seat seat0.
+vm-test-run-piano-seat> machine # [   66.442415] systemd-logind[646]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)
+vm-test-run-piano-seat> machine # [   66.448235] systemd-logind[646]: Watching system buttons on /dev/input/event2 (Power Button)
+vm-test-run-piano-seat> machine # [   66.451763] systemd-logind[646]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)
+vm-test-run-piano-seat> machine # [   66.479733] systemd[1]: Started User Login Management.
+vm-test-run-piano-seat> machine # [   66.582314] systemd[1]: Starting linger-users.service...
+vm-test-run-piano-seat> machine # [   66.651267] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-piano-seat> machine # [   67.088813] systemd[1]: Finished resolvconf update.
+vm-test-run-piano-seat> machine # [   67.110213] systemd[1]: Reached target Preparation for Network.
+vm-test-run-piano-seat> machine # [   67.227301] systemd[1]: Starting DHCP Client...
+vm-test-run-piano-seat> machine # [   67.323319] systemd[1]: Starting Address configuration of eth1...
+vm-test-run-piano-seat> machine # [   67.335559] nsncd[706]: Dec 19 04:13:25.055 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-piano-seat> machine # [   67.502474] systemd[1]: Starting Extra networking commands....
+vm-test-run-piano-seat> machine # [   67.717975] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-piano-seat> machine # [   67.791242] systemd[1]: linger-users.service: Deactivated successfully.
+vm-test-run-piano-seat> machine # [   67.829430] systemd[1]: Finished linger-users.service.
+vm-test-run-piano-seat> machine # [   68.044649] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-piano-seat> machine # [   68.061315] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-piano-seat> machine # [   68.672253] systemd-logind[646]: Watching system buttons on /dev/input/event5 (FixtureA)
+vm-test-run-piano-seat> machine # [   68.680286] systemd-logind[646]: Watching system buttons on /dev/input/event6 (FixtureB)
+vm-test-run-piano-seat> machine # [   68.699180] network-addresses-eth1-start[715]: adding address 192.168.1.1/24... done
+vm-test-run-piano-seat> machine # [   68.786404] network-addresses-eth1-start[715]: adding address 2001:db8:1::1/64... done
+vm-test-run-piano-seat> machine # [   68.943353] systemd[1]: Finished Address configuration of eth1.
+vm-test-run-piano-seat> machine # [   69.498885] systemd[1]: Finished Extra networking commands..
+vm-test-run-piano-seat> machine # [   69.514647] systemd[1]: Reached target Network.
+vm-test-run-piano-seat> machine # [   69.539497] systemd[1]: Starting Permit User Sessions...
+vm-test-run-piano-seat> machine # [   69.628794] dhcpcd[756]: dhcpcd-10.5.2 starting
+vm-test-run-piano-seat> machine # [   69.671019] dhcpcd[808]: dev: loaded udev
+vm-test-run-piano-seat> machine # [   69.747642] systemd[1]: Finished Permit User Sessions.
+vm-test-run-piano-seat> machine # [   69.809861] systemd[1]: Started Getty on tty1.
+vm-test-run-piano-seat> machine # [   69.822340] systemd[1]: Reached target Login Prompts.
+vm-test-run-piano-seat> machine # [   69.882197] 8021q: 802.1Q VLAN Support v1.8
+vm-test-run-piano-seat> machine # [   69.886238] 8021q: adding VLAN 0 to HW filter on device eth1
+vm-test-run-piano-seat> machine # [   70.699993] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+vm-test-run-piano-seat> machine # [   70.933270] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+vm-test-run-piano-seat> machine # [   70.945481] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+vm-test-run-piano-seat> machine # [   70.949359] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+vm-test-run-piano-seat> machine # [   70.955702] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+vm-test-run-piano-seat> machine # [   70.956346] cfg80211: failed to load regulatory.db
+vm-test-run-piano-seat> machine # [   71.136720] 8021q: adding VLAN 0 to HW filter on device eth0
+vm-test-run-piano-seat> machine # [   71.102179] dhcpcd[808]: eth0: waiting for carrier
+vm-test-run-piano-seat> machine # [   71.103720] dhcpcd[808]: eth0: carrier acquired
+vm-test-run-piano-seat> machine # [   71.138617] dhcpcd[808]: DUID 00:01:00:01:32:b8:c0:e8:52:54:00:12:34:56
+vm-test-run-piano-seat> machine # [   71.139675] dhcpcd[808]: eth0: IAID 00:12:34:56
+vm-test-run-piano-seat> machine # [   71.141829] dhcpcd[808]: eth0: adding address fe80::5054:ff:fe12:3456
+vm-test-run-piano-seat> machine # [   73.086775] dhcpcd[808]: eth0: soliciting a DHCP lease
+vm-test-run-piano-seat> machine # [   73.206810] NET: Registered PF_PACKET protocol family
+vm-test-run-piano-seat> machine # [   73.197411] dhcpcd[808]: eth0: offered 10.0.2.15 from 10.0.2.2
+vm-test-run-piano-seat> machine # [   73.210615] dhcpcd[808]: eth0: probing address 10.0.2.15/24
+vm-test-run-piano-seat> machine # [   73.597365] dhcpcd[808]: eth0: soliciting an IPv6 router
+vm-test-run-piano-seat> machine # [   73.611158] dhcpcd[808]: eth0: Router Advertisement from fe80::2
+vm-test-run-piano-seat> machine # [   73.621332] dhcpcd[808]: eth0: adding address fec0::5054:ff:fe12:3456/64
+vm-test-run-piano-seat> machine # [   73.629331] dhcpcd[808]: eth0: adding route to fec0::/64
+vm-test-run-piano-seat> machine # [   73.632987] dhcpcd[808]: eth0: adding default route via fe80::2
+vm-test-run-piano-seat> machine # [   75.279695] login[811]: pam_unix(login:session): session opened for user player(uid=1000) by LOGIN(uid=0)
+vm-test-run-piano-seat> machine # [   76.459024] systemd-logind[646]: New session '1' of user 'player' with class 'user' and type 'tty'.
+vm-test-run-piano-seat> machine # [   76.520649] systemd[1]: Created slice Slice /user/1000.
+vm-test-run-piano-seat> machine # [   76.532283] systemd[1]: Starting User Runtime Directory /run/user/1000...
+vm-test-run-piano-seat> machine # [   76.779420] systemd[1]: Finished User Runtime Directory /run/user/1000.
+vm-test-run-piano-seat> machine # [   76.820398] systemd[1]: Starting User Manager for UID 1000...
+vm-test-run-piano-seat> machine # [   77.074774] (systemd)[881]: pam_unix(systemd-user:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # [   77.106758] systemd-logind[646]: New session '2' of user 'player' with class 'manager' and type 'unspecified'.
+vm-test-run-piano-seat> machine # [   77.716504] dhcpcd[808]: eth0: leased 10.0.2.15 for 86400 seconds
+vm-test-run-piano-seat> machine # [   77.739285] dhcpcd[808]: eth0: adding route to 10.0.2.0/24
+vm-test-run-piano-seat> machine # [   77.748895] dhcpcd[808]: eth0: adding default route via 10.0.2.2
+vm-test-run-piano-seat> machine # [   78.962330] systemd[881]: Queued start job for default target Main User Target.
+vm-test-run-piano-seat> [83.23s] machine: (finished: waiting for unit multi-user.target, in 83.22 seconds)
+vm-test-run-piano-seat> ??? Warning (UserWarning): wait_until_succeeds(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+vm-test-run-piano-seat>     File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+vm-test-run-piano-seat> [83.23s] machine: waiting for success: loginctl show-seat seat0 -p ActiveSession | grep '=.'
+vm-test-run-piano-seat> ??? Warning (UserWarning): execute(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+vm-test-run-piano-seat>     File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+vm-test-run-piano-seat> machine # [   80.044389] systemd[881]: Created slice User Application Slice.
+vm-test-run-piano-seat> machine # [   80.062581] systemd[881]: Started Daily Cleanup of User's Temporary Directories.
+vm-test-run-piano-seat> machine # [   80.087753] systemd[881]: Reached target Paths.
+vm-test-run-piano-seat> machine # [   80.100643] systemd[881]: Reached target Timers.
+vm-test-run-piano-seat> machine # [   80.106604] systemd[881]: Starting D-Bus User Message Bus Socket...
+vm-test-run-piano-seat> machine # [   80.113654] systemd[881]: Listening on Query the User Interactively for a Password.
+vm-test-run-piano-seat> machine # [   80.116869] systemd[881]: Listening on Disk Image Download Service Socket.
+vm-test-run-piano-seat> machine # [   80.118723] systemd[881]: Listening on Journal Log Access Socket.
+vm-test-run-piano-seat> machine # [   80.122874] systemd[881]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-piano-seat> machine # [   80.130604] systemd[881]: Listening on Simple File System Backed Storage Provider.
+vm-test-run-piano-seat> machine # [   80.132775] systemd[881]: Starting Create User Files and Directories...
+vm-test-run-piano-seat> machine # [   80.142872] systemd[1]: Started DHCP Client.
+vm-test-run-piano-seat> machine # [   80.147841] systemd[1]: Reached target Multi-User System.
+vm-test-run-piano-seat> machine # [   80.151618] systemd[881]: Listening on D-Bus User Message Bus Socket.
+vm-test-run-piano-seat> machine # [   80.154856] systemd[881]: Reached target Sockets.
+vm-test-run-piano-seat> machine # [   80.158725] systemd[881]: Finished Create User Files and Directories.
+vm-test-run-piano-seat> machine # [   80.166180] systemd[881]: Reached target Basic System.
+vm-test-run-piano-seat> machine # [   80.170395] systemd[1]: Started User Manager for UID 1000.
+vm-test-run-piano-seat> machine # [   80.171267] systemd[881]: Starting Run user-specific NixOS activation...
+vm-test-run-piano-seat> machine # [   80.171989] systemd[1]: Started Session 1 of User player.
+vm-test-run-piano-seat> machine # [   80.177410] systemd[1]: Startup finished in 2.561s (kernel) + 12.567s (initrd) + 1min 4.775s (userspace) = 1min 19.903s.
+vm-test-run-piano-seat> machine # [   80.232936] systemd[881]: Finished Run user-specific NixOS activation.
+vm-test-run-piano-seat> machine # [   80.249960] systemd[881]: Reached target Main User Target.
+vm-test-run-piano-seat> machine # [   80.254876] systemd[881]: Startup finished in 2.960s.
+vm-test-run-piano-seat> [83.92s] machine: (finished: waiting for success: loginctl show-seat seat0 -p ActiveSession | grep '=.', in 0.69 seconds)
+vm-test-run-piano-seat> [83.92s] machine: must succeed: loginctl; ls -l /dev/input; systemctl status fixtures
+vm-test-run-piano-seat> [85.21s] machine: (finished: must succeed: loginctl; ls -l /dev/input; systemctl status fixtures, in 1.29 seconds)
+vm-test-run-piano-seat> SESSION  UID USER   SEAT  LEADER CLASS   TTY  IDLE SINCE
+vm-test-run-piano-seat>       1 1000 player seat0 811    user    tty1 no   -
+vm-test-run-piano-seat>       2 1000 player -     881    manager -    no   -
+vm-test-run-piano-seat> 
+vm-test-run-piano-seat> 2 sessions listed.
+vm-test-run-piano-seat> total 0
+vm-test-run-piano-seat> drwxr-xr-x 2 root root     100 Dec 19 04:13 by-id
+vm-test-run-piano-seat> drwxr-xr-x 2 root root     260 Dec 19 04:13 by-path
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 64 Dec 19 04:13 event0
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 65 Dec 19 04:13 event1
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 66 Dec 19 04:13 event2
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 67 Dec 19 04:13 event3
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 68 Dec 19 04:13 event4
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 69 Dec 19 04:13 event5
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 70 Dec 19 04:13 event6
+vm-test-run-piano-seat> crw-rw-r-- 1 root input 13,  0 Dec 19 04:13 js0
+vm-test-run-piano-seat> lrwxrwxrwx 1 root root       6 Dec 19 04:13 key-a -> event5
+vm-test-run-piano-seat> lrwxrwxrwx 1 root root       6 Dec 19 04:13 key-b -> event6
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 63 Dec 19 04:13 mice
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 32 Dec 19 04:13 mouse0
+vm-test-run-piano-seat> crw-rw---- 1 root input 13, 33 Dec 19 04:13 mouse1
+vm-test-run-piano-seat> ● fixtures.service
+vm-test-run-piano-seat>      Loaded: loaded (/etc/systemd/system/fixtures.service; enabled; preset: ignored)
+vm-test-run-piano-seat>      Active: active (running) since Sat 2026-12-19 04:13:20 UTC; 18s ago
+vm-test-run-piano-seat>  Invocation: 9e84ffc272734f5388a50eae023e49a9
+vm-test-run-piano-seat>    Main PID: 614 (fixtures-start)
+vm-test-run-piano-seat>          IP: 0B in, 0B out
+vm-test-run-piano-seat>          IO: 0B read, 0B written
+vm-test-run-piano-seat>       Tasks: 2 (limit: 1105)
+vm-test-run-piano-seat>      Memory: 13M (peak: 13.2M)
+vm-test-run-piano-seat>         CPU: 637ms
+vm-test-run-piano-seat>      CGroup: /system.slice/fixtures.service
+vm-test-run-piano-seat>              ├─614 /nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20/bin/bash /nix/store/g4bbbbxjh7k5rd0wak2ppqfzvksz1jpz-unit-script-fixtures-start/bin/fixtures-start
+vm-test-run-piano-seat>              └─619 /nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python /nix/store/3a50cn0jd488y6z64d7jwlf7nl6abl4l-keys.py
+vm-test-run-piano-seat> 
+vm-test-run-piano-seat> Dec 19 04:13:20 machine systemd[1]: Started fixtures.service.
+vm-test-run-piano-seat> 
+vm-test-run-piano-seat> [85.21s] machine: must succeed: test -c /dev/input/key-a && test -c /dev/input/key-b
+vm-test-run-piano-seat> [85.28s] machine: (finished: must succeed: test -c /dev/input/key-a && test -c /dev/input/key-b, in 0.07 seconds)
+vm-test-run-piano-seat> machine # [   82.001573] runuser[991]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/key-a' for reading: Permission denied
+vm-test-run-piano-seat> machine # [   82.030293] runuser[991]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> machine # [   82.156206] runuser[996]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/key-b' for reading: Permission denied
+vm-test-run-piano-seat> machine # [   82.179313] runuser[996]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> machine # [   82.324465] runuser[1001]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/xyn-piano' for reading: No such file or directory
+vm-test-run-piano-seat> machine # [   82.352367] runuser[1001]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> PASS default denial
+vm-test-run-piano-seat> [85.76s] machine: must succeed: mkdir -p /run/udev/rules.d; cp /etc/piano-fixture /run/udev/rules.d/71-xyn-piano.rules; udevadm control --reload; udevadm trigger --action=add --subsystem-match=input; udevadm settle
+vm-test-run-piano-seat> machine # [   83.258952] systemd-logind[646]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)
+vm-test-run-piano-seat> machine # [   83.288349] systemd-logind[646]: Watching system buttons on /dev/input/event2 (Power Button)
+vm-test-run-piano-seat> machine # [   83.414783] systemd-logind[646]: Watching system buttons on /dev/input/event5 (FixtureA)
+vm-test-run-piano-seat> machine # [   83.436621] systemd-logind[646]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)
+vm-test-run-piano-seat> machine # [   83.457393] systemd-logind[646]: Watching system buttons on /dev/input/event6 (FixtureB)
+vm-test-run-piano-seat> [86.96s] machine: (finished: must succeed: mkdir -p /run/udev/rules.d; cp /etc/piano-fixture /run/udev/rules.d/71-xyn-piano.rules; udevadm control --reload; udevadm trigger --action=add --subsystem-match=input; udevadm settle, in 1.20 seconds)
+vm-test-run-piano-seat> [86.96s] machine: must succeed: ls -l /dev/input; udevadm info /dev/input/key-a
+vm-test-run-piano-seat> [87.11s] machine: (finished: must succeed: ls -l /dev/input; udevadm info /dev/input/key-a, in 0.15 seconds)
+vm-test-run-piano-seat> total 0
+vm-test-run-piano-seat> drwxr-xr-x  2 root root     100 Dec 19 04:13 by-id
+vm-test-run-piano-seat> drwxr-xr-x  2 root root     260 Dec 19 04:13 by-path
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 64 Dec 19 04:13 event0
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 65 Dec 19 04:13 event1
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 66 Dec 19 04:13 event2
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 67 Dec 19 04:13 event3
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 68 Dec 19 04:13 event4
+vm-test-run-piano-seat> crw-rw----+ 1 root input 13, 69 Dec 19 04:13 event5
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 70 Dec 19 04:13 event6
+vm-test-run-piano-seat> crw-rw-r--  1 root input 13,  0 Dec 19 04:13 js0
+vm-test-run-piano-seat> lrwxrwxrwx  1 root root       6 Dec 19 04:13 key-a -> event5
+vm-test-run-piano-seat> lrwxrwxrwx  1 root root       6 Dec 19 04:13 key-b -> event6
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 63 Dec 19 04:13 mice
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 32 Dec 19 04:13 mouse0
+vm-test-run-piano-seat> crw-rw----  1 root input 13, 33 Dec 19 04:13 mouse1
+vm-test-run-piano-seat> lrwxrwxrwx  1 root root       6 Dec 19 04:13 xyn-piano -> event5
+vm-test-run-piano-seat> P: /devices/virtual/input/input6/event5
+vm-test-run-piano-seat> M: event5
+vm-test-run-piano-seat> R: 5
+vm-test-run-piano-seat> J: c13:69
+vm-test-run-piano-seat> U: input
+vm-test-run-piano-seat> D: c 13:69
+vm-test-run-piano-seat> N: input/event5
+vm-test-run-piano-seat> L: 0
+vm-test-run-piano-seat> S: input/key-a
+vm-test-run-piano-seat> S: input/xyn-piano
+vm-test-run-piano-seat> E: DEVPATH=/devices/virtual/input/input6/event5
+vm-test-run-piano-seat> E: DEVNAME=/dev/input/event5
+vm-test-run-piano-seat> E: MAJOR=13
+vm-test-run-piano-seat> E: MINOR=69
+vm-test-run-piano-seat> E: SUBSYSTEM=input
+vm-test-run-piano-seat> E: USEC_INITIALIZED=67352373
+vm-test-run-piano-seat> E: PATH=/nix/store/653drmwyixs4922a1h3zbkykjabaakn0-udev-path/bin:/nix/store/653drmwyixs4922a1h3zbkykjabaakn0-udev-path/sbin
+vm-test-run-piano-seat> E: ID_INPUT=1
+vm-test-run-piano-seat> E: ID_INPUT_KEY=1
+vm-test-run-piano-seat> E: ID_INPUT_KEYBOARD=1
+vm-test-run-piano-seat> E: ID_SERIAL=Keyboard_1
+vm-test-run-piano-seat> E: ID_PATH=fixture-a
+vm-test-run-piano-seat> E: DEVLINKS=/dev/input/key-a /dev/input/xyn-piano
+vm-test-run-piano-seat> E: TAGS=:uaccess:power-switch:
+vm-test-run-piano-seat> E: CURRENT_TAGS=:uaccess:power-switch:
+vm-test-run-piano-seat> 
+vm-test-run-piano-seat> 
+vm-test-run-piano-seat> machine # [   83.865926] runuser[1037]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # [   83.895269] runuser[1037]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> machine # [   84.043327] runuser[1042]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # [   84.072361] runuser[1042]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> machine # [   84.225735] runuser[1047]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/key-b' for reading: Permission denied
+vm-test-run-piano-seat> machine # [   84.254529] runuser[1047]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> PASS only selected device accessible
+vm-test-run-piano-seat> [87.67s] machine: must succeed: touch /tmp/drop
+vm-test-run-piano-seat> [87.87s] machine: (finished: must succeed: touch /tmp/drop, in 0.20 seconds)
+vm-test-run-piano-seat> [87.87s] machine: waiting for success: test ! -L /dev/input/key-a && test ! -L /dev/input/xyn-piano
+vm-test-run-piano-seat> [88.00s] machine: (finished: waiting for success: test ! -L /dev/input/key-a && test ! -L /dev/input/xyn-piano, in 0.13 seconds)
+vm-test-run-piano-seat> machine # [   84.733330] runuser[1061]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/xyn-piano' for reading: No such file or directory
+vm-test-run-piano-seat> machine # [   84.760737] runuser[1061]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> machine # [   84.903798] runuser[1066]: pam_unix(runuser:session): session opened for user player(uid=1000) by (uid=0)
+vm-test-run-piano-seat> machine # head: cannot open '/dev/input/key-b' for reading: Permission denied
+vm-test-run-piano-seat> machine # [   84.929004] runuser[1066]: pam_unix(runuser:session): session closed for user player
+vm-test-run-piano-seat> PASS unplug without fallback
+vm-test-run-piano-seat> [88.34s] (finished: run the VM test script, in 88.34 seconds)
+vm-test-run-piano-seat> [94.19s] test script finished in 94.19s
+vm-test-run-piano-seat> [94.19s] cleanup
+vm-test-run-piano-seat> [94.19s] kill QemuMachine (pid 45)
+vm-test-run-piano-seat> machine # qemu-system-x86_64: terminating on signal 15 from pid 45 (/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14)
+vm-test-run-piano-seat> machine # [2026-12-19T04:13:49Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-piano-seat> machine # [2026-12-19T04:13:49Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-piano-seat> machine # [2026-12-19T04:13:49Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-piano-seat> [94.56s] (finished: cleanup, in 0.37 seconds)
+/nix/store/9pyswl6x5w6k68g62nqzcgjjka3jcnm3-vm-test-run-piano-seat

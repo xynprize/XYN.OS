@@ -21,3 +21,10 @@ CI vm-test comprises audio-smoke, control-preview and daos-smoke. Build command 
 
     nohup nice -n 10 nix --option max-jobs 2 --option cores 2 --extra-experimental-features nix-command --extra-experimental-features flakes build -L --no-link --print-out-paths .#checks.x86_64-linux.<attribute>
 
+## Verified on the integrated subset
+
+* PASS audio-smoke. The first run was interrupted after workspace tests (evidence/audio-smoke.log). The retry exited 0, including 1 kHz playback, sink monitor capture and JACK visibility (evidence/audio-retry.log).
+* PASS #150 and #142 lifecycle suite, 11 passed, 0 failed, 1 ignored subprocess fixture. See Running tests/lifecycle.rs in evidence/audio-smoke.log. These ran in the Nix workspace build before guest boot.
+* PASS #116 focus loss, text focus, Typing mode, disconnect and reader errors with simulated events. 16/16 in tests/piano.rs plus the Linux source unit test in evidence/audio-smoke.log. No claim of graphical shell interaction.
+* PASS #116 guest access checks. In a disposable NixOS VM two uinput keyboards shared one injected serial with distinct paths. Both denied by default. After loading the module-generated rule only A opened, including through xyn-piano. Unplug removed the link without fallback to B. See evidence/seat1.log and evidence/piano-initial.nix. Run from the archived source with the Nix flags above replacing the flake attribute with --impure --file /absolute/path/to/piano-initial.nix.
+

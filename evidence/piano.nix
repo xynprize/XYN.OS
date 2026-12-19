@@ -30,6 +30,7 @@ pkgs.testers.runNixOSTest {
   name = "piano-seat";
   nodes.machine = {
     imports = [ module ];
+    environment.systemPackages = [ pkgs.kbd ];
     boot.kernelModules = [ "uinput" ];
     users.users.player.isNormalUser = true;
     services.getty.autologinUser = "player";
@@ -60,10 +61,19 @@ pkgs.testers.runNixOSTest {
     print(machine.succeed("ls -l /dev/input; udevadm info /dev/input/key-a"))
     assert opened("key-a") and opened("xyn-piano") and not opened("key-b")
     print("PASS only selected device accessible")
+    machine.succeed("${pkgs.kbd}/bin/chvt 9")
+    machine.wait_until_fails("runuser -u player -- head -c0 /dev/input/key-a", timeout=20)
+    assert not opened("xyn-piano") and not opened("key-b")
+    print("PASS inactive seat denied new opens")
+    machine.succeed("${pkgs.kbd}/bin/chvt 1")
+    machine.wait_until_succeeds("runuser -u player -- head -c0 /dev/input/xyn-piano", timeout=20)
+    print("PASS active seat restored")
     machine.succeed("touch /tmp/drop")
     machine.wait_until_succeeds("test ! -L /dev/input/key-a && test ! -L /dev/input/xyn-piano", timeout=15)
     assert not opened("xyn-piano") and not opened("key-b")
     print("PASS unplug without fallback")
   '';
 }
+
+
 
