@@ -22,8 +22,13 @@ rustix = { version = "1", features = ["fs", "time"] }
 
 [dev-dependencies]
 allocation-counter = "0.8"
+criterion = { version = "0.8", default-features = false }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 
 [target.'cfg(all(unix, target_pointer_width = "64"))'.dev-dependencies]
 rustix = { version = "1", features = ["fs", "time"] }
+
+[[bench]]
+name = "keyboard"
+harness = false
