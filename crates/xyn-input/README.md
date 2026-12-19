@@ -16,3 +16,75 @@ sets. A consumed key's release and repeats are suppressed without
 repeating its action. Consumers should dispatch only `Target::Action`
 to the action registry. The resolver performs no I/O and allocates its
 fixed lookup table during keymap construction.
+
+## Raw keyboard opt-in (NixOS)
+
+By default `xyn.piano.keyboard = null;` and `EvdevSource::default()` is
+disabled. Ctrl+T and loading a keymap cannot grant access. To opt in,
+identify the chosen keyboard with `udevadm info --query=property --name
+/dev/input/by-path/<chosen>-event-kbd` and copy its exact ID_PATH and
+ID_SERIAL into the host configuration. Example only:
+
+```nix
+xyn.piano.keyboard = {
+  path = "pci-0000:00:14.0-usb-0:3:1.0";
+  serial = "Example_Keyboard_123";
+};
+```
+
+After activation and a reboot, logind grants the active local seat access
+to that device. **Other processes in that user's session can also read it.**
+Choose a dedicated keyboard. A missing ID or moved USB port needs a new
+selection. Devices without unique serials can be indistinguishable on the
+same port. Remove the option and reboot to revoke the grant and close old
+descriptors. No host here opts in.
+
+Pass `EvdevSource::selected_keyboard()` to `PianoInput::new` to use this
+selection. Only the udev link `/dev/input/xyn-piano` is tried. A missing
+link or denied open returns to Studio. In a guest check the default, then
+attach two keyboards, verify only the chosen device gets the ACL and makes
+notes, test Typing, focus loss and unplug with held keys, then revoke.
+
+## Piano input and timing
+
+The bottom row starts at MIDI C4 (note 60), and the top row starts one
+octave higher. The physical-key mapping is in the default bindings.
+`-` and `=` step the octave down and up. `[` and `]` step velocity
+by ten. The velocity starts at 100 and stays between 1 and 127.
+Rebinding uses the same keymap as Studio. A key keeps the pitch it
+started, even after an octave change. Out-of-range pitches are silent
+and counted.
+
+Feed shell focus and key events to `PianoInput::handle` on the
+control/input side. Handle its layer changes and dispatch ordinary
+actions through the shell registry. Piano keys and adjustments come
+from the raw source, so delivering the same shell key cannot play it
+twice. On 64-bit Linux, `EvdevSource` opens a selected keyboard
+read-only and nonblocking. Use `readiness_fd` to wait for readiness
+on the input side. Apply focus changes before polling the source.
+The descriptor closes outside focused Piano, including when a text
+field takes focus. Leaving Piano releases held pitches before the
+mode-change result is returned. A permission failure leaves Studio
+available.
+
+Timestamps originate in the kernel's event record. The pinned
+`rustix` version has no safe wrapper for `EVIOCSCLOCKID`, so the reader
+converts the realtime timestamp to monotonic nanoseconds using a
+bracketed clock sample. The estimate incurs clock sampling error
+and can be wrong if the wall clock steps between the event and its
+conversion. The audio adapter supplies block timestamps from the
+same monotonic epoch. Any regressing input timestamps are normalized
+to keep note order.
+
+Move the prepared `LiveNotes` consumer to the audio callback.
+`drain_block` fills caller-provided storage at rounded sample frames.
+Late events land at frame zero, and future events or events that
+do not fit in the output stay pending. The producer overwrites
+the oldest pending note-ons first. An independent preallocated
+`rtrb` queue reserves release capacity for every admitted onset.
+If a stalled consumer exhausts that reserve, new onsets are refused
+until space is available. Admitted note-offs are preserved.
+Prepare and destroy the endpoints off the audio thread.
+
+Fixture tests cover focus, clock-to-frame placement, queue overflow,
+and allocation counts. Shell/audio integration remains pending.

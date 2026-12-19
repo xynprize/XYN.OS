@@ -1,6 +1,10 @@
 use std::fmt;
 
-use crate::{Chord, KeyCode, Modifiers, key::KEY_COUNT};
+use crate::{
+    Chord, KeyCode, Modifiers,
+    key::KEY_COUNT,
+    piano::{PianoBinding, default_piano_bindings},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -16,6 +20,8 @@ pub enum ModeCause {
     ToggleOff,
     TextFocus,
     WindowFocus,
+    DeviceDisconnected,
+    ReaderError,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,13 +61,22 @@ pub enum Target {
     ToggleOff,
     /// Swallow this part of a consumed key sequence without acting again.
     Suppress,
+    Piano(PianoBinding),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Resolution {
     PassThrough,
     Consumed(Target),
+    Note(PianoKey),
     ModeChanged(ModeChanged),
+}
+
+/// A resolved piano key, before the timed input path applies octave and velocity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PianoKey {
+    pub semitones: u8,
+    pub on: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +91,7 @@ pub enum BindingError {
     Reserved(Chord),
     PlainKey(Mode),
     TypingToggle,
+    PianoBindingOutsidePiano,
     Duplicate(Mode, Chord),
 }
 
@@ -85,6 +101,7 @@ impl fmt::Display for BindingError {
             Self::Reserved(_) => f.write_str("binding is reserved by the desktop"),
             Self::PlainKey(mode) => write!(f, "{mode:?} requires a chord"),
             Self::TypingToggle => f.write_str("typing mode follows text focus"),
+            Self::PianoBindingOutsidePiano => f.write_str("piano bindings require Piano mode"),
             Self::Duplicate(..) => f.write_str("duplicate binding in the same mode"),
         }
     }
@@ -111,11 +128,17 @@ impl Keymap {
             if chord.is_reserved() || chord.key.modifier().is_some() {
                 return Err(BindingError::Reserved(chord));
             }
-            if matches!(mode, Mode::Off | Mode::Typing) && chord.modifiers == Modifiers::NONE {
+            if chord.modifiers == Modifiers::NONE
+                && (matches!(mode, Mode::Off | Mode::Typing)
+                    || (mode == Mode::Piano && !matches!(target, Target::Piano(_))))
+            {
                 return Err(BindingError::PlainKey(mode));
             }
             if mode == Mode::Typing && matches!(target, Target::ToggleOff | Target::TogglePiano) {
                 return Err(BindingError::TypingToggle);
+            }
+            if mode != Mode::Piano && matches!(target, Target::Piano(_)) {
+                return Err(BindingError::PianoBindingOutsidePiano);
             }
             if table[index(mode, chord)].replace(target).is_some() {
                 return Err(BindingError::Duplicate(mode, chord));
@@ -156,7 +179,8 @@ impl Keymap {
                 target: Target::ToggleOff,
             },
         ];
-        Self::new(toggles).expect("default bindings are valid")
+        Self::new(toggles.into_iter().chain(default_piano_bindings()))
+            .expect("default bindings are valid")
     }
 
     pub fn lookup(&self, mode: Mode, chord: Chord) -> Option<Target> {
@@ -172,7 +196,7 @@ fn index(mode: Mode, chord: Chord) -> usize {
 #[derive(Debug, Clone, Copy)]
 struct Held {
     mode: Mode,
-    consumed: bool,
+    target: Option<Target>,
 }
 
 /// Owns key routing and effective focus. New instances start in focused Studio.
@@ -212,8 +236,9 @@ impl Resolver {
         self.held[usize::from(key.raw())].map(|press| press.mode)
     }
 
-    /// O(1) per key or text-focus event. Window blur clears the fixed key
-    /// array in O(KEY_COUNT). No I/O, allocation or clocks.
+    /// O(1) per key unless the event leaves Piano or blurs the window.
+    /// Those transitions visit the fixed key array in O(KEY_COUNT).
+    /// No I/O, allocation or clocks.
     pub fn handle(&mut self, event: Event) -> Resolution {
         let from = self.mode();
         let cause = match event {
@@ -233,11 +258,44 @@ impl Resolver {
         self.change(from, cause, Resolution::PassThrough)
     }
 
-    fn change(&self, from: Mode, cause: ModeCause, unchanged: Resolution) -> Resolution {
+    pub(crate) fn piano_binding(&self, chord: Chord) -> Option<PianoBinding> {
+        if self.mode() == Mode::Piano
+            && let Some(Target::Piano(binding)) = self.keymap.lookup(Mode::Piano, chord)
+        {
+            Some(binding)
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn piano_failed(&mut self, cause: ModeCause) -> ModeChanged {
+        debug_assert_eq!(self.mode(), Mode::Piano);
+        self.selected = Mode::Studio;
+        self.resume = Mode::Studio;
+        self.suppress_held_piano_keys();
+        ModeChanged {
+            from: Mode::Piano,
+            to: Mode::Studio,
+            cause,
+        }
+    }
+
+    fn suppress_held_piano_keys(&mut self) {
+        for key in self.held.iter_mut().flatten() {
+            if matches!(key.target, Some(Target::Piano(_))) {
+                key.target = Some(Target::Suppress);
+            }
+        }
+    }
+
+    fn change(&mut self, from: Mode, cause: ModeCause, unchanged: Resolution) -> Resolution {
         let to = self.mode();
         if to == from {
             unchanged
         } else {
+            if from == Mode::Piano {
+                self.suppress_held_piano_keys();
+            }
             Resolution::ModeChanged(ModeChanged { from, to, cause })
         }
     }
@@ -258,10 +316,17 @@ impl Resolver {
             } else {
                 *slot
             };
-            return if press.is_some_and(|held| held.consumed) {
-                Resolution::Consumed(Target::Suppress)
-            } else {
-                Resolution::PassThrough
+            return match press.and_then(|held| held.target) {
+                Some(Target::Piano(PianoBinding::Note(semitones)))
+                    if mode == Mode::Piano && action == KeyAction::Release =>
+                {
+                    Resolution::Note(PianoKey {
+                        semitones,
+                        on: false,
+                    })
+                }
+                Some(_) => Resolution::Consumed(Target::Suppress),
+                None => Resolution::PassThrough,
             };
         }
         let target = if mode == Mode::Typing && (text_owned || chord.text_owned()) {
@@ -269,10 +334,7 @@ impl Resolver {
         } else {
             self.keymap.lookup(mode, chord)
         };
-        *slot = Some(Held {
-            mode,
-            consumed: target.is_some(),
-        });
+        *slot = Some(Held { mode, target });
         let Some(target) = target else {
             return Resolution::PassThrough;
         };
@@ -304,6 +366,10 @@ impl Resolver {
                 )
             }
             Target::TogglePiano => Resolution::Consumed(Target::Suppress),
+            Target::Piano(PianoBinding::Note(semitones)) => Resolution::Note(PianoKey {
+                semitones,
+                on: true,
+            }),
             target => Resolution::Consumed(target),
         }
     }

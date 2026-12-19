@@ -2,10 +2,20 @@
 //! The shell supplies focus and physical key events and renders the indicator.
 
 mod key;
+mod live;
+mod piano;
 mod resolver;
+mod source;
 
 pub use key::{Chord, KEY_MAX, KeyCode, Modifiers, NAMED_KEYS};
 pub use resolver::{
     Binding, BindingError, Event, KeyAction, KeyEvent, Keymap, Mode, ModeCause, ModeChanged,
-    Resolution, Resolver, Target,
+    PianoKey, Resolution, Resolver, Target,
 };
+
+pub use live::{FramedNote, LiveNotes, NoteEvent};
+pub use piano::{InputFailure, InputUpdate, PianoBinding, PianoInput};
+pub use source::{InputError, InputEvent, InputSource};
+
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+pub use source::EvdevSource;
