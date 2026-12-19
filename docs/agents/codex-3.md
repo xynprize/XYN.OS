@@ -716,3 +716,26 @@ remain pending. Trace uses the
 `event` feature of its existing rustix dependency (MIT or Apache-2.0).
 No dependency version or license changed. Roll back by reverting
 `34af777` and merging the revert forward. Architect review is pending.
+
+## Prompt 33 — done (Block Y)
+
+`046f165` on `codex/c3-load-plan` verifies CLAP module identity and returns
+the resolved path, class and declared ports. The adapter constructs a
+`LoadRegistry` from the installed registry, current search paths and
+quarantine state, supplying current installation discovery for Nix
+profile targets. Call `load_plan` on the control thread immediately
+before each load and `validate_state` before handing the state payload
+to the host. Existing scanner manifests without a ports field still
+decode.
+
+Draft PR #141 includes the scanner fixture follow-up as `1c9659d` so
+the branch can be tested independently of a synthetic PR merge. Windows
+workspace fmt passed for the follow-up. WSL could not start the Linux
+test command. PR #141 runs the Nix `scripts/check` gate. Revert
+`1c9659d` to roll back the fixture follow-up.
+
+Rust 1.99.1 with umask 022 passed workspace fmt, locked Clippy with
+warnings denied, and locked tests. 515 passed, zero failed, seven ignored.
+No new dependencies or license changes. Real Maolan CLAP loading and
+`scripts/check` remain with Claude. Roll back by reverting `046f165`
+and merging the revert forward. Architect review is pending.

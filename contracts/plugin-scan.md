@@ -249,3 +249,47 @@ VM checks for Claude
 - Scan sanctioned VST3, LV2 and CLAP fixtures from real Nix profiles,
   verify canonical targets and inspect the published registry. Exercise
   the daemon reader when its registry wiring is available.
+
+## Pre-load verification
+
+The engine adapter calls `load::load_selected(&registry, selected)` on its
+control thread before creating a plug-in instance. Pass the Control API
+location's UID, format, path, hash and quarantine flag as a `SelectedPlugin`.
+The current registry must still have that exact installation. The
+UID-only `load_plan` entry point requires a unique installation. Construct the
+`LoadRegistry` view from the installed `Registry`, resolved `SearchPaths`,
+and the scanner's current `state::Snapshot`. For profile links whose
+canonical targets lie outside the search roots, supply
+`with_discovery` using the latest installation discovery of those same
+roots. A Nix store path needs an exact CLAP candidate from that report.
+Refresh the report when the configured roots or profiles change. Supply
+`with_inspection_limits` if the scanner used nondefault limits.
+
+CLAP is the only admitted format. The verifier resolves the path, enforces
+the search boundary, and checks quarantine for the path and hash. It copies
+the regular module into a private directory from the same no-follow read
+used to calculate the digest. The scanner's file limit defaults to 256 MiB.
+The digest must match the scanner's SHA-256 of the SHA-256 of the file bytes.
+A successful `LoadPlan` carries the staged path, format, CLAP class ID and
+declared ports. Give the host `plan.path()` and retain the plan until the
+module is unloaded. Create a fresh plan for each load.
+
+The staging policy copies a single CLAP file. Plug-ins must be self-contained
+or resolve their dependencies independently of siblings in the installed
+directory. A plug-in that requires module-relative siblings may fail to load
+under this policy.
+
+The optional scanner JSON `ports` array defaults to empty for existing
+manifests. Each port carries `id`, `name`, `direction` (`input` or
+`output`), and a `kind` object with `type` (`audio` or `note`).
+Audio ports also carry `channels` from 1 through 256. There are at most
+256 ports, and IDs are unique within a direction and port kind. The
+plan preserves the scanner's declared port order.
+
+Before supplying saved state to the host, the adapter calls
+`load::validate_state(&plan, bytes)`. The blob holds the eight ASCII
+bytes `XYNSTATE`, a one-byte version (1), a little-endian two-byte
+UTF-8 class ID length (1–4096), the class ID bytes, and the opaque
+host payload. The full blob is capped at 16 MiB. The adapter passes
+the payload after successful validation. Both functions return typed
+refusals for the Control API.

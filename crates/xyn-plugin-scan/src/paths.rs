@@ -47,7 +47,7 @@ impl Environment {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SearchPaths {
     roots: Vec<PathBuf>,
     store: Option<PathBuf>,

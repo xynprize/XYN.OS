@@ -57,6 +57,16 @@ pub struct DiscoveryReport {
     pub oversized_bundles: Vec<PathBuf>,
     /// Candidates omitted independently of the rest of the installation.
     pub exclusions: Vec<Exclusion>,
+    // Keep the store allowlist independent of the public candidate metadata.
+    store_clap: Option<(crate::paths::SearchPaths, BTreeSet<PathBuf>)>,
+}
+
+impl DiscoveryReport {
+    pub(crate) fn admits_store_clap(&self, paths: &crate::paths::SearchPaths, path: &Path) -> bool {
+        self.store_clap
+            .as_ref()
+            .is_some_and(|(scanned, targets)| scanned == paths && targets.contains(path))
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -140,7 +150,19 @@ pub fn discover_installation(
     paths: &crate::paths::SearchPaths,
     limits: Limits,
 ) -> Result<DiscoveryReport, Error> {
-    discover_roots(paths.roots(), limits, paths.store(), true)
+    let mut report = discover_roots(paths.roots(), limits, paths.store(), true)?;
+    if let Some(store) = paths.store() {
+        let clap = report
+            .candidates
+            .iter()
+            .filter(|candidate| {
+                candidate.format == Format::Clap && candidate.path.starts_with(store)
+            })
+            .map(|candidate| candidate.path.clone())
+            .collect();
+        report.store_clap = Some((paths.clone(), clap));
+    }
+    Ok(report)
 }
 
 fn discover_roots(
@@ -195,6 +217,7 @@ fn discover_roots(
         candidates: walker.found,
         oversized_bundles: walker.oversized_bundles.into_iter().collect(),
         exclusions: walker.exclusions,
+        store_clap: None,
     })
 }
 
@@ -583,7 +606,12 @@ fn hash_file(
     Ok((digest.finalize().into(), size))
 }
 
-fn clap_hash(dir: impl AsFd, name: &OsStr, path: &Path, limit: u64) -> Result<ContentHash, Error> {
+pub(crate) fn clap_hash(
+    dir: impl AsFd,
+    name: &OsStr,
+    path: &Path,
+    limit: u64,
+) -> Result<ContentHash, Error> {
     let module = read_regular(dir, name, path)?;
     let (digest, _) = hash_file(module, path, limit, None, |_| {})?;
     Ok(Sha256::digest(digest).into())
