@@ -1,11 +1,15 @@
 # Xyn instrument plug-ins
 
-Build the Xyn Sampler CLAP module with `cargo build --release --locked -p xyn-plugin-wrap`.
-On Linux, publish `target/release/libxyn_plugin_wrap.so` as `XynSampler.clap` to
-a host's CLAP search path. The stable plug-in ID is `org.xynos.sampler`. It has one
-MIDI input port, no audio input, and one stereo f32 output. Send MIDI 1.0 note
-on/off and CC64 events. Events are applied before rendering their exact frame.
-Simultaneous messages retain input order.
+Build both instruments into one CLAP bundle with
+`cargo build --release --locked -p xyn-plugin-wrap`. On Linux, copy
+`target/release/libxyn_plugin_wrap.so` into the host's CLAP search path as
+a single `Xyn.clap` file. The host selects an instrument by its stable ID.
+
+## Xyn Sampler
+
+`org.xynos.sampler` has one MIDI input port, no audio input, and one
+stereo f32 output. Send MIDI 1.0 note on/off and CC64 events. Events apply
+before rendering their exact frame in input order.
 
 The state extension accepts UTF-8 JSON. An empty zone list is a silent
 instrument. Pass each asset's absolute path and SHA-256 of the encoded file.
@@ -44,3 +48,24 @@ scratch buffer and the sampler's existing voice pool.
 `cargo test --locked -p xyn-plugin-wrap` compares a generated note against
 `xyn-render` at a per-sample tolerance of 1e-6, reloads into a fresh instance
 and measures allocations across the linked CLAP processing callback.
+
+## Xyn Click
+
+`org.xynos.click` follows CLAP transport position, meter and tempo. It
+puts an accented tone on each downbeat. Count-in bars defaults to 1 and
+can be automated from 0–8. The host supplies pre-roll and record timing.
+Assign the stereo output to the monitor path. Offline mode is silent.
+
+[Host integration and state contract](../../contracts/plugin-wrap.md).
+
+## Callback benchmark
+
+```sh
+cargo bench --locked -p xyn-plugin-wrap --features bench-support --bench callbacks
+```
+
+The `cloud-only/clap-stereo-48000` group uses an in-process CLAP host
+with 64-, 128- and 1024-frame blocks. It measures prepared audio callbacks
+including a sampler note-on or click downbeat. Asset generation, plug-in
+loading and activation are outside the timed loop. Use `-- --test` for a
+local functional smoke run. Cloud timings do not establish native latency.

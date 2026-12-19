@@ -27,7 +27,15 @@ mod click;
 
 struct SamplerPlugin;
 
-pub(crate) struct BundleEntry(PluginFactoryWrapper<Factory>);
+pub struct BundleEntry(PluginFactoryWrapper<Factory>);
+
+impl std::fmt::Debug for BundleEntry {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("BundleEntry")
+            .finish_non_exhaustive()
+    }
+}
 
 impl Entry for BundleEntry {
     fn new(_bundle_path: Option<&CStr>) -> Result<Self, EntryLoadError> {

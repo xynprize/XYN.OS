@@ -397,3 +397,66 @@ The BSD-2-Clause maolan-plugin-host 0.1.3 crate from crates.io includes a CLAP s
 - Branch `codex/c1-take-import`, implementation `0194d00` from `f8157cc`. RIFF PCM/Float32 take import checks armed metadata, hashes and builds the existing waveform cache, and returns `asset.register` and `audioClip.place` in transaction order. `clip.place` is the pattern-only route in the current protocol. No route or engine trait change.
 - Engine WAV salvage repairs only copies with identifiable whole frames, verifies existing recovery files for idempotence, and reports ambiguous headers. The signed capture placement correction defaults to zero. The Maolan F1 VM observation and adapter responsibility are in the take contract.
 - macOS Rust 1.99.1 fmt and strict Clippy for xyn-take/xyn-media passed. Locked focused tests passed 35/35 (6 existing ignored), using canonical `TMPDIR=/private/tmp` for an existing path comparison. The three new fixtures include an applied mock-session transaction. Workspace Clippy/tests fail in existing Linux-only landlock/seccompiler dependencies on macOS. Nix and live Maolan validation remain pending.
+
+### Block S review fixes (45a, 46a)
+
+- `codex/c1-render-parity` merged `origin/main` at `5493094` (merge
+  `d576794`), then applied fixes in `9a7244f`. Missing WAV data length
+  uses a nonzero in-bounds fact count only with a valid RIFF tail. Recovery
+  copies only PCM, and an invalid tail is reported as ambiguous. A take
+  whose hash is already in the expected revision places the clip against
+  the existing asset. New hashes keep atomic register and place. Both
+  paths run through the same mock session regression. The renderer
+  accepts the two-operand plan invocation with a file named `compare`
+  and retains subcommand help.
+- Locked focused tests passed 70/70. Strict focused Clippy and formatting passed.
+  Use the project registry at the transaction's expected revision and retry
+  against a fresh revision on a conflict.
+
+### Chain 47 done
+
+- `codex/c1-click-plugin` implementation `b3e80f9`, stacked on `9a7244f`.
+  Xyn Click joins Xyn Sampler in the same CLAP factory. It reuses the click
+  synthesis, follows the host grid, accepts 0–8 bars of host-managed
+  count-in and silences the output in CLAP offline mode. The host owns
+  monitor routing and record scheduling.
+- On arm64 macOS, fmt, strict focused Clippy and 81 locked tests passed.
+  The in-process CLAP host tests measure zero callback allocations and
+  deallocations. They check exact 120 BPM/4/4 downbeats and beats,
+  in-block tempo change at 3/8, seek, stop, count-in state and offline
+  silence. Full-workspace Clippy and test builds on macOS stop in the
+  existing Linux-only `landlock` and `seccompiler` libraries.
+
+### Chain 48 done
+
+- `codex/c1-wiring-contracts` implementation `c5e390f`, stacked on
+  `b3e80f9`. Added the CLAP wrapper and MeterBus adapter contracts,
+  completed take import and render compare usage, and linked all four
+  crate READMEs. The CLAP callback and existing MeterBus Criterion
+  groups cover 64, 128 and 1024 frames at 48 kHz. Criterion and Clack
+  were already locked. The benchmark adds no production dependency.
+- Strict focused Clippy, formatting and 108 locked tests passed on macOS.
+  Both Criterion smoke runs passed (six CLAP cases and three MeterBus cases).
+  Cloud timing measurements remain pending.
+- Claude's Linux/NixOS VM checks:
+  1. Run `scripts/check`. Package a single CLAP module and confirm
+     Maolan discovers both IDs. Play the sampler from MIDI, then save,
+     reopen and compare the sustained and released note to the reference.
+  2. Send CLAP transport at block and event offsets. Verify the click
+     through meter changes and seeks. Schedule the count-in on the host,
+     confirm the first captured frame at the record boundary, and check
+     that the click is audible only on the monitor path in both realtime
+     captures and offline bounces.
+  3. Compare live meter events against a generated tone at a named tap.
+     Remove and reuse a slot and confirm the previous track's reading
+     never arrives under the new track ID.
+  4. Record and close a generated take. Measure the signed capture
+     correction. Import it, import the same hash at a second clip
+     location, and check that the session has one asset and two clips.
+     Salvage a torn RIFF WAV at startup and check that the original is
+     unchanged. Bounce the same material through Maolan and the reference
+     renderer, and save the compare JSON, profile, exit status and offset.
+- Stop after block S. To roll back the documentation and benchmark, drop
+  the final branch from the stack. To roll back the CLAP instrument,
+  also drop `codex/c1-click-plugin`. Both are additive to the render
+  parity review fixes.

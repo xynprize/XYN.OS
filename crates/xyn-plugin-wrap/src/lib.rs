@@ -4,3 +4,8 @@
 #[allow(unsafe_code)]
 mod ffi;
 mod state;
+
+// Allow Criterion to load the same factory without opening a shared library.
+#[cfg(feature = "bench-support")]
+#[doc(hidden)]
+pub use ffi::BundleEntry;

@@ -59,3 +59,5 @@ that sequence. A drain may coalesce a tombstone with a later frame.
 The Criterion group `cloud-only/meter-bus-stereo-48000` measures one stereo
 push at 64, 128 and 1024 frames. Run with
 `cargo bench -p xyn-meter --locked --bench processing -- 'cloud-only/meter-bus'`.
+
+[MeterBus adapter contract](../../contracts/meter.md#track-meterbus-for-the-host-and-control-service).

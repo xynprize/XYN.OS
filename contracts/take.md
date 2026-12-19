@@ -89,3 +89,8 @@ This API is separate from the checkpointed Xyn writer's existing
 Import is O(file bytes + decoded samples), with streaming peak buffers.
 Startup salvage is O(directory entries + inspected or copied bytes) with
 fixed-size buffers. Neither runs on the audio thread.
+
+Regression evidence: `imports_peaks_and_applies_asset_and_clip_in_one_mock_transaction`
+applies both a new asset and a duplicate hash through the session.
+`missing_data_size_uses_fact_and_excludes_empty_junk` checks recovery
+with trailing metadata, ambiguous bytes and preservation of the input.

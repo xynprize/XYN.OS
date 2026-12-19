@@ -7,6 +7,9 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
+[features]
+bench-support = []
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 
@@ -27,7 +30,13 @@ xyn-sampler = { path = "../xyn-sampler" }
 
 [dev-dependencies]
 allocation-counter = "0.8"
-clack-host = "=0.2.0"
+clack-host = { version = "=0.2.0", features = ["clack-plugin"] }
+criterion = { version = "0.8", default-features = false }
 clack-extensions = { version = "=0.2.0", features = ["clack-host"] }
 tempfile = "3"
 xyn-render = { path = "../xyn-render" }
+
+[[bench]]
+name = "callbacks"
+harness = false
+required-features = ["bench-support"]

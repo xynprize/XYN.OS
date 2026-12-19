@@ -213,3 +213,16 @@ an unmarked legacy pair, which it leaves untouched. The rejection sidecar retain
 separate `xyn-render.rejected` marker. Ordinary one-WAV exports keep
 their adjacent report and WAV-last publication under the lock. Stem
 bundle publication is atomic as a directory.
+
+## Compare an engine bounce
+
+```sh
+xyn-render compare reference.wav engine.wav --profile float --max-offset-frames 1024
+```
+
+The command prints a JSON residual report. The exit status is 0 within
+tolerance, 1 outside tolerance, or 2 on an error. Use the reported offset
+to gate timing separately from sample agreement. The two-operand form
+`xyn-render compare out.wav` renders the plan file named `compare`.
+
+[Profiles, alignment and report schema](../../contracts/render.md#engine-bounce-comparison).

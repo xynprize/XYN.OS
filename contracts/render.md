@@ -119,7 +119,11 @@ latency and render tails?
 [--max-offset-frames N]` prints one JSON object to stdout. Exit 0 means the
 aligned audio meets the profile, 1 means it differs, and 2 means invalid
 arguments, files, or incompatible geometry. The latter prints an error to
-stderr. The library entry point is `xyn_render::compare::compare_files`.
+stderr. Use `xyn-render compare --help` for subcommand usage. Two operands
+in `xyn-render compare out.wav` invoke the plan renderer with the plan
+file named `compare`. Use `./` before a compare operand whose filename
+starts with a dash. The library entry point is
+`xyn_render::compare::compare_files`.
 
 Profiles apply to decoded audio samples in full-scale units:
 

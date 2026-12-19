@@ -83,4 +83,13 @@ for PCM24. After publishing the take it writes the standard cache under
 the take's SHA-256. `TakeRecord::waveform` carries the cache path or the
 cache error. A cache failure leaves the recording available.
 
+## Import an engine take
+
+After the engine closes its WAV, pass the expected recording geometry to
+`xyn_take::import_take`. The hash keys the waveform cache and the project
+asset. Use the registry from the expected project revision to get the
+transaction commands. New assets register and place atomically, and an
+existing hash only needs placement. At startup, `external::salvage` can
+write a separate recovered copy of a torn RIFF WAV.
+
 [Recording take contract and regression tests](../../contracts/take.md).
