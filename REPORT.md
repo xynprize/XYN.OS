@@ -39,3 +39,18 @@ The Nix workspace ran 40 xyn-input tests. PASS for #115 modes (7), #117 keymaps 
 
 Intermittent guest failure at tests/nixos/control-preview.nix line 62. Reproduce with the control-preview attribute on 0886980. After editing and playing through the preview service, xyn call project.save for demo.json returned exit 1 with /run/user/1000/xyn/control.sock reporting Resource temporarily unavailable (os error 11). One failure in two runs, cause unconfirmed. No product changes.
 
+## Remaining guest checks
+
+FAIL to complete daos-smoke (#150 and #142). Both builds interrupted before guest boot. The second reached the engine suite and printed over-60-second notices for a_refused_bundle_switch_restores_the_previous_live_wav_aliases and an_explicit_sampler_track_saves_and_reopens. No assertion verdict for either. See evidence/daos-smoke.log and evidence/daos-retry.log. The sampler CLAP suite passed 5 tests. This source predates #152.
+
+All twelve PRs received one comment each. See evidence/comments.txt.
+
+## DECISION NEEDED
+
+Authorize resolving the #149 documentation conflict on the integration branch or specify an alternative stack for #152, #151 and #135. The ordered stop rule prevents testing them in this image.
+
+## Noticed, not changed
+
+* The active user's other processes can open the selected keyboard. No per-application isolation. Existing descriptors after seat change were not tested.
+* origin/main advanced after the initial checkout. All test runs use 0886980.
+* VirtualBox XynOS stayed saved. No snapshot or rebuild needed for WSL guest checks. No host permissions changed.
