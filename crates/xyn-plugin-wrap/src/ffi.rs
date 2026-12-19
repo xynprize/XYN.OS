@@ -1,6 +1,9 @@
 //! CLAP entry, port and lifecycle glue. Clack owns the raw ABI callbacks.
-use std::cell::{Cell, RefCell};
-use std::sync::Mutex;
+use std::{
+    cell::{Cell, RefCell},
+    ffi::CStr,
+    sync::Mutex,
+};
 
 use clack_extensions::{
     audio_ports::{
@@ -15,16 +18,63 @@ use clack_extensions::{
 };
 use clack_plugin::events::event_types::MidiEvent;
 use clack_plugin::stream::{InputStream, OutputStream};
-use clack_plugin::{entry::DefaultPluginFactory, prelude::*};
+use clack_plugin::{entry::prelude::*, prelude::*};
 use xyn_sampler::{Message, Sampler};
 
 use crate::state::State;
 
+mod click;
+
 struct SamplerPlugin;
+
+pub(crate) struct BundleEntry(PluginFactoryWrapper<Factory>);
+
+impl Entry for BundleEntry {
+    fn new(_bundle_path: Option<&CStr>) -> Result<Self, EntryLoadError> {
+        Ok(Self(PluginFactoryWrapper::new(Factory([
+            SamplerPlugin::get_descriptor(),
+            click::ClickPlugin::get_descriptor(),
+        ]))))
+    }
+
+    fn declare_factories<'a>(&'a self, builder: &mut EntryFactories<'a>) {
+        builder.register_factory(&self.0);
+    }
+}
+
+struct Factory([PluginDescriptor; 2]);
+
+impl PluginFactoryImpl for Factory {
+    fn plugin_count(&self) -> u32 {
+        self.0.len() as u32
+    }
+
+    fn plugin_descriptor(&self, index: u32) -> Option<&PluginDescriptor> {
+        self.0.get(index as usize)
+    }
+
+    fn create_plugin<'a>(&'a self, host: HostInfo<'a>, id: &CStr) -> Option<PluginInstance<'a>> {
+        let [sampler, click] = &self.0;
+        if sampler.id() == Some(id) {
+            Some(create::<SamplerPlugin>(host, sampler))
+        } else if click.id() == Some(id) {
+            Some(create::<click::ClickPlugin>(host, click))
+        } else {
+            None
+        }
+    }
+}
+
+fn create<'a, P: DefaultPluginFactory>(
+    host: HostInfo<'a>,
+    descriptor: &'a PluginDescriptor,
+) -> PluginInstance<'a> {
+    PluginInstance::new::<P>(host, descriptor, P::new_shared, P::new_main_thread)
+}
 
 // SAFETY: Clack generates the C entry and maintains its factory lifetime.
 // This module exports the single CLAP entry symbol for this library.
-clack_plugin::clack_export_entry!(SinglePluginEntry<SamplerPlugin>);
+clack_plugin::clack_export_entry!(BundleEntry);
 
 struct Main<'a> {
     state: RefCell<State>,
@@ -117,16 +167,20 @@ impl PluginAudioPortsImpl for Main<'_> {
     }
 
     fn get(&self, index: u32, is_input: bool, writer: &mut AudioPortInfoWriter) {
-        if !is_input && index == 0 {
-            writer.set(&AudioPortInfo {
-                id: ClapId::new(0),
-                name: b"Stereo out",
-                channel_count: 2,
-                flags: AudioPortFlags::IS_MAIN,
-                port_type: Some(AudioPortType::STEREO),
-                in_place_pair: None,
-            });
-        }
+        stereo_output(index, is_input, writer);
+    }
+}
+
+fn stereo_output(index: u32, is_input: bool, writer: &mut AudioPortInfoWriter) {
+    if !is_input && index == 0 {
+        writer.set(&AudioPortInfo {
+            id: ClapId::new(0),
+            name: b"Stereo out",
+            channel_count: 2,
+            flags: AudioPortFlags::IS_MAIN,
+            port_type: Some(AudioPortType::STEREO),
+            in_place_pair: None,
+        });
     }
 }
 

@@ -205,6 +205,226 @@ fn built_dynamic_plugin_matches_render_and_reloads_state() {
     parity_and_state(&entry, false);
 }
 
+mod click {
+    use super::*;
+    use clack_extensions::render::{PluginRender, RenderMode};
+    use clack_host::{
+        events::{
+            EventFlags, EventHeader, Pckn,
+            event_types::{ParamValueEvent, TransportEvent, TransportFlags},
+        },
+        utils::{BeatTime, ClapId, SecondsTime},
+    };
+
+    fn instance(entry: &PluginEntry) -> PluginInstance<()> {
+        let info = HostInfo::new("Xyn test", "Xyn", "", "1").unwrap();
+        PluginInstance::new(|_| (), |_| (), entry, c"org.xynos.click", &info).unwrap()
+    }
+
+    fn transport(frame: u32, position: f64, tempo: f64) -> TransportEvent {
+        TransportEvent {
+            header: EventHeader::new_core(frame, EventFlags::empty()),
+            flags: TransportFlags::HAS_BEATS_TIMELINE
+                | TransportFlags::HAS_TEMPO
+                | TransportFlags::HAS_TIME_SIGNATURE
+                | TransportFlags::IS_PLAYING,
+            song_pos_beats: BeatTime::from_float(position),
+            song_pos_seconds: SecondsTime::from_bits(0),
+            tempo,
+            tempo_inc: 0.0,
+            loop_start_beats: BeatTime::from_bits(0),
+            loop_end_beats: BeatTime::from_bits(0),
+            loop_start_seconds: SecondsTime::from_bits(0),
+            loop_end_seconds: SecondsTime::from_bits(0),
+            bar_start: BeatTime::from_bits(0),
+            bar_number: 0,
+            time_signature_numerator: 4,
+            time_signature_denominator: 4,
+        }
+    }
+
+    fn render(
+        plugin: &mut PluginInstance<()>,
+        frames: usize,
+        blocks: &[(usize, TransportEvent)],
+        events: &EventBuffer,
+    ) -> Vec<f32> {
+        let mut processor = plugin
+            .activate(
+                |_, _| (),
+                PluginAudioConfiguration {
+                    sample_rate: 48_000.0,
+                    min_frames_count: 1,
+                    max_frames_count: frames as u32,
+                },
+            )
+            .unwrap()
+            .start_processing()
+            .unwrap();
+        let [mut left, mut right] = [vec![f32::NAN; frames], vec![f32::NAN; frames]];
+        let mut outputs = AudioPorts::with_capacity(2, 1);
+        let mut output_events = EventBuffer::new();
+        let empty = EventBuffer::new();
+        let mut start = 0;
+        for (i, &(end, transport)) in blocks.iter().enumerate() {
+            let mut output = outputs.with_output_buffers([AudioPortBuffer {
+                latency: 0,
+                channels: AudioPortBufferType::f32_output_only([
+                    &mut left[start..end],
+                    &mut right[start..end],
+                ]),
+            }]);
+            let input = if i == 0 { events } else { &empty }.as_input();
+            let usage = allocation_counter::measure(|| {
+                processor
+                    .process(
+                        &InputAudioBuffers::empty(),
+                        &mut output,
+                        &input,
+                        &mut output_events.as_output(),
+                        Some(start as u64),
+                        Some(&transport),
+                    )
+                    .unwrap();
+            });
+            assert_eq!(usage.count_total, 0, "{usage:?}");
+            assert_eq!(usage.bytes_total, 0, "{usage:?}");
+            assert_eq!(usage.count_current, 0, "{usage:?}");
+            assert_eq!(usage.bytes_current, 0, "{usage:?}");
+            start = end;
+        }
+        assert_eq!(start, frames);
+        plugin.deactivate(processor.stop_processing());
+        assert_eq!(left, right);
+        left
+    }
+
+    fn onsets(samples: &[f32]) -> Vec<(usize, f32)> {
+        samples
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &sample)| {
+                (sample != 0.0 && (i == 0 || samples[i - 1] == 0.0)).then_some((i, sample))
+            })
+            .collect()
+    }
+
+    fn entry() -> PluginEntry {
+        // SAFETY: This is the statically linked Clack export of this crate.
+        unsafe { PluginEntry::load_from_raw(&clap_entry, c"xyn-studio.clap") }.unwrap()
+    }
+
+    #[test]
+    fn follows_host_grid_at_exact_frames_without_allocations() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let frames = 96_001;
+        let blocks = (0..frames)
+            .step_by(512)
+            .map(|start| {
+                let position = start as f64 / 24_000.0;
+                let mut event = transport(0, position, 120.0);
+                event.bar_number = (position / 4.0).floor() as i32;
+                event.bar_start = BeatTime::from_float(f64::from(event.bar_number) * 4.0);
+                ((start + 512).min(frames), event)
+            })
+            .collect::<Vec<_>>();
+        let samples = render(&mut plugin, frames, &blocks, &EventBuffer::new());
+        assert_eq!(
+            onsets(&samples),
+            [
+                (0, 0.5),
+                (24_000, 0.25),
+                (48_000, 0.25),
+                (72_000, 0.25),
+                (96_000, 0.5)
+            ]
+        );
+    }
+
+    #[test]
+    fn tempo_event_moves_next_click_and_eighth_note_meter_sets_grid() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let mut events = EventBuffer::new();
+        let mut first = transport(0, 0.0, 120.0);
+        first.time_signature_numerator = 3;
+        first.time_signature_denominator = 8;
+        let mut change = transport(6_000, 0.25, 60.0);
+        change.time_signature_numerator = 3;
+        change.time_signature_denominator = 8;
+        events.push(&change);
+        let samples = render(&mut plugin, 66_001, &[(66_001, first)], &events);
+        assert_eq!(
+            onsets(&samples),
+            [(0, 0.5), (18_000, 0.25), (42_000, 0.25), (66_000, 0.5)]
+        );
+    }
+
+    #[test]
+    fn seek_uses_host_position_and_stop_cuts_the_tone() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        let mut events = EventBuffer::new();
+        events.push(&transport(128, 2.0, 120.0));
+        let mut stop = transport(256, 2.0 + 128.0 / 24_000.0, 120.0);
+        stop.flags.remove(TransportFlags::IS_PLAYING);
+        events.push(&stop);
+        let samples = render(
+            &mut plugin,
+            384,
+            &[(384, transport(0, 0.5, 120.0))],
+            &events,
+        );
+        assert_eq!(onsets(&samples), [(128, 0.25)]);
+        assert!(samples[256..].iter().all(|&sample| sample == 0.0));
+    }
+
+    #[test]
+    fn host_pre_roll_uses_count_in_and_offline_render_is_silent() {
+        let entry = entry();
+        let mut plugin = instance(&entry);
+        assert_eq!(save(&mut plugin), [1, 1]);
+        assert!(!load(&mut plugin, &[1, 9]));
+        assert_eq!(save(&mut plugin), [1, 1]);
+        let mut events = EventBuffer::new();
+        events.push(&ParamValueEvent::new(
+            0,
+            ClapId::new(0),
+            Pckn::match_all(),
+            2.0,
+        ));
+        let mut first = transport(0, -3.0, 120.0);
+        first.flags.insert(TransportFlags::IS_WITHIN_PRE_ROLL);
+        first.bar_start = first.song_pos_beats;
+        first.bar_number = -3;
+        first.time_signature_numerator = 1;
+        let mut record = transport(72_000, 0.0, 120.0);
+        record.flags.insert(TransportFlags::IS_RECORDING);
+        record.time_signature_numerator = 1;
+        events.push(&record);
+        let samples = render(&mut plugin, 72_001, &[(72_001, first)], &events);
+        assert_eq!(onsets(&samples), [(0, 0.5), (24_000, 0.5), (72_000, 0.5)]);
+
+        let mut fresh = instance(&entry);
+        assert!(load(&mut fresh, &save(&mut plugin)));
+        assert_eq!(save(&mut fresh), [1, 2]);
+        let handle = fresh.plugin_handle();
+        handle
+            .get_extension::<PluginRender>()
+            .unwrap()
+            .set(&handle, RenderMode::Offline)
+            .unwrap();
+        let samples = render(
+            &mut fresh,
+            128,
+            &[(128, transport(0, 0.0, 120.0))],
+            &EventBuffer::new(),
+        );
+        assert!(samples.iter().all(|&sample| sample == 0.0));
+    }
+}
+
 /// Hosts such as maolan-plugin-host activate the plug-in first and load its state after, and
 /// ignore `request_restart`. The new sound must still play from the next block, without
 /// allocating on the audio thread.

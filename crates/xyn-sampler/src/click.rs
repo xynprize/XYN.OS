@@ -169,9 +169,7 @@ pub struct Metronome {
     next: Option<Beat>,
     record_frame: Option<u64>,
     record_reported: bool,
-    sounds: [Box<[f32]>; 2],
-    active: usize,
-    played: usize,
+    voice: ClickVoice,
 }
 
 impl Metronome {
@@ -179,9 +177,7 @@ impl Metronome {
     /// samples) storage and time. The duration of the arrangement and
     /// count-in do not determine memory use.
     pub fn new(config: Config, points: &[BarTempo]) -> Result<Self, ClickError> {
-        if config.sample_rate == 0 || !(0.0..=1.0).contains(&config.level) {
-            return Err(ClickError::InvalidConfig);
-        }
+        let voice = ClickVoice::new(config.sample_rate, config.level)?;
         let (start_bar, prefix, record_bar) = match config.start {
             Start::Playback { bar } => (bar, 0, None),
             Start::Record { bar, count_in_bars } => (
@@ -199,19 +195,13 @@ impl Metronome {
                 Ok(schedule.frame(tick)? - origin)
             })
             .transpose()?;
-        let sounds = [
-            tone(config.sample_rate, 880.0, 0.5 * config.level),
-            tone(config.sample_rate, 1760.0, config.level),
-        ];
         Ok(Self {
             schedule,
             origin,
             position: 0,
             record_frame,
             record_reported: false,
-            sounds,
-            active: 0,
-            played: 0,
+            voice,
             next: Some(Beat {
                 section,
                 tick,
@@ -244,19 +234,56 @@ impl Metronome {
             if let Some(beat) = &self.next
                 && beat.frame == self.position
             {
-                self.active = usize::from(beat.in_bar == 0);
-                self.played = 0;
+                self.voice.trigger(beat.in_bar == 0);
                 self.next = beat.next(&self.schedule, self.origin);
             }
-            let value = self.sounds[self.active]
-                .get(self.played)
-                .copied()
-                .unwrap_or(0.0);
-            *frame = [value; 2];
-            self.played = self.played.saturating_add(1);
+            *frame = [self.voice.next_sample(); 2];
             self.position = self.position.saturating_add(1);
         }
         record
+    }
+}
+
+/// Precomputed beat and downbeat sounds, independent of the transport grid.
+#[derive(Debug)]
+pub struct ClickVoice {
+    sounds: [Box<[f32]>; 2],
+    active: usize,
+    played: usize,
+}
+
+impl ClickVoice {
+    /// Allocate and synthesize both tones on the control thread.
+    pub fn new(sample_rate: u32, level: f32) -> Result<Self, ClickError> {
+        if sample_rate == 0 || !(0.0..=1.0).contains(&level) {
+            return Err(ClickError::InvalidConfig);
+        }
+        let sounds = [
+            tone(sample_rate, 880.0, 0.5 * level),
+            tone(sample_rate, 1760.0, level),
+        ];
+        Ok(Self {
+            played: sounds[0].len(),
+            active: 0,
+            sounds,
+        })
+    }
+
+    pub fn trigger(&mut self, accent: bool) {
+        self.active = usize::from(accent);
+        self.played = 0;
+    }
+
+    pub fn reset(&mut self) {
+        self.played = self.sounds[self.active].len();
+    }
+
+    pub fn next_sample(&mut self) -> f32 {
+        let Some(&value) = self.sounds[self.active].get(self.played) else {
+            return 0.0;
+        };
+        self.played += 1;
+        value
     }
 }
 
