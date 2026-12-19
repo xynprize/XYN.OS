@@ -1,0 +1,1158 @@
+[2m[0.00s][0m Machine state will be reset. To keep it, pass --keep-machine-state
+[2m[0.01s][0m [1m[32mstart all VLans[0m
+[2m[0.06s][0m (finished: start all VLans, in 0.05 seconds)
+[2m[0.06s][0m machine: deleting machine state directory /run/user/1000/vm-state-machine
+[2m[0.06s][0m machine: if you want to keep the machine state, pass --keep-machine-state
+[2m[0.06s][0m Test will time out and terminate in 3600.0 seconds
+[2m[0.06s][0m [1m[32mrun the VM test script[0m
+[2m[0.06s][0m machine: [1m[32mwaiting for unit multi-user.target[0m
+[2m[0.06s][0m machine: [1m[32mwaiting for the VM to finish booting[0m
+[2m[0.06s][0m machine: starting vm
+[2m[4.76s][0m machine: QEMU running (pid 43421)
+[2mmachine # Disk image does not exist, creating the virtualisation disk image...[0m
+[2mmachine # Formatting '/run/user/1000/vm-state-machine/tmp.jFdKdCKkhn', fmt=raw size=1073741824[0m
+[2mmachine # mke2fs 1.47.4 (6-Mar-2025)[0m
+[2mmachine # Discarding device blocks:      0/262144             done[0m
+[2mmachine # Creating filesystem with 262144 4k blocks and 65536 inodes[0m
+[2mmachine # Filesystem UUID: f42356d4-9329-4f5c-9494-367c509442b2[0m
+[2mmachine # Superblock backups stored on blocks:[0m
+[2mmachine # 	32768, 98304, 163840, 229376[0m
+[2mmachine # [0m
+[2mmachine # Allocating group tables: 0/8   done[0m
+[2mmachine # Writing inode tables: 0/8   done[0m
+[2mmachine # Creating journal (8192 blocks): done[0m
+[2mmachine # Writing superblocks and filesystem accounting information: 0/8   done[0m
+[2mmachine # [0m
+[2mmachine # Virtualisation disk image created.[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-19T09:03:01Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-19T09:03:01Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-19T09:03:01Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-19T09:03:01Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-19T09:03:03Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # [2026-12-19T09:03:03Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # [2026-12-19T09:03:03Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # VNC server running on 127.0.0.1:5900[0m
+[2mmachine # [    0.000000] Linux version 6.18.65 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1795419406[0m
+[2mmachine # [    0.000000] Command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/yqgppqwlxrs9qcr1sx719fa7g2xrjdj0-nixos-system-machine-test/init regInfo=/nix/.ro-store/9c4jcxqhj4nsimy0dcycasq05b1bjgix-closure-info/registration console=ttyS0,115200n8 console=tty0[0m
+[2mmachine # [    0.000000] BIOS-provided physical RAM map:[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd7fff] usable[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x000000007ffd8000-0x000000007fffffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved[0m
+[2mmachine # [    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved[0m
+[2mmachine # [    0.000000] NX (Execute Disable) protection: active[0m
+[2mmachine # [    0.000000] APIC: Static calls initialized[0m
+[2mmachine # [    0.000000] SMBIOS 2.8 present.[0m
+[2mmachine # [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014[0m
+[2mmachine # [    0.000000] DMI: Memory slots populated: 1/1[0m
+[2mmachine # [    0.000000] Hypervisor detected: KVM[0m
+[2mmachine # [    0.000000] last_pfn = 0x7ffd8 max_arch_pfn = 0x400000000[0m
+[2mmachine # [    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00[0m
+[2mmachine # [    0.000001] kvm-clock: using sched offset of 897721051 cycles[0m
+[2mmachine # [    0.000002] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns[0m
+[2mmachine # [    0.000005] tsc: Detected 3792.784 MHz processor[0m
+[2mmachine # [    0.000393] last_pfn = 0x7ffd8 max_arch_pfn = 0x400000000[0m
+[2mmachine # [    0.000472] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs[0m
+[2mmachine # [    0.000475] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT[0m
+[2mmachine # [    0.002179] found SMP MP-table at [mem 0x000f5450-0x000f545f][0m
+[2mmachine # [    0.002226] Using GB pages for direct mapping[0m
+[2mmachine # [    0.002306] RAMDISK: [mem 0x7e453000-0x7ffcffff][0m
+[2mmachine # [    0.002317] ACPI: Early table checksum verification disabled[0m
+[2mmachine # [    0.002327] ACPI: RSDP 0x00000000000F5270 000014 (v00 BOCHS )[0m
+[2mmachine # [    0.002332] ACPI: RSDT 0x000000007FFE2422 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002336] ACPI: FACP 0x000000007FFE221A 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002344] ACPI: DSDT 0x000000007FFE0040 0021DA (v01 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002345] ACPI: FACS 0x000000007FFE0000 000040[0m
+[2mmachine # [    0.002346] ACPI: APIC 0x000000007FFE230E 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002347] ACPI: HPET 0x000000007FFE2386 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002348] ACPI: MCFG 0x000000007FFE23BE 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002349] ACPI: WAET 0x000000007FFE23FA 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)[0m
+[2mmachine # [    0.002350] ACPI: Reserving FACP table memory at [mem 0x7ffe221a-0x7ffe230d][0m
+[2mmachine # [    0.002351] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2219][0m
+[2mmachine # [    0.002351] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f][0m
+[2mmachine # [    0.002352] ACPI: Reserving APIC table memory at [mem 0x7ffe230e-0x7ffe2385][0m
+[2mmachine # [    0.002352] ACPI: Reserving HPET table memory at [mem 0x7ffe2386-0x7ffe23bd][0m
+[2mmachine # [    0.002352] ACPI: Reserving MCFG table memory at [mem 0x7ffe23be-0x7ffe23f9][0m
+[2mmachine # [    0.002352] ACPI: Reserving WAET table memory at [mem 0x7ffe23fa-0x7ffe2421][0m
+[2mmachine # [    0.002834] No NUMA configuration found[0m
+[2mmachine # [    0.002835] Faking a node at [mem 0x0000000000000000-0x000000007ffd7fff][0m
+[2mmachine # [    0.002838] NODE_DATA(0) allocated [mem 0x7ffd2780-0x7ffd7cff][0m
+[2mmachine # [    0.002965] Zone ranges:[0m
+[2mmachine # [    0.002966]   DMA      [mem 0x0000000000001000-0x0000000000ffffff][0m
+[2mmachine # [    0.002968]   DMA32    [mem 0x0000000001000000-0x000000007ffd7fff][0m
+[2mmachine # [    0.002968]   Normal   empty[0m
+[2mmachine # [    0.002969]   Device   empty[0m
+[2mmachine # [    0.002969] Movable zone start for each node[0m
+[2mmachine # [    0.002969] Early memory node ranges[0m
+[2mmachine # [    0.002970]   node   0: [mem 0x0000000000001000-0x000000000009efff][0m
+[2mmachine # [    0.002970]   node   0: [mem 0x0000000000100000-0x000000007ffd7fff][0m
+[2mmachine # [    0.002971] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffd7fff][0m
+[2mmachine # [    0.003022] On node 0, zone DMA: 1 pages in unavailable ranges[0m
+[2mmachine # [    0.003399] On node 0, zone DMA: 97 pages in unavailable ranges[0m
+[2mmachine # [    0.056911] On node 0, zone DMA32: 40 pages in unavailable ranges[0m
+[2mmachine # [    0.057677] ACPI: PM-Timer IO Port: 0x608[0m
+[2mmachine # [    0.057693] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])[0m
+[2mmachine # [    0.057735] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23[0m
+[2mmachine # [    0.057736] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)[0m
+[2mmachine # [    0.057737] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)[0m
+[2mmachine # [    0.057738] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)[0m
+[2mmachine # [    0.057738] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)[0m
+[2mmachine # [    0.057739] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)[0m
+[2mmachine # [    0.057741] ACPI: Using ACPI (MADT) for SMP configuration information[0m
+[2mmachine # [    0.057741] ACPI: HPET id: 0x8086a201 base: 0xfed00000[0m
+[2mmachine # [    0.057745] TSC deadline timer available[0m
+[2mmachine # [    0.057747] CPU topo: Max. logical packages:   1[0m
+[2mmachine # [    0.057748] CPU topo: Max. logical dies:       1[0m
+[2mmachine # [    0.057748] CPU topo: Max. dies per package:   1[0m
+[2mmachine # [    0.057749] CPU topo: Max. threads per core:   1[0m
+[2mmachine # [    0.057750] CPU topo: Num. cores per package:     1[0m
+[2mmachine # [    0.057750] CPU topo: Num. threads per package:   1[0m
+[2mmachine # [    0.057750] CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs[0m
+[2mmachine # [    0.057777] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()[0m
+[2mmachine # [    0.057838] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff][0m
+[2mmachine # [    0.057839] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff][0m
+[2mmachine # [    0.057840] [mem 0xc0000000-0xfed1bfff] available for PCI devices[0m
+[2mmachine # [    0.057841] Booting paravirtualized kernel on KVM[0m
+[2mmachine # [    0.057843] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns[0m
+[2mmachine # [    0.060769] setup_percpu: NR_CPUS:512 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1[0m
+[2mmachine # [    0.064191] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u2097152[0m
+[2mmachine # [    0.064256] kvm-guest: PV spinlocks disabled, single CPU[0m
+[2mmachine # [    0.064257] Kernel command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/yqgppqwlxrs9qcr1sx719fa7g2xrjdj0-nixos-system-machine-test/init regInfo=/nix/.ro-store/9c4jcxqhj4nsimy0dcycasq05b1bjgix-closure-info/registration console=ttyS0,115200n8 console=tty0[0m
+[2mmachine # [    0.064326] Unknown kernel command line parameters "regInfo=/nix/.ro-store/9c4jcxqhj4nsimy0dcycasq05b1bjgix-closure-info/registration", will be passed to user space.[0m
+[2mmachine # [    0.064531] random: crng init done[0m
+[2mmachine # [    0.064532] printk: log buffer data + meta data: 1048576 + 3670016 = 4718592 bytes[0m
+[2mmachine # [    0.067913] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)[0m
+[2mmachine # [    0.067935] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)[0m
+[2mmachine # [    0.067985] Fallback order for Node 0: 0[0m
+[2mmachine # [    0.067987] Built 1 zonelists, mobility grouping on.  Total pages: 524150[0m
+[2mmachine # [    0.067988] Policy zone: DMA32[0m
+[2mmachine # [    0.071445] mem auto-init: stack:all(zero), heap alloc:on, heap free:off[0m
+[2mmachine # [    0.074313] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1[0m
+[2mmachine # [    0.081297] allocated 4194304 bytes of page_ext[0m
+[2mmachine # [    0.088969] ftrace: allocating 49059 entries in 192 pages[0m
+[2mmachine # [    0.088973] ftrace: allocated 192 pages with 2 groups[0m
+[2mmachine # [    0.089962] Dynamic Preempt: lazy[0m
+[2mmachine # [    0.090190] rcu: Preemptible hierarchical RCU implementation.[0m
+[2mmachine # [    0.090191] rcu: 	RCU event tracing is enabled.[0m
+[2mmachine # [    0.090192] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=1.[0m
+[2mmachine # [    0.090193] 	Trampoline variant of Tasks RCU enabled.[0m
+[2mmachine # [    0.090194] 	Rude variant of Tasks RCU enabled.[0m
+[2mmachine # [    0.090194] 	Tracing variant of Tasks RCU enabled.[0m
+[2mmachine # [    0.090194] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.[0m
+[2mmachine # [    0.090195] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1[0m
+[2mmachine # [    0.090206] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.[0m
+[2mmachine # [    0.090207] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.[0m
+[2mmachine # [    0.090207] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.[0m
+[2mmachine # [    0.093347] NR_IRQS: 33024, nr_irqs: 256, preallocated irqs: 16[0m
+[2mmachine # [    0.093697] rcu: srcu_init: Setting srcu_struct sizes based on contention.[0m
+[2mmachine # [    0.093705] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns[0m
+[2mmachine # [    0.093884] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)[0m
+[2mmachine # [    0.099326] Console: colour VGA+ 80x25[0m
+[2mmachine # [    0.099330] printk: legacy console [tty0] enabled[0m
+[2mmachine # [    0.143763] printk: legacy console [ttyS0] enabled[0m
+[2mmachine # [    0.431926] ACPI: Core revision 20250807[0m
+[2mmachine # [    0.434038] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns[0m
+[2mmachine # [    0.438137] APIC: Switch to symmetric I/O mode setup[0m
+[2mmachine # [    0.440787] x2apic enabled[0m
+[2mmachine # [    0.442555] APIC: Switched APIC routing to: physical x2apic[0m
+[2mmachine # [    0.447014] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1[0m
+[2mmachine # [    0.449808] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6d576f5b3ae, max_idle_ns: 881590468809 ns[0m
+[2mmachine # [    0.454374] Calibrating delay loop (skipped) preset value.. 7585.56 BogoMIPS (lpj=3792784)[0m
+[2mmachine # [    0.455728] x86/cpu: User Mode Instruction Prevention (UMIP) activated[0m
+[2mmachine # [    0.457415] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127[0m
+[2mmachine # [    0.458373] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0[0m
+[2mmachine # [    0.459382] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto[0m
+[2mmachine # [    0.461374] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl[0m
+[2mmachine # [    0.463374] Speculative Return Stack Overflow: IBPB-extending microcode not applied![0m
+[2mmachine # [    0.465373] Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options.[0m
+[2mmachine # [    0.465375] Transient Scheduler Attacks: Vulnerable: No microcode[0m
+[2mmachine # [    0.468374] Spectre V2 : Mitigation: Retpolines[0m
+[2mmachine # [    0.469374] Speculative Return Stack Overflow: Vulnerable: Safe RET, no microcode[0m
+[2mmachine # [    0.470373] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization[0m
+[2mmachine # [    0.472374] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT[0m
+[2mmachine # [    0.473374] Spectre V2 : Enabling Restricted Speculation for firmware calls[0m
+[2mmachine # [    0.475378] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier[0m
+[2mmachine # [    0.476375] active return thunk: srso_return_thunk[0m
+[2mmachine # [    0.477434] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'[0m
+[2mmachine # [    0.478374] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'[0m
+[2mmachine # [    0.479374] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'[0m
+[2mmachine # [    0.481375] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'[0m
+[2mmachine # [    0.483375] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'[0m
+[2mmachine # [    0.484374] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'[0m
+[2mmachine # [    0.486374] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256[0m
+[2mmachine # [    0.488374] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64[0m
+[2mmachine # [    0.489373] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512[0m
+[2mmachine # [    0.490374] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024[0m
+[2mmachine # [    0.491373] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.[0m
+[2mmachine # [    0.516919] Freeing SMP alternatives memory: 48K[0m
+[2mmachine # [    0.518374] pid_max: default: 32768 minimum: 301[0m
+[2mmachine # [    0.519461] LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima[0m
+[2mmachine # [    0.521506] landlock: Up and running.[0m
+[2mmachine # [    0.522373] Yama: becoming mindful.[0m
+[2mmachine # [    0.524504] LSM support for eBPF active[0m
+[2mmachine # [    0.525433] VFS: Disk quotas dquot_6.6.0[0m
+[2mmachine # [    0.526397] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)[0m
+[2mmachine # [    0.527450] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)[0m
+[2mmachine # [    0.530476] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)[0m
+[2mmachine # [    0.534301] smpboot: CPU0: AMD Ryzen 7 9700X 8-Core Processor (family: 0x1a, model: 0x44, stepping: 0x0)[0m
+[2mmachine # [    0.535352] Performance Events: Fam17h+ core perfctr, AMD PMU driver.[0m
+[2mmachine # [    0.536385] ... version:                   0[0m
+[2mmachine # [    0.537396] ... bit width:                 48[0m
+[2mmachine # [    0.538379] ... generic counters:          6[0m
+[2mmachine # [    0.539380] ... generic bitmap:            000000000000003f[0m
+[2mmachine # [    0.540380] ... fixed-purpose counters:    0[0m
+[2mmachine # [    0.541380] ... fixed-purpose bitmap:      0000000000000000[0m
+[2mmachine # [    0.542379] ... value mask:                0000ffffffffffff[0m
+[2mmachine # [    0.543383] ... max period:                00007fffffffffff[0m
+[2mmachine # [    0.544381] ... global_ctrl mask:          000000000000003f[0m
+[2mmachine # [    0.545527] signal: max sigframe size: 3376[0m
+[2mmachine # [    0.546694] rcu: Hierarchical SRCU implementation.[0m
+[2mmachine # [    0.547383] rcu: 	Max phase no-delay instances is 400.[0m
+[2mmachine # [    0.553055] smp: Bringing up secondary CPUs ...[0m
+[2mmachine # [    0.554399] smp: Brought up 1 node, 1 CPU[0m
+[2mmachine # [    0.555382] smpboot: Total of 1 processors activated (7585.56 BogoMIPS)[0m
+[2mmachine # [    0.557061] Memory: 1966424K/2096600K available (18230K kernel code, 5433K rwdata, 13696K rodata, 6724K init, 3980K bss, 120716K reserved, 0K cma-reserved)[0m
+[2mmachine # [    0.558834] devtmpfs: initialized[0m
+[2mmachine # [    0.559784] x86/mm: Memory block size: 128MB[0m
+[2mmachine # [    0.561811] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)[0m
+[2mmachine # [    0.562478] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).[0m
+[2mmachine # [    0.563515] pinctrl core: initialized pinctrl subsystem[0m
+[2mmachine # [    0.564807] PM: RTC time: 09:03:05, date: 2026-12-19[0m
+[2mmachine # [    0.570126] NET: Registered PF_NETLINK/PF_ROUTE protocol family[0m
+[2mmachine # [    0.572151] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations[0m
+[2mmachine # [    0.573417] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations[0m
+[2mmachine # [    0.574885] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations[0m
+[2mmachine # [    0.576391] audit: initializing netlink subsys (disabled)[0m
+[2mmachine # [    0.577781] thermal_sys: Registered thermal governor 'fair_share'[0m
+[2mmachine # [    0.577784] thermal_sys: Registered thermal governor 'bang_bang'[0m
+[2mmachine # [    0.578384] audit: type=2000 audit(1797670985.567:1): state=initialized audit_enabled=0 res=1[0m
+[2mmachine # [    0.580383] thermal_sys: Registered thermal governor 'step_wise'[0m
+[2mmachine # [    0.580385] thermal_sys: Registered thermal governor 'user_space'[0m
+[2mmachine # [    0.581387] thermal_sys: Registered thermal governor 'power_allocator'[0m
+[2mmachine # [    0.582419] cpuidle: using governor menu[0m
+[2mmachine # [    0.585436] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5[0m
+[2mmachine # [    0.586804] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff][0m
+[2mmachine # [    0.588386] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry[0m
+[2mmachine # [    0.589397] PCI: Using configuration type 1 for base access[0m
+[2mmachine # [    0.590725] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.[0m
+[2mmachine # [    0.597480] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages[0m
+[2mmachine # [    0.598380] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page[0m
+[2mmachine # [    0.603381] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages[0m
+[2mmachine # [    0.606380] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page[0m
+[2mmachine # [    0.612921] ACPI: Added _OSI(Module Device)[0m
+[2mmachine # [    0.613381] ACPI: Added _OSI(Processor Device)[0m
+[2mmachine # [    0.616381] ACPI: Added _OSI(Processor Aggregator Device)[0m
+[2mmachine # [    0.621918] ACPI: 1 ACPI AML tables successfully acquired and loaded[0m
+[2mmachine # [    0.625279] ACPI: Interpreter enabled[0m
+[2mmachine # [    0.626394] ACPI: PM: (supports S0 S3 S4 S5)[0m
+[2mmachine # [    0.627380] ACPI: Using IOAPIC for interrupt routing[0m
+[2mmachine # [    0.628420] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug[0m
+[2mmachine # [    0.629380] PCI: Using E820 reservations for host bridge windows[0m
+[2mmachine # [    0.630544] ACPI: Enabled 2 GPEs in block 00 to 3F[0m
+[2mmachine # [    0.635474] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])[0m
+[2mmachine # [    0.636385] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3][0m
+[2mmachine # [    0.637472] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR][0m
+[2mmachine # [    0.638512] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability][0m
+[2mmachine # [    0.639869] PCI host bridge to bus 0000:00[0m
+[2mmachine # [    0.640403] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window][0m
+[2mmachine # [    0.641385] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window][0m
+[2mmachine # [    0.642437] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window][0m
+[2mmachine # [    0.643383] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window][0m
+[2mmachine # [    0.644382] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window][0m
+[2mmachine # [    0.645382] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window][0m
+[2mmachine # [    0.646382] pci_bus 0000:00: root bus resource [bus 00-ff][0m
+[2mmachine # [    0.647519] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint[0m
+[2mmachine # [    0.649260] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint[0m
+[2mmachine # [    0.652564] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref][0m
+[2mmachine # [    0.653404] pci 0000:00:01.0: BAR 2 [mem 0xfebd0000-0xfebd0fff][0m
+[2mmachine # [    0.654616] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref][0m
+[2mmachine # [    0.655965] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff][0m
+[2mmachine # [    0.659277] pci 0000:00:02.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint[0m
+[2mmachine # [    0.662395] pci 0000:00:02.0: BAR 0 [io  0xc100-0xc11f][0m
+[2mmachine # [    0.663401] pci 0000:00:02.0: BAR 1 [mem 0xfebd1000-0xfebd1fff][0m
+[2mmachine # [    0.664426] pci 0000:00:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref][0m
+[2mmachine # [    0.665394] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref][0m
+[2mmachine # [    0.667490] pci 0000:00:03.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint[0m
+[2mmachine # [    0.670294] pci 0000:00:03.0: BAR 0 [io  0xc120-0xc13f][0m
+[2mmachine # [    0.671394] pci 0000:00:03.0: BAR 1 [mem 0xfebd2000-0xfebd2fff][0m
+[2mmachine # [    0.672424] pci 0000:00:03.0: BAR 4 [mem 0xfe004000-0xfe007fff 64bit pref][0m
+[2mmachine # [    0.674464] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint[0m
+[2mmachine # [    0.677396] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f][0m
+[2mmachine # [    0.678393] pci 0000:00:04.0: BAR 1 [mem 0xfebd3000-0xfebd3fff][0m
+[2mmachine # [    0.679423] pci 0000:00:04.0: BAR 4 [mem 0xfe008000-0xfe00bfff 64bit pref][0m
+[2mmachine # [    0.681546] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint[0m
+[2mmachine # [    0.683978] pci 0000:00:05.0: BAR 0 [io  0xc140-0xc15f][0m
+[2mmachine # [    0.684395] pci 0000:00:05.0: BAR 1 [mem 0xfebd4000-0xfebd4fff][0m
+[2mmachine # [    0.685425] pci 0000:00:05.0: BAR 4 [mem 0xfe00c000-0xfe00ffff 64bit pref][0m
+[2mmachine # [    0.686402] pci 0000:00:05.0: ROM [mem 0xfeb80000-0xfebbffff pref][0m
+[2mmachine # [    0.688408] pci 0000:00:06.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint[0m
+[2mmachine # [    0.690327] pci 0000:00:06.0: BAR 1 [mem 0xfebd5000-0xfebd5fff][0m
+[2mmachine # [    0.691426] pci 0000:00:06.0: BAR 4 [mem 0xfe010000-0xfe013fff 64bit pref][0m
+[2mmachine # [    0.693521] pci 0000:00:07.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint[0m
+[2mmachine # [    0.695401] pci 0000:00:07.0: BAR 1 [mem 0xfebd6000-0xfebd6fff][0m
+[2mmachine # [    0.696426] pci 0000:00:07.0: BAR 4 [mem 0xfe014000-0xfe017fff 64bit pref][0m
+[2mmachine # [    0.698478] pci 0000:00:08.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint[0m
+[2mmachine # [    0.700304] pci 0000:00:08.0: BAR 1 [mem 0xfebd7000-0xfebd7fff][0m
+[2mmachine # [    0.701442] pci 0000:00:08.0: BAR 4 [mem 0xfe018000-0xfe01bfff 64bit pref][0m
+[2mmachine # [    0.703489] pci 0000:00:09.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint[0m
+[2mmachine # [    0.705277] pci 0000:00:09.0: BAR 1 [mem 0xfebd8000-0xfebd8fff][0m
+[2mmachine # [    0.706426] pci 0000:00:09.0: BAR 4 [mem 0xfe01c000-0xfe01ffff 64bit pref][0m
+[2mmachine # [    0.708432] pci 0000:00:0a.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint[0m
+[2mmachine # [    0.710407] pci 0000:00:0a.0: BAR 0 [io  0xc080-0xc0bf][0m
+[2mmachine # [    0.711393] pci 0000:00:0a.0: BAR 1 [mem 0xfebd9000-0xfebd9fff][0m
+[2mmachine # [    0.712424] pci 0000:00:0a.0: BAR 4 [mem 0xfe020000-0xfe023fff 64bit pref][0m
+[2mmachine # [    0.714432] pci 0000:00:0b.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint[0m
+[2mmachine # [    0.716390] pci 0000:00:0b.0: BAR 0 [io  0xc160-0xc17f][0m
+[2mmachine # [    0.717393] pci 0000:00:0b.0: BAR 1 [mem 0xfebda000-0xfebdafff][0m
+[2mmachine # [    0.718424] pci 0000:00:0b.0: BAR 4 [mem 0xfe024000-0xfe027fff 64bit pref][0m
+[2mmachine # [    0.720502] pci 0000:00:1d.0: [8086:2934] type 00 class 0x0c0300 conventional PCI endpoint[0m
+[2mmachine # [    0.722131] pci 0000:00:1d.0: BAR 4 [io  0xc180-0xc19f][0m
+[2mmachine # [    0.723762] pci 0000:00:1d.1: [8086:2935] type 00 class 0x0c0300 conventional PCI endpoint[0m
+[2mmachine # [    0.726213] pci 0000:00:1d.1: BAR 4 [io  0xc1a0-0xc1bf][0m
+[2mmachine # [    0.727714] pci 0000:00:1d.2: [8086:2936] type 00 class 0x0c0300 conventional PCI endpoint[0m
+[2mmachine # [    0.729086] pci 0000:00:1d.2: BAR 4 [io  0xc1c0-0xc1df][0m
+[2mmachine # [    0.730826] pci 0000:00:1d.7: [8086:293a] type 00 class 0x0c0320 conventional PCI endpoint[0m
+[2mmachine # [    0.731997] pci 0000:00:1d.7: BAR 0 [mem 0xfebdb000-0xfebdbfff][0m
+[2mmachine # [    0.733800] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint[0m
+[2mmachine # [    0.734972] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO[0m
+[2mmachine # [    0.736849] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint[0m
+[2mmachine # [    0.739329] pci 0000:00:1f.2: BAR 4 [io  0xc1e0-0xc1ff][0m
+[2mmachine # [    0.740393] pci 0000:00:1f.2: BAR 5 [mem 0xfebdc000-0xfebdcfff][0m
+[2mmachine # [    0.742032] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint[0m
+[2mmachine # [    0.744122] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f][0m
+[2mmachine # [    0.752104] ACPI: PCI: Interrupt link LNKA configured for IRQ 10[0m
+[2mmachine # [    0.753533] ACPI: PCI: Interrupt link LNKB configured for IRQ 10[0m
+[2mmachine # [    0.754512] ACPI: PCI: Interrupt link LNKC configured for IRQ 11[0m
+[2mmachine # [    0.755516] ACPI: PCI: Interrupt link LNKD configured for IRQ 11[0m
+[2mmachine # [    0.756514] ACPI: PCI: Interrupt link LNKE configured for IRQ 10[0m
+[2mmachine # [    0.757513] ACPI: PCI: Interrupt link LNKF configured for IRQ 10[0m
+[2mmachine # [    0.758624] ACPI: PCI: Interrupt link LNKG configured for IRQ 11[0m
+[2mmachine # [    0.759511] ACPI: PCI: Interrupt link LNKH configured for IRQ 11[0m
+[2mmachine # [    0.760443] ACPI: PCI: Interrupt link GSIA configured for IRQ 16[0m
+[2mmachine # [    0.761406] ACPI: PCI: Interrupt link GSIB configured for IRQ 17[0m
+[2mmachine # [    0.762398] ACPI: PCI: Interrupt link GSIC configured for IRQ 18[0m
+[2mmachine # [    0.763404] ACPI: PCI: Interrupt link GSID configured for IRQ 19[0m
+[2mmachine # [    0.764412] ACPI: PCI: Interrupt link GSIE configured for IRQ 20[0m
+[2mmachine # [    0.765397] ACPI: PCI: Interrupt link GSIF configured for IRQ 21[0m
+[2mmachine # [    0.766408] ACPI: PCI: Interrupt link GSIG configured for IRQ 22[0m
+[2mmachine # [    0.767397] ACPI: PCI: Interrupt link GSIH configured for IRQ 23[0m
+[2mmachine # [    0.770613] iommu: Default domain type: Translated[0m
+[2mmachine # [    0.771385] iommu: DMA domain TLB invalidation policy: lazy mode[0m
+[2mmachine # [    0.773019] ACPI: bus type USB registered[0m
+[2mmachine # [    0.774493] usbcore: registered new interface driver usbfs[0m
+[2mmachine # [    0.775432] usbcore: registered new interface driver hub[0m
+[2mmachine # [    0.776400] usbcore: registered new device driver usb[0m
+[2mmachine # [    0.778776] NetLabel: Initializing[0m
+[2mmachine # [    0.779380] NetLabel:  domain hash size = 128[0m
+[2mmachine # [    0.780380] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO[0m
+[2mmachine # [    0.781478] NetLabel:  unlabeled traffic allowed by default[0m
+[2mmachine # [    0.782410] PCI: Using ACPI for IRQ routing[0m
+[2mmachine # [    0.875137] pci 0000:00:01.0: vgaarb: setting as boot VGA device[0m
+[2mmachine # [    0.875370] pci 0000:00:01.0: vgaarb: bridge control possible[0m
+[2mmachine # [    0.875370] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none[0m
+[2mmachine # [    0.875389] vgaarb: loaded[0m
+[2mmachine # [    0.876845] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0[0m
+[2mmachine # [    0.877386] hpet0: 3 comparators, 64-bit 100.000000 MHz counter[0m
+[2mmachine # [    0.881551] clocksource: Switched to clocksource kvm-clock[0m
+[2mmachine # [    0.888958] pnp: PnP ACPI init[0m
+[2mmachine # [    0.890961] ACPI: IRQ 4 override to edge(!), high(!)[0m
+[2mmachine # [    0.893830] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved[0m
+[2mmachine # [    0.898129] pnp: PnP ACPI: found 5 devices[0m
+[2mmachine # [    0.907852] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns[0m
+[2mmachine # [    0.912403] clocksource: Switched to clocksource acpi_pm[0m
+[2mmachine # [    0.915453] NET: Registered PF_INET protocol family[0m
+[2mmachine # [    0.918576] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)[0m
+[2mmachine # [    0.943229] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)[0m
+[2mmachine # [    0.947842] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)[0m
+[2mmachine # [    0.951986] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)[0m
+[2mmachine # [    0.956259] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)[0m
+[2mmachine # [    0.960137] TCP: Hash tables configured (established 16384 bind 16384)[0m
+[2mmachine # [    0.963766] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)[0m
+[2mmachine # [    0.967628] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)[0m
+[2mmachine # [    0.971213] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)[0m
+[2mmachine # [    0.975372] NET: Registered PF_UNIX/PF_LOCAL protocol family[0m
+[2mmachine # [    0.978440] NET: Registered PF_XDP protocol family[0m
+[2mmachine # [    0.980980] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window][0m
+[2mmachine # [    0.984237] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window][0m
+[2mmachine # [    0.987563] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window][0m
+[2mmachine # [    0.991274] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window][0m
+[2mmachine # [    0.994987] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window][0m
+[2mmachine # [    0.998561] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window][0m
+[2mmachine # [    1.002910] ACPI: \_SB_.GSIA: Enabled at IRQ 16[0m
+[2mmachine # [    1.007004] ACPI: \_SB_.GSIB: Enabled at IRQ 17[0m
+[2mmachine # [    1.010653] ACPI: \_SB_.GSIC: Enabled at IRQ 18[0m
+[2mmachine # [    1.014166] ACPI: \_SB_.GSID: Enabled at IRQ 19[0m
+[2mmachine # [    1.017395] PCI: CLS 0 bytes, default 64[0m
+[2mmachine # [    1.019947] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6d576f5b3ae, max_idle_ns: 881590468809 ns[0m
+[2mmachine # [    1.025194] Trying to unpack rootfs image as initramfs...[0m
+[2mmachine # [    1.079261] Initialise system trusted keyrings[0m
+[2mmachine # [    1.085815] Key type blacklist registered[0m
+[2mmachine # [    1.091893] workingset: timestamp_bits=40 max_order=19 bucket_order=0[0m
+[2mmachine # [    1.102099] integrity: Platform Keyring initialized[0m
+[2mmachine # [    1.110756] integrity: Machine keyring initialized[0m
+[2mmachine # [    1.129293] Key type asymmetric registered[0m
+[2mmachine # [    1.135739] Asymmetric key parser 'x509' registered[0m
+[2mmachine # [    1.138364] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)[0m
+[2mmachine # [    1.150920] io scheduler mq-deadline registered[0m
+[2mmachine # [    1.158726] io scheduler kyber registered[0m
+[2mmachine # [    1.165495] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled[0m
+[2mmachine # [    1.169239] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A[0m
+[2mmachine # [    1.183114] Linux agpgart interface v0.103[0m
+[2mmachine # [    1.185424] ACPI: bus type drm_connector registered[0m
+[2mmachine # [    1.194416] usbcore: registered new interface driver usbserial_generic[0m
+[2mmachine # [    1.197920] usbserial: USB Serial support registered for generic[0m
+[2mmachine # [    1.207749] amd_pstate: The CPPC feature is supported but currently disabled by the BIOS.[0m
+[2mmachine # [    1.207749] Please enable it if your BIOS has the CPPC option.[0m
+[2mmachine # [    1.226725] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled[0m
+[2mmachine # [    1.230621] drop_monitor: Initializing network drop monitor service[0m
+[2mmachine # [    1.242082] NET: Registered PF_INET6 protocol family[0m
+[2mmachine # [    1.250854] Segment Routing with IPv6[0m
+[2mmachine # [    1.256754] In-situ OAM (IOAM) with IPv6[0m
+[2mmachine # [    1.263292] IPI shorthand broadcast: enabled[0m
+[2mmachine # [    1.277208] sched_clock: Marking stable (922036647, 354665806)->(1728749158, -452046705)[0m
+[2mmachine # [    1.288996] registered taskstats version 1[0m
+[2mmachine # [    1.291525] Loading compiled-in X.509 certificates[0m
+[2mmachine # [    1.320288] Demotion targets for Node 0: null[0m
+[2mmachine # [    1.324743] Key type .fscrypt registered[0m
+[2mmachine # [    1.330697] Key type fscrypt-provisioning registered[0m
+[2mmachine # [    1.334840] ima: No TPM chip found, activating TPM-bypass![0m
+[2mmachine # [    1.340695] ima: Allocated hash algorithm: sha1[0m
+[2mmachine # [    1.345770] ima: No architecture policies found[0m
+[2mmachine # [    1.350690] PM:   Magic number: 6:930:70[0m
+[2mmachine # [    1.356741]  memory: hash matches[0m
+[2mmachine # [    1.361394] RAS: Correctable Errors collector initialized.[0m
+[2mmachine # [    1.374232] clk: Disabling unused clocks[0m
+[2mmachine # [    1.376380] PM: genpd: Disabling unused power domains[0m
+[2mmachine # [    1.520060] Freeing initrd memory: 28148K[0m
+[2mmachine # [    1.526071] Freeing unused decrypted memory: 2028K[0m
+[2mmachine # [    1.536873] Freeing unused kernel image (initmem) memory: 6724K[0m
+[2mmachine # [    1.540155] Write protecting the kernel read-only data: 32768k[0m
+[2mmachine # [    1.543537] Freeing unused kernel image (text/rodata gap) memory: 200K[0m
+[2mmachine # [    1.547867] Freeing unused kernel image (rodata/data gap) memory: 640K[0m
+[2mmachine # [    1.602523] x86/mm: Checked W+X mappings: passed, no W+X pages found.[0m
+[2mmachine # [    1.605965] Run /init as init process[0m
+[2mmachine # [    1.618389] autofs4: module verification failed: signature and/or required key missing - tainting kernel[0m
+[2mmachine # [    1.624501] systemd[1]: Inserted module 'autofs4'[0m
+[2mmachine # [    1.643122] fuse: init (API version 7.45)[0m
+[2mmachine # [    1.650637] ACPI: \_SB_.GSIG: Enabled at IRQ 22[0m
+[2mmachine # [    1.655123] ACPI: \_SB_.GSIH: Enabled at IRQ 23[0m
+[2mmachine # [    1.682220] ACPI: \_SB_.GSIE: Enabled at IRQ 20[0m
+[2mmachine # [    1.686425] ACPI: \_SB_.GSIF: Enabled at IRQ 21[0m
+[2mmachine # [    1.694162] virtiofs virtio5: discovered new tag: nix-store[0m
+[2mmachine # [    1.698246] virtiofs virtio5: virtio_fs_setup_dax: No cache capability[0m
+[2mmachine # [    1.709465] virtiofs virtio6: discovered new tag: shared[0m
+[2mmachine # [    1.713759] virtiofs virtio6: virtio_fs_setup_dax: No cache capability[0m
+[2mmachine # [    1.720929] virtiofs virtio7: discovered new tag: xchg[0m
+[2mmachine # [    1.724722] virtiofs virtio7: virtio_fs_setup_dax: No cache capability[0m
+[2mmachine # [    1.791154] systemd[1]: Successfully made /usr/ read-only.[0m
+[2mmachine # [    1.795042] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)[0m
+[2mmachine # [    1.811598] systemd[1]: Detected virtualization kvm.[0m
+[2mmachine # [    1.814221] systemd[1]: Detected architecture x86-64.[0m
+[2mmachine # [    1.816935] systemd[1]: Running in initrd.[0m
+[2mmachine # [    1.819431] systemd[1]: Initializing machine ID from random generator.[0m
+[2mmachine # [    1.822947] systemd[1]: Hostname set to <machine>.[0m
+[2mmachine # [    1.894687] systemd[1]: bpf-restrict-fs: LSM BPF program attached[0m
+[2mmachine # [    1.927590] systemd[1]: Queued start job for default target Initrd Default Target.[0m
+[2mmachine # [    1.933844] systemd[1]: Created slice Slice /system/modprobe.[0m
+[2mmachine # [    1.937144] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.[0m
+[2mmachine # [    1.941374] systemd[1]: Expecting device /dev/disk/by-label/nixos...[0m
+[2mmachine # [    1.944854] systemd[1]: Reached target Path Units.[0m
+[2mmachine # [    1.947538] systemd[1]: Reached target Slice Units.[0m
+[2mmachine # [    1.950208] systemd[1]: Reached target Swaps.[0m
+[2mmachine # [    1.956981] systemd[1]: Reached target Timer Units.[0m
+[2mmachine # [    1.959959] systemd[1]: Listening on D-Bus System Message Bus Socket.[0m
+[2mmachine # [    1.963693] systemd[1]: Listening on Journal Socket (/dev/log).[0m
+[2mmachine # [    1.967116] systemd[1]: Listening on Journal Sockets.[0m
+[2mmachine # [    1.969818] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [    1.974819] systemd[1]: Listening on udev Kernel Socket.[0m
+[2mmachine # [    1.977905] systemd[1]: Listening on udev Varlink Socket.[0m
+[2mmachine # [    1.980829] systemd[1]: Reached target Socket Units.[0m
+[2mmachine # [    1.984556] systemd[1]: Starting Create List of Static Device Nodes...[0m
+[2mmachine # [    1.992702] systemd[1]: Starting Load Kernel Module configfs...[0m
+[2mmachine # [    2.004867] systemd[1]: Starting Journal Service...[0m
+[2mmachine # [    2.013762] systemd[1]: Starting Load Kernel Modules...[0m
+[2mmachine # [    2.024467] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [    2.031329] systemd-journald[81]: Collecting audit messages is disabled.[0m
+[2mmachine # [    2.040560] systemd[1]: Starting Coldplug All udev Devices...[0m
+[2mmachine # [    2.058019] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.[0m
+[2mmachine # [    2.072449] systemd[1]: Finished Create List of Static Device Nodes.[0m
+[2mmachine # [    2.079528] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev[0m
+[2mmachine # [    2.087981] systemd[1]: modprobe@configfs.service: Deactivated successfully.[0m
+[2mmachine # [    2.101829] systemd[1]: Finished Load Kernel Module configfs.[0m
+[2mmachine # [    2.108868] systemd[1]: Kernel Configuration File System skipped, unmet condition check ConditionPathExists=/sys/kernel/config[0m
+[2mmachine # [    2.122432] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...[0m
+[2mmachine # [    2.135755] systemd[1]: Finished Load Kernel Modules.[0m
+[2mmachine # [    2.154416] systemd[1]: Starting Apply Kernel Variables...[0m
+[2mmachine # [    1.806200] systemd-modules-load[83]: Inserted module 'dm_mod'[0m
+[2mmachine # [    1.810969] systemd-modules-load[83]: Inserted module 'virtio_balloon'[0m
+[2mmachine # [    1.815075] systemd-modules-load[83]: Inserted module 'virtio_gpu'[0m
+[2mmachine # [    2.174153] systemd[1]: Started Journal Service.[0m
+[2mmachine # [    1.831249] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.[0m
+[2mmachine # [    1.843085] systemd[1]: Finished Apply Kernel Variables.[0m
+[2mmachine # [    1.846316] systemd[1]: Starting Create Static Device Nodes in /dev...[0m
+[2mmachine # [    1.865958] systemd[1]: Finished Create Static Device Nodes in /dev.[0m
+[2mmachine # [    1.870074] systemd[1]: Reached target Preparation for Local File Systems.[0m
+[2mmachine # [    1.872907] systemd[1]: Reached target Local File Systems.[0m
+[2mmachine # [    1.876336] systemd[1]: Starting Create System Files and Directories...[0m
+[2mmachine # [    1.886910] systemd[1]: Starting Rule-based Manager for Device Events and Files...[0m
+[2mmachine # [    1.908822] systemd[1]: Finished Create System Files and Directories.[0m
+[2mmachine # [    1.924312] systemd-udevd[97]: Using default interface naming scheme 'v261'.[0m
+[2mmachine # [    1.932754] systemd[1]: Finished Coldplug All udev Devices.[0m
+[2mmachine # [    1.945213] systemd[1]: Started Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [    1.949545] systemd[1]: Reached target System Initialization.[0m
+[2mmachine # [    1.952150] systemd[1]: Reached target Basic System.[0m
+[2mmachine # [    2.683709] virtio_blk virtio2: 1/0/0 default/read/poll queues[0m
+[2mmachine # [    2.750493] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12[0m
+[2mmachine # [    2.972912] ehci-pci 0000:00:1d.7: EHCI Host Controller[0m
+[2mmachine # [    2.988852] ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 1[0m
+[2mmachine # [    3.026533] ehci-pci 0000:00:1d.7: irq 19, io mem 0xfebdb000[0m
+[2mmachine # [    3.048042] ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00[0m
+[2mmachine # [    3.067471] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18[0m
+[2mmachine # [    3.091214] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1[0m
+[2mmachine # [    3.105600] virtio_blk virtio2: [vda] 2097152 512-byte logical blocks (1.07 GB/1.00 GiB)[0m
+[2mmachine # [    3.117441] usb usb1: Product: EHCI Host Controller[0m
+[2mmachine # [    3.128730] usb usb1: Manufacturer: Linux 6.18.65 ehci_hcd[0m
+[2mmachine # [    3.144576] usb usb1: SerialNumber: 0000:00:1d.7[0m
+[2mmachine # [    3.161676] serio: i8042 KBD port at 0x60,0x64 irq 1[0m
+[2mmachine # [    3.197074] hub 1-0:1.0: USB hub found[0m
+[2mmachine # [    3.209617] hub 1-0:1.0: 6 ports detected[0m
+[2mmachine # [    3.251733] serio: i8042 AUX port at 0x60,0x64 irq 12[0m
+[2mmachine # [    3.330940] uhci_hcd 0000:00:1d.0: UHCI Host Controller[0m
+[2mmachine # [    3.399137] uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 2[0m
+[2mmachine # [    3.418211] uhci_hcd 0000:00:1d.0: detected 2 ports[0m
+[2mmachine # [    3.425527] SCSI subsystem initialized[0m
+[2mmachine # [    3.433523] uhci_hcd 0000:00:1d.0: irq 16, io port 0x0000c180[0m
+[2mmachine # [    3.448807] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18[0m
+[2mmachine # [    3.105968] (udev-worker)[102]: Network interface NamePolicy= disabled on kernel command line.[0m
+[2mmachine # [    3.470141] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0[0m
+[2mmachine # [    3.121249] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    3.479737] usb 1-1: new high-speed USB device number 2 using ehci-pci[0m
+[2mmachine # [    3.133848] (udev-worker)[108]: [0;1;33m[0;1;38:5:185meth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.[0m[0m
+[2mmachine # [    3.143367] (udev-worker)[108]: Network interface NamePolicy= disabled on kernel command line.[0m
+[2mmachine # [    3.512091] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1[0m
+[2mmachine # [    3.164270] systemd-vconsole-setup[131]: [0;1;39mConfiguration of first virtual console was skipped, ignoring remaining ones.[0m[0m
+[2mmachine # [    3.178782] systemd[1]: Finished Virtual Console Setup.[0m
+[2mmachine # [    3.548187] usb usb2: Product: UHCI Host Controller[0m
+[2mmachine # [    3.554239] usb usb2: Manufacturer: Linux 6.18.65 uhci_hcd[0m
+[2mmachine # [    3.562167] usb usb2: SerialNumber: 0000:00:1d.0[0m
+[2mmachine # [    3.211974] systemd[1]: Found device /dev/disk/by-label/nixos.[0m
+[2mmachine # [    3.214799] systemd[1]: Reached target Initrd Root Device.[0m
+[2mmachine # [    3.217654] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...[0m
+[2mmachine # [    3.578872] hub 2-0:1.0: USB hub found[0m
+[2mmachine # [    3.592729] hub 2-0:1.0: 2 ports detected[0m
+[2mmachine # [    3.254107] systemd-fsck[140]: nixos: clean, 12/65536 files, 13019/262144 blocks[0m
+[2mmachine # [    3.612256] uhci_hcd 0000:00:1d.1: UHCI Host Controller[0m
+[2mmachine # [    3.263489] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.[0m
+[2mmachine # [    3.622594] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00[0m
+[2mmachine # [    3.626074] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode[0m
+[2mmachine # [    3.629216] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10[0m
+[2mmachine # [    3.632796] uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 3[0m
+[2mmachine # [    3.635579] usb 1-1: Product: QEMU USB Tablet[0m
+[2mmachine # [    3.637769] usb 1-1: Manufacturer: QEMU[0m
+[2mmachine # [    3.639926] uhci_hcd 0000:00:1d.1: detected 2 ports[0m
+[2mmachine # [    3.642347] usb 1-1: SerialNumber: 28754-0000:00:1d.7-1[0m
+[2mmachine # [    3.644411] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)[0m
+[2mmachine # [    3.651924] uhci_hcd 0000:00:1d.1: irq 17, io port 0x0000c1a0[0m
+[2mmachine # [    3.656120] ahci 0000:00:1f.2: flags: 64bit ncq only[0m
+[2mmachine # [    3.662454] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18[0m
+[2mmachine # [    3.669699] scsi host0: ahci[0m
+[2mmachine # [    3.673640] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1[0m
+[2mmachine # [    3.677067] scsi host1: ahci[0m
+[2mmachine # [    3.680262] scsi host2: ahci[0m
+[2mmachine # [    3.684296] usb usb3: Product: UHCI Host Controller[0m
+[2mmachine # [    3.687664] scsi host3: ahci[0m
+[2mmachine # [    3.689332] usb usb3: Manufacturer: Linux 6.18.65 uhci_hcd[0m
+[2mmachine # [    3.694093] scsi host4: ahci[0m
+[2mmachine # [    3.696159] hid: raw HID events driver (C) Jiri Kosina[0m
+[2mmachine # [    3.698892] usb usb3: SerialNumber: 0000:00:1d.1[0m
+[2mmachine # [    3.701812] scsi host5: ahci[0m
+[2mmachine # [    3.704210] ata1: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc100 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.709907] hub 3-0:1.0: USB hub found[0m
+[2mmachine # [    3.711939] hub 3-0:1.0: 2 ports detected[0m
+[2mmachine # [    3.715369] ata2: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc180 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.720159] uhci_hcd 0000:00:1d.2: UHCI Host Controller[0m
+[2mmachine # [    3.722656] ata3: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc200 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.726406] usbcore: registered new interface driver usbhid[0m
+[2mmachine # [    3.728939] uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 4[0m
+[2mmachine # [    3.732426] usbhid: USB HID core driver[0m
+[2mmachine # [    3.734095] ata4: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc280 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.737331] uhci_hcd 0000:00:1d.2: detected 2 ports[0m
+[2mmachine # [    3.742538] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:1d.7/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input2[0m
+[2mmachine # [    3.746900] uhci_hcd 0000:00:1d.2: irq 18, io port 0x0000c1c0[0m
+[2mmachine # [    3.749029] ata5: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc300 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.752488] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18[0m
+[2mmachine # [    3.755861] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1[0m
+[2mmachine # [    3.758955] ata6: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc380 irq 47 lpm-pol 1[0m
+[2mmachine # [    3.762483] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:1d.7-1/input0[0m
+[2mmachine # [    3.768865] usb usb4: Product: UHCI Host Controller[0m
+[2mmachine # [    3.772700] usb usb4: Manufacturer: Linux 6.18.65 uhci_hcd[0m
+[2mmachine # [    3.774823] usb usb4: SerialNumber: 0000:00:1d.2[0m
+[2mmachine # [    3.776926] hub 4-0:1.0: USB hub found[0m
+[2mmachine # [    3.778786] hub 4-0:1.0: 2 ports detected[0m
+[2mmachine # [    4.079535] ata4: SATA link down (SStatus 0 SControl 300)[0m
+[2mmachine # [    4.081263] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)[0m
+[2mmachine # [    4.084276] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100[0m
+[2mmachine # [    4.086596] ata3.00: applying bridge limits[0m
+[2mmachine # [    3.736351] systemd[1]: Mounting /sysroot...[0m
+[2mmachine # [    4.092724] ata5: SATA link down (SStatus 0 SControl 300)[0m
+[2mmachine # [    4.095028] ata2: SATA link down (SStatus 0 SControl 300)[0m
+[2mmachine # [    4.098613] ata1: SATA link down (SStatus 0 SControl 300)[0m
+[2mmachine # [    4.100971] ata6: SATA link down (SStatus 0 SControl 300)[0m
+[2mmachine # [    4.104580] ata3.00: configured for UDMA/100[0m
+[2mmachine # [    4.108845] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5[0m
+[2mmachine # [    4.223583] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray[0m
+[2mmachine # [    4.233211] EXT4-fs (vda): mounted filesystem f42356d4-9329-4f5c-9494-367c509442b2 r/w with ordered data mode. Quota mode: none.[0m
+[2mmachine # [    4.237573] cdrom: Uniform CD-ROM driver Revision: 3.20[0m
+[2mmachine # [    3.888474] systemd[1]: Mounted /sysroot.[0m
+[2mmachine # [    3.891085] systemd[1]: Reached target Initrd Root File System.[0m
+[2mmachine # [    3.895940] systemd[1]: Mounting /sysroot/nix/.ro-store...[0m
+[2mmachine # [    3.904888] systemd[1]: Mounting /sysroot/nix/.rw-store...[0m
+[2mmachine # [    3.910177] systemd[1]: Mounting /sysroot/run...[0m
+[2mmachine # [    3.919782] systemd[1]: Mounting /sysroot/tmp/shared...[0m
+[2mmachine # [    3.931195] systemd[1]: Mounting /sysroot/tmp/xchg...[0m
+[2mmachine # [    3.938101] systemd[1]: Starting Mountpoints Configured in the Real Root...[0m
+[2mmachine # [    3.972931] systemd-sysroot-fstab-check[183]: /sysroot should be mounted in the initrd, will request daemon-reload.[0m
+[2mmachine # [    3.978116] systemd[1]: Mounted /sysroot/nix/.ro-store.[0m
+[2mmachine # [    3.983124] systemd[1]: Mounted /sysroot/nix/.rw-store.[0m
+[2mmachine # [    3.986712] systemd[1]: Mounted /sysroot/run.[0m
+[2mmachine # [    3.991249] systemd[1]: Mounted /sysroot/tmp/shared.[0m
+[2mmachine # [    3.993844] systemd[1]: Mounted /sysroot/tmp/xchg.[0m
+[2mmachine # [    4.000109] systemd[1]: [0;1;39mReload requested from client PID 183 ('systemd-sysroot') (unit initrd-parse-etc.service)...[0m[0m
+[2mmachine # [    4.005359] systemd[1]: Reloading...[0m
+[2mmachine # [    4.054169] systemd[1]: Reloading finished in 49 ms.[0m
+[2mmachine # [    4.062429] systemd-sysroot-fstab-check[183]: Requesting initrd-fs.target/start/replace...[0m
+[2mmachine # [    4.068868] systemd-sysroot-fstab-check[183]: Requesting swap.target/start/replace...[0m
+[2mmachine # [    4.072698] systemd[1]: Starting rw-sysroot-nix-store.service...[0m
+[2mmachine # [    4.079115] systemd[1]: initrd-parse-etc.service: Deactivated successfully.[0m
+[2mmachine # [    4.082769] systemd[1]: Finished Mountpoints Configured in the Real Root.[0m
+[2mmachine # [    4.085648] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.[0m
+[2mmachine # [    4.095149] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.[0m
+[2mmachine # [    4.098386] systemd[1]: Finished rw-sysroot-nix-store.service.[0m
+[2mmachine # [    4.736788] systemd[1]: Mounting /sysroot/nix/store...[0m
+[2mmachine # [    4.757174] systemd[1]: Mounted /sysroot/nix/store.[0m
+[2mmachine # [    4.760202] systemd[1]: Reached target Initrd File Systems.[0m
+[2mmachine # [    4.763476] systemd[1]: Starting Find NixOS closure...[0m
+[2mmachine # [    4.768152] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...[0m
+[2mmachine # [    4.784402] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.[0m
+[2mmachine # [    4.788474] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.[0m
+[2mmachine # [    4.861618] systemd[1]: Finished Find NixOS closure.[0m
+[2mmachine # [    4.864373] systemd[1]: Reached target Initrd Default Target.[0m
+[2mmachine # [    4.867737] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...[0m
+[2mmachine # [    4.880981] systemd[1]: Stopped target Initrd Default Target.[0m
+[2mmachine # [    4.883742] systemd[1]: Stopped target Basic System.[0m
+[2mmachine # [    4.887209] systemd[1]: Stopped target Initrd Root Device.[0m
+[2mmachine # [    4.889578] systemd[1]: Stopped target Path Units.[0m
+[2mmachine # [    4.891945] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.[0m
+[2mmachine # [    4.895239] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.[0m
+[2mmachine # [    4.898696] systemd[1]: Stopped target Slice Units.[0m
+[2mmachine # [    4.901272] systemd[1]: Stopped target Socket Units.[0m
+[2mmachine # [    4.903974] systemd[1]: Stopped target System Initialization.[0m
+[2mmachine # [    4.907180] systemd[1]: Stopped target Swaps.[0m
+[2mmachine # [    4.909347] systemd[1]: Stopped target Timer Units.[0m
+[2mmachine # [    4.911436] systemd[1]: dbus.socket: Deactivated successfully.[0m
+[2mmachine # [    4.914485] systemd[1]: Closed D-Bus System Message Bus Socket.[0m
+[2mmachine # [    4.917338] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.[0m
+[2mmachine # [    4.920875] systemd[1]: Stopped Find NixOS closure.[0m
+[2mmachine # [    4.923573] systemd[1]: Starting rw-sysroot-nix-store.service...[0m
+[2mmachine # [    4.927185] systemd[1]: systemd-sysctl.service: Deactivated successfully.[0m
+[2mmachine # [    4.929994] systemd[1]: Stopped Apply Kernel Variables.[0m
+[2mmachine # [    4.932494] systemd[1]: systemd-modules-load.service: Deactivated successfully.[0m
+[2mmachine # [    4.935778] systemd[1]: Stopped Load Kernel Modules.[0m
+[2mmachine # [    4.938531] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.[0m
+[2mmachine # [    4.942388] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.[0m
+[2mmachine # [    4.946304] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.[0m
+[2mmachine # [    4.950608] systemd[1]: Stopped Create System Files and Directories.[0m
+[2mmachine # [    4.953325] systemd[1]: Stopped target Local File Systems.[0m
+[2mmachine # [    4.957180] systemd[1]: Stopped target Preparation for Local File Systems.[0m
+[2mmachine # [    4.960175] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.[0m
+[2mmachine # [    4.963412] systemd[1]: Stopped Coldplug All udev Devices.[0m
+[2mmachine # [    4.966826] systemd[1]: Stopping Rule-based Manager for Device Events and Files...[0m
+[2mmachine # [    4.969922] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [    4.973616] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [    4.982560] systemd[1]: initrd-cleanup.service: Deactivated successfully.[0m
+[2mmachine # [    4.987568] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.[0m
+[2mmachine # [    4.996687] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.[0m
+[2mmachine # [    5.000657] systemd[1]: Finished rw-sysroot-nix-store.service.[0m
+[2mmachine # [    5.004358] systemd[1]: systemd-udevd.service: Deactivated successfully.[0m
+[2mmachine # [    5.008164] systemd[1]: Stopped Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [    5.011557] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.[0m
+[2mmachine # [    5.015094] systemd[1]: Closed udev Varlink Socket.[0m
+[2mmachine # [    5.018119] systemd[1]: Starting Cleanup udev Database...[0m
+[2mmachine # [    5.020430] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.[0m
+[2mmachine # [    5.023604] systemd[1]: Stopped Create Static Device Nodes in /dev.[0m
+[2mmachine # [    5.027343] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.[0m
+[2mmachine # [    5.030810] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.[0m
+[2mmachine # [    5.034155] systemd[1]: kmod-static-nodes.service: Deactivated successfully.[0m
+[2mmachine # [    5.037342] systemd[1]: Stopped Create List of Static Device Nodes.[0m
+[2mmachine # [    5.050691] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.[0m
+[2mmachine # [    5.054623] systemd[1]: Finished Cleanup udev Database.[0m
+[2mmachine # [    5.057481] systemd[1]: Reached target Switch Root.[0m
+[2mmachine # [    5.060405] systemd[1]: Starting NixOS Activation...[0m
+[2mmachine # [    5.845933] initrd-nixos-activation-start[228]: booting system configuration /nix/store/yqgppqwlxrs9qcr1sx719fa7g2xrjdj0-nixos-system-machine-test[0m
+[2mmachine # [    5.955492] initrd-nixos-activation-start[228]: running activation script...[0m
+[2mmachine # [    8.189710] initrd-nixos-activation-start[251]: setting up /etc...[0m
+[2mmachine # [    8.629342] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.[0m
+[2mmachine # [    8.633418] systemd[1]: Finished NixOS Activation.[0m
+[2mmachine # [    8.636786] systemd[1]: Starting Switch Root...[0m
+[2mmachine # [    8.648678] systemd[1]: [0;1;39mSwitching root.[0m[0m
+[2mmachine # [    9.128639] systemd-journald[81]: Received SIGTERM from PID 1 (systemd).[0m
+[2mmachine # [   10.012407] NET: Registered PF_VSOCK protocol family[0m
+[2mmachine # [   10.379577] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)[0m
+[2mmachine # [   10.389165] systemd[1]: Detected virtualization kvm.[0m
+[2mmachine # [   10.391169] systemd[1]: Detected architecture x86-64.[0m
+[2mmachine # [   10.393177] systemd[1]: Detected first boot.[0m
+[2mmachine # [   10.520348] systemd[1]: Initializing machine ID from random generator.[0m
+[2mmachine # [   10.850687] systemd[1]: bpf-restrict-fs: LSM BPF program attached[0m
+[2mmachine # [   11.882917] systemd[1]: Applying preset policy.[0m
+[2mmachine # [   19.522606] systemd[1]: Populated /etc with preset unit settings.[0m
+[2mmachine # [   21.996160] systemd[1]: initrd-switch-root.service: Deactivated successfully.[0m
+[2mmachine # [   21.999328] systemd[1]: Stopped initrd-switch-root.service.[0m
+[2mmachine # [   22.002842] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.[0m
+[2mmachine # [   22.007368] systemd[1]: Created slice Slice /system/getty.[0m
+[2mmachine # [   22.009977] systemd[1]: Created slice User and Session Slice.[0m
+[2mmachine # [   22.012479] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.[0m
+[2mmachine # [   22.015699] systemd[1]: Started Forward Password Requests to Wall Directory Watch.[0m
+[2mmachine # [   22.018734] systemd[1]: Expecting device /dev/hvc0...[0m
+[2mmachine # [   22.020957] systemd[1]: Expecting device /dev/ttyS0...[0m
+[2mmachine # [   22.023202] systemd[1]: Reached target Local Encrypted Volumes.[0m
+[2mmachine # [   22.025786] systemd[1]: Stopped target initrd-fs.target.[0m
+[2mmachine # [   22.028185] systemd[1]: Stopped target initrd-root-fs.target.[0m
+[2mmachine # [   22.030480] systemd[1]: Stopped target initrd-switch-root.target.[0m
+[2mmachine # [   22.033068] systemd[1]: Reached target Virtual Machines and Containers.[0m
+[2mmachine # [   22.040776] systemd[1]: Reached target Path Units.[0m
+[2mmachine # [   22.043167] systemd[1]: Reached target Remote File Systems.[0m
+[2mmachine # [   22.045839] systemd[1]: Reached target Slice Units.[0m
+[2mmachine # [   22.047637] systemd[1]: Reached target Swaps.[0m
+[2mmachine # [   22.057543] systemd[1]: Listening on Query the User Interactively for a Password.[0m
+[2mmachine # [   22.076727] systemd[1]: Listening on Process Core Dump Socket.[0m
+[2mmachine # [   22.088846] systemd[1]: Listening on Credential Encryption/Decryption.[0m
+[2mmachine # [   22.102376] systemd[1]: Listening on Factory Reset Management.[0m
+[2mmachine # [   22.104793] systemd[1]: Listening on Hostname Service Socket.[0m
+[2mmachine # [   22.118280] systemd[1]: Starting Journal Log Access Socket...[0m
+[2mmachine # [   22.120906] systemd[1]: Listening on Journal Audit Socket.[0m
+[2mmachine # [   22.143642] systemd[1]: Listening on Console Output Muting Service Socket.[0m
+[2mmachine # [   22.146454] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.[0m
+[2mmachine # [   22.149346] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [   22.152686] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki[0m
+[2mmachine # [   22.180146] systemd[1]: Listening on Disk Repartitioning Service Socket.[0m
+[2mmachine # [   22.182695] systemd[1]: Listening on udev Varlink Socket.[0m
+[2mmachine # [   22.228434] systemd[1]: Mounting Huge Pages File System...[0m
+[2mmachine # [   22.234738] systemd[1]: Mounting POSIX Message Queue File System...[0m
+[2mmachine # [   22.246366] systemd[1]: Mounting Kernel Debug File System...[0m
+[2mmachine # [   22.320738] systemd[1]: Mounting Kernel Trace File System...[0m
+[2mmachine # [   22.381686] systemd[1]: Starting Create List of Static Device Nodes...[0m
+[2mmachine # [   22.417313] systemd[1]: Starting Load Kernel Module configfs...[0m
+[2mmachine # [   22.424226] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm[0m
+[2mmachine # [   22.430304] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore[0m
+[2mmachine # [   22.434234] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse[0m
+[2mmachine # [   22.454778] systemd[1]: Mounting FUSE Control File System...[0m
+[2mmachine # [   22.459582] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67[0m
+[2mmachine # [   22.495951] systemd[1]: Starting Journal Service...[0m
+[2mmachine # [   22.509223] systemd[1]: Starting Load Kernel Modules...[0m
+[2mmachine # [   22.544040] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...[0m
+[2mmachine # [   22.580207] systemd[1]: Starting Remount Root and Kernel File Systems...[0m
+[2mmachine # [   22.582610] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [   22.607864] systemd[1]: Starting Coldplug All udev Devices...[0m
+[2mmachine # [   22.617579] systemd[1]: Listening on Journal Log Access Socket.[0m
+[2mmachine # [   23.037054] systemd[1]: Finished Create List of Static Device Nodes.[0m
+[2mmachine # [   23.041988] systemd-journald[322]: Collecting audit messages is enabled.[0m
+[2mmachine # [   22.702730] systemd[1]: Queued start job for default target Multi-User System.[0m
+[2mmachine # [   23.080574] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...[0m
+[2mmachine # [   22.734122] systemd[1]: systemd-journald.service: Deactivated successfully.[0m
+[2mmachine # [   22.737492] systemd-oomd[324]: [0;1;33m[0;1;38:5:185mNo swap; memory pressure usage will be degraded[0m[0m
+[2mmachine # [   23.093194] systemd[1]: Started Journal Service.[0m
+[2mmachine # [   22.911761] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.[0m
+[2mmachine # [   22.915696] systemd[1]: modprobe@configfs.service: Deactivated successfully.[0m
+[2mmachine # [   22.921506] systemd[1]: Finished Load Kernel Module configfs.[0m
+[2mmachine # [   22.949400] systemd[1]: Mounting Kernel Configuration File System...[0m
+[2mmachine # [   23.327479] EXT4-fs (vda): re-mounted f42356d4-9329-4f5c-9494-367c509442b2.[0m
+[2mmachine # [   23.069704] systemd[1]: Finished Remount Root and Kernel File Systems.[0m
+[2mmachine # [   23.073471] systemd[1]: Finished Coldplug All udev Devices.[0m
+[2mmachine # [   23.077563] systemd[1]: Listening on Disk Image Download Service Socket.[0m
+[2mmachine # [   23.094883] systemd-modules-load[323]: Module 'cpufreq_performance' is built in[0m
+[2mmachine # [   23.099985] systemd[1]: Starting Flush Journal to Persistent Storage...[0m
+[2mmachine # [   23.102629] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore[0m
+[2mmachine # [   23.128097] systemd[1]: Starting Load/Save OS Random Seed...[0m
+[2mmachine # [   23.130567] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [   23.150907] systemd[1]: Mounted POSIX Message Queue File System.[0m
+[2mmachine # [   23.153498] systemd[1]: Mounted Kernel Debug File System.[0m
+[2mmachine # [   23.156343] systemd[1]: Mounted Huge Pages File System.[0m
+[2mmachine # [   23.190370] systemd[1]: Mounted Kernel Trace File System.[0m
+[2mmachine # [   23.550139] loop: module loaded[0m
+[2mmachine # [   23.201950] systemd-modules-load[323]: Inserted module 'loop'[0m
+[2mmachine # [   23.313151] systemd[1]: Mounted FUSE Control File System.[0m
+[2mmachine # [   23.452554] systemd-modules-load[323]: Inserted module 'snd_rawmidi'[0m
+[2mmachine # [   23.549852] systemd-modules-load[323]: Inserted module 'snd_seq'[0m
+[2mmachine # [   23.573236] systemd[1]: Mounted Kernel Configuration File System.[0m
+[2mmachine # [   23.580572] systemd[1]: Finished Load Kernel Modules.[0m
+[2mmachine # [   23.951888] systemd-journald[322]: Received client request to flush runtime journal.[0m
+[2mmachine # [   23.684130] systemd[1]: Starting Firewall...[0m
+[2mmachine # [   23.686115] systemd[1]: Starting Apply Kernel Variables...[0m
+[2mmachine # [   23.691621] systemd[1]: Finished Load/Save OS Random Seed.[0m
+[2mmachine # [   23.695441] systemd[1]: Reached target First Boot Complete.[0m
+[2mmachine # [   23.697885] systemd[1]: Finished Flush Journal to Persistent Storage.[0m
+[2mmachine # [   24.298381] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.[0m
+[2mmachine # [   24.315579] systemd[1]: Starting Create Static Device Nodes in /dev...[0m
+[2mmachine # [   24.529648] systemd[1]: Finished Apply Kernel Variables.[0m
+[2mmachine # [   24.723355] systemd[1]: Finished Create Static Device Nodes in /dev.[0m
+[2mmachine # [   24.728337] systemd[1]: Reached target Preparation for Local File Systems.[0m
+[2mmachine # [   24.735097] systemd[1]: Mounting /run/wrappers...[0m
+[2mmachine # [   24.741059] systemd[1]: Starting Rule-based Manager for Device Events and Files...[0m
+[2mmachine # [   24.782364] systemd[1]: Mounted /run/wrappers.[0m
+[2mmachine # [   24.785846] systemd[1]: Reached target Local File Systems.[0m
+[2mmachine # [   24.812924] systemd[1]: Listening on Boot Loader Control Service Socket.[0m
+[2mmachine # [   24.820219] systemd[1]: Starting register-nix-paths.service...[0m
+[2mmachine # [   24.829234] systemd[1]: Starting Create SUID/SGID Wrappers...[0m
+[2mmachine # [   24.832385] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.[0m
+[2mmachine # [   24.845158] systemd[1]: Starting Save Transient machine-id to Disk...[0m
+[2mmachine # [   24.914913] systemd[1]: Starting Create System Files and Directories...[0m
+[2mmachine # [   24.933474] systemd-udevd[361]: Using default interface naming scheme 'v261'.[0m
+[2mmachine # [   25.270942] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.[0m
+[2mmachine # [   25.315823] systemd[1]: Finished Save Transient machine-id to Disk.[0m
+[2mmachine # [   26.274682] systemd[1]: Finished Create System Files and Directories.[0m
+[2mmachine # [   26.291553] systemd[1]: Starting Rebuild Journal Catalog...[0m
+[2mmachine # [   26.297631] systemd[1]: Starting Record System Boot/Shutdown in UTMP...[0m
+[2mmachine # [   26.825245] systemd[1]: Finished Record System Boot/Shutdown in UTMP.[0m
+[2mmachine # [   26.829663] systemd[1]: Started Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [   26.862678] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse[0m
+[2mmachine # [   26.899100] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.[0m
+[2mmachine # [   26.905175] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.[0m
+[2mmachine # [   27.670672] input: Power Button as /devices/platform/LNXPWRBN:00/input/input3[0m
+[2mmachine # [   27.674450] ACPI: button: Power Button [PWRF][0m
+[2mmachine # [   28.177399] rtc_cmos PNP0B00:00: RTC can wake from S4[0m
+[2mmachine # [   28.181325] rtc_cmos PNP0B00:00: registered as rtc0[0m
+[2mmachine # [   28.183666] rtc_cmos PNP0B00:00: setting system clock to 2026-12-19T09:03:33 UTC (1797671013)[0m
+[2mmachine # [   28.187348] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs[0m
+[2mmachine # [   28.289992] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console[0m
+[2mmachine # [   28.297557] Console: switching to colour dummy device 80x25[0m
+[2mmachine # [   28.299243] [drm] Found bochs VGA, ID 0xb0c5.[0m
+[2mmachine # [   28.299245] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebd0000.[0m
+[2mmachine # [   28.303781] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic[0m
+[2mmachine # [   28.305843] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0[0m
+[2mmachine # [   28.320857] Console: switching to colour frame buffer device 160x50[0m
+[2mmachine # [   28.323211] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device[0m
+[2mmachine # [   28.377021] lpc_ich 0000:00:1f.0: I/O space for GPIO uninitialized[0m
+[2mmachine # [   28.425114] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:06.0/virtio4/input/input4[0m
+[2mmachine # [   28.091850] (udev-worker)[418]: [0;1;33m[0;1;38:5:185meth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.[0m[0m
+[2mmachine # [   28.098890] (udev-worker)[418]: Network interface NamePolicy= disabled on kernel command line.[0m
+[2mmachine # [   28.103466] (udev-worker)[412]: Network interface NamePolicy= disabled on kernel command line.[0m
+[2mmachine # [   28.543725] parport_pc 00:02: reported by Plug and Play ACPI[0m
+[2mmachine # [   28.546035] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)][0m
+[2mmachine # [   28.565015] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt[0m
+[2mmachine # [   28.567242] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD[0m
+[2mmachine # [   28.262293] systemd[1]: Finished Rebuild Journal Catalog.[0m
+[2mmachine # [   28.288330] systemd[1]: Starting Update is Completed...[0m
+[2m[34.86s][0m machine: Guest root shell did not produce any data yet...
+[2m[34.86s][0m machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+[2mmachine # [   28.772460] systemd[1]: Finished Update is Completed.[0m
+[2mmachine # [   28.778184] systemd[1]: Condition check resulted in Virtio network device being skipped.[0m
+[2mmachine # [   28.782226] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore[0m
+[2mmachine # [   28.786625] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.[0m
+[2mmachine # [   28.790752] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67[0m
+[2mmachine # [   28.797268] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore[0m
+[2mmachine # [   28.802266] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [   28.806200] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [   30.048496] mousedev: PS/2 mouse device common for all mice[0m
+[2mmachine # [   30.118665] ppdev: user-space parallel port driver[0m
+[2mmachine # [   30.182124] input: VirtualPS/2 VMware VMMouse as /devices/platform/i8042/serio1/input/input6[0m
+[2mmachine # [   30.186462] input: VirtualPS/2 VMware VMMouse as /devices/platform/i8042/serio1/input/input5[0m
+[2mmachine # [   30.011427] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [   30.417567] iTCO_wdt iTCO_wdt.1.auto: Found a ICH9 TCO device (Version=2, TCOBASE=0x0660)[0m
+[2mmachine # [   30.421785] iTCO_wdt iTCO_wdt.1.auto: initialized. heartbeat=30 sec (nowayout=0)[0m
+[2mmachine # [   30.177219] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [   30.180834] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [   30.207486] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [   30.326706] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [   30.330403] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [   30.365781] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [   31.090410] kvm_amd: TSC scaling supported[0m
+[2mmachine # [   31.091756] kvm_amd: Nested Virtualization enabled[0m
+[2mmachine # [   31.093135] kvm_amd: Nested Paging enabled[0m
+[2mmachine # [   31.094441] kvm_amd: Virtual VMLOAD VMSAVE supported[0m
+[2mmachine # [   31.283083] EDAC MC: Ver: 3.0.0[0m
+[2mmachine # [   33.492204] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.[0m
+[2mmachine # [   33.496096] systemd[1]: Finished Create SUID/SGID Wrappers.[0m
+[2mmachine # [   34.474511] systemd[1]: Finished register-nix-paths.service.[0m
+[2mmachine # [   34.782785] systemd-vconsole-setup[484]: [0;1;39mConfiguration of first virtual console was skipped, ignoring remaining ones.[0m[0m
+[2mmachine # [   34.790413] systemd[1]: Finished Virtual Console Setup.[0m
+[2mmachine # [   34.795230] systemd[1]: Reached target System Initialization.[0m
+[2mmachine # [   34.802197] systemd[1]: Started Discard unused filesystem blocks once a week.[0m
+[2mmachine # [   34.805722] systemd[1]: Started Daily Cleanup of Temporary Directories.[0m
+[2mmachine # [   34.809233] systemd[1]: Reached target Timer Units.[0m
+[2mmachine # [   34.812502] systemd[1]: Listening on D-Bus System Message Bus Socket.[0m
+[2mmachine # [   34.815431] systemd[1]: Listening on Nix Daemon Socket.[0m
+[2mmachine # [   34.911916] systemd[1]: Listening on Authorization Manager Agent Helper.[0m
+[2mmachine # [   34.980348] systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).[0m
+[2mmachine # [   34.983279] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [   34.986636] systemd[1]: Reached target Socket Units.[0m
+[2mmachine # [   34.990263] systemd[1]: Reached target Basic System.[0m
+[2mmachine # [   34.995102] systemd[1]: Started backdoor.service.[0m
+[2mmachine # [   34.997304] systemd[1]: CPU Frequency Setup skipped, unmet condition check ConditionVirtualization=false[0m
+[2mmachine # [   35.005171] systemd[1]: Starting Import lastlog data into lastlog2 database...[0m
+[2mmachine # [   35.018115] systemd[1]: Starting Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [   35.033544] systemd[1]: Starting Post-Boot Actions...[0m
+[2mmachine # [   35.047105] systemd[1]: Started Reset console on configuration changes.[0m
+[2mmachine # [   35.141514] systemd[1]: Starting resolvconf update...[0m
+[2mmachine # [   35.207100] systemd[1]: Starting SSH Host Keys Generation...[0m
+[2mmachine # [   35.271541] systemd[1]: Starting D-Bus System Message Bus...[0m
+[2mmachine # [   37.039348] systemd[1]: Finished Post-Boot Actions.[0m
+[2mmachine # [   37.286337] systemd[1]: Started Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [   37.288728] systemd[1]: Reached target Host and Network Name Lookups.[0m
+[2mmachine # [   37.292930] systemd[1]: Reached target User and Group Name Lookups.[0m
+[2mmachine # [   37.333428] nsncd[555]: Dec 19 09:03:42.962 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"[0m
+[2mmachine # [   37.340376] systemd[1]: Starting User Login Management...[0m
+[2mmachine # connecting to host...[0m
+[2mmachine # [   38.026844] systemd[1]: Finished Import lastlog data into lastlog2 database.[0m
+[2m[46.04s][0m machine: Guest shell says: b'Spawning backdoor root shell...\n'
+[2m[46.04s][0m machine: connected to guest root shell
+[2m[46.04s][0m machine: (connecting took 41.28 seconds)
+[2m[46.04s][0m machine: (finished: waiting for the VM to finish booting, in 45.97 seconds)
+[2mmachine # [   40.229942] systemd-logind[585]: New seat seat0.[0m
+[2mmachine # [   40.233705] systemd-logind[585]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)[0m
+[2mmachine # [   40.237408] systemd-logind[585]: Watching system buttons on /dev/input/event2 (Power Button)[0m
+[2mmachine # [   40.241384] systemd-logind[585]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)[0m
+[2mmachine # [   40.246647] systemd[1]: Started User Login Management.[0m
+[2mmachine # [   40.287124] systemd[1]: Starting linger-users.service...[0m
+[2mmachine # [   42.277815] sshd-keygen-start[611]: Generating public/private rsa key pair.[0m
+[2mmachine # [   42.280744] sshd-keygen-start[611]: Your identification has been saved in /etc/ssh/ssh_host_rsa_key[0m
+[2mmachine # [   42.284584] sshd-keygen-start[611]: Your public key has been saved in /etc/ssh/ssh_host_rsa_key.pub[0m
+[2mmachine # [   42.287926] sshd-keygen-start[611]: The key fingerprint is:[0m
+[2mmachine # [   42.290085] sshd-keygen-start[611]: SHA256:lz8A01Dy7+bRwlQ3+ZNY3lFkc/w9XKgsgDE/GiKhYi8 root@machine[0m
+[2mmachine # [   42.293637] sshd-keygen-start[611]: The key's randomart image is:[0m
+[2mmachine # [   42.296631] sshd-keygen-start[611]: +---[RSA 4096]----+[0m
+[2mmachine # [   42.298904] sshd-keygen-start[611]: |  .   ooo..    ==|[0m
+[2mmachine # [   42.301618] sshd-keygen-start[611]: | . .  .o.=    ..B|[0m
+[2mmachine # [   42.303863] sshd-keygen-start[611]: |o.. . . =.o. .o==|[0m
+[2mmachine # [   42.306174] sshd-keygen-start[611]: |o .. . o +.oo.++O|[0m
+[2mmachine # [   42.308479] sshd-keygen-start[611]: | E .  . S +.o. ++|[0m
+[2mmachine # [   42.310970] sshd-keygen-start[611]: |  .      . * .  .|[0m
+[2mmachine # [   42.313352] sshd-keygen-start[611]: |            O .  |[0m
+[2mmachine # [   42.315579] sshd-keygen-start[611]: |           o +   |[0m
+[2mmachine # [   42.317507] sshd-keygen-start[611]: |            .    |[0m
+[2mmachine # [   42.319557] sshd-keygen-start[611]: +----[SHA256]-----+[0m
+[2mmachine # [   43.414595] systemd[1]: Stopped target Host and Network Name Lookups.[0m
+[2mmachine # [   43.417953] systemd[1]: Stopping Host and Network Name Lookups...[0m
+[2mmachine # [   43.421352] systemd[1]: Stopped target User and Group Name Lookups.[0m
+[2mmachine # [   43.424382] systemd[1]: Stopping User and Group Name Lookups...[0m
+[2mmachine # [   43.426571] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [   43.656124] systemd[1]: nscd.service: Deactivated successfully.[0m
+[2mmachine # [   43.663483] systemd[1]: Stopped Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [   43.802743] systemd[1]: Starting Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [   44.073251] dbus-broker-launch[564]: Looking up NSS user entry for 'systemd-timesync'...[0m
+[2mmachine # [   44.084395] dbus-broker-launch[564]: NSS returned no entry for 'systemd-timesync'[0m
+[2mmachine # [   44.087353] dbus-broker-launch[564]: Invalid user-name in /nix/store/nyz90sizq7r4gqjxqhdxbqj8r4yq40ky-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"[0m
+[2mmachine # [   45.663429] sshd-keygen-start[669]: Generating public/private ed25519 key pair.[0m
+[2mmachine # [   45.666341] sshd-keygen-start[669]: Your identification has been saved in /etc/ssh/ssh_host_ed25519_key[0m
+[2mmachine # [   45.670062] sshd-keygen-start[669]: Your public key has been saved in /etc/ssh/ssh_host_ed25519_key.pub[0m
+[2mmachine # [   45.673914] sshd-keygen-start[669]: The key fingerprint is:[0m
+[2mmachine # [   45.676863] sshd-keygen-start[669]: SHA256:KD1l4UuvCOepKCVqi9z0qsCaNuOxVa70Quv75u5zmOQ root@machine[0m
+[2mmachine # [   45.680532] sshd-keygen-start[669]: The key's randomart image is:[0m
+[2mmachine # [   45.683335] sshd-keygen-start[669]: +--[ED25519 256]--+[0m
+[2mmachine # [   45.685657] sshd-keygen-start[669]: |        .        |[0m
+[2mmachine # [   45.687807] sshd-keygen-start[669]: |       . .       |[0m
+[2mmachine # [   45.690130] sshd-keygen-start[669]: |        =        |[0m
+[2mmachine # [   45.692460] sshd-keygen-start[669]: |     . = o       |[0m
+[2mmachine # [   45.694358] sshd-keygen-start[669]: |    o.= S .      |[0m
+[2mmachine # [   45.696881] sshd-keygen-start[669]: |o ..o* + .       |[0m
+[2mmachine # [   45.699207] sshd-keygen-start[669]: |o=.++.* .        |[0m
+[2mmachine # [   45.701508] sshd-keygen-start[669]: |B*B++E .         |[0m
+[2mmachine # [   45.703774] sshd-keygen-start[669]: |BBB*@Bo          |[0m
+[2mmachine # [   45.705427] sshd-keygen-start[669]: +----[SHA256]-----+[0m
+[2mmachine # [   45.986540] nsncd[654]: Dec 19 09:03:51.606 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"[0m
+[2mmachine # [   46.500092] dbus-broker-launch[564]: [0;1;31mIgnoring duplicate name 'org.freedesktop.RealtimeKit1' in service file '/nix/store/zvdwqm9ixf0i4s1wbvkwwaiwm1rm55xw-rtkit-0.14/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service'[0m[0m
+[2mmachine # [   46.512487] dbus-broker-launch[564]: [0;1;31mIgnoring duplicate name 'org.freedesktop.PolicyKit1' in service file '/nix/store/ylgd6gwn87ff2ixyi7ffsb5vkaciqsgs-polkit-128/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service'[0m[0m
+[2mmachine # [   47.176470] dbus-broker-launch[564]: Ready[0m
+[2mmachine # [   47.291269] systemd[1]: Started Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [   47.295194] systemd[1]: Started D-Bus System Message Bus.[0m
+[2mmachine # [   47.320940] sshd-keygen-start[694]: Generating public/private mldsa44-ed25519 key pair.[0m
+[2mmachine # [   47.324978] sshd-keygen-start[694]: Your identification has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key[0m
+[2mmachine # [   47.330954] sshd-keygen-start[694]: Your public key has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key.pub[0m
+[2mmachine # [   47.336639] sshd-keygen-start[694]: The key fingerprint is:[0m
+[2mmachine # [   47.339320] sshd-keygen-start[694]: SHA256:1eSdQHNOlhGaGuF8F4EIjWFaTWtN3ztQRijzuIAnnNU root@machine[0m
+[2mmachine # [   47.343413] sshd-keygen-start[694]: The key's randomart image is:[0m
+[2mmachine # [   47.345808] sshd-keygen-start[694]: +[MLDSA44-ED25519-+[0m
+[2mmachine # [   47.347591] sshd-keygen-start[694]: |        =B+o*.@O |[0m
+[2mmachine # [   47.349168] sshd-keygen-start[694]: |       +.++E.&++ |[0m
+[2mmachine # [   47.351078] sshd-keygen-start[694]: |      o + B %.* .|[0m
+[2mmachine # [   47.353175] sshd-keygen-start[694]: |       = = = o. .|[0m
+[2mmachine # [   47.355119] sshd-keygen-start[694]: |        S o .  o |[0m
+[2mmachine # [   47.357442] sshd-keygen-start[694]: |           .    .|[0m
+[2mmachine # [   47.359330] sshd-keygen-start[694]: |                 |[0m
+[2mmachine # [   47.361496] sshd-keygen-start[694]: |                 |[0m
+[2mmachine # [   47.363392] sshd-keygen-start[694]: |                 |[0m
+[2mmachine # [   47.365493] sshd-keygen-start[694]: +----[SHA256]-----+[0m
+[2mmachine # [   47.751555] systemd[1]: sshd-keygen.service: Deactivated successfully.[0m
+[2mmachine # [   47.753770] systemd[1]: Finished SSH Host Keys Generation.[0m
+[2mmachine # [   47.778127] systemd[1]: Finished Firewall.[0m
+[2mmachine # [   47.791560] systemd[1]: Finished resolvconf update.[0m
+[2mmachine # [   47.843558] systemd[1]: Created slice Slice /user/1000.[0m
+[2mmachine # [   47.846280] systemd[1]: Reached target Preparation for Network.[0m
+[2mmachine # [   47.848738] systemd[1]: Reached target Host and Network Name Lookups.[0m
+[2mmachine # [   47.852201] systemd[1]: Reached target User and Group Name Lookups.[0m
+[2mmachine # [   47.856328] systemd[1]: Starting DHCP Client...[0m
+[2mmachine # [   47.858349] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm[0m
+[2mmachine # [   47.864204] systemd[1]: Starting Address configuration of eth1...[0m
+[2mmachine # [   47.868254] systemd[1]: Starting Extra networking commands....[0m
+[2mmachine # [   47.872537] systemd[1]: Starting User Runtime Directory /run/user/1000...[0m
+[2mmachine # [   47.888462] systemd[1]: linger-users.service: Deactivated successfully.[0m
+[2mmachine # [   47.894042] systemd[1]: Finished linger-users.service.[0m
+[2mmachine # [   48.057333] systemd[1]: Finished User Runtime Directory /run/user/1000.[0m
+[2mmachine # [   48.072684] systemd[1]: Starting User Manager for UID 1000...[0m
+[2mmachine # [   49.088543] (systemd)[718]: pam_unix(systemd-user:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   49.165352] systemd-logind[585]: New session '1' of user 'developer' with class 'manager' and type 'unspecified'.[0m
+[2mmachine # [   49.622294] network-addresses-eth1-start[712]: adding address 192.168.1.1/24... done[0m
+[2mmachine # [   50.121370] dhcpcd[726]: dhcpcd-10.5.2 starting[0m
+[2mmachine # [   50.126828] network-addresses-eth1-start[712]: adding address 2001:db8:1::1/64... done[0m
+[2mmachine # [   50.563795] dhcpcd[792]: dev: loaded udev[0m
+[2mmachine # [   51.646815] 8021q: 802.1Q VLAN Support v1.8[0m
+[2mmachine # [   51.648240] 8021q: adding VLAN 0 to HW filter on device eth1[0m
+[2mmachine # [   51.334287] systemd[1]: Finished Address configuration of eth1.[0m
+[2mmachine # [   52.033683] systemd[1]: Finished Extra networking commands..[0m
+[2mmachine # [   52.035715] systemd[1]: Reached target Network.[0m
+[2mmachine # [   52.092451] systemd[1]: Starting SSH Daemon...[0m
+[2mmachine # [   52.236279] systemd[1]: Starting Permit User Sessions...[0m
+[2mmachine # [   52.658976] cfg80211: Loading compiled-in X.509 certificates for regulatory database[0m
+[2mmachine # [   52.661745] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'[0m
+[2mmachine # [   52.663951] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'[0m
+[2mmachine # [   52.729613] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2[0m
+[2mmachine # [   52.731782] cfg80211: failed to load regulatory.db[0m
+[2mmachine # [   53.355966] systemd[1]: Finished Permit User Sessions.[0m
+[2mmachine # [   53.617394] systemd[1]: Started Getty on tty1.[0m
+[2mmachine # [   53.619918] systemd[1]: Reached target Login Prompts.[0m
+[2mmachine # [   54.608379] sshd[805]: Server listening on 0.0.0.0 port 22.[0m
+[2mmachine # [   54.611582] systemd[1]: Started SSH Daemon.[0m
+[2mmachine # [   54.613392] sshd[805]: Server listening on :: port 22.[0m
+[2mmachine # [   55.895981] 8021q: adding VLAN 0 to HW filter on device eth0[0m
+[2mmachine # [   55.552681] dhcpcd[792]: eth0: waiting for carrier[0m
+[2mmachine # [   55.555924] dhcpcd[792]: eth0: carrier acquired[0m
+[2mmachine # [   55.895230] systemd[718]: Queued start job for default target Main User Target.[0m
+[2mmachine # [   56.115347] systemd[718]: Created slice User Application Slice.[0m
+[2mmachine # [   56.118821] dhcpcd[792]: DUID 00:01:00:01:32:b9:05:01:52:54:00:12:34:56[0m
+[2mmachine # [   56.122394] systemd[718]: Started Daily Cleanup of User's Temporary Directories.[0m
+[2mmachine # [   56.127990] dhcpcd[792]: eth0: IAID 00:12:34:56[0m
+[2mmachine # [   56.130363] systemd[718]: Reached target Paths.[0m
+[2mmachine # [   56.133365] dhcpcd[792]: eth0: adding address fe80::5054:ff:fe12:3456[0m
+[2mmachine # [   56.135992] systemd[718]: Reached target Timers.[0m
+[2mmachine # [   56.138050] systemd[718]: Starting D-Bus User Message Bus Socket...[0m
+[2mmachine # [   56.140657] systemd[718]: Listening on PipeWire PulseAudio.[0m
+[2mmachine # [   56.144474] systemd[718]: Listening on PipeWire Multimedia System Sockets.[0m
+[2mmachine # [   56.148498] systemd[718]: Listening on Query the User Interactively for a Password.[0m
+[2mmachine # [   56.151886] systemd[718]: Listening on Disk Image Download Service Socket.[0m
+[2mmachine # [   56.155568] systemd[718]: Listening on Journal Log Access Socket.[0m
+[2mmachine # [   56.160340] systemd[718]: Listening on Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [   56.164768] systemd[718]: Listening on Simple File System Backed Storage Provider.[0m
+[2mmachine # [   56.171259] systemd[718]: Starting Create User Files and Directories...[0m
+[2mmachine # [   56.421151] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.[0m
+[2mmachine # [   56.940553] systemd[718]: Finished Create User Files and Directories.[0m
+[2mmachine # [   57.084572] systemd[718]: Listening on D-Bus User Message Bus Socket.[0m
+[2mmachine # [   57.088703] systemd[718]: Reached target Sockets.[0m
+[2mmachine # [   57.096230] systemd[718]: Reached target Basic System.[0m
+[2mmachine # [   57.098351] systemd[1]: Started User Manager for UID 1000.[0m
+[2mmachine # [   57.100767] systemd[718]: Starting Run user-specific NixOS activation...[0m
+[2mmachine # [   57.253828] systemd[718]: Finished Run user-specific NixOS activation.[0m
+[2mmachine # [   57.258626] systemd[718]: Reached target Main User Target.[0m
+[2mmachine # [   57.260959] systemd[718]: Startup finished in 7.636s.[0m
+[2mmachine # [   57.572514] dhcpcd[792]: eth0: soliciting a DHCP lease[0m
+[2mmachine # [   58.089994] NET: Registered PF_PACKET protocol family[0m
+[2mmachine # [   57.751157] dhcpcd[792]: eth0: offered 10.0.2.15 from 10.0.2.2[0m
+[2mmachine # [   57.753587] dhcpcd[792]: eth0: probing address 10.0.2.15/24[0m
+[2mmachine # [   58.159162] dhcpcd[792]: eth0: soliciting an IPv6 router[0m
+[2mmachine # [   58.161793] dhcpcd[792]: eth0: Router Advertisement from fe80::2[0m
+[2mmachine # [   58.164652] dhcpcd[792]: eth0: adding address fec0::5054:ff:fe12:3456/64[0m
+[2mmachine # [   58.167224] dhcpcd[792]: eth0: adding route to fec0::/64[0m
+[2mmachine # [   58.169413] dhcpcd[792]: eth0: adding default route via fe80::2[0m
+[2mmachine # [   62.609129] dhcpcd[792]: eth0: leased 10.0.2.15 for 86400 seconds[0m
+[2mmachine # [   62.611905] dhcpcd[792]: eth0: adding route to 10.0.2.0/24[0m
+[2mmachine # [   62.614610] dhcpcd[792]: eth0: adding default route via 10.0.2.2[0m
+[2mmachine # [   62.768420] systemd[1]: Starting Authorization Manager...[0m
+[2mmachine # [   63.601333] polkitd[943]: Started polkitd version 128[0m
+[2mmachine # [   65.288835] systemd[1]: Started Authorization Manager.[0m
+[2mmachine # [   66.893639] systemd[1]: Started DHCP Client.[0m
+[2mmachine # [   66.896465] systemd[1]: Reached target Multi-User System.[0m
+[2mmachine # [   66.898842] systemd[1]: Startup finished in 1.255s (kernel) + 7.745s (initrd) + 57.894s (userspace) = 1min 6.895s.[0m
+[2m[74.29s][0m machine: (finished: waiting for unit multi-user.target, in 74.23 seconds)
+[2m[74.29s][0m machine: [1m[32mmust succeed: uname -r; runuser -u developer -- id; runuser -u developer -- ls -l /etc/xynos/credits/[0m
+[2mmachine # [   68.711854] runuser[994]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   68.864283] runuser[994]: pam_unix(runuser:session): session closed for user developer[0m
+[2mmachine # [   68.884605] runuser[990]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.115534] runuser[990]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[75.50s][0m machine: (finished: must succeed: uname -r; runuser -u developer -- id; runuser -u developer -- ls -l /etc/xynos/credits/, in 1.21 seconds)
+[2m[75.50s][0m machine: [1m[32mmust succeed: runuser -u developer -- wc -c /etc/xynos/credits/CREDITS.md[0m
+[2mmachine # [   69.140514] runuser[998]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.206121] runuser[998]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[75.59s][0m machine: (finished: must succeed: runuser -u developer -- wc -c /etc/xynos/credits/CREDITS.md, in 0.09 seconds)
+[2m[75.59s][0m machine: [1m[32mmust succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/CREDITS.md[0m
+[2mmachine # [   69.231732] runuser[1002]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.394780] runuser[1002]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[75.78s][0m machine: (finished: must succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/CREDITS.md, in 0.19 seconds)
+[2m[75.78s][0m machine: [1m[32mmust succeed: runuser -u developer -- wc -c /etc/xynos/credits/LICENSE[0m
+[2mmachine # [   69.421156] runuser[1006]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.445046] runuser[1006]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[75.83s][0m machine: (finished: must succeed: runuser -u developer -- wc -c /etc/xynos/credits/LICENSE, in 0.05 seconds)
+[2m[75.83s][0m machine: [1m[32mmust succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/LICENSE[0m
+[2mmachine # [   69.475989] runuser[1010]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.573120] runuser[1010]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[75.96s][0m machine: (finished: must succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/LICENSE, in 0.13 seconds)
+[2m[75.96s][0m machine: [1m[32mmust succeed: runuser -u developer -- wc -c /etc/xynos/credits/THIRD-PARTY-RUST.md[0m
+[2mmachine # [   69.600761] runuser[1014]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.625200] runuser[1014]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[76.01s][0m machine: (finished: must succeed: runuser -u developer -- wc -c /etc/xynos/credits/THIRD-PARTY-RUST.md, in 0.05 seconds)
+[2m[76.01s][0m machine: [1m[32mmust succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/THIRD-PARTY-RUST.md[0m
+[2mmachine # [   69.653772] runuser[1018]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.678116] runuser[1018]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[76.06s][0m machine: (finished: must succeed: runuser -u developer -- head -c 100 /etc/xynos/credits/THIRD-PARTY-RUST.md, in 0.05 seconds)
+[2m[76.06s][0m machine: [1m[32mmust succeed: runuser -u developer -- wc -c /etc/xynos/credits/system-packages.json[0m
+[2mmachine # [   69.704460] runuser[1022]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.727363] runuser[1022]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[76.11s][0m machine: (finished: must succeed: runuser -u developer -- wc -c /etc/xynos/credits/system-packages.json, in 0.05 seconds)
+[2m[76.11s][0m machine: [1m[32mmust succeed: runuser -u developer -- cat /etc/xynos/credits/system-packages.json[0m
+[2mmachine # [   69.753950] runuser[1026]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   69.901069] runuser[1026]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[76.29s][0m machine: (finished: must succeed: runuser -u developer -- cat /etc/xynos/credits/system-packages.json, in 0.17 seconds)
+[2m[76.32s][0m (finished: run the VM test script, in 76.26 seconds)
+[2m[76.47s][0m test script finished in 76.41s
+[2m[76.47s][0m [1m[32mcleanup[0m
+[2m[76.47s][0m kill QemuMachine (pid 43421)
+[2mmachine # qemu-system-x86_64: terminating on signal 15 from pid 43421 (/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14)[0m
+[2mmachine # [2026-12-19T09:04:16Z INFO  virtiofsd] Client disconnected, shutting down[0m
+[2mmachine # [2026-12-19T09:04:16Z INFO  virtiofsd] Client disconnected, shutting down[0m
+[2mmachine # [2026-12-19T09:04:16Z INFO  virtiofsd] Client disconnected, shutting down[0m
+[2m[76.81s][0m (finished: cleanup, in 0.34 seconds)
+additionally exposed symbols:
+    machine,
+    vlan1,
+    start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+6.18.65
+uid=1000(developer) gid=100(users) groups=100(users),1(wheel),17(audio),26(video)
+total 0
+lrwxrwxrwx 1 root root 36 Dec 19 09:03 CREDITS.md -> /etc/static/xynos/credits/CREDITS.md
+lrwxrwxrwx 1 root root 33 Dec 19 09:03 LICENSE -> /etc/static/xynos/credits/LICENSE
+lrwxrwxrwx 1 root root 46 Dec 19 09:03 system-packages.json -> /etc/static/xynos/credits/system-packages.json
+lrwxrwxrwx 1 root root 45 Dec 19 09:03 THIRD-PARTY-RUST.md -> /etc/static/xynos/credits/THIRD-PARTY-RUST.md
+
+PASS developer read CREDITS.md 3916 bytes
+# Credits
+
+XynOS is free and open source. It stands on a lot of other people's open-source work, and
+PASS developer read LICENSE 34020 bytes
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2007 Free Software Foun
+PASS developer read THIRD-PARTY-RUST.md 93357 bytes
+# XynOS Rust third-party notices
+
+Generated by cargo-about from `Cargo.lock` for x86_64 Linux. Do no
+PASS developer read system-packages.json 10285 bytes
+PASS package count 86
+PASS credits boot and read

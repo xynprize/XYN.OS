@@ -13,3 +13,33 @@ xyn-rust-third-party-notices> Running phase: unpackPhase
 xyn-rust-third-party-notices> unpacking source archive /nix/store/a29dnzaqjr8xh26ardh5f58fnny2w2is-source
 xyn-rust-third-party-notices> source root is source
 xyn-rust-third-party-notices> Executing cargoSetupPostUnpackHook
+xyn-rust-third-party-notices> Finished cargoSetupPostUnpackHook
+xyn-rust-third-party-notices> unpackPhase completed in 6 minutes 22 seconds
+xyn-rust-third-party-notices> Running phase: patchPhase
+xyn-rust-third-party-notices> Executing cargoSetupPostPatchHook
+xyn-rust-third-party-notices> Validating consistency between /build/source/Cargo.lock and /build/cargo-vendor-dir/Cargo.lock
+xyn-rust-third-party-notices> Finished cargoSetupPostPatchHook
+xyn-rust-third-party-notices> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-rust-third-party-notices> Running phase: configurePhase
+xyn-rust-third-party-notices> no configure script, doing nothing
+xyn-rust-third-party-notices> Running phase: buildPhase
+xyn-rust-third-party-notices> Running phase: installPhase
+xyn-rust-third-party-notices> Running phase: fixupPhase
+xyn-rust-third-party-notices> shrinking RPATHs of ELF executables and libraries in /nix/store/pmyxnh1vy9h8fq7skkfdgmzlaz77gjv4-xyn-rust-third-party-notices
+xyn-rust-third-party-notices> checking for references to /build/ in /nix/store/pmyxnh1vy9h8fq7skkfdgmzlaz77gjv4-xyn-rust-third-party-notices...
+xyn-rust-third-party-notices> patching script interpreter paths in /nix/store/pmyxnh1vy9h8fq7skkfdgmzlaz77gjv4-xyn-rust-third-party-notices
+building '/nix/store/sips2njdb2axslfn6i43nfsb3nd4ahr8-etc.drv'...
+building '/nix/store/fm99vza0j9kblc8zxrhj92nf8lwi1ldq-activate.drv'...
+building '/nix/store/p33m0h61lkm9j1l6vgjpqixfxydv2m7n-nixos-system-machine-test.drv'...
+building '/nix/store/jda1nq41lzcdxas7240n3wa4sqqn2j2q-closure-info.drv'...
+building '/nix/store/bzd32q86b9nnmy6vqmkb9j5byj12v8cz-run-nixos-vm.drv'...
+building '/nix/store/79pkmgywn1rq4c788k6gn38nn230l6g2-nixos-vm.drv'...
+building '/nix/store/xx3vxx1gzn7979l9zma8a7m95vw0w9cn-driverConfiguration.json.drv'...
+building '/nix/store/b160dzyssrw08j2dah6m7idrwfzfqndp-nixos-test-driver-xyn-audio-smoke.drv'...
+nixos-test-driver-xyn-audio-smoke> Running type check (enable/disable: config.skipTypeCheck)
+nixos-test-driver-xyn-audio-smoke> See https://nixos.org/manual/nixos/stable/#test-opt-skipTypeCheck
+nixos-test-driver-xyn-audio-smoke> All checks passed!
+nixos-test-driver-xyn-audio-smoke> Linting test script (enable/disable: config.skipLint)
+nixos-test-driver-xyn-audio-smoke> See https://nixos.org/manual/nixos/stable/#test-opt-skipLint
+nixos-test-driver-xyn-audio-smoke> All checks passed!
+/nix/store/alvcflfh60cck1hv6ab921qnqifazh0n-nixos-test-driver-xyn-audio-smoke

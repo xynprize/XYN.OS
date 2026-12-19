@@ -43,7 +43,7 @@ Intermittent guest failure at tests/nixos/control-preview.nix line 62. Reproduce
 
 FAIL to complete daos-smoke (#150 and #142). Both builds interrupted before guest boot. The second reached the engine suite and printed over-60-second notices for a_refused_bundle_switch_restores_the_previous_live_wav_aliases and an_explicit_sampler_track_saves_and_reopens. No assertion verdict for either. See evidence/daos-smoke.log and evidence/daos-retry.log. The sampler CLAP suite passed 5 tests. This source predates #152.
 
-All twelve PRs received one comment each. See evidence/comments.txt.
+All thirteen PRs received one comment each. See evidence/comments.txt.
 
 ## DECISION NEEDED
 
@@ -52,7 +52,7 @@ Authorize resolving the #149 documentation conflict on the integration branch or
 ## Noticed, not changed
 
 * The active user's other processes can open the selected keyboard. No per-application isolation. Existing descriptors after seat change were not tested.
-* origin/main advanced after the initial checkout. All test runs use 0886980.
+* origin/main advanced after the initial checkout. Tests before the credits addition used 0886980.
 * VirtualBox XynOS stayed saved. No snapshot or rebuild needed for WSL guest checks. No host permissions changed.
 
 ## Resume checkpoint
@@ -61,4 +61,8 @@ CONTINUE NEEDED: finish look-vm.driver (evidence/look.log), run its bin/nixos-te
 
 ## Credits addition, December 19
 
-Merged #71 (ee53d54) cleanly by explicit follow-up authorization. The follow-up image uses 2a94e7d88acba68c13c89101d3eeb534ec08c056, archived without REPORT.md and evidence/. Earlier checks remain on 0886980. Build audio-smoke.driver with the flags above, then use its bin/nixos-test-driver --test-script /absolute/path/to/evidence/credits.py -o /absolute/path/to/evidence/credits-out. This boots the shared XynOS NixOS configuration headless.
+Merged #71 (ee53d54) cleanly by explicit follow-up authorization. The follow-up image uses 2a94e7d88acba68c13c89101d3eeb534ec08c056, archived without REPORT.md and evidence/. Earlier checks remain on 0886980. The desktop retry uses 2a94e7d. Build audio-smoke.driver with the flags above, then use its bin/nixos-test-driver --test-script /absolute/path/to/evidence/credits.py -o /absolute/path/to/evidence/credits-out. This boots the shared XynOS NixOS configuration headless.
+
+PASS on integration 2a94e7d including ee53d54. Built nix build -L --no-link --print-out-paths .#checks.x86_64-linux.audio-smoke.driver and ran its bin/nixos-test-driver --test-script "$e/credits.py" -o "$e/credits-out" ($e is the absolute evidence directory). The headless XynOS guest reached multi-user.target. UID 1000 developer listed /etc/xynos/credits/ and read CREDITS.md (3916 bytes), LICENSE (34020), THIRD-PARTY-RUST.md (93357), and system-packages.json (10285). JSON parsed with 86 package entries. Exit 0.
+
+Local evidence on RXLA_PC_1 at D:/agent-wt/xynos-vm-verify/evidence/credits-build.log, credits.py and credits.log. Headless filesystem test, no screenshot.
