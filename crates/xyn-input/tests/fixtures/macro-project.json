@@ -1,0 +1,21 @@
+{
+  "requestId": "snapshot",
+  "status": "applied",
+  "revision": 7,
+  "result": {
+    "tracks": {
+      "track-a": {
+        "name": "Kick",
+        "effects": {"old-fx": {"pluginId": "eq"}},
+        "effectChain": ["old-fx"]
+      },
+      "track-b": {
+        "name": "Dry bus",
+        "kind": "bus",
+        "effects": {},
+        "effectChain": []
+      }
+    },
+    "routes": {}
+  }
+}

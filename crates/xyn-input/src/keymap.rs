@@ -94,6 +94,11 @@ pub struct LoadedKeymap {
 }
 
 impl LoadedKeymap {
+    /// Resolve a script or macro target against the map that produced it.
+    pub fn invocation_name(&self, target: Target) -> Option<&str> {
+        self.keymap.invocation_name(target)
+    }
+
     /// Resolvable bindings sorted by mode and physical chord for display.
     pub fn describe(&self) -> &[Description] {
         &self.descriptions
@@ -132,6 +137,7 @@ pub fn load_keymap(
     let mut descriptions = Vec::new();
     let mut gaps = Vec::new();
     let mut bindings = Vec::new();
+    let mut invocation_names = Vec::new();
     for Entry {
         binding,
         resolved,
@@ -139,7 +145,20 @@ pub fn load_keymap(
         line,
     } in entries
     {
-        if let Some(target) = resolved {
+        if let Some(mut target) = resolved {
+            if matches!(target, Target::Script(_) | Target::Macro(_)) {
+                let (_, name) = binding
+                    .target
+                    .split_once(':')
+                    .expect("validated invocation");
+                let id = invocation_names.len() as u32;
+                invocation_names.push(name.into());
+                target = if matches!(target, Target::Script(_)) {
+                    Target::Script(id)
+                } else {
+                    Target::Macro(id)
+                };
+            }
             bindings.push(Binding {
                 mode: binding.mode,
                 chord: binding.chord,
@@ -154,8 +173,9 @@ pub fn load_keymap(
             });
         }
     }
-    let keymap =
+    let mut keymap =
         Keymap::new(bindings).expect("loader validates each resolved binding before merging");
+    keymap.invocation_names = invocation_names;
     Ok(LoadedKeymap {
         keymap,
         descriptions,
@@ -316,6 +336,15 @@ fn resolve(
     let kind = match kind {
         "route" => ActionKind::Route,
         "view" => ActionKind::View,
+        "script" | "macro" if valid_script_name(name) => {
+            let target = if kind == "script" {
+                Target::Script(0)
+            } else {
+                Target::Macro(0)
+            };
+            return Ok((Some(target), name.into()));
+        }
+        "script" | "macro" => return Err("invalid script name"),
         _ => return Err("unsupported target kind"),
     };
     match catalog.lookup(kind, name) {
@@ -334,7 +363,7 @@ fn failure(file: KeymapFile<'_>, line: usize, key: &str, message: &str) -> LoadE
     }
 }
 
-fn parse_chord(key: &str) -> Option<Chord> {
+pub(crate) fn parse_chord(key: &str) -> Option<Chord> {
     let (mods, key) = key.rsplit_once('+').unwrap_or(("", key));
     let mut modifiers = Modifiers::NONE;
     for part in mods.split('+').filter(|_| !mods.is_empty()) {
@@ -377,4 +406,12 @@ pub(crate) fn defaults() -> Keymap {
     load_keymap(Preset::default().file(), None, &NoActions)
         .expect("built-in XynOS keymap is valid")
         .keymap
+}
+
+pub(crate) fn valid_script_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
 }
