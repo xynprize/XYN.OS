@@ -66,3 +66,30 @@ Merged #71 (ee53d54) cleanly by explicit follow-up authorization. The follow-up 
 PASS on integration 2a94e7d including ee53d54. Built nix build -L --no-link --print-out-paths .#checks.x86_64-linux.audio-smoke.driver and ran its bin/nixos-test-driver --test-script "$e/credits.py" -o "$e/credits-out" ($e is the absolute evidence directory). The headless XynOS guest reached multi-user.target. UID 1000 developer listed /etc/xynos/credits/ and read CREDITS.md (3916 bytes), LICENSE (34020), THIRD-PARTY-RUST.md (93357), and system-packages.json (10285). JSON parsed with 86 package entries. Exit 0.
 
 Local evidence on RXLA_PC_1 at D:/agent-wt/xynos-vm-verify/evidence/credits-build.log, credits.py and credits.log. Headless filesystem test, no screenshot.
+
+## #152 Maolan monitor/stall recovery
+
+Fetched origin/main at 5bf5f9071a92487e3ce05dc5dbb37c5c4d3ec900. Retained integration tip 79b6c73 and merged e07ba78 cleanly as c8febfb. This supersedes the earlier #152 integration failure. Archived HEAD excluding evidence and REPORT.md to /tmp/xyn152-c8 in WSL and started the throttled engine-maolan check. No build verdict at checkpoint.
+
+| Check | Result | Evidence |
+|---|---|---|
+| PipeWire capture | FAIL to run | evidence/vbox152.log |
+| Stereo ALSA file capture | FAIL to run | evidence/vbox152.log |
+| Stopped monitor RMS and playhead | FAIL to run | evidence/vbox152.log |
+| Stall before recording and phantom clips | FAIL to run | evidence/vbox152.log |
+| Mid-take stall | FAIL to run | evidence/vbox152.log |
+| WAV prefix preservation | FAIL to run | evidence/vbox152.log |
+| Recorded playback | FAIL to run | evidence/vbox152.log |
+| Undo | FAIL to run | evidence/vbox152.log |
+| Reopen | FAIL to run | evidence/vbox152.log |
+| Next take | FAIL to run | evidence/vbox152.log |
+| Stop latency | FAIL to run | evidence/vbox152.log |
+| Native capture and latency | NEEDS-HARDWARE | Requires authorized physical interface |
+
+### Bugs found
+
+No Maolan defect established. No guest assertions ran.
+
+### DECISION NEEDED
+
+XynOS saved-state restore appears frozen. SSH timed out before banner and the VirtualBox log stopped advancing. No reset. Decide how to recover the saved guest before resuming engine/maolan/README.md DAW-03 checks.

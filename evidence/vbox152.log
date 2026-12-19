@@ -1,0 +1,8 @@
+﻿2026-12-19T08:07:58.5083048-05:00 XynOS saved state, VBoxManage startvm XynOS --type headless pending since 08:05:51 EST
+SSH developer@127.0.0.1 port 2222: Connection timed out during banner exchange
+Same final lines at 08:07:43 EST. No reset or power action.
+00:00:02.297138 PCI:     ahci/0: 32-bit field BASE_ADDRESS_3: 1 -> d079
+00:00:02.297142 PCI:     ahci/0: 32-bit field BASE_ADDRESS_4: 1 -> d081
+00:00:02.297145 PCI:     ahci/0: 32-bit field BASE_ADDRESS_5: 0 -> f080a000
+00:00:02.297148 PCI:     ahci/0:  8-bit field INTERRUPT_LINE: 0 -> b
+00:00:02.297151 PCI:     ahci/0: 16-bit field COMMAND: 0 -> 7
