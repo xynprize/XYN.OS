@@ -3677,6 +3677,7 @@ dependencies = [
 name = "xyn-trace"
 version = "0.0.0"
 dependencies = [
+ "rustix 1.1.6",
  "serde_json",
 ]
 

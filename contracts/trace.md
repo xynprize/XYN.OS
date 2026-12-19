@@ -222,3 +222,14 @@ E instantaneous links and P port observations the query takes expected
 O(V + E + P log(V + E + P + 2)) time and O(V + E + P) space. Results are
 in stable port-key order. The applying adapter still validates the full
 batch and enforces the requested delay and policy.
+
+## Live monitor
+
+`live::Monitor` starts an installed `pw-dump --monitor` with a private output
+pipe. Poll it on the control plane. Complete JSON arrays update the same
+registry and stable graph used by saved dumps. `Snapshot::source` identifies
+live and file observations. A read or format failure or a child exit marks
+the last graph stale and schedules a fresh connection with bounded backoff.
+A new connection rebuilds its registry so removed objects cannot survive a
+restart. The stream bounds each line to 64 KiB, each batch and registry
+payload to 1 MiB, and the registry to 4,096 objects and pending identities.

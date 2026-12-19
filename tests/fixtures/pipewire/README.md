@@ -28,3 +28,7 @@ CC0-1.0 and follow the PipeWire batch and profiler JSON layouts.
 
 The profiler name, activation, and partial-clock regressions use
 handwritten CC0-1.0 samples.
+
+`monitor-synthetic.json-stream` wraps the engine dump in monitor batches
+and adds a metadata update and a link removal and restoration. It is
+synthetic replay evidence. VM recording remains pending.

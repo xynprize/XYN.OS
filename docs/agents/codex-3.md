@@ -579,3 +579,7 @@ Roll back by reverting `8bb461c` and this handoff from the stacked branch.
 ## Prompt 25a — done
 
 The version 3 launcher and supervisor exchange a private authorization byte before launching the worker. Version 2 refuses the new invocation token. The namespace worker has its own process group, separate from the trusted launcher and reaper group. Exec failures retain both the errno and the worker's actual wait status. All 32 scanner supervisor tests passed. No dependencies changed. Revert the 25a commit and deploy its matching launcher to roll back.
+
+## Prompt 26 — done (Block U)
+
+`codex/c3-live-trace` adds a bounded, supervised monitor with stable graph diffs and stale/restart state. Three focused tests passed, including the synthetic engine-stream replay, child restart and overflow bounds. The crate reuses locked rustix 1.1.4 (Apache-2.0 with LLVM exception, Apache-2.0, or MIT). Claude owns real VM replay and scripts/check. Revert the live Trace commit to roll back.

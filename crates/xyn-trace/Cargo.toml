@@ -9,10 +9,12 @@ license.workspace = true
 
 [dependencies]
 serde_json.workspace = true
+rustix = { version = "1.1.4", features = ["fs"] }
 
 [lints]
 workspace = true
 
 [dev-dependencies]
+tempfile = "3"
 allocation-counter = "0.8.1"
 proptest = { version = "1", default-features = false, features = ["std"] }
