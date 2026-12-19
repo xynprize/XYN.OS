@@ -195,6 +195,19 @@ impl Desk {
         }
     }
 
+    /// A session of the shell's own whose projects and assets live under `root`, as the service keeps them under
+    /// the projects root: for tests that bring samples in.
+    pub fn rooted(root: &std::path::Path) -> io::Result<Self> {
+        Ok(Self {
+            link: Link::Here(Box::new(
+                Session::new(QuietEngine::default())
+                    .with_project_store(xyn_control::storage::RootedProjectStore::new(root)?),
+            )),
+            sent: 0,
+            revision: 0,
+        })
+    }
+
     /// A control service, reached through the socket at `path`, as the `xyn` command line reaches it.
     pub fn connect(path: impl Into<PathBuf>) -> Self {
         Self {
