@@ -1,0 +1,44 @@
+-- Example 3: Triplets vs Sixteenths & GM Percussion
+tempo 132
+
+pattern bell = {
+  C5:1/12 E5:1/12 G5:1/12
+}
+
+pattern groove = {
+  repeat 4 {
+    every 4 (transpose +7) { @bell }
+  }
+}
+
+track "bells" channel 1 program 14 {
+  par {
+    velocity 96 { repeat 2 { @groove } }
+    |
+    velocity 70 {
+      reverse { transpose -12 { repeat 2 { @groove } } }
+    }
+  }
+}
+
+track "drums" channel 10 {
+  par {
+    velocity 110 {
+      repeat 4 {
+        C2:1/4 ~:1/4
+      }
+    }
+    |
+    velocity 100 {
+      repeat 4 {
+        ~:1/4 D2:1/4
+      }
+    }
+    |
+    velocity 80 {
+      repeat 8 {
+        F#2:1/16 F#2:1/16 Bb2:1/8
+      }
+    }
+  }
+}

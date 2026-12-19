@@ -64,6 +64,7 @@
       packages.${system} = {
         fixtures = pkgs.callPackage ./tests/fixtures { };
         xyn-workspace = rust.workspace;
+        xyn-score = pkgs.callPackage ./packages/xyn-score { };
         # Engine adapter and `xynd-maolan` (ADR 004). Own workspace and Cargo.lock; builds and tests
         # against the real engine on ALSA's null device.
         xyn-engine-maolan = pkgs.callPackage ./engine/maolan { };
@@ -108,6 +109,7 @@
               touch $out
             '';
         fixtures = self.packages.${system}.fixtures;
+        xyn-score = self.packages.${system}.xyn-score;
         rust-fmt = rust.fmt;
         rust-clippy = rust.clippy;
         rust-test = rust.workspace;
@@ -166,6 +168,9 @@
           clippy
           rust-analyzer
           cargo-deny
+          # Offline score compiler (ADR 019)
+          haskellPackages.ghc
+          cabal-install
           # Native audio libraries for bindings, plus C/C++ tools for upstream deps and RXLA plugins
           pkg-config
           alsa-lib

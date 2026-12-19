@@ -29,6 +29,7 @@
   security.pam.services.vbox = { };
   # Test guest: run `xynd` with the Maolan engine, so `xyn` and `xyn-tui` edit a project you hear.
   xyn.apps.engineService = true;
+  xyn.apps.score = lib.mkDefault true;
   # Disposable guest: let `passwd` changes survive reboot and activation (base default is immutable).
   users.mutableUsers = true;
   # Test guest only; SSH stays key-only. Change after first boot with `passwd`.
