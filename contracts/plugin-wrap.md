@@ -43,19 +43,31 @@ the new position. A downbeat uses the accented voice. Stopped or
 unavailable transport produces silence.
 
 Count-in bars is the stepped, automatable parameter ID 0, range 0–8,
-default 1. The adapter schedules the requested pre-roll and the
-recording boundary and marks pre-roll on the transport. If the host
-reports a longer pre-roll, the plug-in sounds only for the first
-selected number of bars. Zero silences pre-roll. The click continues
-during regular playback or recording. State is two bytes, version
-`1` followed by the count-in value. Invalid versions and values
-leave the parameter unchanged.
+default 1. Fractional values truncate. A host that knows the scheduled
+boundary sends global CLAP parameter ID 1 (hidden, stepped) with the
+signed, zero-based record-start bar number before or alongside pre-roll.
+Clear it with `-2147483649` when the schedule is cancelled or unavailable.
+During pre-roll, the click plays only in the N bars immediately before
+that boundary. Regular playback and recording use the ordinary grid.
 
-Route its output to the monitor path by default. The plug-in produces
-silence when the host selects CLAP offline render mode. CLAP has no
-monitor routing flag, so the adapter must also exclude the monitor path
-from realtime captures and bounces. Do not add the plug-in to the
-programme master to implement the count-in.
+CLAP transport reports pre-roll but has no future recording boundary.
+Without parameter ID 1, a positive count-in enables the whole pre-roll
+provided by the host. A zero count-in always silences pre-roll. The
+boundary is transient; state remains version byte `1` plus the count-in
+value. Invalid versions and values leave the parameter unchanged.
+
+The stereo port is named `Monitor out`. The host must route it to a
+monitor path excluded from realtime exports, captures and offline
+bounces. CLAP audio-port flags have no monitor-only designation, and a
+realtime bounce can use the ordinary render mode. The port name is a
+routing hint. Offline render mode silences the plug-in as a fallback.
+The Maolan adapter owns the routing and scheduling.
+
+Continuous motion preserves the preceding sample and tone even when
+the host corrects the predicted phase by up to two samples (capped at
+one eighth of a beat). It re-anchors to the host while avoiding a second
+trigger on a small backward correction. Stop, reset and larger jumps
+clear continuity.
 
 Evidence: `follows_host_grid_at_exact_frames_without_allocations` tests
 block boundaries and accents at 120 BPM. The other in-process fixtures

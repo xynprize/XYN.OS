@@ -2,7 +2,7 @@ use std::{
     ffi::CStr,
     fmt::Write as _,
     io::{Read as _, Write as _},
-    sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed},
+    sync::atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering::Relaxed},
 };
 
 use clack_extensions::{
@@ -30,6 +30,8 @@ use xyn_sampler::click::ClickVoice;
 use super::stereo_output;
 
 const COUNT_IN: ClapId = ClapId::new(0);
+const RECORD_BAR: ClapId = ClapId::new(1);
+const UNSCHEDULED: i64 = i32::MIN as i64 - 1;
 const DEFAULT_BARS: u32 = 1;
 const MAX_BARS: u32 = 8;
 // Accommodate host fixed-point rounding and incremental floating-point phase.
@@ -40,6 +42,7 @@ pub(super) struct ClickPlugin;
 pub(super) struct Settings {
     bars: AtomicU32,
     offline: AtomicBool,
+    record_bar: AtomicI64,
 }
 
 pub(super) struct Main<'a>(&'a Settings);
@@ -49,7 +52,7 @@ pub(super) struct AudioThread<'a> {
     beats_per_bpm_sample: f64,
     voice: ClickVoice,
     grid: Option<Grid>,
-    pre_roll_origin: Option<i64>,
+    pre_roll: bool,
 }
 
 impl Plugin for ClickPlugin {
@@ -78,6 +81,7 @@ impl DefaultPluginFactory for ClickPlugin {
         Ok(Settings {
             bars: AtomicU32::new(DEFAULT_BARS),
             offline: AtomicBool::new(false),
+            record_bar: AtomicI64::new(UNSCHEDULED),
         })
     }
 
@@ -98,7 +102,7 @@ impl PluginAudioPortsImpl for Main<'_> {
     }
 
     fn get(&self, index: u32, is_input: bool, writer: &mut AudioPortInfoWriter) {
-        stereo_output(index, is_input, writer);
+        stereo_output(index, is_input, b"Monitor out", writer);
     }
 }
 
@@ -136,16 +140,32 @@ impl PluginStateImpl for Main<'_> {
 fn count_in_value(value: f64) -> Option<u32> {
     (0.0..=f64::from(MAX_BARS))
         .contains(&value)
-        .then_some(value.round() as u32)
+        .then_some(value as u32)
+}
+
+fn record_bar_value(value: f64) -> Option<i64> {
+    (UNSCHEDULED as f64..=f64::from(i32::MAX))
+        .contains(&value)
+        .then_some(value as i64)
 }
 
 impl Settings {
     fn apply(&self, event: &UnknownEvent) {
-        if let Some(event) = event.as_event::<ParamValueEvent>()
-            && event.param_id() == Some(COUNT_IN)
-            && let Some(bars) = count_in_value(event.value())
-        {
-            self.bars.store(bars, Relaxed);
+        let Some(event) = event.as_event::<ParamValueEvent>() else {
+            return;
+        };
+        match event.param_id() {
+            Some(COUNT_IN) => {
+                if let Some(value) = count_in_value(event.value()) {
+                    self.bars.store(value, Relaxed);
+                }
+            }
+            Some(RECORD_BAR) => {
+                if let Some(value) = record_bar_value(event.value()) {
+                    self.record_bar.store(value, Relaxed);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -158,7 +178,7 @@ impl Settings {
 
 impl PluginMainThreadParams for Main<'_> {
     fn count(&self) -> u32 {
-        1
+        2
     }
 
     fn get_info(&self, index: u32, writer: &mut ParamInfoWriter) {
@@ -173,11 +193,26 @@ impl PluginMainThreadParams for Main<'_> {
                 max_value: f64::from(MAX_BARS),
                 default_value: f64::from(DEFAULT_BARS),
             });
+        } else if index == 1 {
+            writer.set(&ParamInfo {
+                id: RECORD_BAR,
+                flags: ParamInfoFlags::IS_STEPPED | ParamInfoFlags::IS_HIDDEN,
+                cookie: Cookie::empty(),
+                name: b"Record start bar",
+                module: b"",
+                min_value: UNSCHEDULED as f64,
+                max_value: f64::from(i32::MAX),
+                default_value: UNSCHEDULED as f64,
+            });
         }
     }
 
     fn get_value(&self, id: ClapId) -> Option<f64> {
-        (id == COUNT_IN).then(|| f64::from(self.0.bars.load(Relaxed)))
+        match id {
+            COUNT_IN => Some(f64::from(self.0.bars.load(Relaxed))),
+            RECORD_BAR => Some(self.0.record_bar.load(Relaxed) as f64),
+            _ => None,
+        }
     }
 
     fn value_to_text(
@@ -186,15 +221,22 @@ impl PluginMainThreadParams for Main<'_> {
         value: f64,
         writer: &mut ParamDisplayWriter,
     ) -> std::fmt::Result {
-        let bars = count_in_value(value)
-            .filter(|_| id == COUNT_IN)
-            .ok_or(std::fmt::Error)?;
-        write!(writer, "{bars}")
+        let value = match id {
+            COUNT_IN => count_in_value(value).map(i64::from),
+            RECORD_BAR => record_bar_value(value),
+            _ => None,
+        }
+        .ok_or(std::fmt::Error)?;
+        write!(writer, "{value}")
     }
 
     fn text_to_value(&self, id: ClapId, text: &CStr) -> Option<f64> {
-        let bars = count_in_value(text.to_str().ok()?.parse().ok()?)?;
-        (id == COUNT_IN).then_some(f64::from(bars))
+        let value = text.to_str().ok()?.parse().ok()?;
+        match id {
+            COUNT_IN => count_in_value(value).map(f64::from),
+            RECORD_BAR => record_bar_value(value).map(|bar| bar as f64),
+            _ => None,
+        }
     }
 
     fn flush(&self, input: &InputEvents, _output: &mut OutputEvents) {
@@ -261,27 +303,25 @@ impl AudioThread<'_> {
             transport.and_then(|event| Some((event, Grid::from_event(event)?)))
         else {
             self.grid = None;
-            self.pre_roll_origin = None;
+            self.pre_roll = false;
             self.voice.reset();
             return;
         };
         if let Some(previous) = self.grid
-            && (previous.position - grid.position).abs() <= BEAT_EPSILON
+            && (previous.position - grid.position).abs()
+                <= (2.0 * previous.tempo.max(grid.tempo) * self.beats_per_bpm_sample)
+                    .min(grid.beat / 8.0)
+                    + BEAT_EPSILON
         {
             grid.previous = previous.previous;
         } else {
             self.voice.reset();
-            self.pre_roll_origin = None;
         }
-        if event.flags.contains(TransportFlags::IS_WITHIN_PRE_ROLL) {
-            self.pre_roll_origin.get_or_insert(grid.bar);
-        } else {
-            self.pre_roll_origin = None;
-        }
+        self.pre_roll = event.flags.contains(TransportFlags::IS_WITHIN_PRE_ROLL);
         self.grid = Some(grid);
     }
 
-    fn sample(&mut self, bars: u32, offline: bool) -> f32 {
+    fn sample(&mut self, bars: u32, record_bar: i64, offline: bool) -> f32 {
         let Some(grid) = self.grid.as_mut() else {
             return 0.0;
         };
@@ -291,10 +331,13 @@ impl AudioThread<'_> {
         }
         let beat = grid.beat_index(grid.position);
         let bar = grid.bar.saturating_add(beat.div_euclid(grid.beats_per_bar));
+        // Generic CLAP reports pre-roll but no destination. In that
+        // case the host chooses its duration, and zero still mutes it.
         let audible = !offline
-            && self
-                .pre_roll_origin
-                .is_none_or(|first| (0..i64::from(bars)).contains(&bar.saturating_sub(first)));
+            && (!self.pre_roll
+                || (bars != 0
+                    && (record_bar == UNSCHEDULED
+                        || (record_bar - i64::from(bars)..record_bar).contains(&bar))));
         let crossed_beat = grid.previous.map_or_else(
             || (grid.position - grid.bar_start - beat as f64 * grid.beat).abs() <= BEAT_EPSILON,
             |previous| beat > grid.beat_index(previous),
@@ -304,7 +347,11 @@ impl AudioThread<'_> {
         } else if crossed_beat {
             self.voice.trigger(beat.rem_euclid(grid.beats_per_bar) == 0);
         }
-        grid.previous = Some(grid.position);
+        // Keep the last crossed phase until a small backward correction catches up.
+        grid.previous = Some(
+            grid.previous
+                .map_or(grid.position, |prior| prior.max(grid.position)),
+        );
         grid.position += grid.tempo * self.beats_per_bpm_sample;
         grid.tempo += grid.tempo_inc;
         self.voice.next_sample()
@@ -330,7 +377,7 @@ impl<'a> PluginAudioProcessor<'a, Settings, Main<'a>> for AudioThread<'a> {
             voice,
             beats_per_bpm_sample: (60.0 * config.sample_rate).recip(),
             grid: None,
-            pre_roll_origin: None,
+            pre_roll: false,
         })
     }
 
@@ -367,6 +414,7 @@ impl<'a> PluginAudioProcessor<'a, Settings, Main<'a>> for AudioThread<'a> {
         self.transport(process.transport);
         let offline = self.settings.offline.load(Relaxed);
         let mut bars = self.settings.bars.load(Relaxed);
+        let mut record_bar = self.settings.record_bar.load(Relaxed);
         let mut input = events.input.iter().peekable();
         for (frame, (left, right)) in left.iter_mut().zip(right).enumerate() {
             while let Some(event) = input.next_if(|event| event.header().time() as usize <= frame) {
@@ -375,9 +423,10 @@ impl<'a> PluginAudioProcessor<'a, Settings, Main<'a>> for AudioThread<'a> {
                 } else {
                     self.settings.apply(event);
                     bars = self.settings.bars.load(Relaxed);
+                    record_bar = self.settings.record_bar.load(Relaxed);
                 }
             }
-            let sample = self.sample(bars, offline);
+            let sample = self.sample(bars, record_bar, offline);
             *left = sample;
             *right = sample;
         }
