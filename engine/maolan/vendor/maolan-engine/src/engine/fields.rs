@@ -30,6 +30,7 @@ pub struct TransportFields {
     pub render_clock: Option<(usize, usize)>,
     pub transport_running: bool,
     pub playing: bool,
+    pub stopped_monitor: bool,
     pub notified_loop_wrap_sample: Option<usize>,
     /// Lock-free transport-position snapshot shared with all tracks. The
     /// dispatcher mirrors `transport_sample`/`session_transport_sample` into
@@ -84,6 +85,7 @@ impl TransportFields {
             render_clock: None,
             transport_running: false,
             playing: false,
+            stopped_monitor: false,
             notified_loop_wrap_sample: None,
             transport_sample_snapshot: Arc::new(crate::track::TransportSampleSnapshot::new()),
             prepare_generation: 1,

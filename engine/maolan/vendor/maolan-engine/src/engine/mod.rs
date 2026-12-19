@@ -4377,6 +4377,98 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn stopped_monitor_runs_until_last_input_is_disabled_without_rolling() {
+        let (mut engine, _rx) = make_engine_with_client();
+        insert_track(
+            &mut engine,
+            Track::new("mic".into(), 2, 2, 0, 0, 64, 48_000.0),
+        );
+        let (tx, mut rx) = channel::<Message>(32);
+        engine.hw_worker = Some(WorkerData::new(tx, tokio::spawn(async {})));
+        let toggle = |lane| Action::TrackToggleInputMonitor {
+            track_name: "mic".into(),
+            lane,
+        };
+        engine.transport.transport_sample = 960;
+        assert!(!engine.can_schedule_hw_cycle());
+        engine.dispatch_request(toggle(0)).await;
+        assert!(engine.can_schedule_hw_cycle());
+        assert!(matches!(rx.try_recv(), Ok(Message::HWSetPlaying(true))));
+        assert!(engine.transport.awaiting_hwfinished);
+        engine.dispatch_request(toggle(1)).await;
+        engine.handle_capture_stall().await;
+        engine.dispatch_request(toggle(0)).await;
+        engine.handle_capture_stall().await;
+        assert!(engine.transport.awaiting_hwfinished);
+        assert!(!engine.transport.playing);
+        assert!(!engine.transport.transport_running);
+        assert_eq!(engine.transport.transport_sample, 960);
+        engine.dispatch_request(toggle(1)).await;
+        engine.handle_capture_stall().await;
+        assert!(!engine.transport.awaiting_hwfinished);
+        assert!(!engine.can_schedule_hw_cycle());
+        assert!(
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .any(|m| matches!(m, Message::HWSetPlaying(false)))
+        );
+    }
+
+    #[tokio::test]
+    async fn capture_stall_drains_stop_and_flushes_the_exact_take_once() {
+        let (mut engine, mut replies) = make_engine_with_client();
+        insert_track(
+            &mut engine,
+            Track::new("mic".into(), 1, 1, 0, 0, 64, 48_000.0),
+        );
+        let (tx, _rx) = channel::<Message>(32);
+        engine.hw_worker = Some(WorkerData::new(tx, tokio::spawn(async {})));
+        let dir = std::env::temp_dir().join(format!("maolan-stall-{}", uuid::Uuid::new_v4()));
+        engine.session.session_dir = Some(dir.clone());
+        engine.transport.playing = true;
+        engine.transport.transport_running = true;
+        engine.transport.awaiting_hwfinished = true;
+        engine.recording.record_enabled = true;
+        let samples = vec![0.25; 1024];
+        engine.recording.audio_recordings.insert(
+            "mic".into(),
+            RecordingSession {
+                start_sample: 0,
+                samples: samples.clone(),
+                channels: 1,
+                file_name: "partial.wav".into(),
+                stripe_peaks: vec![vec![[0.25, 0.25]; 4]],
+                current_stripe_frames: samples.len(),
+            },
+        );
+        engine.handle_capture_stall().await;
+        assert!(engine.transport.awaiting_hwfinished);
+        assert_eq!(engine.transport.transport_sample, 0);
+        engine.dispatch_request(Action::Stop).await;
+        engine.handle_capture_stall().await;
+        assert!(!engine.transport.awaiting_hwfinished);
+        assert!(!engine.transport.playing);
+        assert!(engine.recording.audio_recordings.is_empty());
+        let mut clips = 0;
+        let mut stopped = false;
+        while let Ok(message) = replies.try_recv() {
+            match message {
+                Message::Response(Ok(Action::AddClip { length: 1024, .. })) => clips += 1,
+                Message::Response(Ok(Action::Stop)) => stopped = true,
+                _ => {}
+            }
+        }
+        assert!(stopped);
+        assert_eq!(clips, 1);
+        let (saved, _, _) = crate::audio_codec::decode_audio_to_f32_interleaved_sync(
+            &dir.join("audio/partial.wav"),
+        )
+        .unwrap();
+        assert_eq!(saved, samples);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     /// Stop is queued (not handled inline) when a hw cycle can be scheduled,
     /// and drains at the cycle boundary with the full silence broadcast:
     /// transport stops, hw worker receives HWSetPlaying(false) AND

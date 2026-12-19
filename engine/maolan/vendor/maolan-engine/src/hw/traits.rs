@@ -7,6 +7,11 @@ pub trait HwWorkerDriver {
     fn xrun_count(&self) -> Option<u64> {
         None
     }
+    /// No complete input period. Service control requests without
+    /// advancing the timeline or appending the previous record tap.
+    fn capture_stalled(&self) -> bool {
+        false
+    }
     fn request_stop(&mut self) {}
     fn close_fds(&mut self) {}
     fn set_playing(&mut self, _playing: bool) {}

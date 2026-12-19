@@ -172,6 +172,22 @@ impl Engine {
         Ok(())
     }
 
+    /// ALSA returned the driver without a complete capture period. This
+    /// is a safe boundary for queued Stop (including the normal WAV flush),
+    /// but not a completed render. Retry hardware without replaying the tap.
+    pub(crate) async fn handle_capture_stall(&mut self) {
+        if !self.transport.awaiting_hwfinished {
+            return;
+        }
+        self.transport.awaiting_hwfinished = false;
+        self.transport.handling_hwfinished = true;
+        self.drain_pending_requests_if_idle().await;
+        self.transport.handling_hwfinished = false;
+        if self.can_schedule_hw_cycle() || self.inline_render.preview_active() {
+            self.request_hw_cycle().await;
+        }
+    }
+
     /// Shared `HWFinished` handling for the hw-worker path
     /// (`Message::HWFinished`) and the JACK poll path
     /// (`poll_jack_hw_finished`). Post-cycle work runs here: record taps,
@@ -649,6 +665,7 @@ impl Engine {
         self.invalidate_master();
         self.stop_render_clock();
         self.transport.playing = false;
+        self.transport.stopped_monitor = false;
         self.send_midi_clock_transport(0xFC);
         self.reset_midi_timecode_output(true);
         self.reset_midi_clock_output();
