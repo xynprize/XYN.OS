@@ -33,7 +33,7 @@ its own worker. These operations belong off the audio callback.
   `StagingDestinationIo`,
   `StartChild` or `ProcessIo`. The child prints exactly one
   JSON `Manifest` with `vendor`, `name`, `Format` (`Vst3`, `Clap`,
-  `Lv2`), `uid`, `version` and `parameters`. Each `Parameter` has a unique
+  `Lv2`), `uid`, `version`, `parameters` and optional `ports`. Each `Parameter` has a unique
   `id` and finite values with `min <= default <= max`. Parsing and collection
   are O(output bytes), subject to byte limits.
 
@@ -210,7 +210,15 @@ relative entries are ignored. Canonical directory aliases are visited once.
 `discover_installation` follows entry symlinks only to canonical targets
 under the configured Nix store. It keeps no-follow bundle inspection and
 default traversal limits. An LV2 bundle is a directory containing a regular
-`manifest.ttl`; its staged identity covers the whole bundle.
+`manifest.ttl`. Its staged identity covers the bundle, and its members count
+against the installation's depth and entry limits.
+
+The discovery report lists healthy candidates and ordered exclusions.
+Independent exclusions cover incomplete or unsupported LV2 bundles, VST3
+bundles with invalid module info or a missing Linux module, unreadable
+artifacts, artifacts that change during inspection, and size limits.
+I/O errors while opening or walking search roots and exhaustion of the
+shared depth or entry limits refuse the run.
 
 The scan registry lives at `$XDG_DATA_HOME/xyn/plugins.json`, or
 `$HOME/.local/share/xyn/plugins.json` if the XDG base is unset or relative.
@@ -249,6 +257,9 @@ VM checks for Claude
 - Scan sanctioned VST3, LV2 and CLAP fixtures from real Nix profiles,
   verify canonical targets and inspect the published registry. Exercise
   the daemon reader when its registry wiring is available.
+- Load a real CLAP in Maolan through the verified load plan. Check the
+  adapter uses the returned class and path, and validates saved state
+  before passing its payload to the host.
 
 ## Pre-load verification
 

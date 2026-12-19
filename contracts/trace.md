@@ -61,7 +61,8 @@ stream or unclassified source requires consent bound to the full source key.
   `links`, `ambiguous_nodes` and `ambiguous_links` borrow ordered maps.
   `Node` holds `description`, `media_class`, `media_name`, `sample_rate`,
   `owner`, `source_kind` and `recall_capture`. `Port` holds `Media` (Audio,
-  Midi, Control, Unknown), `channel`, `positions`, `channels` and `sample_rate`. Rates use the active `Format`, then a
+  Midi, Control, Unknown), `channel`, `positions`, `channels`, `sample_rate`
+  and `monitor` from `port.monitor`. Rates use the active `Format`, then a
   nonzero `audio.rate`, then the parent rate for ports. `Link` holds state,
   `delay_frames` and `channel_map`. `AmbiguousNode` holds a node, its ports
   and `connections`. `AmbiguousLink` holds the link and canonical
@@ -159,8 +160,8 @@ The edits file is a JSON array of operations with `op`, `output` and
 and a `consent` source alias. A plan preview leaves the graph unchanged.
 The report omits raw identifiers, names, host/user metadata and audio.
 
-None of these operations belong on the real-time callback. Tests use
-synthetic fixtures and independent graph checks. Run an extended
+These operations belong on the control plane. Tests include synthetic
+fixtures, an independent graph check and the recordings from `daos-smoke`. Run an extended
 bounded-input suite with `PROPTEST_CASES=4096 cargo test --workspace --locked`.
 The architect still needs to decide Control API exposure, authoritative
 adapter IDs and events, user consent handoff, and verification of live
@@ -199,8 +200,8 @@ changes and missing previous counters also leave the delta unknown. `SameCycle`
 requires adjacent profiler cycles for the same resolved driver and an observed
 increase in its xrun counter. `nodes_in_same_cycle` lists observed execution
 in that cycle.
-Batch refreshes provide no cycle attribution. The fixtures are synthetic and the
-results describe recorded observations rather than live PipeWire timing.
+Batch refreshes provide no cycle attribution. Timing tests use synthetic
+fixtures and VM recordings. The results describe the captured VM observations.
 
 ## Patch destination queries
 
@@ -237,6 +238,11 @@ the last graph stale and schedules a fresh connection with bounded backoff.
 A new connection rebuilds its registry so removed objects cannot survive a
 restart. The stream bounds each line to 64 KiB, each batch and registry
 payload to 1 MiB, and the registry to 4,096 objects and pending identities.
+
+Replay tests use the PipeWire 1.6.11 recording from `daos-smoke`. Whole
+and seven-byte reads produce the same sequence of diffs and the same
+final graph, with the Maolan playback node linked to both channels of
+the test sink. [Fixture provenance](../tests/fixtures/pipewire/README.md)
 
 ## Live Patch application
 
@@ -281,9 +287,11 @@ graph identities. The diagnostic dump helper provides sanitized reports.
 
 VM checks for Claude
 
-- Record real monitor batches and compare the resulting graph with a
-  contemporaneous `pw-dump`. Exercise hotplug, rate changes, process
-  restart, stale observations and ordered follow output.
+- Compare live monitor observations with a contemporaneous `pw-dump`.
+  Exercise hotplug, rate changes, process restart, stale observations
+  and ordered follow output.
+- List recording inputs from real PipeWire capture sources. Check mono
+  and stereo selection and stable identities after reconnecting an interface.
 - Apply and remove real links through `pw-link`, including replacement,
   an interrupted plan and rollback. Verify that busy and conflicting
   graphs refuse further dispatch and recording defers route changes.
