@@ -48,13 +48,18 @@ calling account and a PID namespace for its children. A trusted PID 1
 reaps the worker and adopted children. Its exit makes the kernel kill
 and reap any remaining members before the outer launcher returns. The
 supervisor stays outside the namespace and owns the launcher process group.
-Use a matching `xyn-scan-sandbox` binary. The launcher checks the protocol
-version before starting the worker.
+Deploy a matching `xyn-scan-sandbox` binary. The launcher and supervisor
+exchange the version 3 authorization byte on a private socket before
+starting a worker. If the socket closes early, the supervisor waits for
+launcher exit and drains diagnostics before classifying missing
+authorization. A parsed setup stage takes precedence over a generic
+`SandboxSetup` result. The namespace worker has its own process group.
 
-A private close-on-exec channel carries the worker's exit status and
-reports the launcher errno through `Failure::Exec` and
-`Status::LaunchFailed`. That outcome leaves plugin quarantine alone.
-Plugin exits 126 and 127 remain ordinary `BadExit` results.
+The private close-on-exec channel carries the worker's wait status.
+A failed exec also carries its errno through `Failure::Exec` and
+`Status::LaunchFailed`. The reported exit status belongs to the worker.
+An exec failure leaves plugin quarantine alone. Ordinary plugin exits
+126 and 127 remain `BadExit` results.
 
 `sandbox::Config` holds the `launcher`, trusted `library_paths` and
 `resources`. `Config::system` selects existing system library paths.
@@ -87,8 +92,8 @@ at `Stage::ProcessIsolation`. Filter installation failure stops setup at
 `no_new_privileges`, `descriptors_closed`, `environment_scrubbed`,
 `private_working_directory`, `core_dumps_disabled` and
 `process_limit_enforced`. Setup `Stage` values are `Arguments`, `Paths`,
-`Descriptors`, `NoNewPrivileges`, `CoreDumps`, `Resources` and
-`Filesystem`, `ProcessIsolation` and `Seccomp`. An early launch failure or
+`Descriptors`, `NoNewPrivileges`, `CoreDumps`, `Resources`,
+`Filesystem`, `ProcessIsolation`, `Seccomp` and `Protocol`. An early launch failure or
 cancellation may leave capabilities Unverified. A sandbox stage failure
 becomes `Failure::SandboxStage { stage }` and `Status::PreparationFailed`.
 The queue exposes `StartFailed(StartError::Stage(...))`. The attempt leaves
@@ -217,3 +222,26 @@ verified scans are published. The parser enforces a 1 MiB limit and
 refuses unknown versions. Publication syncs a private sibling file,
 atomically replaces the registry, then syncs the directory. A failure
 before replacement preserves the previous complete registry.
+
+
+## Scanner helper and VM verification
+
+`xyn-plugin-scan --scanner ABSOLUTE [--launcher ABSOLUTE] [--library ABSOLUTE]...`
+discovers installed plug-ins, dispatches verified staged scans and
+publishes the registry. It locates `xyn-scan-sandbox` beside the helper
+unless a launcher is supplied. Pass explicit read/execute library paths
+for a scanner's Nix closure. `--help` exits 0. A complete scan exits 0.
+A partial scan exits 1 and publishes only the successful entries. A
+configuration, discovery, launcher or publication refusal exits 2.
+A refused launcher leaves the previous registry in place.
+
+VM checks for Claude
+
+- Verify unprivileged user and PID namespace creation, orphan reaping,
+  timeout and cancellation with the deployed scanner and validator.
+  Confirm that old launchers and failed setup leave the plug-in unscanned.
+- Verify the real kernel's seccomp network and process-group enforcement
+  and report Landlock enforcement and ABI separately.
+- Scan sanctioned VST3, LV2 and CLAP fixtures from real Nix profiles,
+  verify canonical targets and inspect the published registry. Exercise
+  the daemon reader when its registry wiring is available.

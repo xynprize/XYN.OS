@@ -228,7 +228,11 @@ batch and enforces the requested delay and policy.
 `live::Monitor` starts an installed `pw-dump --monitor` with a private output
 pipe. Poll it on the control plane. Complete JSON arrays update the same
 registry and stable graph used by saved dumps. `Snapshot::source` identifies
-live and file observations. A read or format failure or a child exit marks
+live and file observations. `Replay::push` and `Monitor::poll` yield an
+ordered diff for each completed batch. `Monitor::poll_with` passes each
+batch's complete graph and diff to its callback before processing the next
+batch. Read chunk boundaries do not change the publication sequence.
+A read or format failure or a child exit marks
 the last graph stale and schedules a fresh connection with bounded backoff.
 A new connection rebuilds its registry so removed objects cannot survive a
 restart. The stream bounds each line to 64 KiB, each batch and registry
@@ -237,11 +241,42 @@ payload to 1 MiB, and the registry to 4,096 objects and pending identities.
 ## Live Patch application
 
 `patch_apply::Applier` accepts a validated `Plan` and a fresh live monitor.
-Dry-run returns exact argv and the expected graph. Apply verifies the
-graph and endpoint identities before each invocation and waits for monitor
-confirmation after it. On failure it reverses confirmed changes in reverse
-order, checks connection generation and identities before every rollback,
-and reports the observed graph and any unresolved rollback. Removals use
-the individual link ID. Explicit successful removals are removed from
-device hotplug history. Recording defers live route changes. Delay,
-downmix and other channel transforms require a different adapter.
+Dry-run returns exact argv and the expected graph. Before each invocation
+and rollback, the applier reads the monitor to an idle batch boundary
+within the configured wait budget and at most 128 reads. An unfinished
+or continuously queued stream that exhausts either bound yields
+`MonitorBusy`. Connection changes or a stale graph yield `Stale`.
+
+Apply checks the expected link prefix, current port identities and the
+inputs that determine valid routes. Observed sample rates and display
+metadata can change while the planned routes remain valid. A replacement
+expects the old link identity before removal, confirms its absence,
+and then confirms the identity reported for the re-added route. Each
+command waits for monitor confirmation before advancing.
+
+On failure the applier reverses confirmed changes in reverse order and
+reports the observed graph and any unresolved rollback. Removals target
+individual link IDs. Successful explicit removals that remain absent
+are removed from device hotplug history. Recording defers live route
+changes. Delay, downmix and other channel transforms require a different
+adapter. PipeWire CLI commands have no atomic comparison against external
+changes between the observation and command.
+
+## Live Trace helper and VM verification
+
+`xyn-trace --once` prints the first complete live graph and exits.
+`xyn-trace --follow` prints one JSON line for each complete monitor batch
+and marks the last graph stale on interruption. Each line includes
+`source`, `stale` and `graph`. The graph carries stable node and port
+keys with links and ambiguity summaries. This local interface includes
+graph identities. The diagnostic dump helper provides sanitized reports.
+`--help` exits 0. An invalid invocation or unavailable initial graph exits 2.
+
+VM checks for Claude
+
+- Record real monitor batches and compare the resulting graph with a
+  contemporaneous `pw-dump`. Exercise hotplug, rate changes, process
+  restart, stale observations and ordered follow output.
+- Apply and remove real links through `pw-link`, including replacement,
+  an interrupted plan and rollback. Verify that busy and conflicting
+  graphs refuse further dispatch and recording defers route changes.

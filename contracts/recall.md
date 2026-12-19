@@ -138,3 +138,15 @@ a new grant. The fake-child regression observed termination and reap
 within 500 ms. Child exit, pipe failure and deliberate stop end the
 source with the existing disconnect marker. A fresh capture needs a new
 source, so a crash cannot silently stitch recordings.
+
+
+VM checks for Claude
+
+- Bind each authorized source to its observed PipeWire node serial.
+  Verify sink monitoring, the configured rate and channels, and no
+  capture fallback when the selected node disappears.
+- Capture a known signal through real `pw-record` and compare the ring
+  samples. Measure revoke and expiry from control request through child
+  termination. Check that a regrant excludes old pipe data.
+- Stop and disconnect the real recorder during capture. Verify that
+  both the ring and its timeline disclose the discontinuity.

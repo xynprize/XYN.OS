@@ -638,3 +638,49 @@ final workspace Clippy passed with the shared fixture.
 - 25b defers authorization EOF until launcher exit, after draining stderr. A typed setup stage takes precedence. All 33 scanner supervisor tests passed.
 - 26a uses private restart test directories and publishes each complete graph batch in wire order. A single read and split reads produced identical diffs.
 - 27a drains queued monitor batches within a bound before dispatch, compares route validation inputs separately from observed rates, and expects absence after a confirmed removal. The queued-conflict, incomplete-batch, active-format and replacement tests failed before the fix and passed after it.
+
+## Prompt 29 — done (Block V)
+
+`86c016c` on `codex/c3-plugin-paths` resolves Nix and user search roots,
+enforces store boundaries for discovered entry links, inspects LV2
+bundles, and publishes a versioned daemon-readable registry. The fake
+profile and interrupted-write checks passed. The output keeps explicit
+environment overrides ahead of home directories and Nix profiles.
+
+## Prompt 30 — done (Block V)
+
+`2c741ad` on `codex/c3-helper-binaries` exposes the scanner registry
+publisher and live Trace JSON Lines helpers. Integration coverage
+verified both help paths, complete and partial scans, refused publication
+with the previous registry intact, and once and follow graph output.
+
+## Prompt 31 — done (Block V)
+
+The scanner, Trace, Patch and Recall contracts describe the protocol,
+failure ordering, live batching and route checks, registry schema,
+helper outputs, and remaining VM checks. Claude owns Nix packaging
+validation, real-kernel sandbox checks and PipeWire fixture capture.
+Daemon registry loading remains with the daemon owner. Chain 4
+implementation is complete through 31.
+
+Block V reused locked `tempfile` 3.27.0 (MIT or Apache-2.0) for Trace
+tests. No crate versions changed. Roll back prompts by reverting the
+relevant implementation on its branch and merging the revert forward.
+
+### Block V validation
+
+On Rust 1.99.1 with umask 022, each revision passed
+`cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings` and
+`cargo test --workspace --locked`.
+
+| Work | Tested commit | Passed | Failed | Ignored |
+| --- | --- | ---: | ---: | ---: |
+| 25b, 26a, 27a | `55994d5` | 500 | 0 | 7 |
+| 29 | `86c016c` | 502 | 0 | 7 |
+| 30 | `2c741ad` | 504 | 0 | 7 |
+| 31 | `6780239` | 504 | 0 | 7 |
+
+The seven ignored entries are six FFmpeg-dependent tests and one daemon
+subprocess fixture. `scripts/check` stopped because Nix is unavailable.
+The VM checks in the contracts remain pending.
