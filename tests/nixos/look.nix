@@ -114,6 +114,12 @@ pkgs.testers.runNixOSTest {
     with subtest("the shell window opens on the control service"):
         machine.wait_for_unit("xyn-control-preview.service", "developer")
         machine.wait_for_unit("xyn-shell.service", "developer", timeout=120)
+        # Check the running service PATH, since the login shell can see extra players.
+        as_dev(
+            r"""pid=$(systemctl --user show xyn-shell.service -p MainPID --value)
+            path=$(tr "\000" "\n" < /proc/$pid/environ | sed -n "s/^PATH=//p")
+            PATH="$path" command -v pw-play"""
+        )
         time.sleep(15)
         machine.screenshot("desktop")
         # Still running: the shell gives up and exits when the service does not answer.
