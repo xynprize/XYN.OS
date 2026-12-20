@@ -191,3 +191,5 @@ Built the PR head alone from an LF git archive in WSL Ubuntu with nix build -L -
 Replayed live135stock.py (the original live135.py with actions135stock.txt stopping before the override) via the driver's --test-script option. Evidence under evidence/stock135 includes build, retry, look and stock logs, screenshots and preview135.wav. The shell resolved PipeWire 1.6.11's pw-play and PID 1822 played Tone.wav. Running evidence/rms135.py on the sink capture measured left-channel RMS 0.000000 during the first second, 0.176775 at 1 kHz over seconds 2-7 and 0.158007 overall. This is VM playback evidence only.
 
 The rack drop created the Tone instrument. The original playlist coordinates missed because the imported sample shifted down and the recorded folder click collapsed Test Kit.
+
+PASS on a fresh stock guest with live135drag.py and actions135drag.txt. Dragging the shifted row from (49,188) to (636,205) created the Tone audio track alongside the Tone instrument. The final project.get confirms a clip starting at sample 192000 (bar 3) with length 576000 samples. See evidence/stock135/drag/clip135.png and fix135drag3.log in that directory. Driver exit 0.

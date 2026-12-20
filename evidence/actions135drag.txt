@@ -1,0 +1,10 @@
+mouse 39 160
+shot open135
+capture 49 175
+mouse 49 175 480 603
+shot rack135
+project
+mouse 49 188 636 205
+shot clip135
+project
+end
