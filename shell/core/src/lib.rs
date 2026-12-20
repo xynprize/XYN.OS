@@ -13,6 +13,7 @@ pub mod chrome;
 pub mod desk;
 pub mod hint;
 pub mod keys;
+pub mod library;
 pub mod mixer;
 pub mod paint;
 pub mod playlist;

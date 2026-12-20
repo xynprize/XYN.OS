@@ -399,6 +399,20 @@ impl Rack {
         }
     }
 
+    /// The row at a height of the view, wherever across it: a row partly under the header or the foot is not
+    /// drawn, so it is not there.
+    pub fn line_at(&self, view: View, y: f32) -> Option<usize> {
+        if y < HEADER || y >= view.height - FOOT {
+            return None;
+        }
+        let y = y + view.top;
+        (0..self.lines.len()).find(|&line| {
+            let top = self.top_of(line);
+            let shown = top - view.top;
+            shown >= HEADER && shown + ROW <= view.height - FOOT && y >= top && y < top + ROW
+        })
+    }
+
     /// What is under a point of the view.
     pub fn spot(&self, view: View, x: f32, y: f32) -> Option<Spot> {
         if y < HEADER {
@@ -408,13 +422,8 @@ impl Rack {
         if y >= view.height - FOOT {
             return (NAME_X..=NAME_X + NAME_W).contains(&x).then_some(Spot::Add);
         }
+        let line = self.line_at(view, y)?;
         let (x, y) = (x + view.left, y + view.top);
-        // A row partly under the header or the foot is not drawn, so it cannot be pressed either.
-        let line = (0..self.lines.len()).find(|&line| {
-            let top = self.top_of(line);
-            let shown = top - view.top;
-            shown >= HEADER && shown + ROW <= view.height - FOOT && y >= top && y < top + ROW
-        })?;
         let row = &self.lines[line];
         let middle = self.top_of(line) + ROW / 2.0;
         if x >= STEPS_X {
