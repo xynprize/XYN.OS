@@ -121,3 +121,9 @@ PASS VirtualBox profile. xyn.apps.score enabled and exactly one xyn-score in env
 | 03-polyrhythm | PASS | PASS | 0.010473 |
 
 No decision needed for #151.
+
+## #135 sample browser
+
+Job f1583ca9-b1a0-41b7-ab4d-bbcbf3cca6ae. Fetched origin/main at 5bf5f90, advanced from e09f35b and unchanged since #151. Integrated #135 head 27e73f6 into 078d3ca as f722fce without conflicts (evidence/merge-135.log). This rerun supersedes the original #135 exclusion. No product edits.
+
+Exported with git -c core.autocrlf=false archive f722fce -- . ':!evidence' ':!REPORT.md' to /tmp/x135f722 in WSL. Used the throttled Execution command above with look-vm.driver. Test harness evidence/live135.py uses the stock guest with a generated 12-second 1 kHz mono WAV, a live shell.json update, tablet input through QMP and PipeWire sink-monitor capture. The silent control service handles project edits. Browser audition uses the shell's external player.
