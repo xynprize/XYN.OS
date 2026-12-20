@@ -127,6 +127,8 @@ in
         ];
         systemd.user.services.xyn-shell = {
           description = "XynOS shell window";
+          # Sample audition launches pw-play by name from the user service.
+          path = [ pkgs.pipewire ];
           wantedBy = [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           # xynd says it is ready once its socket is bound, so the window opens on a service that answers.
