@@ -23,7 +23,7 @@ def gesture(x,y,u=None,v=None):
 machine.start()
 machine.wait_for_unit("display-manager.service")
 machine.wait_until_succeeds("pgrep -f sddm-greeter",timeout=120)
-time.sleep(10)
+time.sleep(40)
 machine.send_chars("xyn\n")
 machine.wait_until_succeeds("pgrep -u developer plasmashell",timeout=180)
 machine.wait_for_unit("xyn-shell.service","developer",timeout=180)

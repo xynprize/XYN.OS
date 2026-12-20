@@ -1,0 +1,1314 @@
+[2m[0.00s][0m Machine state will be reset. To keep it, pass --keep-machine-state
+[2m[0.00s][0m [1m[32mstart all VLans[0m
+[2m[0.01s][0m (finished: start all VLans, in 0.01 seconds)
+[2m[0.01s][0m Test will time out and terminate in 3600.0 seconds
+[2m[0.01s][0m [1m[32mrun the VM test script[0m
+[2m[0.06s][0m machine: starting vm
+[2mmachine # Disk image does not exist, creating the virtualisation disk image...[0m
+[2m[2.08s][0m machine: QEMU running (pid 13581)
+[2mmachine # Formatting '/run/user/1000/vm-state-machine/tmp.3ZqjuB2n7D', fmt=raw size=1073741824[0m
+[2m[2.08s][0m machine: [1m[32mwaiting for unit display-manager.service[0m
+[2mmachine # mke2fs 1.47.4 (6-Mar-2025)[0m
+[2m[2.08s][0m machine: [1m[32mwaiting for the VM to finish booting[0m
+[2mmachine # Discarding device blocks:      0/262144             done[0m
+[2mmachine # Creating filesystem with 262144 4k blocks and 65536 inodes[0m
+[2mmachine # Filesystem UUID: ed1d62cc-3d56-4aef-b9c1-a4b06f04f9e7[0m
+[2mmachine # Superblock backups stored on blocks:[0m
+[2mmachine # 	32768, 98304, 163840, 229376[0m
+[2mmachine # [0m
+[2mmachine # Allocating group tables: 0/8   done[0m
+[2mmachine # Writing inode tables: 0/8   done[0m
+[2mmachine # Creating journal (8192 blocks): done[0m
+[2mmachine # Writing superblocks and filesystem accounting information: 0/8   done[0m
+[2mmachine # [0m
+[2mmachine # Virtualisation disk image created.[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-20T05:08:17Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)[0m
+[2mmachine # [2026-12-20T05:08:17Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether[0m
+[2mmachine # [2026-12-20T05:08:17Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-20T05:08:17Z INFO  virtiofsd] Waiting for vhost-user socket connection...[0m
+[2mmachine # [2026-12-20T05:08:19Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # [2026-12-20T05:08:19Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # [2026-12-20T05:08:19Z INFO  virtiofsd] Client connected, servicing requests[0m
+[2mmachine # VNC server running on 127.0.0.1:5900[0m
+[2m[32.17s][0m machine: Guest root shell did not produce any data yet...
+[2m[32.17s][0m machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+[2mmachine # [    1.351335] systemd-modules-load[110]: Using 4 probe threads[0m
+[2mmachine # [    1.354319] systemd-vconsole-setup[113]: [0;1;39mConfiguration of first virtual console was skipped, ignoring remaining ones.[0m[0m
+[2mmachine # [    1.358263] systemd-modules-load[110]: Inserted module 'virtio_balloon'[0m
+[2mmachine # [    1.360921] systemd-modules-load[110]: Inserted module 'virtio_gpu'[0m
+[2mmachine # [    1.363126] systemd-modules-load[110]: Inserted module 'dm_mod'[0m
+[2mmachine # [    1.365368] systemd-modules-load[110]: Inserted module 'bochs'[0m
+[2mmachine # [    1.367611] systemd[1]: Starting Create System Files and Directories...[0m
+[2mmachine # [    1.370340] systemd[1]: Finished Apply Kernel Variables.[0m
+[2mmachine # [    1.372487] systemd[1]: Finished Create System Files and Directories.[0m
+[2mmachine # [    1.375143] systemd[1]: Started Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [    1.379969] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [    1.382593] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [    1.384567] systemd[1]: Stopping Virtual Console Setup...[0m
+[2mmachine # [    1.386552] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    1.390124] systemd[1]: Finished Coldplug All udev Devices.[0m
+[2mmachine # [    1.394418] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [    1.396880] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [    1.400674] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    1.414097] systemd-vconsole-setup[162]: [0;1;39mConfiguration of first virtual console was skipped, ignoring remaining ones.[0m[0m
+[2mmachine # [    1.417881] systemd[1]: Finished Virtual Console Setup.[0m
+[2mmachine # [    1.419802] systemd[1]: Reached target System Initialization.[0m
+[2mmachine # [    1.421905] systemd[1]: Starting Show Plymouth Boot Screen...[0m
+[2mmachine # [    1.440188] systemd[1]: Received SIGRTMIN+20 from PID 174 (plymouthd).[0m
+[2mmachine # [    1.471221] systemd[1]: Received SIGRTMIN+20 from PID 174 (plymouthd).[0m
+[2mmachine # [    1.495757] systemd[1]: Started Show Plymouth Boot Screen.[0m
+[2mmachine # [    1.499731] systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid[0m
+[2mmachine # [    1.505379] systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.[0m
+[2mmachine # [    1.508494] systemd[1]: Reached target Path Units.[0m
+[2mmachine # [    1.510464] systemd[1]: Reached target Basic System.[0m
+[2mmachine # [    1.539828] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [    1.542849] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [    1.545318] systemd[1]: Stopping Virtual Console Setup...[0m
+[2mmachine # [    1.548034] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    1.550711] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.[0m
+[2mmachine # [    1.553813] systemd[1]: Stopped Virtual Console Setup.[0m
+[2mmachine # [    1.556075] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    1.569256] systemd-vconsole-setup[201]: [0;1;39mAll allocated virtual consoles are busy, will not configure key mapping and font.[0m[0m
+[2mmachine # [    1.574290] systemd[1]: Finished Virtual Console Setup.[0m
+[2mmachine # [    1.585635] systemd[1]: Found device /dev/disk/by-label/nixos.[0m
+[2mmachine # [    1.588385] systemd[1]: Reached target Initrd Root Device.[0m
+[2mmachine # [    1.591082] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...[0m
+[2mmachine # [    1.606719] systemd-fsck[219]: nixos: clean, 12/65536 files, 13019/262144 blocks[0m
+[2mmachine # [    1.612689] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.[0m
+[2mmachine # [    2.304090] systemd[1]: Mounting /sysroot...[0m
+[2mmachine # [    2.403253] systemd[1]: Mounted /sysroot.[0m
+[2mmachine # [    2.404712] systemd[1]: Reached target Initrd Root File System.[0m
+[2mmachine # [    2.408763] systemd[1]: Mounting /sysroot/nix/.ro-store...[0m
+[2mmachine # [    2.414798] systemd[1]: Mounting /sysroot/nix/.rw-store...[0m
+[2mmachine # [    2.417829] systemd[1]: Mounting /sysroot/run...[0m
+[2mmachine # [    2.420170] systemd[1]: Mounting /sysroot/tmp/shared...[0m
+[2mmachine # [    2.422375] systemd[1]: Mounting /sysroot/tmp/xchg...[0m
+[2mmachine # [    2.424107] systemd[1]: Starting Mountpoints Configured in the Real Root...[0m
+[2mmachine # [    2.426544] systemd[1]: Mounted /sysroot/nix/.ro-store.[0m
+[2mmachine # [    2.428551] systemd[1]: Mounted /sysroot/nix/.rw-store.[0m
+[2mmachine # [    2.430266] systemd[1]: Mounted /sysroot/run.[0m
+[2mmachine # [    2.431913] systemd[1]: Mounted /sysroot/tmp/xchg.[0m
+[2mmachine # [    2.433776] systemd-sysroot-fstab-check[251]: /sysroot should be mounted in the initrd, will request daemon-reload.[0m
+[2mmachine # [    2.437291] systemd[1]: Mounted /sysroot/tmp/shared.[0m
+[2mmachine # [    2.439251] systemd[1]: Starting rw-sysroot-nix-store.service...[0m
+[2mmachine # [    2.441060] systemd[1]: [0;1;39mReload requested from client PID 251 ('systemd-sysroot') (unit initrd-parse-etc.service)...[0m[0m
+[2mmachine # [    2.446193] systemd[1]: Reloading...[0m
+[2mmachine # [    2.472463] systemd[1]: Reloading finished in 37 ms.[0m
+[2mmachine # [    2.482155] systemd-sysroot-fstab-check[251]: Requesting initrd-fs.target/start/replace...[0m
+[2mmachine # [    2.484491] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.[0m
+[2mmachine # [    2.486703] systemd[1]: Finished rw-sysroot-nix-store.service.[0m
+[2mmachine # [    2.488523] systemd-sysroot-fstab-check[251]: Requesting swap.target/start/replace...[0m
+[2mmachine # [    2.490789] systemd[1]: Starting rw-sysroot-nix-store.service...[0m
+[2mmachine # [    2.492465] systemd[1]: initrd-parse-etc.service: Deactivated successfully.[0m
+[2mmachine # [    2.494603] systemd[1]: Finished Mountpoints Configured in the Real Root.[0m
+[2mmachine # [    2.496558] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.[0m
+[2mmachine # [    2.500130] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.[0m
+[2mmachine # [    2.502156] systemd[1]: Finished rw-sysroot-nix-store.service.[0m
+[2mmachine # [    3.304994] systemd[1]: Mounting /sysroot/nix/store...[0m
+[2mmachine # [    3.325362] systemd[1]: Mounted /sysroot/nix/store.[0m
+[2mmachine # [    3.326921] systemd[1]: Reached target Initrd File Systems.[0m
+[2mmachine # [    3.328653] systemd[1]: Starting Find NixOS closure...[0m
+[2mmachine # [    3.330675] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...[0m
+[2mmachine # [    3.338605] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.[0m
+[2mmachine # [    3.341542] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.[0m
+[2mmachine # [    3.345834] systemd[1]: Finished Find NixOS closure.[0m
+[2mmachine # [    3.347314] systemd[1]: Reached target Initrd Default Target.[0m
+[2mmachine # [    3.349187] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...[0m
+[2mmachine # [    3.357520] systemd[1]: Stopped target Initrd Default Target.[0m
+[2mmachine # [    3.359332] systemd[1]: Stopped target Basic System.[0m
+[2mmachine # [    3.361168] systemd[1]: Stopped target Initrd Root Device.[0m
+[2mmachine # [    3.363053] systemd[1]: Stopped target Path Units.[0m
+[2mmachine # [    3.364788] systemd[1]: Stopped target Slice Units.[0m
+[2mmachine # [    3.366655] systemd[1]: Stopped target Socket Units.[0m
+[2mmachine # [    3.368364] systemd[1]: Stopped target System Initialization.[0m
+[2mmachine # [    3.370454] systemd[1]: Stopped target Swaps.[0m
+[2mmachine # [    3.371933] systemd[1]: Stopped target Timer Units.[0m
+[2mmachine # [    3.373453] systemd[1]: dbus.socket: Deactivated successfully.[0m
+[2mmachine # [    3.375339] systemd[1]: Closed D-Bus System Message Bus Socket.[0m
+[2mmachine # [    3.376937] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.[0m
+[2mmachine # [    3.379051] systemd[1]: Stopped Find NixOS closure.[0m
+[2mmachine # [    3.380613] systemd[1]: Starting Plymouth switch root service...[0m
+[2mmachine # [    3.382448] systemd[1]: Starting rw-sysroot-nix-store.service...[0m
+[2mmachine # [    3.384324] systemd[1]: systemd-sysctl.service: Deactivated successfully.[0m
+[2mmachine # [    3.386487] systemd[1]: Stopped Apply Kernel Variables.[0m
+[2mmachine # [    3.388251] systemd[1]: systemd-modules-load.service: Deactivated successfully.[0m
+[2mmachine # [    3.390284] systemd[1]: Stopped Load Kernel Modules.[0m
+[2mmachine # [    3.392054] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.[0m
+[2mmachine # [    3.394687] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.[0m
+[2mmachine # [    3.397529] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.[0m
+[2mmachine # [    3.399813] systemd[1]: Stopped Create System Files and Directories.[0m
+[2mmachine # [    3.401720] systemd[1]: Stopped target Local File Systems.[0m
+[2mmachine # [    3.403507] systemd[1]: Stopped target Preparation for Local File Systems.[0m
+[2mmachine # [    3.405676] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.[0m
+[2mmachine # [    3.408130] systemd[1]: Stopped Coldplug All udev Devices.[0m
+[2mmachine # [    3.409949] systemd[1]: Stopping Rule-based Manager for Device Events and Files...[0m
+[2mmachine # [    3.412077] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.[0m
+[2mmachine # [    3.414655] systemd[1]: Finished rw-sysroot-nix-store.service.[0m
+[2mmachine # [    3.416832] systemd[1]: initrd-cleanup.service: Deactivated successfully.[0m
+[2mmachine # [    3.419108] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.[0m
+[2mmachine # [    3.421315] systemd[1]: systemd-udevd.service: Deactivated successfully.[0m
+[2mmachine # [    3.423489] systemd[1]: Stopped Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [    3.425955] systemd[1]: Finished Plymouth switch root service.[0m
+[2mmachine # [    3.427669] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.[0m
+[2mmachine # [    3.430209] systemd[1]: Closed udev Varlink Socket.[0m
+[2mmachine # [    3.431581] systemd[1]: Starting Cleanup udev Database...[0m
+[2mmachine # [    3.433128] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.[0m
+[2mmachine # [    3.435744] systemd[1]: Stopped Create Static Device Nodes in /dev.[0m
+[2mmachine # [    3.437879] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.[0m
+[2mmachine # [    3.440767] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.[0m
+[2mmachine # [    3.442875] systemd[1]: kmod-static-nodes.service: Deactivated successfully.[0m
+[2mmachine # [    3.445308] systemd[1]: Stopped Create List of Static Device Nodes.[0m
+[2mmachine # [    3.447540] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.[0m
+[2mmachine # [    3.450210] systemd[1]: Finished Cleanup udev Database.[0m
+[2mmachine # [    3.451846] systemd[1]: Reached target Switch Root.[0m
+[2mmachine # [    3.453221] systemd[1]: Starting NixOS Activation...[0m
+[2mmachine # [    3.641515] initrd-nixos-activation-start[296]: booting system configuration /nix/store/8ps2pg5gzk97x39v87magda0824zss3h-nixos-system-machine-test[0m
+[2mmachine # [    3.704473] initrd-nixos-activation-start[296]: running activation script...[0m
+[2mmachine # [    4.156614] initrd-nixos-activation-start[319]: setting up /etc...[0m
+[2mmachine # [    4.524529] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.[0m
+[2mmachine # [    4.526522] systemd[1]: Finished NixOS Activation.[0m
+[2mmachine # [    4.527704] systemd[1]: Starting Switch Root...[0m
+[2mmachine # [    4.548514] systemd[1]: [0;1;39mSwitching root.[0m[0m
+[2mmachine # [    6.615624] systemd[1]: Queued start job for default target Graphical Interface.[0m
+[2mmachine # [    6.626431] systemd[1]: systemd-journald.service: Deactivated successfully.[0m
+[2mmachine # [    6.629486] systemd-modules-load[393]: Using 4 probe threads[0m
+[2mmachine # [    6.632269] systemd-oomd[394]: [0;1;33m[0;1;38:5:185mNo swap; memory pressure usage will be degraded[0m[0m
+[2mmachine # [    6.635826] systemd-modules-load[393]: Module 'cpufreq_performance' is built in[0m
+[2mmachine # [    6.639209] systemd-modules-load[393]: Inserted module 'loop'[0m
+[2mmachine # [    6.672122] systemd[1]: Finished Remount Root and Kernel File Systems.[0m
+[2mmachine # [    6.674507] systemd[1]: Listening on Disk Image Download Service Socket.[0m
+[2mmachine # [    6.680062] systemd[1]: Starting Flush Journal to Persistent Storage...[0m
+[2mmachine # [    6.682441] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore[0m
+[2mmachine # [    6.705162] systemd[1]: Starting Load/Save OS Random Seed...[0m
+[2mmachine # [    6.708726] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [    6.711687] systemd[1]: Finished Coldplug All udev Devices.[0m
+[2mmachine # [    6.742859] systemd-modules-load[393]: Inserted module 'snd_rawmidi'[0m
+[2mmachine # [    6.747383] systemd-modules-load[393]: Inserted module 'snd_seq'[0m
+[2mmachine # [    6.817331] systemd[1]: Finished Load Kernel Modules.[0m
+[2mmachine # [    6.823869] systemd[1]: Starting Firewall...[0m
+[2mmachine # [    6.832604] systemd[1]: Starting Apply Kernel Variables...[0m
+[2mmachine # [    6.946668] systemd[1]: Finished Load/Save OS Random Seed.[0m
+[2mmachine # [    6.948422] systemd[1]: Finished Flush Journal to Persistent Storage.[0m
+[2mmachine # [    6.950386] systemd[1]: Reached target First Boot Complete.[0m
+[2mmachine # [    7.130392] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.[0m
+[2mmachine # [    7.201075] systemd[1]: Starting Create Static Device Nodes in /dev...[0m
+[2mmachine # [    7.209901] systemd[1]: Finished Apply Kernel Variables.[0m
+[2mmachine # [    7.249159] systemd[1]: Finished Create Static Device Nodes in /dev.[0m
+[2mmachine # [    7.251516] systemd[1]: Reached target Preparation for Local File Systems.[0m
+[2mmachine # [    7.253734] systemd[1]: Starting Rule-based Manager for Device Events and Files...[0m
+[2mmachine # [    7.385310] systemd[1]: Mounting /run/wrappers...[0m
+[2mmachine # [    7.388392] systemd[1]: Mounting Kernel Configuration File System...[0m
+[2mmachine # [    7.434563] systemd[1]: Mounted /run/wrappers.[0m
+[2mmachine # [    7.436090] systemd[1]: Mounted Kernel Configuration File System.[0m
+[2mmachine # [    7.438512] systemd[1]: Reached target Local File Systems.[0m
+[2mmachine # [    7.440621] systemd[1]: Listening on Boot Loader Control Service Socket.[0m
+[2mmachine # [    7.443349] systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...[0m
+[2mmachine # [    7.446272] systemd[1]: Starting register-nix-paths.service...[0m
+[2mmachine # [    7.448655] systemd[1]: Starting Create SUID/SGID Wrappers...[0m
+[2mmachine # [    7.451248] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.[0m
+[2mmachine # [    7.454802] systemd[1]: Starting Save Transient machine-id to Disk...[0m
+[2mmachine # [    7.457629] systemd[1]: Starting Create System Files and Directories...[0m
+[2mmachine # [    7.527574] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.[0m
+[2mmachine # [    7.557125] systemd[1]: Finished Save Transient machine-id to Disk.[0m
+[2mmachine # [    7.613733] systemd[1]: Started Rule-based Manager for Device Events and Files.[0m
+[2mmachine # [    7.654743] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse[0m
+[2mmachine # [    7.665579] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.[0m
+[2mmachine # [    7.670823] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.[0m
+[2mmachine # [    7.821494] systemd[1]: Received SIGRTMIN+20 from PID 174 (plymouthd).[0m
+[2mmachine # [    7.933874] systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.[0m
+[2mmachine # [    8.022971] systemd[1]: Starting Virtual Console Setup...[0m
+[2mmachine # [    8.153168] systemd[1]: Finished Create System Files and Directories.[0m
+[2mmachine # [    8.230431] systemd[1]: Starting Rebuild Journal Catalog...[0m
+[2mmachine # [    8.233825] systemd[1]: Starting Record System Boot/Shutdown in UTMP...[0m
+[2mmachine # [    8.344383] mtp-probe[509]: checking bus 1, device 2: "/sys/devices/pci0000:00/0000:00:1d.7/usb1/1-1"[0m
+[2mmachine # [    8.347838] mtp-probe[509]: bus: 1, device: 2 was not an MTP device[0m
+[2mmachine # [    8.427388] systemd[1]: Condition check resulted in Virtio network device being skipped.[0m
+[2mmachine # [    8.431338] systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid[0m
+[2mmachine # [    8.437577] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore[0m
+[2mmachine # [    8.441872] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.[0m
+[2mmachine # [    8.445511] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67[0m
+[2mmachine # [    8.451053] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore[0m
+[2mmachine # [    8.455350] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [    8.458767] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os[0m
+[2mmachine # [    8.495488] systemd-vconsole-setup[512]: [0;1;39mAll allocated virtual consoles are busy, will not configure key mapping and font.[0m[0m
+[2mmachine # [    8.564082] systemd[1]: Finished Virtual Console Setup.[0m
+[2mmachine # [    8.695669] systemd[1]: Finished Record System Boot/Shutdown in UTMP.[0m
+[2mmachine # [    8.708844] systemd[1]: Finished Rebuild Journal Catalog.[0m
+[2mmachine # [    8.711668] systemd[1]: Starting Update is Completed...[0m
+[2mmachine # [    8.817318] systemd[1]: Finished Update is Completed.[0m
+[2mmachine # [    9.364400] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.[0m
+[2mmachine # [    9.366705] systemd[1]: Finished Create SUID/SGID Wrappers.[0m
+[2mmachine # [    9.460376] systemd[1]: Finished register-nix-paths.service.[0m
+[2mmachine # [    9.462100] systemd[1]: Reached target System Initialization.[0m
+[2mmachine # [    9.464339] systemd[1]: Started Discard unused filesystem blocks once a week.[0m
+[2mmachine # [    9.467129] systemd[1]: Started Refresh fwupd metadata regularly.[0m
+[2mmachine # [    9.469492] systemd[1]: Started Daily Cleanup of Temporary Directories.[0m
+[2mmachine # [    9.471906] systemd[1]: Reached target Timer Units.[0m
+[2mmachine # [    9.473671] systemd[1]: Listening on D-Bus System Message Bus Socket.[0m
+[2mmachine # [    9.476260] systemd[1]: Listening on Nix Daemon Socket.[0m
+[2mmachine # [    9.522794] systemd[1]: Listening on Authorization Manager Agent Helper.[0m
+[2mmachine # [    9.526041] systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).[0m
+[2mmachine # [    9.528915] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [    9.531960] systemd[1]: Reached target Socket Units.[0m
+[2mmachine # [    9.534368] systemd[1]: Reached target Basic System.[0m
+[2mmachine # [    9.537149] systemd[1]: Started backdoor.service.[0m
+[2mmachine # [    9.538941] systemd[1]: CPU Frequency Setup skipped, unmet condition check ConditionVirtualization=false[0m
+[2mmachine # [    9.542663] systemd[1]: Starting Import lastlog data into lastlog2 database...[0m
+[2mmachine # [    9.545369] systemd[1]: Starting Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [    9.565509] systemd[1]: Starting Post-Boot Actions...[0m
+[2mmachine # [    9.608220] systemd[1]: Started Reset console on configuration changes.[0m
+[2mmachine # [    9.611755] systemd[1]: Starting resolvconf update...[0m
+[2mmachine # [    9.614190] systemd[1]: Starting SSH Host Keys Generation...[0m
+[2mmachine # [    9.623128] systemd[1]: Starting D-Bus System Message Bus...[0m
+[2mmachine # [    9.689176] systemd[1]: Started Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [    9.692534] systemd[1]: Reached target Host and Network Name Lookups.[0m
+[2mmachine # [    9.695319] nsncd[652]: Dec 20 05:09:03.225 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"[0m
+[2mmachine # [    9.701118] systemd[1]: Reached target User and Group Name Lookups.[0m
+[2mmachine # [    9.703504] systemd[1]: Starting Accounts Service...[0m
+[2mmachine # [    9.706358] systemd[1]: Starting User Login Management...[0m
+[2mmachine # [    9.709413] systemd[1]: Finished Post-Boot Actions.[0m
+[2mmachine # connecting to host...[0m
+[2m[43.49s][0m machine: Guest shell says: b'Spawning backdoor root shell...\n'
+[2m[43.49s][0m machine: connected to guest root shell
+[2m[43.49s][0m machine: (connecting took 41.40 seconds)
+[2m[43.49s][0m machine: (finished: waiting for the VM to finish booting, in 41.40 seconds)
+[2mmachine # [   10.003434] systemd-logind[681]: New seat seat0.[0m
+[2mmachine # [   10.006402] systemd-logind[681]: Watching system buttons on /dev/input/event5 (QEMU Virtio Keyboard)[0m
+[2mmachine # [   10.009516] systemd-logind[681]: Watching system buttons on /dev/input/event4 (Power Button)[0m
+[2mmachine # [   10.012829] systemd-logind[681]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)[0m
+[2mmachine # [   10.016227] systemd[1]: Started User Login Management.[0m
+[2mmachine # [   10.022767] systemd[1]: Starting linger-users.service...[0m
+[2mmachine # [   10.045985] systemd[1]: Finished Import lastlog data into lastlog2 database.[0m
+[2mmachine # [   10.218323] systemd[1]: Stopped target Host and Network Name Lookups.[0m
+[2mmachine # [   10.220871] systemd[1]: Stopping Host and Network Name Lookups...[0m
+[2mmachine # [   10.223102] systemd[1]: Stopped target User and Group Name Lookups.[0m
+[2mmachine # [   10.225790] systemd[1]: Stopping User and Group Name Lookups...[0m
+[2mmachine # [   10.227844] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [   10.271415] systemd[1]: nscd.service: Deactivated successfully.[0m
+[2mmachine # [   10.273748] systemd[1]: Stopped Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [   10.304675] systemd[1]: Starting Name Service Cache Daemon (nsncd)...[0m
+[2mmachine # [   10.306400] sshd-keygen-start[710]: Generating public/private rsa key pair.[0m
+[2mmachine # [   10.306688] sshd-keygen-start[710]: Your identification has been saved in /etc/ssh/ssh_host_rsa_key[0m
+[2mmachine # [   10.308491] sshd-keygen-start[710]: Your public key has been saved in /etc/ssh/ssh_host_rsa_key.pub[0m
+[2mmachine # [   10.310353] sshd-keygen-start[710]: The key fingerprint is:[0m
+[2mmachine # [   10.311318] sshd-keygen-start[710]: SHA256:lrF4UUSUIyKv61mRuCWtEAe8GFuAy0dgVzOpNvnkJGY root@machine[0m
+[2mmachine # [   10.313104] sshd-keygen-start[710]: The key's randomart image is:[0m
+[2mmachine # [   10.313966] sshd-keygen-start[710]: +---[RSA 4096]----+[0m
+[2mmachine # [   10.315464] sshd-keygen-start[710]: |o=o..+.  +=.     |[0m
+[2mmachine # [   10.317337] sshd-keygen-start[710]: |+ +o..+ ..o      |[0m
+[2mmachine # [   10.318337] sshd-keygen-start[710]: |.*o.+o .o. .     |[0m
+[2mmachine # [   10.319640] sshd-keygen-start[710]: |+..E =.o =       |[0m
+[2mmachine # [   10.321236] sshd-keygen-start[710]: |  * X.* S        |[0m
+[2mmachine # [   10.322287] sshd-keygen-start[710]: |   ..B +         |[0m
+[2mmachine # [   10.323679] sshd-keygen-start[710]: |    o..          |[0m
+[2mmachine # [   10.325154] sshd-keygen-start[710]: |    .o           |[0m
+[2mmachine # [   10.326103] sshd-keygen-start[710]: |   .o            |[0m
+[2mmachine # [   10.327602] sshd-keygen-start[710]: +----[SHA256]-----+[0m
+[2mmachine # [   10.345304] systemd[1]: linger-users.service: Deactivated successfully.[0m
+[2mmachine # [   10.348089] systemd[1]: Finished linger-users.service.[0m
+[2mmachine # [   10.353222] dbus-broker-launch[658]: Looking up NSS user entry for 'systemd-timesync'...[0m
+[2mmachine # [   10.357215] dbus-broker-launch[658]: NSS returned no entry for 'systemd-timesync'[0m
+[2mmachine # [   10.357906] dbus-broker-launch[658]: Invalid user-name in /nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"[0m
+[2mmachine # [   10.522593] sshd-keygen-start[770]: Generating public/private ed25519 key pair.[0m
+[2mmachine # [   10.523220] sshd-keygen-start[770]: Your identification has been saved in /etc/ssh/ssh_host_ed25519_key[0m
+[2mmachine # [   10.524040] sshd-keygen-start[770]: Your public key has been saved in /etc/ssh/ssh_host_ed25519_key.pub[0m
+[2mmachine # [   10.525264] sshd-keygen-start[770]: The key fingerprint is:[0m
+[2mmachine # [   10.526411] sshd-keygen-start[770]: SHA256:NM3QhFtVoO9JnXjILjUYCxOBl+6GJdPufuozD3faS88 root@machine[0m
+[2mmachine # [   10.527850] sshd-keygen-start[770]: The key's randomart image is:[0m
+[2mmachine # [   10.529965] sshd-keygen-start[770]: +--[ED25519 256]--+[0m
+[2mmachine # [   10.531971] sshd-keygen-start[770]: |       .+*..oo.  |[0m
+[2mmachine # [   10.534087] sshd-keygen-start[770]: |      . +=o.     |[0m
+[2mmachine # [   10.535389] sshd-keygen-start[770]: |       +=o=      |[0m
+[2mmachine # [   10.536496] sshd-keygen-start[770]: |      o.=+ * + . |[0m
+[2mmachine # [   10.537893] sshd-keygen-start[770]: |       BS o O +  |[0m
+[2mmachine # [   10.539219] sshd-keygen-start[770]: |      . +  = +   |[0m
+[2mmachine # [   10.539943] sshd-keygen-start[770]: |       o. o *    |[0m
+[2mmachine # [   10.541267] sshd-keygen-start[770]: |        +o.* o   |[0m
+[2mmachine # [   10.542236] sshd-keygen-start[770]: |       o+*o o.E  |[0m
+[2mmachine # [   10.543648] sshd-keygen-start[770]: +----[SHA256]-----+[0m
+[2mmachine # [   10.545244] nsncd[747]: Dec 20 05:09:04.060 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"[0m
+[2mmachine # [   10.595703] systemd[1]: Started Name Service Cache Daemon (nsncd).[0m
+[2mmachine # [   10.599825] systemd[1]: Reached target Host and Network Name Lookups.[0m
+[2mmachine # [   10.601706] systemd[1]: Reached target User and Group Name Lookups.[0m
+[2mmachine # [   10.611752] systemd[1]: Finished Firewall.[0m
+[2mmachine # [   10.621894] systemd[1]: Finished resolvconf update.[0m
+[2mmachine # [   10.623729] systemd[1]: Reached target Preparation for Network.[0m
+[2mmachine # [   10.624640] systemd[1]: Starting DHCP Client...[0m
+[2mmachine # [   10.627345] sshd-keygen-start[798]: Generating public/private mldsa44-ed25519 key pair.[0m
+[2mmachine # [   10.628184] sshd-keygen-start[798]: Your identification has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key[0m
+[2mmachine # [   10.629526] sshd-keygen-start[798]: Your public key has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key.pub[0m
+[2mmachine # [   10.631115] sshd-keygen-start[798]: The key fingerprint is:[0m
+[2mmachine # [   10.633159] sshd-keygen-start[798]: SHA256:P/oTCbdeLUs4ilnqXplGb1pID2BAE21GlGCNMxL7gEA root@machine[0m
+[2mmachine # [   10.635292] sshd-keygen-start[798]: The key's randomart image is:[0m
+[2mmachine # [   10.636845] sshd-keygen-start[798]: +[MLDSA44-ED25519-+[0m
+[2mmachine # [   10.638331] sshd-keygen-start[798]: |oE.oBOo.         |[0m
+[2mmachine # [   10.640262] sshd-keygen-start[798]: |...o+o*          |[0m
+[2mmachine # [   10.642289] sshd-keygen-start[798]: |. o. =o          |[0m
+[2mmachine # [   10.643293] sshd-keygen-start[798]: |   o . .. .      |[0m
+[2mmachine # [   10.644225] sshd-keygen-start[798]: |    .   So + .   |[0m
+[2mmachine # [   10.644989] sshd-keygen-start[798]: |       o.O* + .  |[0m
+[2mmachine # [   10.646645] sshd-keygen-start[798]: |       =*oB= o   |[0m
+[2mmachine # [   10.648046] sshd-keygen-start[798]: |      +o.=o..    |[0m
+[2mmachine # [   10.649099] sshd-keygen-start[798]: |     oo o...     |[0m
+[2mmachine # [   10.650374] sshd-keygen-start[798]: +----[SHA256]-----+[0m
+[2mmachine # [   10.651485] systemd[1]: Starting Address configuration of eth1...[0m
+[2mmachine # [   10.658050] systemd[1]: Starting Extra networking commands....[0m
+[2mmachine # [   10.658789] systemd[1]: sshd-keygen.service: Deactivated successfully.[0m
+[2mmachine # [   10.663226] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.UPower' in service file '/nix/store/as5hzcms2ghyhy61y61z7nihsk44drni-upower-1.91.5/share/dbus-1/system-services/org.freedesktop.UPower.service'[0m[0m
+[2mmachine # [   10.670988] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.UDisks2' in service file '/nix/store/0z2bnmmdvq2x9pvgrjvis4kg5az8qwxc-udisks-2.11.2/share/dbus-1/system-services/org.freedesktop.UDisks2.service'[0m[0m
+[2mmachine # [   10.680554] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'net.hadess.PowerProfiles' in service file '/nix/store/5s5dc0ydqzdhk0r28a1hq4hdp3wnkkpc-power-profiles-daemon-0.30/share/dbus-1/system-services/net.hadess.PowerProfiles.service'[0m[0m
+[2mmachine # [   10.682055] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.UPower.PowerProfiles' in service file '/nix/store/5s5dc0ydqzdhk0r28a1hq4hdp3wnkkpc-power-profiles-daemon-0.30/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service'[0m[0m
+[2mmachine # [   10.683430] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.fwupd' in service file '/nix/store/pf42znmqxz9hknyx1scygapc0vggl622-fwupd-2.1.10/share/dbus-1/system-services/org.freedesktop.fwupd.service'[0m[0m
+[2mmachine # [   10.684121] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.GeoClue2' in service file '/nix/store/75wfn7zwmrwq3slmvxlnjraf93r3ph9n-geoclue-2.8.2/share/dbus-1/system-services/org.freedesktop.GeoClue2.service'[0m[0m
+[2mmachine # [   10.685478] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.Accounts' in service file '/nix/store/0nn04py8qy36bx63prdk4bjrks3m84l5-accountsservice-26.27.3/share/dbus-1/system-services/org.freedesktop.Accounts.service'[0m[0m
+[2mmachine # [   10.687445] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.RealtimeKit1' in service file '/nix/store/zvdwqm9ixf0i4s1wbvkwwaiwm1rm55xw-rtkit-0.14/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service'[0m[0m
+[2mmachine # [   10.688866] dbus-broker-launch[658]: [0;1;31mIgnoring duplicate name 'org.freedesktop.PolicyKit1' in service file '/nix/store/ylgd6gwn87ff2ixyi7ffsb5vkaciqsgs-polkit-128/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service'[0m[0m
+[2mmachine # [   10.691371] systemd[1]: Finished SSH Host Keys Generation.[0m
+[2mmachine # [   10.693475] systemd[1]: Started D-Bus System Message Bus.[0m
+[2mmachine # [   10.745562] dbus-broker-launch[658]: Ready[0m
+[2mmachine # [   10.808048] accounts-daemon[676]: [0;1;33m[0;1;38:5:185mUnable to open /etc/tcb: No such file or directory[0m[0m
+[2mmachine # [   10.889720] network-addresses-eth1-start[802]: adding address 192.168.1.1/24... done[0m
+[2mmachine # [   10.892785] dbus-broker-launch[658]: [0;1;33m[0;1;38:5:185mActivation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.[0m[0m
+[2mmachine # [   10.894380] accounts-daemon[676]: [0;1;33m[0;1;38:5:185mcouldn't list homed users: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer 'org.freedesktop.home1': activation request failed: unknown unit[0m[0m
+[2mmachine # [   10.905103] network-addresses-eth1-start[802]: adding address 2001:db8:1::1/64... done[0m
+[2mmachine # [   10.915207] systemd[1]: Starting Authorization Manager...[0m
+[2mmachine # [   10.915403] systemd[1]: Finished Address configuration of eth1.[0m
+[2mmachine # [   10.931261] dhcpcd[815]: dhcpcd-10.5.2 starting[0m
+[2mmachine # [   10.933346] dhcpcd[869]: dev: loaded udev[0m
+[2mmachine # [   11.013383] systemd[1]: Finished Extra networking commands..[0m
+[2mmachine # [   11.015906] systemd[1]: Reached target Network.[0m
+[2mmachine # [   11.050074] systemd[1]: Starting SSH Daemon...[0m
+[2mmachine # [   11.052776] systemd[1]: Starting Permit User Sessions...[0m
+[2mmachine # [   11.087936] polkitd[856]: Started polkitd version 128[0m
+[2mmachine # [   11.152371] systemd[1]: Finished Permit User Sessions.[0m
+[2mmachine # [   11.171085] systemd[1]: Starting Hold until boot process finishes up...[0m
+[2mmachine # [   11.196234] systemd[1]: Starting Terminate Plymouth Boot Screen...[0m
+[2mmachine # [   11.277575] systemd[1]: Started Authorization Manager.[0m
+[2mmachine # [   11.278940] sshd[875]: Server listening on 0.0.0.0 port 22.[0m
+[2mmachine # [   11.280082] sshd[875]: Server listening on :: port 22.[0m
+[2mmachine # [   11.280493] systemd[1]: Started SSH Daemon.[0m
+[2mmachine # [   11.285110] accounts-daemon[676]: started daemon version 26.27.3[0m
+[2mmachine # [   11.285820] systemd[1]: Started Accounts Service.[0m
+[2mmachine # [   11.306957] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.[0m
+[2mmachine # [   11.314714] dhcpcd[869]: eth0: waiting for carrier[0m
+[2mmachine # [   11.315167] dhcpcd[869]: eth0: carrier acquired[0m
+[2mmachine # [   11.322804] dhcpcd[869]: DUID 00:01:00:01:32:ba:1f:70:52:54:00:12:34:56[0m
+[2mmachine # [   11.323646] dhcpcd[869]: eth0: IAID 00:12:34:56[0m
+[2mmachine # [   11.325269] dhcpcd[869]: eth0: adding address fe80::5054:ff:fe12:3456[0m
+[2mmachine # [   11.337832] systemd[1]: Received SIGRTMIN+21 from PID 174 (plymouthd).[0m
+[2mmachine # [   11.341393] systemd[1]: Finished Hold until boot process finishes up.[0m
+[2mmachine # [   11.342327] systemd[1]: Finished Terminate Plymouth Boot Screen.[0m
+[2mmachine # [   11.343859] systemd[1]: Started Display Manager.[0m
+[2m[45.58s][0m machine: (finished: waiting for unit display-manager.service, in 43.50 seconds)
+[1m[33m??? Warning (UserWarning): [22mwait_until_succeeds(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+    File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+[0m[2m[45.58s][0m machine: [1m[32mwaiting for success: pgrep -f sddm-greeter[0m
+[1m[33m??? Warning (UserWarning): [22mexecute(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+    File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+[0m[2mmachine # [   12.009957] dhcpcd[869]: eth0: soliciting a DHCP lease[0m
+[2mmachine # [   12.122673] dhcpcd[869]: eth0: offered 10.0.2.15 from 10.0.2.2[0m
+[2mmachine # [   12.128364] dhcpcd[869]: eth0: probing address 10.0.2.15/24[0m
+[2m[46.00s][0m machine: (finished: waiting for success: pgrep -f sddm-greeter, in 0.41 seconds)
+[2mmachine # [   12.499584] sddm[910]: [0;90m[0;38:5:245mInitializing...[0m[0m
+[2mmachine # [   12.549679] dhcpcd[869]: eth0: soliciting an IPv6 router[0m
+[2mmachine # [   12.551952] dhcpcd[869]: eth0: Router Advertisement from fe80::2[0m
+[2mmachine # [   12.554485] dhcpcd[869]: eth0: adding address fec0::5054:ff:fe12:3456/64[0m
+[2mmachine # [   12.554669] dhcpcd[869]: eth0: adding route to fec0::/64[0m
+[2mmachine # [   12.556599] dhcpcd[869]: eth0: adding default route via fe80::2[0m
+[2mmachine # [   12.563874] sddm[910]: [0;90m[0;38:5:245mStarting...[0m[0m
+[2mmachine # [   12.564592] sddm[910]: [0;90m[0;38:5:245mLogind interface found[0m[0m
+[2mmachine # [   12.567255] sddm[910]: [0;90m[0;38:5:245mAdding new display...[0m[0m
+[2mmachine # [   12.608439] sddm[910]: [0;90m[0;38:5:245mLoaded empty theme configuration[0m[0m
+[2mmachine # [   12.609487] sddm[910]: [0;90m[0;38:5:245mUsing VT 1[0m[0m
+[2mmachine # [   12.611101] sddm[910]: [0;90m[0;38:5:245mDisplay server started.[0m[0m
+[2mmachine # [   12.612395] sddm[910]: [0;90m[0;38:5:245mSocket server starting...[0m[0m
+[2mmachine # [   12.614680] sddm[910]: [0;90m[0;38:5:245mSocket server started.[0m[0m
+[2mmachine # [   12.655545] sddm[910]: [0;90m[0;38:5:245mLoading theme configuration from "/run/current-system/sw/share/sddm/themes/xyn/theme.conf"[0m[0m
+[2mmachine # [   12.658801] sddm[910]: [0;90m[0;38:5:245mGreeter starting...[0m[0m
+[2mmachine # [   12.880695] sddm-helper[921]: [0;90m[0;38:5:245m[PAM] Starting...[0m[0m
+[2mmachine # [   12.880983] sddm-helper[921]: [0;90m[0;38:5:245m[PAM] Authenticating...[0m[0m
+[2mmachine # [   12.883089] sddm-helper[921]: [0;90m[0;38:5:245m[PAM] returning.[0m[0m
+[2mmachine # [   13.066837] systemd-logind[681]: New session 'c1' of user 'sddm' with class 'greeter' and type 'wayland'.[0m
+[2mmachine # [   13.073754] systemd[1]: Created slice Slice /user/175.[0m
+[2mmachine # [   13.075058] systemd[1]: Starting User Runtime Directory /run/user/175...[0m
+[2mmachine # [   13.113629] systemd[1]: Finished User Runtime Directory /run/user/175.[0m
+[2mmachine # [   13.118220] systemd[1]: Starting User Manager for UID 175...[0m
+[2mmachine # [   13.166361] (systemd)[928]: pam_unix(systemd-user:session): session opened for user sddm(uid=175) by (uid=0)[0m
+[2mmachine # [   13.172893] systemd-logind[681]: New session '1' of user 'sddm' with class 'manager-early' and type 'unspecified'.[0m
+[2mmachine # [   14.033693] systemd[928]: Queued start job for default target Main User Target.[0m
+[2mmachine # [   14.041235] systemd[928]: Created slice User Application Slice.[0m
+[2mmachine # [   14.041950] systemd[928]: Started Daily Cleanup of User's Temporary Directories.[0m
+[2mmachine # [   14.043638] systemd[928]: Reached target Paths.[0m
+[2mmachine # [   14.046072] systemd[928]: Reached target Timers.[0m
+[2mmachine # [   14.047143] systemd[928]: Starting D-Bus User Message Bus Socket...[0m
+[2mmachine # [   14.048833] systemd[928]: Listening on PipeWire PulseAudio.[0m
+[2mmachine # [   14.050364] systemd[928]: Listening on PipeWire Multimedia System Sockets.[0m
+[2mmachine # [   14.052097] systemd[928]: Listening on Speech Dispatcher Socket.[0m
+[2mmachine # [   14.054359] systemd[928]: Listening on Query the User Interactively for a Password.[0m
+[2mmachine # [   14.056852] systemd[928]: Listening on Disk Image Download Service Socket.[0m
+[2mmachine # [   14.058962] systemd[928]: Listening on Journal Log Access Socket.[0m
+[2mmachine # [   14.061310] systemd[928]: Listening on Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [   14.062558] systemd[928]: Listening on Simple File System Backed Storage Provider.[0m
+[2mmachine # [   14.065500] systemd[928]: Starting Create User Files and Directories...[0m
+[2mmachine # [   14.404414] systemd[928]: Finished Create User Files and Directories.[0m
+[2mmachine # [   14.411717] systemd[928]: Listening on D-Bus User Message Bus Socket.[0m
+[2mmachine # [   14.411935] systemd[928]: Reached target Sockets.[0m
+[2mmachine # [   14.414349] systemd[928]: Reached target Basic System.[0m
+[2mmachine # [   14.416095] systemd[928]: Geoclue agent skipped, unmet condition check ConditionUser=!@system[0m
+[2mmachine # [   14.416908] systemd[928]: Run user-specific NixOS activation skipped, unmet condition check ConditionUser=!@system[0m
+[2mmachine # [   14.419616] systemd[1]: Started User Manager for UID 175.[0m
+[2mmachine # [   14.421588] systemd[928]: Started XynOS control service (silent preview, no audio engine).[0m
+[2mmachine # [   14.423133] systemd[928]: Reached target Main User Target.[0m
+[2mmachine # [   14.424276] systemd[928]: Startup finished in 1.197s.[0m
+[2mmachine # [   14.432390] systemd[1]: Started Session c1 of User sddm.[0m
+[2mmachine # [   14.435573] sddm-helper[945]: [0;90m[0;38:5:245mJumping to VT 1[0m[0m
+[2mmachine # [   14.436872] sddm-helper[945]: [0;90m[0;38:5:245mVT mode fixed[0m[0m
+[2mmachine # [   14.482604] sddm[910]: [0;90m[0;38:5:245mGreeter session started successfully[0m[0m
+[2mmachine # [   14.585585] xyn-control-preview[944]: xyn-control-preview: silent preview, no audio engine; socket /run/user/175/xyn/control.sock, projects /var/lib/sddm/XynOS/Projects[0m
+[2mmachine # [   14.610805] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mStarting Wayland process "/nix/store/8gaglb11igrsrknxvwjgdfa18x2l1dy1-kwin-6.8.3/bin/kwin_wayland --no-global-shortcuts --no-kactivities --no-lockscreen --locale1" "sddm"[0m[0m
+[2mmachine # [   14.626487] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mstarted succesfully "/nix/store/8gaglb11igrsrknxvwjgdfa18x2l1dy1-kwin-6.8.3/bin/kwin_wayland --no-global-shortcuts --no-kactivities --no-lockscreen --locale1"[0m[0m
+[2mmachine # [   16.677878] dhcpcd[869]: eth0: leased 10.0.2.15 for 86400 seconds[0m
+[2mmachine # [   16.678596] dhcpcd[869]: eth0: adding route to 10.0.2.0/24[0m
+[2mmachine # [   16.680314] dhcpcd[869]: eth0: adding default route via 10.0.2.2[0m
+[2mmachine # [   18.758917] systemd[1]: Started DHCP Client.[0m
+[2mmachine # [   18.761109] systemd[1]: Reached target Multi-User System.[0m
+[2mmachine # [   18.763537] systemd[1]: Reached target Graphical Interface.[0m
+[2mmachine # [   18.765890] systemd[1]: Startup finished in 1.020s (kernel) + 3.595s (initrd) + 14.149s (userspace) = 18.765s.[0m
+[2mmachine # [   20.761462] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"Failed to gain real time thread priority (See CAP_SYS_NICE in the capabilities(7) man page). error: Operation not permitted\n"[0m[0m
+[2m[56.00s][0m machine: [1m[32msending keys 'xyn\n'[0m
+[2m[56.06s][0m machine: (finished: sending keys 'xyn\n', in 0.07 seconds)
+[2m[56.06s][0m machine: [1m[32mwaiting for success: pgrep -u developer plasmashell[0m
+[2mmachine # [   22.988327] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"No backend specified, automatically choosing drm\n"[0m[0m
+[2mmachine # [   23.085649] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mDirectory "/run/user/175" has changed, checking for Wayland socket[0m[0m
+[2mmachine # [   23.216445] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mFound Wayland socket "/run/user/175/wayland-0"[0m[0m
+[2mmachine # [   23.274738] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"Accepting client connections on sockets: QList(\"wayland-0\")\n"[0m[0m
+[2mmachine # [   23.507087] systemd[928]: Created slice User Core Session Slice.[0m
+[2mmachine # [   23.509299] systemd[928]: Starting D-Bus User Message Bus...[0m
+[2mmachine # [   23.660860] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mHigh-DPI autoscaling Enabled[0m[0m
+[2mmachine # [   23.912582] dbus-broker-launch[1013]: [0;1;33m[0;1;38:5:185mService file '/run/current-system/sw/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.[0m[0m
+[2mmachine # [   24.059221] dbus-broker-launch[1013]: [0;1;33m[0;1;38:5:185mService file '/run/current-system/sw/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.[0m[0m
+[2mmachine # [   24.066447] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'ca.desrt.dconf' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/ca.desrt.dconf.service'[0m[0m
+[2mmachine # [   24.067242] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.a11y.Bus' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.a11y.Bus.service'[0m[0m
+[2mmachine # [   24.069524] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.Akonadi.Control' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.Akonadi.Control.service'[0m[0m
+[2mmachine # [   24.072186] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.PermissionStore' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.PermissionStore.service'[0m[0m
+[2mmachine # [   24.073631] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.gtk' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gtk.service'[0m[0m
+[2mmachine # [   24.076532] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kde' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kde.service'[0m[0m
+[2mmachine # [   24.078948] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kwallet' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kwallet.service'[0m[0m
+[2mmachine # [   24.082669] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.import1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.import1.service'[0m[0m
+[2mmachine # [   24.085247] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.machine1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.machine1.service'[0m[0m
+[2mmachine # [   24.087699] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portable1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portable1.service'[0m[0m
+[2mmachine # [   24.090439] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Desktop' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portal.Desktop.service'[0m[0m
+[2mmachine # [   24.093269] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Documents' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portal.Documents.service'[0m[0m
+[2mmachine # [   24.096077] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.systemd1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.systemd1.service'[0m[0m
+[2mmachine # [   24.098745] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.ActivityManager' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.ActivityManager.service'[0m[0m
+[2mmachine # [   24.101201] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.KIOFuse' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.KIOFuse.service'[0m[0m
+[2mmachine # [   24.103920] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.KSplash' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.KSplash.service'[0m[0m
+[2mmachine # [   24.106935] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.LogoutPrompt' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.LogoutPrompt.service'[0m[0m
+[2mmachine # [   24.109546] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.NightTime' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.NightTime.service'[0m[0m
+[2mmachine # [   24.112443] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.Shutdown' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.Shutdown.service'[0m[0m
+[2mmachine # [   24.115369] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.Spectacle' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.Spectacle.service'[0m[0m
+[2mmachine # [   24.117809] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.baloo' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.baloo.service'[0m[0m
+[2mmachine # [   24.120585] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.baloo_idle_monitor' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.baloo_idle_monitor.service'[0m[0m
+[2mmachine # [   24.123103] dbus-broker-launch[1013]: [0;1;33m[0;1;38:5:185mService file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.[0m[0m
+[2mmachine # [   24.125858] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.FileManager1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.dolphin.FileManager1.service'[0m[0m
+[2mmachine # [   24.129065] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.elisa' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.elisa.service'[0m[0m
+[2mmachine # [   24.131266] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.fontinst' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.fontinst.service'[0m[0m
+[2mmachine # [   24.133413] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kded6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kded6.service'[0m[0m
+[2mmachine # [   24.135435] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.khelpcenter' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.khelpcenter.service'[0m[0m
+[2mmachine # [   24.140800] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kiod6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kiod6.service'[0m[0m
+[2mmachine # [   24.144772] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kioexecd6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kioexecd6.service'[0m[0m
+[2mmachine # [   24.151797] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kmail' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kmail.service'[0m[0m
+[2mmachine # [   24.157656] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kmtpd5' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kmtpd5.service'[0m[0m
+[2mmachine # [   24.162451] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kontact' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kontact.service'[0m[0m
+[2mmachine # [   24.168611] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kpasswdserver6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kpasswdserver6.service'[0m[0m
+[2mmachine # [   24.174214] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.krunner' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.krunner.service'[0m[0m
+[2mmachine # [   24.180388] dbus-broker-launch[1013]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +27: Eavesdropping is deprecated and ignored[0m
+[2mmachine # [   24.184250] dbus-broker-launch[1013]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +29: Eavesdropping is deprecated and ignored[0m
+[2mmachine # [   24.188241] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kscreen.osdService' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kscreen.osdService.service'[0m[0m
+[2mmachine # [   24.194514] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kssld6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kssld6.service'[0m[0m
+[2mmachine # [   24.200261] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.ksystemstats1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.ksystemstats1.service'[0m[0m
+[2mmachine # [   24.313116] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd5' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletd5.service'[0m[0m
+[2mmachine # [   24.314338] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletd6.service'[0m[0m
+[2mmachine # [   24.316225] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletmanager' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletmanager.service'[0m[0m
+[2mmachine # [   24.318272] dbus-broker-launch[1013]: [0;1;33m[0;1;38:5:185mService file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.[0m[0m
+[2mmachine # [   24.320318] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.Notifications' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.plasma.Notifications.service'[0m[0m
+[2mmachine # [   24.322214] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.runners.baloo' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.runners.baloo.service'[0m[0m
+[2mmachine # [   24.323151] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.secretprompter' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.secretprompter.service'[0m[0m
+[2mmachine # [   24.324558] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.secretservicecompat' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.secretservicecompat.service'[0m[0m
+[2mmachine # [   24.326682] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.spectacle' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.spectacle.service'[0m[0m
+[2mmachine # [   24.328459] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.a11y.Bus' in service file '/nix/store/jaymx8pwijfnms99ny7qaglbr3grjhnz-at-spi2-core-2.62.1/share/dbus-1/services/org.a11y.Bus.service'[0m[0m
+[2mmachine # [   24.329583] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'ca.desrt.dconf' in service file '/nix/store/ihq30fff36xkgzfwfr1253qd8wmcl5bi-dconf-51.0/share/dbus-1/services/ca.desrt.dconf.service'[0m[0m
+[2mmachine # [   24.333339] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.PermissionStore' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.impl.portal.PermissionStore.service'[0m[0m
+[2mmachine # [   24.335364] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Desktop' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.portal.Desktop.service'[0m[0m
+[2mmachine # [   24.337134] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Documents' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.portal.Documents.service'[0m[0m
+[2mmachine # [   24.339048] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kwallet' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kwallet.service'[0m[0m
+[2mmachine # [   24.341143] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd5' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.kwalletd5.service'[0m[0m
+[2mmachine # [   24.342096] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd6' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.kwalletd6.service'[0m[0m
+[2mmachine # [   24.342973] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.kde.secretservicecompat' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.secretservicecompat.service'[0m[0m
+[2mmachine # [   24.345438] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kde' in service file '/nix/store/apj6lk3q6zq9m2bl53hyvkghyqixi1n4-xdg-desktop-portal-kde-6.8.3/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kde.service'[0m[0m
+[2mmachine # [   24.347485] dbus-broker-launch[1013]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.gtk' in service file '/nix/store/ja6y2nmiyinxij0gj00v2adfaba1ipid-xdg-desktop-portal-gtk-1.15.3/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gtk.service'[0m[0m
+[2mmachine # [   24.349501] systemd[928]: Started D-Bus User Message Bus.[0m
+[2mmachine # [   24.408648] dbus-broker-launch[1013]: Ready[0m
+[2mmachine # [   33.001078] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"pci id for fd 30: 1234:1111, driver (null)\n"[0m[0m
+[2mmachine # [   33.019160] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"pci id for fd 31: 1234:1111, driver (null)\n"[0m[0m
+[2mmachine # [   33.036235] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"pci id for fd 32: 1234:1111, driver (null)\n"[0m[0m
+[2mmachine # [   33.050083] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"pci id for fd 31: 1234:1111, driver (null)\n"[0m[0m
+[2mmachine # [   33.058580] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"pci id for fd 32: 1234:1111, driver (null)\n"[0m[0m
+[2mmachine # [   33.168288] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"Failed to gain real time thread priority (See CAP_SYS_NICE in the capabilities(7) man page). error: Operation not permitted\n"[0m[0m
+[2mmachine # [   33.545686] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"Failed to gain real time thread priority (See CAP_SYS_NICE in the capabilities(7) man page). error: Operation not permitted\n"[0m[0m
+[2mmachine # [   37.321531] systemd[1]: Starting Locale Service...[0m
+[2mmachine # [   37.387189] systemd[1]: Started Locale Service.[0m
+[2mmachine # [   38.701207] systemd[1]: Starting RealtimeKit Scheduling Policy Service...[0m
+[2mmachine # [   38.749507] systemd[928]: Started PipeWire Multimedia Service.[0m
+[2mmachine # [   38.751848] systemd[928]: Started Multimedia Service Session Manager.[0m
+[2mmachine # [   38.921364] systemd[1]: Started RealtimeKit Scheduling Policy Service.[0m
+[2mmachine # [   38.930687] rtkit-daemon[1092]: Handling system-suspend using logind.[0m
+[2mmachine # [   39.418626] rtkit-daemon[1092]: Successfully made thread 1093 of process 1093 owned by '175' high priority at nice level -11.[0m
+[2mmachine # [   39.719339] rtkit-daemon[1092]: Successfully made thread 1105 of process 1093 owned by '175' RT at priority 20.[0m
+[2mmachine # [   39.813599] rtkit-daemon[1092]: Successfully made thread 1094 of process 1094 owned by '175' high priority at nice level -11.[0m
+[2mmachine # [   40.176492] rtkit-daemon[1092]: Successfully made thread 1112 of process 1094 owned by '175' RT at priority 20.[0m
+[2mmachine # [   40.992438] rtkit-daemon[1092]: Successfully made thread 1094 of process 1094 owned by '175' high priority at nice level -11.[0m
+[2mmachine # [   41.071373] rtkit-daemon[1092]: Successfully made thread 1124 of process 1094 owned by '175' RT at priority 20.[0m
+[2mmachine # [   42.667837] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mReading from "/nix/store/m8322f4n2f8p672pd65kxlz4kvrhlpak-desktops/share/wayland-sessions/plasma.desktop"[0m[0m
+[2mmachine # [   43.016037] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mLoading theme configuration from "/run/current-system/sw/share/sddm/themes/xyn/theme.conf"[0m[0m
+[2mmachine # [   43.474094] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mConnected to the daemon.[0m[0m
+[2mmachine # [   43.475073] sddm[910]: [0;90m[0;38:5:245mMessage received from greeter: Connect[0m[0m
+[2mmachine # [   43.517717] wireplumber[1094]: [0;1;33m[0;1;38:5:185mdefault: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner[0m[0m
+[2mmachine # [   43.528489] wireplumber[1094]: [0;1;33m[0;1;38:5:185mspa.bluez5: BlueZ system service is not available[0m[0m
+[2mmachine # [   45.034550] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.035549] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.049639] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.052958] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\nqmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.075240] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.075839] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.077117] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.078201] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.078989] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.081282] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.082397] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.084342] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.085762] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.104290] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.113907] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.115071] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.116481] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.117990] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.119481] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.120946] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.123546] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.124928] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.183858] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.207656] sddm-greeter-qt6[1012]: Loading file:///run/current-system/sw/share/sddm/themes/xyn/Main.qml...[0m
+[2mmachine # [   45.207868] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.211103] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.217739] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.222525] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.271504] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.273209] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.274950] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.276354] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.278257] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.280182] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.281345] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.282554] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.284605] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.287515] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.304858] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.305605] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.308287] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   45.309176] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"qmlRegisterType requires absolute URLs.\n"[0m[0m
+[2mmachine # [   46.450629] wireplumber[1094]: [0:00:46.450244372] [1094]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0[0m
+[2mmachine # [   46.450869] wireplumber[1094]: [0:00:46.450540499] [1150]  INFO IPAManager ipa_manager.cpp:147 libcamera is not installed. Adding '/nix/store/src/ipa' to the IPA search path[0m
+[2mmachine # [   49.949675] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mAdding view for "Virtual-1" QRect(0,0 1280x800)[0m[0m
+[2mmachine # [   49.949879] sddm-greeter-qt6[1012]: [0;1;33m[0;1;38:5:185mQQuickView(0x56e87b6f53e0) already has a shell integration. Call QWindow::close() first and show it again.[0m[0m
+[2mmachine # [   49.951398] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mMessage received from daemon: Capabilities[0m[0m
+[2mmachine # [   49.952823] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mMessage received from daemon: HostName[0m[0m
+[2mmachine # [   50.780807] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185m"kwin_virtualkeyboard: Input method is trying to show itself but without a context. Aborting.\n"[0m[0m
+[2mmachine # [   67.430385] systemd[1]: systemd-localed.service: Deactivated successfully.[0m
+[2mmachine # [   85.647796] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mReading from "/nix/store/m8322f4n2f8p672pd65kxlz4kvrhlpak-desktops/share/wayland-sessions/plasma.desktop"[0m[0m
+[2mmachine # [   85.649419] sddm[910]: [0;90m[0;38:5:245mMessage received from greeter: Login[0m[0m
+[2mmachine # [   85.650497] sddm[910]: [0;90m[0;38:5:245mReading from "/nix/store/m8322f4n2f8p672pd65kxlz4kvrhlpak-desktops/share/wayland-sessions/plasma.desktop"[0m[0m
+[2mmachine # [   85.652494] sddm[910]: [0;90m[0;38:5:245mSession "/nix/store/m8322f4n2f8p672pd65kxlz4kvrhlpak-desktops/share/wayland-sessions/plasma.desktop" selected, command: "/nix/store/6y6438ww7dc02k678q6v0y6n9fp6mriz-plasma-workspace-6.8.3/libexec/plasma-dbus-run-session-if-needed /nix/store/6y6438ww7dc02k678q6v0y6n9fp6mriz-plasma-workspace-6.8.3/bin/startplasma-wayland" for VT 2[0m[0m
+[2mmachine # [   85.872319] sddm-helper[1312]: [0;90m[0;38:5:245m[PAM] Starting...[0m[0m
+[2mmachine # [   85.872961] sddm-helper[1312]: [0;90m[0;38:5:245m[PAM] Authenticating...[0m[0m
+[2mmachine # [   85.885674] sddm-helper[1312]: [0;90m[0;38:5:245m[PAM] Preparing to converse...[0m[0m
+[2mmachine # [   85.886530] sddm-helper[1312]: [0;90m[0;38:5:245m[PAM] Conversation with 1 messages[0m[0m
+[2mmachine # [   85.900077] sddm-helper[1312]: [0;90m[0;38:5:245mpam_kwallet5(sddm:auth): pam_kwallet5: pam_sm_authenticate[0m[0m
+[2mmachine # [   85.917597] sddm-helper[1312]: [0;90m[0;38:5:245m[PAM] returning.[0m[0m
+[2mmachine # [   85.923445] sddm[910]: [0;90m[0;38:5:245mAuthentication for user  "developer"  successful[0m[0m
+[2mmachine # [   85.924056] sddm-helper[1312]: [0;90m[0;38:5:245mpam_kwallet5(sddm:setcred): pam_kwallet5: pam_sm_setcred[0m[0m
+[2mmachine # [   85.929287] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mMessage received from daemon: LoginSucceeded[0m[0m
+[2mmachine # [   85.977073] sddm-helper[1312]: pam_unix(sddm:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   85.998258] systemd[1]: Created slice Slice /user/1000.[0m
+[2mmachine # [   85.999783] systemd[1]: Starting User Runtime Directory /run/user/1000...[0m
+[2mmachine # [   86.000866] systemd-logind[681]: New session '2' of user 'developer' with class 'user' and type 'wayland'.[0m
+[2mmachine # [   86.026118] systemd[1]: Finished User Runtime Directory /run/user/1000.[0m
+[2mmachine # [   86.028797] systemd[1]: Starting User Manager for UID 1000...[0m
+[2mmachine # [   86.066254] (systemd)[1323]: pam_unix(systemd-user:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   86.070115] systemd-logind[681]: New session '3' of user 'developer' with class 'manager' and type 'unspecified'.[0m
+[2mmachine # [   86.273246] systemd[1323]: Queued start job for default target Main User Target.[0m
+[2mmachine # [   86.289337] systemd[1323]: Created slice User Application Slice.[0m
+[2mmachine # [   86.290690] systemd[1323]: Started Daily Cleanup of User's Temporary Directories.[0m
+[2mmachine # [   86.292437] systemd[1323]: Reached target Paths.[0m
+[2mmachine # [   86.293968] systemd[1323]: Reached target Timers.[0m
+[2mmachine # [   86.294965] systemd[1323]: Starting D-Bus User Message Bus Socket...[0m
+[2mmachine # [   86.296812] systemd[1323]: Listening on PipeWire PulseAudio.[0m
+[2mmachine # [   86.298682] systemd[1323]: Listening on PipeWire Multimedia System Sockets.[0m
+[2mmachine # [   86.299716] systemd[1323]: Listening on Speech Dispatcher Socket.[0m
+[2mmachine # [   86.301500] systemd[1323]: Listening on Query the User Interactively for a Password.[0m
+[2mmachine # [   86.303088] systemd[1323]: Listening on Disk Image Download Service Socket.[0m
+[2mmachine # [   86.304249] systemd[1323]: Listening on Journal Log Access Socket.[0m
+[2mmachine # [   86.306255] systemd[1323]: Listening on Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [   86.308312] systemd[1323]: Listening on Simple File System Backed Storage Provider.[0m
+[2mmachine # [   86.310330] systemd[1323]: Starting Create User Files and Directories...[0m
+[2mmachine # [   86.327755] systemd[1323]: Listening on D-Bus User Message Bus Socket.[0m
+[2mmachine # [   86.331112] systemd[1323]: Reached target Sockets.[0m
+[2mmachine # [   86.337750] systemd[1323]: Finished Create User Files and Directories.[0m
+[2mmachine # [   86.338514] systemd[1323]: Reached target Basic System.[0m
+[2mmachine # [   86.340437] systemd[1]: Started User Manager for UID 1000.[0m
+[2mmachine # [   86.342059] systemd[1323]: Starting Geoclue agent...[0m
+[2mmachine # [   86.347420] systemd[1]: Started Session 2 of User developer.[0m
+[2mmachine # [   86.348817] systemd[1323]: Starting Run user-specific NixOS activation...[0m
+[2mmachine # [   86.350466] systemd[1323]: Started XynOS control service (silent preview, no audio engine).[0m
+[2mmachine # [   86.386837] systemd[1323]: Started Geoclue agent.[0m
+[2mmachine # [   86.434962] sddm-helper[1312]: [0;90m[0;38:5:245mpam_kwallet5(sddm:session): pam_kwallet5: pam_sm_open_session[0m[0m
+[2mmachine # [   86.590280] xyn-control-preview[1337]: xyn-control-preview: silent preview, no audio engine; socket /run/user/1000/xyn/control.sock, projects /home/developer/XynOS/Projects[0m
+[2mmachine # [   86.610297] sddm-helper[1341]: [0;90m[0;38:5:245mpam_kwallet5: final socket path: /run/user/1000/kwallet5.socket[0m[0m
+[2mmachine # [   86.660712] sddm-helper[1312]: Starting Wayland user session: "/nix/store/iw5zhz293c8pzq9d3biimv468pv6s8rm-sddm-unwrapped-0.21.0/share/sddm/scripts/wayland-session" "/nix/store/6y6438ww7dc02k678q6v0y6n9fp6mriz-plasma-workspace-6.8.3/libexec/plasma-dbus-run-session-if-needed /nix/store/6y6438ww7dc02k678q6v0y6n9fp6mriz-plasma-workspace-6.8.3/bin/startplasma-wayland"[0m
+[2mmachine # [   86.661689] sddm-helper[1343]: [0;90m[0;38:5:245mJumping to VT 2[0m[0m
+[2mmachine # [   86.663542] sddm-helper[1343]: [0;90m[0;38:5:245mVT mode didn't need to be fixed[0m[0m
+[2mmachine # [   86.770868] sddm[910]: [0;90m[0;38:5:245mSession started true[0m[0m
+[2mmachine # [   86.921515] systemd[1323]: Created slice User Core Session Slice.[0m
+[2mmachine # [   86.922715] systemd[1323]: Starting D-Bus User Message Bus...[0m
+[2mmachine # [   86.923383] systemd[1323]: Finished Run user-specific NixOS activation.[0m
+[2mmachine # [   86.925133] systemd[1323]: Reached target Main User Target.[0m
+[2mmachine # [   87.211634] dbus-broker-launch[1355]: [0;1;33m[0;1;38:5:185mService file '/run/current-system/sw/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.[0m[0m
+[2mmachine # [   87.319732] dbus-broker-launch[1355]: [0;1;33m[0;1;38:5:185mService file '/run/current-system/sw/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.[0m[0m
+[2mmachine # [   87.326447] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'ca.desrt.dconf' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/ca.desrt.dconf.service'[0m[0m
+[2mmachine # [   87.333923] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.a11y.Bus' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.a11y.Bus.service'[0m[0m
+[2mmachine # [   87.336988] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.Akonadi.Control' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.Akonadi.Control.service'[0m[0m
+[2mmachine # [   87.338370] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.PermissionStore' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.PermissionStore.service'[0m[0m
+[2mmachine # [   87.340455] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.gtk' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gtk.service'[0m[0m
+[2mmachine # [   87.341498] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kde' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kde.service'[0m[0m
+[2mmachine # [   87.343459] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kwallet' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kwallet.service'[0m[0m
+[2mmachine # [   87.345338] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.import1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.import1.service'[0m[0m
+[2mmachine # [   87.347308] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.machine1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.machine1.service'[0m[0m
+[2mmachine # [   87.349222] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portable1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portable1.service'[0m[0m
+[2mmachine # [   87.350571] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Desktop' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portal.Desktop.service'[0m[0m
+[2mmachine # [   87.352560] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Documents' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.portal.Documents.service'[0m[0m
+[2mmachine # [   87.354522] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.systemd1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.freedesktop.systemd1.service'[0m[0m
+[2mmachine # [   87.356235] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.ActivityManager' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.ActivityManager.service'[0m[0m
+[2mmachine # [   87.358201] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.KIOFuse' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.KIOFuse.service'[0m[0m
+[2mmachine # [   87.359593] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.KSplash' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.KSplash.service'[0m[0m
+[2mmachine # [   87.361550] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.LogoutPrompt' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.LogoutPrompt.service'[0m[0m
+[2mmachine # [   87.363625] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.NightTime' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.NightTime.service'[0m[0m
+[2mmachine # [   87.364093] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.Shutdown' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.Shutdown.service'[0m[0m
+[2mmachine # [   87.365517] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.Spectacle' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.Spectacle.service'[0m[0m
+[2mmachine # [   87.367491] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.baloo' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.baloo.service'[0m[0m
+[2mmachine # [   87.369503] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.baloo_idle_monitor' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.baloo_idle_monitor.service'[0m[0m
+[2mmachine # [   87.371602] dbus-broker-launch[1355]: [0;1;33m[0;1;38:5:185mService file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.[0m[0m
+[2mmachine # [   87.372851] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.FileManager1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.dolphin.FileManager1.service'[0m[0m
+[2mmachine # [   87.377354] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.elisa' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.elisa.service'[0m[0m
+[2mmachine # [   87.383374] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.fontinst' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.fontinst.service'[0m[0m
+[2mmachine # [   87.388391] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kded6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kded6.service'[0m[0m
+[2mmachine # [   87.395299] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.khelpcenter' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.khelpcenter.service'[0m[0m
+[2mmachine # [   87.402191] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kiod6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kiod6.service'[0m[0m
+[2mmachine # [   87.407306] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kioexecd6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kioexecd6.service'[0m[0m
+[2mmachine # [   87.414692] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kmail' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kmail.service'[0m[0m
+[2mmachine # [   87.421277] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kmtpd5' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kmtpd5.service'[0m[0m
+[2mmachine # [   87.427311] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kontact' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kontact.service'[0m[0m
+[2mmachine # [   87.432118] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kpasswdserver6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kpasswdserver6.service'[0m[0m
+[2mmachine # [   87.441319] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.krunner' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.krunner.service'[0m[0m
+[2mmachine # [   87.447510] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kscreen.osdService' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kscreen.osdService.service'[0m[0m
+[2mmachine # [   87.454313] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kssld6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kssld6.service'[0m[0m
+[2mmachine # [   87.461219] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.ksystemstats1' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.ksystemstats1.service'[0m[0m
+[2mmachine # [   87.468093] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd5' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletd5.service'[0m[0m
+[2mmachine # [   87.474273] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd6' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletd6.service'[0m[0m
+[2mmachine # [   87.586439] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletmanager' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.kwalletmanager.service'[0m[0m
+[2mmachine # [   87.588244] dbus-broker-launch[1355]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +27: Eavesdropping is deprecated and ignored[0m
+[2mmachine # [   87.589233] dbus-broker-launch[1355]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +29: Eavesdropping is deprecated and ignored[0m
+[2mmachine # [   87.591127] dbus-broker-launch[1355]: [0;1;33m[0;1;38:5:185mService file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.[0m[0m
+[2mmachine # [   87.592587] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.Notifications' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.plasma.Notifications.service'[0m[0m
+[2mmachine # [   87.593175] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.runners.baloo' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.runners.baloo.service'[0m[0m
+[2mmachine # [   87.594516] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.secretprompter' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.secretprompter.service'[0m[0m
+[2mmachine # [   87.596519] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.secretservicecompat' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.secretservicecompat.service'[0m[0m
+[2mmachine # [   87.598533] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.spectacle' in service file '/nix/store/g931pq24f1c0fxx1zkrmyxw3pfmd2agh-system-path/share/dbus-1/services/org.kde.spectacle.service'[0m[0m
+[2mmachine # [   87.600522] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.a11y.Bus' in service file '/nix/store/jaymx8pwijfnms99ny7qaglbr3grjhnz-at-spi2-core-2.62.1/share/dbus-1/services/org.a11y.Bus.service'[0m[0m
+[2mmachine # [   87.601906] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'ca.desrt.dconf' in service file '/nix/store/ihq30fff36xkgzfwfr1253qd8wmcl5bi-dconf-51.0/share/dbus-1/services/ca.desrt.dconf.service'[0m[0m
+[2mmachine # [   87.604364] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.PermissionStore' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.impl.portal.PermissionStore.service'[0m[0m
+[2mmachine # [   87.605771] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Desktop' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.portal.Desktop.service'[0m[0m
+[2mmachine # [   87.608231] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.portal.Documents' in service file '/nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/share/dbus-1/services/org.freedesktop.portal.Documents.service'[0m[0m
+[2mmachine # [   87.609768] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kwallet' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kwallet.service'[0m[0m
+[2mmachine # [   87.612238] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd5' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.kwalletd5.service'[0m[0m
+[2mmachine # [   87.614359] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.kwalletd6' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.kwalletd6.service'[0m[0m
+[2mmachine # [   87.616136] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.kde.secretservicecompat' in service file '/nix/store/2yjbfbzd6jpzsdmnslsk346zav6k0idq-kwallet-6.32.0/share/dbus-1/services/org.kde.secretservicecompat.service'[0m[0m
+[2mmachine # [   87.617290] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.kde' in service file '/nix/store/apj6lk3q6zq9m2bl53hyvkghyqixi1n4-xdg-desktop-portal-kde-6.8.3/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kde.service'[0m[0m
+[2mmachine # [   87.619356] dbus-broker-launch[1355]: [0;1;31mIgnoring duplicate name 'org.freedesktop.impl.portal.desktop.gtk' in service file '/nix/store/ja6y2nmiyinxij0gj00v2adfaba1ipid-xdg-desktop-portal-gtk-1.15.3/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gtk.service'[0m[0m
+[2mmachine # [   87.621214] systemd[1323]: Started D-Bus User Message Bus.[0m
+[2mmachine # [   87.622626] systemd[1323]: Startup finished in 1.383s.[0m
+[2mmachine # [   87.710932] dbus-broker-launch[1355]: Ready[0m
+[2mmachine # [   87.753290] sddm-greeter-qt6[1012]: There are no outputs - creating placeholder screen[0m
+[2mmachine # [   87.796735] sddm-greeter-qt6[1012]: Loading file:///run/current-system/sw/share/sddm/themes/xyn/Main.qml...[0m
+[2mmachine # [   88.117773] sddm-greeter-qt6[1012]: [0;90m[0;38:5:245mAdding view for "" QRect(0,0 0x0)[0m[0m
+[2mmachine # [   88.120727] sddm-greeter-qt6[1012]: [0;1;33m[0;1;38:5:185mQQuickView(0x56e87f1d0bf0) already has a shell integration. Call QWindow::close() first and show it again.[0m[0m
+[2mmachine # [   88.181179] systemd[1]: Starting Locale Service...[0m
+[2mmachine # [   88.223658] systemd[1]: Started Locale Service.[0m
+[2mmachine # [   88.676472] systemd[1323]: [0;1;39mReload requested from client PID 1343 ('.startplasma-wa')...[0m[0m
+[2mmachine # [   88.679593] systemd[1323]: Reloading...[0m
+[2mmachine # [   88.837073] systemd[1323]: Reloading finished in 159 ms.[0m
+[2mmachine # [   89.006287] systemd[1323]: Created slice Slice /app/dbus-:1.2-org.kde.KSplash.[0m
+[2mmachine # [   89.008079] systemd[1323]: Started dbus-:1.2-org.kde.KSplash@0.service.[0m
+[2mmachine # [   89.391385] systemd[1323]: Created slice User Background Tasks Slice.[0m
+[2mmachine # [   89.391816] systemd[1323]: Started Submitting pending crash events (file monitor).[0m
+[2mmachine # [   89.393369] systemd[1323]: Started Cleaning DrKonqi data.[0m
+[2mmachine # [   89.395168] systemd[1323]: Submitting pending crash events skipped, unmet condition check ConditionPathExistsGlob=/home/developer/.cache/drkonqi/sentry-envelopes/*[0m
+[2mmachine # [   89.396520] systemd[1323]: Cleaning DrKonqi data skipped, no trigger condition checks were met.[0m
+[2mmachine # [   89.398407] systemd[1323]: Starting Rebuild KDE system configuration cache...[0m
+[2mmachine # [   89.400151] systemd[1323]: Starting KDE Wayland Compositor...[0m
+[2mmachine # [   89.484867] systemd[1323]: Finished Rebuild KDE system configuration cache.[0m
+[2mmachine # [   89.485515] systemd[1323]: Reached target Session services which should run early before the graphical session is brought up.[0m
+[2mmachine # [   89.509270] systemd[1323]: Started KDE Wayland Compositor.[0m
+[2mmachine # [   89.513320] systemd[1323]: Listening on Socket to launch DrKonqi for a systemd-coredump crash.[0m
+[2mmachine # [   89.515100] systemd[1323]: Starting KDE Session Management Server...[0m
+[2mmachine # [   89.518359] systemd[1323]: Starting Splash screen shown during boot...[0m
+[2mmachine # [   89.525223] systemd[1323]: Started Unlock kwallet from pam credentials.[0m
+[2mmachine # [   89.526682] systemd[1323]: Starting KDE Daemon 6...[0m
+[2mmachine # [   89.810500] pam_kwallet_init[1399]: 2026/12/20 05:10:23 socat[1399] W address is opened in read-write mode but only supports read-only[0m
+[2mmachine # [   90.074944] systemd[1323]: Started KDE Session Management Server.[0m
+[2mmachine # [   90.095837] systemd[1323]: Starting KDE Plasma Workspace...[0m
+[2m[124.65s][0m machine: (finished: waiting for success: pgrep -u developer plasmashell, in 68.59 seconds)
+[1m[33m??? Warning (UserWarning): [22mwait_for_unit(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+    File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+[0m[2m[124.65s][0m machine: [1m[32mwaiting for unit xyn-shell.service with user developer[0m
+[2mmachine # [   91.579725] su[1415]: Successful su for developer by root[0m
+[2mmachine # [   91.593633] su[1415]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   91.848854] su[1415]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   91.942308] su[1423]: Successful su for developer by root[0m
+[2mmachine # [   92.004470] sddm[910]: [0;90m[0;38:5:245mGreeter stopping...[0m[0m
+[2mmachine # [   92.006870] sddm-helper[921]: [0;1;33m[0;1;38:5:185mSignal received: SIGTERM[0m[0m
+[2mmachine # [   92.007454] sddm-helper-start-wayland[945]: [0;1;33m[0;1;38:5:185mSignal received: SIGTERM[0m[0m
+[2mmachine # [   92.008925] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mquitting helper-start-wayland[0m[0m
+[2mmachine # [   92.010323] sddm-helper-start-wayland[945]: Stopping... "/nix/store/3ky5fi26mfxaw8m3a8sic1zid7wk5xk0-sddm-wrapped/bin/sddm-greeter-qt6"[0m
+[2mmachine # [   92.011500] sddm-greeter-qt6[1012]: [0;1;33m[0;1;38:5:185mSignal received: SIGTERM[0m[0m
+[2mmachine # [   92.153422] su[1423]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   92.960618] su[1423]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   93.060827] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mwayland greeter finished 255 QProcess::NormalExit[0m[0m
+[2mmachine # [   93.064655] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mquitting helper-start-wayland[0m[0m
+[2mmachine # [   93.067879] sddm-helper-start-wayland[945]: Stopping... "/nix/store/8gaglb11igrsrknxvwjgdfa18x2l1dy1-kwin-6.8.3/bin/kwin_wayland"[0m
+[2mmachine # [   93.533216] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mwayland compositor finished 15 QProcess::NormalExit[0m[0m
+[2mmachine # [   93.536735] sddm-helper-start-wayland[945]: [0;90m[0;38:5:245mquitting helper-start-wayland[0m[0m
+[2mmachine # [   93.540182] sddm-helper[921]: [0;90m[0;38:5:245m[PAM] Closing session[0m[0m
+[2mmachine # [   93.542739] sddm-helper[921]: [0;90m[0;38:5:245m[PAM] Ended.[0m[0m
+[2mmachine # [   93.723394] sddm[910]: [0;1;33m[0;1;38:5:185mAuth: sddm-helper exited with 255[0m[0m
+[2mmachine # [   93.724352] sddm[910]: [0;90m[0;38:5:245mGreeter stopped. SDDM::Auth::HelperExitStatus(255)[0m[0m
+[2mmachine # [   93.725707] systemd[1]: session-c1.scope: Deactivated successfully.[0m
+[2mmachine # [   93.727180] systemd[1]: session-c1.scope: Consumed 5.134s CPU time over 1min 19.291s wall clock time, 469.8M memory peak, 1.2M written to disk.[0m
+[2mmachine # [   93.734500] systemd-logind[681]: Session c1 logged out. Waiting for processes to exit.[0m
+[2mmachine # [   93.736875] systemd-logind[681]: Removed session c1.[0m
+[2mmachine # [   94.187189] su[1433]: Successful su for developer by root[0m
+[2mmachine # [   94.274755] su[1433]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   94.278701] kwin_wayland[1388]: No backend specified, automatically choosing drm[0m
+[2mmachine # [   94.317679] su[1433]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   94.347337] su[1441]: Successful su for developer by root[0m
+[2mmachine # [   94.358881] su[1441]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   94.393270] su[1441]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   94.469652] kwin_wayland_wrapper[1388]: pci id for fd 36: 1234:1111, driver (null)[0m
+[2mmachine # [   94.484292] kwin_wayland_wrapper[1388]: pci id for fd 33: 1234:1111, driver (null)[0m
+[2mmachine # [   94.491480] kwin_wayland_wrapper[1388]: pci id for fd 34: 1234:1111, driver (null)[0m
+[2mmachine # [   94.505547] kwin_wayland_wrapper[1388]: pci id for fd 33: 1234:1111, driver (null)[0m
+[2mmachine # [   94.512547] kwin_wayland_wrapper[1388]: pci id for fd 34: 1234:1111, driver (null)[0m
+[2mmachine # [   95.422992] su[1464]: Successful su for developer by root[0m
+[2mmachine # [   95.437577] su[1464]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   95.510419] su[1464]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   95.581416] su[1471]: Successful su for developer by root[0m
+[2mmachine # [   95.598248] su[1471]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   95.634397] su[1471]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   96.188760] systemd[1323]: Started PipeWire Multimedia Service.[0m
+[2mmachine # [   96.192722] systemd[1323]: Started Multimedia Service Session Manager.[0m
+[2mmachine # [   96.304117] pipewire[1487]: [0;1;33m[0;1;38:5:185mmod.rt: could not set nice-level to -11: Permission denied[0m[0m
+[2mmachine # [   96.310345] wireplumber[1488]: [0;1;33m[0;1;38:5:185mmod.rt: could not set nice-level to -11: Permission denied[0m[0m
+[2mmachine # [   96.317297] rtkit-daemon[1092]: Successfully made thread 1487 of process 1487 owned by '1000' high priority at nice level -11.[0m
+[2mmachine # [   96.365067] rtkit-daemon[1092]: Successfully made thread 1492 of process 1487 owned by '1000' RT at priority 20.[0m
+[2mmachine # [   96.376605] rtkit-daemon[1092]: Successfully made thread 1488 of process 1488 owned by '1000' high priority at nice level -11.[0m
+[2mmachine # [   96.839825] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.873679] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.890838] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.892162] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.897275] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.898307] su[1504]: Successful su for developer by root[0m
+[2mmachine # [   96.899566] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.901471] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.903330] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.904304] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.905603] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.908647] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.910897] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.914260] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.916933] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.919943] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.923149] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.926386] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.959438] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.965003] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.968697] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [   96.989114] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   96.994469] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.002480] accounts-daemon[676]: [0;1;33m[0;1;38:5:185mUnable to open /etc/tcb: No such file or directory[0m[0m
+[2mmachine # [   97.043296] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.045677] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.047448] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.050439] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.052825] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.055542] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.057928] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.060487] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.061736] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.064968] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.068667] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.073875] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.077992] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.081537] accounts-daemon[676]: [0;1;33m[0;1;38:5:185mcouldn't list homed users: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer 'org.freedesktop.home1': activation request failed: unknown unit[0m[0m
+[2mmachine # [   97.131138] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.134544] su[1504]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   97.135732] kwin_wayland_wrapper[1500]: linux_dmabuf_feedback.main_device: Failed to fetch DRM device[0m
+[2mmachine # [   97.137325] kwin_wayland_wrapper[1500]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device[0m
+[2mmachine # [   97.138793] kwin_wayland_wrapper[1500]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device[0m
+[2mmachine # [   97.140560] kwin_wayland_wrapper[1500]: linux_dmabuf_feedback.tranche_target_device: Failed to fetch DRM device[0m
+[2mmachine # [   97.142097] kwin_wayland_wrapper[1500]: No main linux-dmabuf device advertised by compositor[0m
+[2mmachine # [   97.143040] kwin_wayland_wrapper[1500]: EGL setup failed, disabling glamor[0m
+[2mmachine # [   97.144476] kwin_wayland_wrapper[1500]: Failed to initialize glamor, falling back to sw[0m
+[2mmachine # [   97.146265] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.166486] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.193388] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.255113] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.258349] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.260113] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.263125] kwin_wayland[1388]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   97.534561] su[1504]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   97.536046] kwin_wayland_wrapper[1508]: The XKEYBOARD keymap compiler (xkbcomp) reports:[0m
+[2mmachine # [   97.536901] kwin_wayland_wrapper[1508]: > Warning:          Could not resolve keysym XF86ElectronicPrivacyScreenOn[0m
+[2mmachine # [   97.538143] kwin_wayland_wrapper[1508]: > Warning:          Could not resolve keysym XF86ElectronicPrivacyScreenOff[0m
+[2mmachine # [   97.540227] kwin_wayland_wrapper[1508]: > Warning:          Could not resolve keysym XF86ActionOnSelection[0m
+[2mmachine # [   97.542687] kwin_wayland_wrapper[1508]: > Warning:          Could not resolve keysym XF86ContextualInsert[0m
+[2mmachine # [   97.544614] kwin_wayland_wrapper[1508]: > Warning:          Could not resolve keysym XF86ContextualQuery[0m
+[2mmachine # [   97.546174] kwin_wayland_wrapper[1508]: Errors from xkbcomp are not fatal to the X server[0m
+[2mmachine # [   97.730487] kwin_wayland_wrapper[1515]: The XKEYBOARD keymap compiler (xkbcomp) reports:[0m
+[2mmachine # [   97.730653] kwin_wayland_wrapper[1515]: > Warning:          Unsupported maximum keycode 709, clipping.[0m
+[2mmachine # [   97.732441] kwin_wayland_wrapper[1515]: >                   X11 cannot support keycodes above 255.[0m
+[2mmachine # [   97.733560] kwin_wayland_wrapper[1515]: > Warning:          Virtual modifier Hyper multiply defined[0m
+[2mmachine # [   97.735478] kwin_wayland_wrapper[1515]: >                   Using 0, ignoring 0[0m
+[2mmachine # [   97.736400] kwin_wayland_wrapper[1515]: > Warning:          Virtual modifier ScrollLock multiply defined[0m
+[2mmachine # [   97.738288] kwin_wayland_wrapper[1515]: >                   Using 0, ignoring 0[0m
+[2mmachine # [   97.739356] kwin_wayland_wrapper[1515]: Errors from xkbcomp are not fatal to the X server[0m
+[2mmachine # [   97.853904] su[1516]: Successful su for developer by root[0m
+[2mmachine # [   97.970463] su[1516]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [   98.310884] su[1516]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [   98.328695] rtkit-daemon[1092]: Successfully made thread 1524 of process 1488 owned by '1000' RT at priority 20.[0m
+[2mmachine # [   98.401205] rtkit-daemon[1092]: Successfully made thread 1488 of process 1488 owned by '1000' high priority at nice level -11.[0m
+[2mmachine # [   98.412569] rtkit-daemon[1092]: Successfully made thread 1534 of process 1488 owned by '1000' RT at priority 20.[0m
+[2mmachine # [   98.430716] wireplumber[1488]: [0;1;33m[0;1;38:5:185mdefault: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner[0m[0m
+[2mmachine # [   98.432252] wireplumber[1488]: [0;1;33m[0;1;38:5:185mspa.bluez5: BlueZ system service is not available[0m[0m
+[2mmachine # [   98.640545] systemd[1323]: Starting KActivityManager Activity manager Service...[0m
+[2mmachine # [   98.880480] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.922813] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.924100] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.926229] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.927839] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.929232] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.931691] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.934204] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.936533] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.938229] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.939433] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.941462] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.943629] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.946052] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.948060] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.950816] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.953728] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.956430] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.964294] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.967073] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.969358] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.971463] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.974115] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.976684] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.979366] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.981764] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.984463] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.988295] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.991576] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.993181] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.995618] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   98.997844] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.000211] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.002560] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.006125] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.008554] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.011304] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.013871] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.016893] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.019922] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.022842] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.025438] ksplashqml[1391]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [   99.036801] systemd[1323]: Started KDE Plasma Workspace.[0m
+[2mmachine # [   99.080933] systemd[1323]: Starting Apply the XynOS look once for each version of it...[0m
+[2mmachine # [   99.082420] wireplumber[1488]: [0:01:39.081482974] [1488]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0[0m
+[2mmachine # [   99.083602] wireplumber[1488]: [0:01:39.081642770] [1547]  INFO IPAManager ipa_manager.cpp:147 libcamera is not installed. Adding '/nix/store/src/ipa' to the IPA search path[0m
+[2mmachine # [   99.750553] su[1551]: Successful su for developer by root[0m
+[2mmachine # [   99.891206] su[1551]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  100.334577] su[1551]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  100.370720] systemd[1323]: Started KDE Daemon 6.[0m
+[2mmachine # [  100.372651] systemd[1323]: Reached target KDE Plasma Workspace Core.[0m
+[2mmachine # [  100.374911] systemd[1323]: Started Consume pending crashes using DrKonqi.[0m
+[2mmachine # [  100.377651] systemd[1323]: Started Proxies GTK DBus menus to a Plasma readable format.[0m
+[2mmachine # [  100.390664] systemd[1323]: Started KAccess.[0m
+[2mmachine # [  100.410737] systemd[1323]: Starting KDE PolicyKit Authentication Agent...[0m
+[2mmachine # [  100.414169] systemd[1323]: Starting Powerdevil...[0m
+[2mmachine # [  100.440148] systemd[1323]: Started Handle legacy xembed system tray icons.[0m
+[2mmachine # [  102.649603] su[1570]: Successful su for developer by root[0m
+[2mmachine # [  102.821823] systemd[1323]: Started KActivityManager Activity manager Service.[0m
+[2mmachine # [  103.040316] su[1570]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  103.654551] su[1570]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  103.824739] systemd[1]: Stopping User Manager for UID 175...[0m
+[2mmachine # [  103.853925] systemd[928]: Activating special unit Exit the Session...[0m
+[2mmachine # [  103.854427] systemd[928]: Stopped target Main User Target.[0m
+[2mmachine # [  103.856915] systemd[928]: Stopping Multimedia Service Session Manager...[0m
+[2mmachine # [  103.857868] systemd[928]: Stopping XynOS control service (silent preview, no audio engine)...[0m
+[2mmachine # [  103.863912] systemd[928]: Stopped XynOS control service (silent preview, no audio engine).[0m
+[2mmachine # [  104.005510] systemd[928]: Stopped Multimedia Service Session Manager.[0m
+[2mmachine # [  104.006069] systemd[928]: Stopping PipeWire Multimedia Service...[0m
+[2mmachine # [  104.010720] systemd[928]: Stopped PipeWire Multimedia Service.[0m
+[2mmachine # [  104.011713] systemd[928]: Stopped target Basic System.[0m
+[2mmachine # [  104.015077] systemd[928]: Stopped target Paths.[0m
+[2mmachine # [  104.015752] systemd[928]: Stopped target Sockets.[0m
+[2mmachine # [  104.017425] systemd[928]: Stopped target Timers.[0m
+[2mmachine # [  104.019050] systemd[928]: Stopped Daily Cleanup of User's Temporary Directories.[0m
+[2mmachine # [  104.019525] systemd[928]: Closed PipeWire PulseAudio.[0m
+[2mmachine # [  104.021656] systemd[928]: Closed PipeWire Multimedia System Sockets.[0m
+[2mmachine # [  104.023333] systemd[928]: Closed Speech Dispatcher Socket.[0m
+[2mmachine # [  104.024054] systemd[928]: Closed Query the User Interactively for a Password.[0m
+[2mmachine # [  104.025399] systemd[928]: Closed Disk Image Download Service Socket.[0m
+[2mmachine # [  104.026843] systemd[928]: Closed Journal Log Access Socket.[0m
+[2mmachine # [  104.028936] systemd[928]: Closed Virtual Machine and Container Registration Service Socket.[0m
+[2mmachine # [  104.030857] systemd[928]: Closed Simple File System Backed Storage Provider.[0m
+[2mmachine # [  104.033178] dbus-broker[1018]: Dispatched 402 messages @ 4(±9)μs / message.[0m
+[2mmachine # [  104.035246] systemd[928]: Stopping D-Bus User Message Bus...[0m
+[2mmachine # [  104.037199] systemd[928]: Stopped Create User Files and Directories.[0m
+[2mmachine # [  104.048597] systemd[928]: Stopped D-Bus User Message Bus.[0m
+[2mmachine # [  104.049621] systemd[928]: Removed slice User Core Session Slice.[0m
+[2mmachine # [  104.050988] systemd[928]: Closed D-Bus User Message Bus Socket.[0m
+[2mmachine # [  104.052590] systemd[928]: Removed slice User Application Slice.[0m
+[2mmachine # [  104.053626] systemd[928]: Reached target Shutdown.[0m
+[2mmachine # [  104.054095] systemd[928]: Finished Exit the Session.[0m
+[2mmachine # [  104.055206] systemd[928]: Reached target Exit the Session.[0m
+[2mmachine # [  104.074382] systemd-logind[681]: Removed session 1.[0m
+[2mmachine # [  104.079060] systemd[1]: user@175.service: Deactivated successfully.[0m
+[2mmachine # [  104.083622] systemd[1]: Stopped User Manager for UID 175.[0m
+[2mmachine # [  104.088953] systemd[1]: Stopping User Runtime Directory /run/user/175...[0m
+[2mmachine # [  104.174112] systemd[1]: run-user-175.mount: Deactivated successfully.[0m
+[2mmachine # [  104.201992] systemd[1]: user-runtime-dir@175.service: Deactivated successfully.[0m
+[2mmachine # [  104.202926] systemd[1]: Stopped User Runtime Directory /run/user/175.[0m
+[2mmachine # [  104.212730] org_kde_powerdevil[1572]: [0;1;39mStarting libddcutil. library built Nov  5 2026 at 00:19:17. stdout_stderr_redirected=true[0m[0m
+[2mmachine # [  105.067513] su[1600]: Successful su for developer by root[0m
+[2mmachine # [  105.083623] su[1600]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  105.137549] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.139530] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.141448] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.143822] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.145713] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.147146] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.148508] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.149054] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.150909] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.152403] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.154400] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.156245] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.157598] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.159588] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.161173] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.162354] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.165327] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.166097] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.168158] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.170132] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.171409] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.173540] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.175163] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.177256] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.178349] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.179645] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.181971] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.183093] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.185434] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.187108] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.189043] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.190480] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.192434] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.192811] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.193421] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.193807] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.194344] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.194714] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.195164] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.195555] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.195953] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.196356] plasmashell[1405]: [0;1;33m[0;1;38:5:185mqmlRegisterType requires absolute URLs.[0m[0m
+[2mmachine # [  105.387642] su[1600]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  105.455618] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.536619] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.548953] su[1617]: Successful su for developer by root[0m
+[2mmachine # [  105.551522] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.563178] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.573929] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.578711] su[1617]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  105.584555] ksecretd[1342]: [0;1;33m[0;1;38:5:185mIcon theme "breeze-dark" not found.[0m[0m
+[2mmachine # [  105.649564] su[1617]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  105.711761] systemd[1]: Starting Daemon for power management...[0m
+[2mmachine # [  106.091484] systemd[1]: Started Daemon for power management.[0m
+[2mmachine # [  106.269518] org_kde_powerdevil[1572]: [0;1;39mStarting. library built Nov  5 2026 at 00:19:17, library_initialized=false, libopts=|(null)|[0m[0m
+[2mmachine # [  106.270367] org_kde_powerdevil[1572]: [0;1;39mInitializing libddcutil.  ddcutil version: 3.0.2, shared library: /nix/store/gh7aa1jw4yan2yj7pnyhxs3389r4kigs-ddcutil-3.0.2/lib/libddcutil.so.5.6.2[0m[0m
+[2mmachine # [  106.271887] org_kde_powerdevil[1572]: [0;1;39m                          library built Nov  5 2026 at 00:19:17. stdout_stderr_redirected=true[0m[0m
+[2mmachine # [  106.274766] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.054533] Options passed from client:[0m[0m
+[2mmachine # [  106.277880] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.058303] Applying combined libddcutil options:[0m[0m
+[2mmachine # [  106.328577] org_kde_powerdevil[1572]: [0;1;39mLibrary initialization complete.[0m[0m
+[2mmachine # [  106.332159] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.114533] (ddca_start_watch_displays     ) Starting ddca_start_watch_displays()[0m[0m
+[2mmachine # [  106.333470] org_kde_powerdevil[1572]: Watching for DPMS state changes unimplemented[0m
+[2mmachine # [  106.335334] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185m[  1572] Watching for DPMS state changes unimplemented[0m[0m
+[2mmachine # [  106.340057] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.125273] (dw_start_watch_displays       ) skip_settling_pauses = false[0m[0m
+[2mmachine # [  106.343799] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.128021] (dw_start_watch_displays       ) Watching for display connection changes, resolved watch mode = Watch_Mode_Udev, poll loop interval = 500 millisec[0m[0m
+[2mmachine # [  106.345390] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.128055] (dw_start_watch_displays       )                                          initial_stabilization_millisec: 0,  stabilization_poll_millisec: 100[0m[0m
+[2mmachine # [  106.347296] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.128181] (dw_start_watch_displays       ) libddcutil recheck thread 0x5b10539926d0 started[0m[0m
+[2mmachine # [  106.349525] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.128282] (dw_start_watch_displays       ) libddcutil watch thread 0x5b10539972e0 started[0m[0m
+[2mmachine # [  106.352640] org_kde_powerdevil[1572]: [0;1;39m[  1572][  2.128322] (ddca_start_watch_displays     ) Done     ddca_start_watch_displays returning OK - OK(0): success[0m[0m
+[2mmachine # [  106.353639] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185m[  1572][  2.128432] (ddca_get_display_refs         ) Called with include_invalid_displays=false[0m[0m
+[2mmachine # [  106.354523] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185m[  1572][  2.128445] (ddca_get_display_refs         ) Returning DDCA_Display_Ref list:[0m[0m
+[2mmachine # [  106.362899] systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.discretegpuhelper.[0m
+[2mmachine # [  106.367267] systemd[1]: Started dbus-:1.4-org.kde.powerdevil.discretegpuhelper@0.service.[0m
+[2mmachine # [  106.386830] kaccess[1568]: [0;90m[0;38:5:245mX server XKB extension major= 1  minor= 0[0m[0m
+[2mmachine # [  106.522882] systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.chargethresholdhelper.[0m
+[2mmachine # [  106.526082] systemd[1]: Started dbus-:1.4-org.kde.powerdevil.chargethresholdhelper@0.service.[0m
+[2mmachine # [  106.741538] su[1659]: Successful su for developer by root[0m
+[2mmachine # [  106.757220] su[1659]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  106.800929] su[1659]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  106.839697] su[1666]: Successful su for developer by root[0m
+[2mmachine # [  106.856173] su[1666]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  106.900490] su[1666]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  107.275089] systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.backlighthelper.[0m
+[2mmachine # [  107.276504] systemd[1]: Started dbus-:1.4-org.kde.powerdevil.backlighthelper@0.service.[0m
+[2mmachine # [  107.285135] systemd[1323]: Started KDE PolicyKit Authentication Agent.[0m
+[2mmachine # [  107.287440] polkit-kde-authentication-agent-1[1571]: [0;90m[0;38:5:245mNew PolkitAgentListener  0x57007c1e50f0[0m[0m
+[2mmachine # [  107.288939] polkit-kde-authentication-agent-1[1571]: [0;90m[0;38:5:245mAdding new listener  PolkitQt1::Agent::Listener(0x57007c1e4e20) for  0x57007c1e50f0[0m[0m
+[2mmachine # [  107.291353] polkit-kde-authentication-agent-1[1571]: [0;90m[0;38:5:245mListener online[0m[0m
+[2mmachine # [  107.296333] polkit-kde-authentication-agent-1[1571]: [0;90m[0;38:5:245mAuthentication agent result: true[0m[0m
+[2mmachine # [  107.389582] backlighthelper[1672]: [0;1;33m[0;1;38:5:185mno kernel backlight interface found[0m[0m
+[2mmachine # [  107.521421] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185morg.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"[0m[0m
+[2mmachine # [  107.681395] systemd[1]: Starting Disk Manager...[0m
+[2mmachine # [  108.140877] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185morg.kde.powerdevil.backlighthelper.brightness failed -1[0m[0m
+[2mmachine # [  108.479185] su[1690]: Successful su for developer by root[0m
+[2mmachine # [  108.579283] su[1690]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  109.000584] su[1690]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  109.006798] systemd[1]: Starting Power Profiles daemon...[0m
+[2mmachine # [  109.105059] systemd[1]: Started Disk Manager.[0m
+[2mmachine # [  109.289934] su[1707]: Successful su for developer by root[0m
+[2mmachine # [  109.347853] systemd[1]: Started Power Profiles daemon.[0m
+[2mmachine # [  109.423387] su[1707]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  109.496385] systemd[1323]: Started Powerdevil.[0m
+[2mmachine # [  109.497103] systemd[1323]: Reached target KDE Plasma Workspace.[0m
+[2mmachine # [  109.498342] systemd[1323]: Reached target plasma-workspace-wayland.target.[0m
+[2mmachine # [  109.604170] su[1707]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  109.639058] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185morg.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"[0m[0m
+[2mmachine # [  109.930707] kded6[1393]: [0;90m[0;38:5:245mSystem timezone has been changed, new timezone is "UTC"[0m[0m
+[2mmachine # [  111.217308] systemd[1323]: Started PipeWire PulseAudio.[0m
+[2mmachine # [  111.281895] su[1745]: Successful su for developer by root[0m
+[2mmachine # [  111.313602] su[1745]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  111.515153] pipewire-pulse[1746]: [0;1;33m[0;1;38:5:185mmod.rt: could not set nice-level to -11: Permission denied[0m[0m
+[2mmachine # [  111.613305] rtkit-daemon[1092]: Successfully made thread 1746 of process 1746 owned by '1000' high priority at nice level -11.[0m
+[2mmachine # [  111.983302] su[1745]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  112.008963] rtkit-daemon[1092]: Successfully made thread 1753 of process 1746 owned by '1000' RT at priority 20.[0m
+[2mmachine # [  112.265735] su[1758]: Successful su for developer by root[0m
+[2mmachine # [  112.525921] su[1758]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  112.995116] su[1758]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  113.711680] systemd[1323]: Starting User preferences database...[0m
+[2mmachine # [  113.913246] systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.kameleon.qmk.helper.[0m
+[2mmachine # [  113.919292] systemd[1]: Started dbus-:1.4-org.kde.kameleon.qmk.helper@0.service.[0m
+[2mmachine # [  114.347498] systemd[1323]: Started User preferences database.[0m
+[2mmachine # [  114.600808] su[1769]: Successful su for developer by root[0m
+[2mmachine # [  114.623410] su[1769]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  114.757524] su[1769]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  114.858325] su[1795]: Successful su for developer by root[0m
+[2mmachine # [  114.874682] su[1795]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  115.086158] su[1795]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  116.241365] su[1808]: Successful su for developer by root[0m
+[2mmachine # [  116.242673] kded6[1811]: xsettingsd: Loaded 16 settings from /home/developer/.config/xsettingsd/xsettingsd.conf[0m
+[2mmachine # [  116.247861] kded6[1811]: xsettingsd: Created window 0xe00001 on screen 0 with timestamp 116247[0m
+[2mmachine # [  116.250783] kded6[1811]: xsettingsd: Selection _XSETTINGS_S0 is owned by 0x0[0m
+[2mmachine # [  116.251745] kded6[1811]: xsettingsd: Took ownership of selection _XSETTINGS_S0[0m
+[2mmachine # [  116.265711] su[1808]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  116.301644] su[1808]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  116.328815] su[1818]: Successful su for developer by root[0m
+[2mmachine # [  116.343200] su[1818]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  116.421162] xyn-look-start[1629]: Successfully set the wallpaper for all desktops to the image /run/current-system/sw/share/wallpapers/XynOS/contents/images/1920x1080.jpg[0m
+[2mmachine # [  116.439712] systemd[1323]: Finished Apply the XynOS look once for each version of it.[0m
+[2mmachine # [  116.439914] systemd[1323]: Reached target Current graphical user session.[0m
+[2mmachine # [  116.442292] su[1818]: pam_unix(su:session): session closed for user developer[0m
+[2mmachine # [  116.445520] systemd[1323]: Starting Geoclue Demo agent...[0m
+[2mmachine # [  116.445937] systemd[1323]: Starting Discover...[0m
+[2mmachine # [  116.448280] systemd[1323]: Starting Plasma Session Restore...[0m
+[2mmachine # [  116.452856] systemd[1323]: Starting User folders update...[0m
+[2mmachine # [  116.460961] systemd[1323]: Starting KUnifiedPush Distributor...[0m
+[2mmachine # [  116.463867] systemd[1323]: Starting KDE Session Restoration...[0m
+[2mmachine # [  116.466681] systemd[1323]: Starting KDE Startup Sound...[0m
+[2mmachine # [  116.469416] systemd[1323]: Starting Portal service...[0m
+[2mmachine # [  116.510385] systemd[1323]: Started XynOS shell window.[0m
+[2mmachine # [  116.513992] systemd[1323]: Starting Baloo File Indexer Daemon...[0m
+[2mmachine # [  116.633177] systemd[1323]: Started KUnifiedPush Distributor.[0m
+[2mmachine # [  116.701739] systemd[1323]: Started Plasma Session Restore.[0m
+[2mmachine # [  116.789337] systemd[1323]: Started Discover.[0m
+[2mmachine # [  116.869963] systemd[1323]: Finished KDE Session Restoration.[0m
+[2mmachine # [  116.916351] systemd[1323]: Started User folders update.[0m
+[2mmachine # [  116.945938] systemd[1323]: Started Geoclue Demo agent.[0m
+[2mmachine # [  116.946364] systemd[1323]: Reached target Startup of XDG autostart applications.[0m
+[2mmachine # [  117.197256] systemd[1]: dbus-:1.4-org.kde.powerdevil.discretegpuhelper@0.service: Deactivated successfully.[0m
+[2mmachine # [  117.375988] agent[1843]: [0;1;39mAnother instance of GeoClue DemoAgent is running.[0m[0m
+[2mmachine # [  117.645381] xyn-shell[1834]: Inter-Regular.otf is in none of the font folders; name its folder in XYN_SHELL_FONTS[0m
+[2mmachine # [  117.835207] plasmashell[1405]: [0;1;33m[0;1;38:5:185mMember visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier[0m[0m
+[2mmachine # [  117.836881] su[1859]: Successful su for developer by root[0m
+[2mmachine # [  117.839365] systemd[1323]: Finished KDE Startup Sound.[0m
+[2mmachine # [  118.145749] systemd[1]: dbus-:1.4-org.kde.powerdevil.backlighthelper@0.service: Deactivated successfully.[0m
+[2mmachine # [  118.235188] su[1859]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  118.294874] systemd[1]: systemd-localed.service: Deactivated successfully.[0m
+[2mmachine # [  118.361911] systemd[1323]: Starting sandboxed app permission store...[0m
+[2mmachine # [  118.986818] systemd[1323]: Started sandboxed app permission store.[0m
+[2mmachine # [  118.990236] su[1859]: pam_unix(su:session): session closed for user developer[0m
+[2m[152.98s][0m machine: (finished: waiting for unit xyn-shell.service with user developer, in 28.33 seconds)
+[2mmachine # [  119.355197] systemd[1323]: Starting flatpak document portal service...[0m
+[2mmachine # [  119.977184] systemd[1323]: Started Baloo File Indexer Daemon.[0m
+[2mmachine # [  120.304385] systemd[1]: dbus-:1.4-org.kde.powerdevil.chargethresholdhelper@0.service: Deactivated successfully.[0m
+[2mmachine # [  120.307769] systemd[1323]: Starting Baloo Idle Monitor...[0m
+[2mmachine # [  120.314142] systemd[1323]: Started flatpak document portal service.[0m
+[2mmachine # [  120.600839] /nix/store/7jlqi7iakyp6m1xlq1phdj0w1fhmwbh1-xdg-desktop-portal-1.22.1/libexec/xdg-desktop-portal[1833]: [0;1;33m[0;1;38:5:185mChoosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback[0m[0m
+[2mmachine # [  121.427652] systemd[1323]: Starting Portal service (GTK/GNOME implementation)...[0m
+[2mmachine # [  122.008768] ksecretd[1342]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  123.670996] systemd[1323]: Started Baloo Idle Monitor.[0m
+[2mmachine # [  128.005384] kactivitymanagerd[1541]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  128.479972] systemd[1323]: Starting Accessibility services bus...[0m
+[2mmachine # [  128.807224] systemd[1323]: Started Accessibility services bus.[0m
+[2mmachine # [  128.861991] dbus-broker-launch[1932]: Ready[0m
+[2mmachine # [  129.001542] xembedsniproxy[1573]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  129.003069] gmenudbusmenuproxy[1565]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  129.506378] systemd[1323]: Created slice Slice /app/dbus-:1.43-org.a11y.atspi.Registry.[0m
+[2mmachine # [  129.508472] systemd[1323]: Started dbus-:1.43-org.a11y.atspi.Registry@0.service.[0m
+[2mmachine # [  129.527565] systemd[1323]: [0;1;33m[0;1;38:5:185mplasma-ksplash.service: start operation timed out. Terminating.[0m[0m
+[2mmachine # [  129.599953] at-spi2-registryd[1936]: SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry[0m
+[2mmachine # [  129.645147] systemd[1323]: [0;1;33m[0;1;38:5:185mplasma-ksplash.service: Main process exited, code=killed, status=15/TERM[0m[0m
+[2mmachine # [  129.648986] systemd[1323]: [0;1;33m[0;1;38:5:185mplasma-ksplash.service: Failed with result 'timeout'.[0m[0m
+[2mmachine # [  129.649710] systemd[1323]: [0;1;31mFailed to start Splash screen shown during boot.[0m[0m
+[2mmachine # [  129.652316] systemd[1323]: plasma-ksplash.service: Consumed 2.436s CPU time over 40.123s wall clock time, 146M memory peak.[0m
+[2mmachine # [  129.721814] DiscoverNotifier[1840]: [0;1;33m[0;1;38:5:185mQNetworkInformation has no backend. Is NetworkManager.service running?[0m[0m
+[2mmachine # [  130.175805] systemd[1323]: Started Portal service (GTK/GNOME implementation).[0m
+[2mmachine # [  130.443723] systemd[1323]: Starting Xdg Desktop Portal For KDE...[0m
+[2mmachine # [  131.002601] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  131.003129] kaccess[1568]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2m[164.98s][0m machine: [1m[32mmust succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'mkdir -p ~/Kit ~/.config/xyn'[0m
+[2mmachine # [  131.538406] runuser[1946]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  131.668646] runuser[1946]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[165.31s][0m machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'mkdir -p ~/Kit ~/.config/xyn', in 0.33 seconds)
+[2m[165.31s][0m machine: [1m[32mmust succeed: mkdir -p /tmp/shared/tmp_53y0_zg[0m
+[2m[165.38s][0m machine: (finished: must succeed: mkdir -p /tmp/shared/tmp_53y0_zg, in 0.07 seconds)
+[2m[165.38s][0m machine: [1m[32mmust succeed: mkdir -p /home/developer/Kit[0m
+[2mmachine # [  131.763448] plasmashell[1405]: [0;1;33m[0;1;38:5:185mActivity added twice "65793e08-56a4-49c8-a10e-562cd3cb4a2c"[0m[0m
+[2m[165.42s][0m machine: (finished: must succeed: mkdir -p /home/developer/Kit, in 0.04 seconds)
+[2m[165.42s][0m machine: [1m[32mmust succeed: cp -r /tmp/shared/tmp_53y0_zg/tone135.wav /home/developer/Kit/Tone.wav[0m
+[2m[165.53s][0m machine: (finished: must succeed: cp -r /tmp/shared/tmp_53y0_zg/tone135.wav /home/developer/Kit/Tone.wav, in 0.11 seconds)
+[2m[165.53s][0m machine: [1m[32mmust succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'echo '"'"'{"browserFolders": [{"name": "Test Kit", "path": "/home/developer/Kit"}]}'"'"' > ~/.config/xyn/shell.json'[0m
+[2mmachine # [  131.980356] runuser[1959]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  132.003861] polkit-kde-authentication-agent-1[1571]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # [  132.015850] runuser[1959]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[165.66s][0m machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'echo '"'"'{"browserFolders": [{"name": "Test Kit", "path": "/home/developer/Kit"}]}'"'"' > ~/.config/xyn/shell.json', in 0.12 seconds)
+[2m[165.66s][0m machine: [1m[32mmust succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl status; which pw-play pw-record pactl || true'[0m
+[2mmachine # [  132.043569] runuser[1976]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)[0m
+[2mmachine # [  132.123960] systemd[1323]: Started Xdg Desktop Portal For KDE.[0m
+[2mmachine # [  132.258180] plasmashell[1405]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")[0m[0m
+[2mmachine # which: no pactl in (/run/wrappers/bin:/root/.nix-profile/bin:/nix/profile/bin:/root/.local/state/nix/profile/bin:/etc/profiles/per-user/root/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin)[0m
+[2mmachine # [  132.428596] runuser[1976]: pam_unix(runuser:session): session closed for user developer[0m
+[2m[166.12s][0m machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl status; which pw-play pw-record pactl || true', in 0.46 seconds)
+[2mmachine # [  132.731864] baloo_file_extractor[1971]: Busy, paced indexing[0m
+[2mmachine # [  132.779787] systemd[1323]: Started Portal service.[0m
+[2mmachine # [  132.893744] org_kde_powerdevil[1572]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  132.894824] ksecretd[1342]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  132.908047] xembedsniproxy[1573]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")[0m[0m
+[2mmachine # [  132.915769] xdg-desktop-portal-kde[1944]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  132.918402] DiscoverNotifier[1840]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  132.931671] polkit-kde-authentication-agent-1[1571]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/1571/root")[0m[0m
+[2mmachine # [  132.938421] kactivitymanagerd[1541]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")[0m[0m
+[2mmachine # [  132.942402] gmenudbusmenuproxy[1565]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")[0m[0m
+[2mmachine # [  132.946445] kaccess[1568]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  133.014476] kded6[1393]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  133.044409] kded6[1393]: [0;1;33m[0;1;38:5:185mNo object for name "@DEFAULT_SOURCE@" returning nullptr[0m[0m
+[2mmachine # [  135.941800] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.942713] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.943096] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.945191] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.946624] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.948994] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.952432] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.953804] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.955527] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.958916] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.959755] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.960778] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.963186] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.965164] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.966496] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.967049] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.968914] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.970966] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.973840] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.974969] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.976970] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.982591] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.983992] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.985675] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.987291] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.989195] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.990207] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.992258] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.993382] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.995501] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.997308] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  135.999498] plasmashell[1405]: [0;1;33m[0;1;38:5:185mQSqlQuery::value: not positioned on a valid record[0m[0m
+[2mmachine # [  136.001720] plasmashell[1405]: [0;1;33m[0;1;38:5:185mFinal member StackingOrder is overridden in class QQmlDMAbstractItemModelData. The override won't be used.[0m[0m
+[2m[170.12s][0m machine: [1m[32mmaking screenshot /tmp/out135/folders135.png[0m
+[2m[170.45s][0m machine: (finished: making screenshot /tmp/out135/folders135.png, in 0.33 seconds)
+[2mmachine # [  142.748974] systemd[1323]: Started dbus-:1.2-org.kde.KSplash@1.service.[0m
+[2mmachine # [  143.690253] plasmashell[1405]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")[0m[0m
+[2mmachine # [  145.228458] systemd[1323]: Starting Akonadi Control...[0m
+[2mmachine # [  145.685923] akonadi_control[2011]: [0;1;33m[0;1;38:5:185mConnecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)[0m[0m
+[2mmachine # [  145.807224] akonadi_control[2011]: [0;1;33m[0;1;38:5:185mFailed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.akonadi_control'")[0m[0m
+[2mmachine # [  145.978159] akonadiserver[2016]: Starting up the Akonadi Server...[0m
+[2mmachine # [  147.326770] akonadi_control[2019]: Installing MariaDB/MySQL system tables in '/home/developer/.local/share/akonadi/db_data/' ...[0m
+[2mmachine # [  148.610854] akonadi_control[2019]: OK[0m
+[2mmachine # [  148.611607] akonadi_control[2019]: To start mariadbd at boot time you have to copy[0m
+[2mmachine # [  148.612691] akonadi_control[2019]: support-files/mariadb.service to the right place for your system[0m
+[2mmachine # [  148.613309] akonadi_control[2019]: Two all-privilege accounts were created.[0m
+[2mmachine # [  148.613807] akonadi_control[2019]: One is root@localhost, it has no password, but you need to[0m
+[2mmachine # [  148.614511] akonadi_control[2019]: be system 'root' user to connect. Use, for example, sudo mariadb[0m
+[2mmachine # [  148.614983] akonadi_control[2019]: The second is developer@localhost, it has no password either, but[0m
+[2mmachine # [  148.615569] akonadi_control[2019]: you need to be the system 'developer' user to connect.[0m
+[2mmachine # [  148.616084] akonadi_control[2019]: After connecting you can set the password, if you would need to be[0m
+[2mmachine # [  148.616495] akonadi_control[2019]: able to connect as any of these users with a password and without sudo[0m
+[2mmachine # [  148.616933] akonadi_control[2019]: See the MariaDB Documentation at https://mariadb.com/docs[0m
+[2mmachine # [  148.617538] akonadi_control[2019]: You can start the MariaDB daemon with:[0m
+[2mmachine # [  148.617890] akonadi_control[2019]: cd '/nix/store/84r2gp5f62by32l6j25l2kjy16z1n97g-mariadb-server-11.4.13' ; /nix/store/84r2gp5f62by32l6j25l2kjy16z1n97g-mariadb-server-11.4.13/bin/mariadbd-safe --datadir='/home/developer/.local/share/akonadi/db_data/'[0m
+[2mmachine # [  148.620176] akonadi_control[2019]: You can test the MariaDB daemon with mariadb-test-run.pl[0m
+[2mmachine # [  148.621585] akonadi_control[2019]: cd '/nix/store/84r2gp5f62by32l6j25l2kjy16z1n97g-mariadb-server-11.4.13/OFF' ; perl mariadb-test-run.pl[0m
+[2mmachine # [  148.623114] akonadi_control[2019]: Please report any problems at https://mariadb.org/jira[0m
+[2mmachine # [  148.624051] akonadi_control[2019]: The latest information about MariaDB is available at https://mariadb.org/.[0m
+[2mmachine # [  148.625599] akonadi_control[2019]: Consider joining MariaDB's strong and vibrant community:[0m
+[2mmachine # [  148.627203] akonadi_control[2019]: https://mariadb.org/get-involved/[0m
