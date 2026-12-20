@@ -109,3 +109,15 @@ Archived 557e431 excluding REPORT.md and evidence into WSL. From the extracted r
 No product defect established. Windows archive conversion reproduced three golden comparison failures in packages/xyn-score/test/golden/*.events.golden with git archive under core.autocrlf=true (evidence/score151-build.log and evidence/score151-vm.log). The index had LF and the first export had CRLF. Re-exported with git -c core.autocrlf=false archive 557e431 -- . ':!evidence' ':!REPORT.md' and extracted to a fresh directory. All 30 package tests passed in the VM build (evidence/score151-lf.log). No golden files edited.
 
 First LF guest run failed at fixture setup because the harness referenced a WSL-only path. The corrected evidence/score151.nix references the flake store path. The VirtualBox profile assertion passed before boot.
+
+### Final results
+
+PASS VirtualBox profile. xyn.apps.score enabled and exactly one xyn-score in environment.systemPackages. Guest resolved the same compiler. PASS package suite 30/30 (evidence/score151-lf.log). Final VM run exited 0. See evidence/score151-retry.log for the package path, MIDI SHA-256 hashes and offline FluidSynth playback measurements.
+
+| Example | MIDI build | Synth playback | RMS |
+|---|---|---|---|
+| 01-arpeggio | PASS | PASS | 0.027052 |
+| 02-chords-and-layers | PASS | PASS | 0.032141 |
+| 03-polyrhythm | PASS | PASS | 0.010473 |
+
+No decision needed for #151.
