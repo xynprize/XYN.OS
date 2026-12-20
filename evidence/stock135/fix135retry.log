@@ -1,0 +1,1470 @@
+these 20 derivations will be built:
+  /nix/store/f5pzrf7y2p4p048v3j6k6868ymspdcf4-xyn-workspace-0.0.0.drv
+  /nix/store/qcycmwqznl1v3rxi5qgjzhnfp01s5bwi-system-path.drv
+  /nix/store/qlniz07q5n51g9mmw0aa9d9ap8zl1q2n-dbus-1.drv
+  /nix/store/c3fkdd3slm22mm5zkblb422v10mhraqi-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/4m19gm4kaj0mgv03lb4hp3bg9gv92wsa-unit-dbus-broker.service.drv
+  /nix/store/4xinlsfpk582kzk1aw5qxdzkqga2ya78-unit-accounts-daemon.service.drv
+  /nix/store/77qh0sm03da8l04nk9lnaw1gb2rhzpz1-unit-dbus-broker.service.drv
+  /nix/store/kqbkmgsbs8wr8qfw9cilxs5bz1ppc8kw-X-Restart-Triggers-polkit.drv
+  /nix/store/cvjm8n51x0cibv3y0qqb37px7ik9nr6q-unit-polkit.service.drv
+  /nix/store/54qqy2anv8iv3ldwx78gkqjf12d33rxy-system-units.drv
+  /nix/store/r3ngnq7bbyg9w0pfl2q5s38nyf09n1y4-unit-xyn-control-preview.service.drv
+  /nix/store/hccimdsjg3mqksjjvpp026krbvcyqm0a-user-units.drv
+  /nix/store/bn3dhs1shiwmcr7blzh9hlmw5g7479ny-etc.drv
+  /nix/store/msdllzm32pkj9n9wqsdq9lk93jf53n7s-activate.drv
+  /nix/store/55baffpcxmif4linsrg867d69aanjmxh-nixos-system-machine-test.drv
+  /nix/store/8n3v6qk83mr5qg7sj2w5b4sd7yw71r33-closure-info.drv
+  /nix/store/d8ba7xihw9g0i7kb82x5vm6bgn75dp93-run-nixos-vm.drv
+  /nix/store/9cjhfd6033k7agkq81jyh8kgq30k8ff2-nixos-vm.drv
+  /nix/store/79wr4kx70ky8p9w0zbqk19k6ws1iqb1z-driverConfiguration.json.drv
+  /nix/store/z0wvqlh9kxn60chnpgzp6gdfm731418z-nixos-test-driver-xyn-look.drv
+building '/nix/store/f5pzrf7y2p4p048v3j6k6868ymspdcf4-xyn-workspace-0.0.0.drv'...
+xyn-workspace> Running phase: unpackPhase
+xyn-workspace> unpacking source archive /nix/store/8dgj0zn1ag9hsb7axiwq8ypagb1jq9n8-source
+xyn-workspace> source root is source
+xyn-workspace> Executing cargoSetupPostUnpackHook
+xyn-workspace> Finished cargoSetupPostUnpackHook
+xyn-workspace> Running phase: patchPhase
+xyn-workspace> Executing cargoSetupPostPatchHook
+xyn-workspace> Validating consistency between /build/source/Cargo.lock and /build/cargo-vendor-dir/Cargo.lock
+xyn-workspace> Finished cargoSetupPostPatchHook
+xyn-workspace> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-workspace> Running phase: configurePhase
+xyn-workspace> Running phase: buildPhase
+xyn-workspace> Executing cargoBuildHook
+xyn-workspace> cargoBuildHook flags: -j 4 --target x86_64-unknown-linux-gnu --offline --profile release --workspace
+xyn-workspace>    Compiling autocfg v1.5.1
+xyn-workspace>    Compiling bitflags v2.13.2
+xyn-workspace>    Compiling libc v0.2.191
+xyn-workspace>    Compiling proc-macro2 v1.0.107
+xyn-workspace>    Compiling unicode-ident v1.0.27
+xyn-workspace>    Compiling num-traits v0.2.19
+xyn-workspace>    Compiling smallvec v1.16.6
+xyn-workspace>    Compiling quote v1.0.47
+xyn-workspace>    Compiling log v0.4.35
+xyn-workspace>    Compiling cfg-if v1.0.5
+xyn-workspace>    Compiling version_check v0.9.5
+xyn-workspace>    Compiling generic-array v0.14.7
+xyn-workspace>    Compiling bytemuck v1.25.2
+xyn-workspace>    Compiling num-complex v0.4.6
+xyn-workspace>    Compiling serde_core v1.0.229
+xyn-workspace>    Compiling lazy_static v1.5.1
+xyn-workspace>    Compiling syn v3.0.10
+xyn-workspace>    Compiling symphonia-core v0.6.1
+xyn-workspace>    Compiling typenum v1.20.1
+xyn-workspace>    Compiling zmij v1.0.23
+xyn-workspace>    Compiling serde_json v1.0.154
+xyn-workspace>    Compiling memchr v2.8.3
+xyn-workspace>    Compiling regex-lite v0.1.9
+xyn-workspace>    Compiling rustix v1.1.6
+xyn-workspace>    Compiling itoa v1.0.19
+xyn-workspace>    Compiling symphonia-metadata v0.6.1
+xyn-workspace>    Compiling crypto-common v0.1.7
+xyn-workspace>    Compiling block-buffer v0.10.4
+xyn-workspace>    Compiling num-integer v0.1.47
+xyn-workspace>    Compiling linux-raw-sys v0.12.1
+xyn-workspace>    Compiling serde v1.0.229
+xyn-workspace>    Compiling getrandom v0.4.3
+xyn-workspace>    Compiling digest v0.10.7
+xyn-workspace>    Compiling serde_derive v1.0.229
+xyn-workspace>    Compiling cpufeatures v0.2.17
+xyn-workspace>    Compiling sha2 v0.10.9
+xyn-workspace>    Compiling symphonia-common v0.6.1
+xyn-workspace>    Compiling fastrand v2.5.0
+xyn-workspace>    Compiling once_cell v1.21.4
+xyn-workspace>    Compiling strength_reduce v0.2.4
+xyn-workspace>    Compiling extended v0.1.0
+xyn-workspace>    Compiling symphonia-format-riff v0.6.1
+xyn-workspace>    Compiling transpose v0.2.3
+xyn-workspace>    Compiling symphonia-codec-vorbis v0.6.1
+xyn-workspace>    Compiling symphonia-format-ogg v0.6.1
+xyn-workspace>    Compiling tempfile v3.27.0
+xyn-workspace>    Compiling symphonia-bundle-flac v0.6.1
+xyn-workspace>    Compiling primal-check v0.3.4
+xyn-workspace>    Compiling symphonia-codec-pcm v0.6.1
+xyn-workspace>    Compiling symphonia-bundle-mp3 v0.6.1
+xyn-workspace>    Compiling rustfft v6.4.1
+xyn-workspace>    Compiling symphonia v0.6.1
+xyn-workspace>    Compiling rubato v0.16.2
+xyn-workspace>    Compiling cfg_aliases v0.2.2
+xyn-workspace>    Compiling nix v0.30.1
+xyn-workspace>    Compiling syn v2.0.119
+xyn-workspace>    Compiling thiserror v2.0.21
+xyn-workspace>    Compiling thiserror-impl v2.0.21
+xyn-workspace>    Compiling libm v0.2.16
+xyn-workspace>    Compiling dasp_sample v0.11.0
+xyn-workspace>    Compiling ebur128 v0.1.11
+xyn-workspace>    Compiling dasp_frame v0.11.0
+xyn-workspace>    Compiling enumflags2_derive v0.7.12
+xyn-workspace>    Compiling bitflags v1.3.2
+xyn-workspace>    Compiling xyn-midi-sched v0.0.0 (/build/source/crates/xyn-midi-sched)
+xyn-workspace>    Compiling enumflags2 v0.7.12
+xyn-workspace>    Compiling landlock v0.4.8
+xyn-workspace>    Compiling xyn-media v0.0.0 (/build/source/crates/xyn-media)
+xyn-workspace>    Compiling xyn-sampler v0.0.0 (/build/source/crates/xyn-sampler)
+xyn-workspace>    Compiling seccompiler v0.5.0
+xyn-workspace>    Compiling xyn-plugin-scan v0.0.0 (/build/source/crates/xyn-plugin-scan)
+xyn-workspace>    Compiling xyn-meter v0.0.0 (/build/source/crates/xyn-meter)
+xyn-workspace>    Compiling xyn-protocol v0.0.0 (/build/source/crates/xyn-protocol)
+xyn-workspace>    Compiling bigdecimal v0.4.11
+xyn-workspace>    Compiling rtrb v0.3.6
+xyn-workspace>    Compiling xyn-render v0.0.0 (/build/source/crates/xyn-render)
+xyn-workspace>    Compiling num-bigint v0.4.8
+xyn-workspace>    Compiling xyn-trace v0.0.0 (/build/source/crates/xyn-trace)
+xyn-workspace>    Compiling xyn-take v0.0.0 (/build/source/crates/xyn-take)
+xyn-workspace>    Compiling xyn-recall v0.0.0 (/build/source/crates/xyn-recall)
+xyn-workspace>    Compiling xyn-plugin-lab v0.0.0 (/build/source/crates/xyn-plugin-lab)
+xyn-workspace>    Compiling xyn-model v0.0.0 (/build/source/crates/xyn-model)
+xyn-workspace>    Compiling xyn-control v0.0.0 (/build/source/crates/xyn-control)
+xyn-workspace>    Compiling errno v0.3.15
+xyn-workspace>    Compiling signal-hook v0.3.18
+xyn-workspace>    Compiling signal-hook-registry v1.4.8
+xyn-workspace>    Compiling parking_lot_core v0.9.12
+xyn-workspace>    Compiling scopeguard v1.2.0
+xyn-workspace>    Compiling utf8parse v0.2.2
+xyn-workspace>    Compiling unicode-width v0.2.3
+xyn-workspace>    Compiling unicode-segmentation v1.13.3
+xyn-workspace>    Compiling lock_api v0.4.14
+xyn-workspace>    Compiling rustyline v17.0.2
+xyn-workspace>    Compiling xyn-script v0.0.0 (/build/source/crates/xyn-script)
+xyn-workspace>    Compiling mio v1.2.5
+xyn-workspace>    Compiling clap-sys v0.5.0
+xyn-workspace>    Compiling litrs v1.1.0
+xyn-workspace>    Compiling document-features v0.2.12
+xyn-workspace>    Compiling clack-common v0.2.0
+xyn-workspace>    Compiling xyn-cli v0.0.0 (/build/source/crates/xyn-cli)
+xyn-workspace>    Compiling signal-hook-mio v0.2.5
+xyn-workspace>    Compiling parking_lot v0.12.5
+xyn-workspace>    Compiling midly v0.5.3
+xyn-workspace>    Compiling crossterm v0.29.0
+xyn-workspace>    Compiling xyn-midi-file v0.0.0 (/build/source/crates/xyn-midi-file)
+xyn-workspace>    Compiling clack-plugin v0.2.0
+xyn-workspace>    Compiling clack-extensions v0.2.0
+xyn-workspace>    Compiling xyn-tui v0.0.0 (/build/source/crates/xyn-tui)
+xyn-workspace>    Compiling xyn-test-signals v0.0.0 (/build/source/crates/xyn-test-signals)
+xyn-workspace>    Compiling xyn-daemon v0.0.0 (/build/source/crates/xyn-daemon)
+xyn-workspace>    Compiling xyn-plugin-wrap v0.0.0 (/build/source/crates/xyn-plugin-wrap)
+xyn-workspace>    Compiling xyn-preview v0.0.0 (/build/source/crates/xyn-preview)
+xyn-workspace>     Finished `release` profile [optimized] target(s) in 55.50s
+xyn-workspace> Executing cargoInstallPostBuildHook
+xyn-workspace> Finished cargoInstallPostBuildHook
+xyn-workspace> Finished cargoBuildHook
+xyn-workspace> buildPhase completed in 1 minutes 1 seconds
+xyn-workspace> Running phase: checkPhase
+xyn-workspace> Executing cargoCheckHook
+xyn-workspace> cargoCheckHook flags: -j 4 --profile release --target x86_64-unknown-linux-gnu --offline --workspace --
+xyn-workspace>    Compiling serde_core v1.0.229
+xyn-workspace>    Compiling rand_core v0.10.1
+xyn-workspace>    Compiling getrandom v0.4.3
+xyn-workspace>    Compiling serde v1.0.229
+xyn-workspace>    Compiling syn v2.0.119
+xyn-workspace>    Compiling regex-syntax v0.8.12
+xyn-workspace>    Compiling tempfile v3.27.0
+xyn-workspace>    Compiling xyn-media v0.0.0 (/build/source/crates/xyn-media)
+xyn-workspace>    Compiling serde_json v1.0.154
+xyn-workspace>    Compiling allocation-counter v0.8.1
+xyn-workspace>    Compiling enumflags2_derive v0.7.12
+xyn-workspace>    Compiling enumflags2 v0.7.12
+xyn-workspace>    Compiling landlock v0.4.8
+xyn-workspace>    Compiling xyn-trace v0.0.0 (/build/source/crates/xyn-trace)
+xyn-workspace>    Compiling xyn-plugin-scan v0.0.0 (/build/source/crates/xyn-plugin-scan)
+xyn-workspace>    Compiling xyn-render v0.0.0 (/build/source/crates/xyn-render)
+xyn-workspace>    Compiling xyn-plugin-lab v0.0.0 (/build/source/crates/xyn-plugin-lab)
+xyn-workspace>    Compiling xyn-protocol v0.0.0 (/build/source/crates/xyn-protocol)
+xyn-workspace>    Compiling zerocopy v0.8.66
+xyn-workspace>    Compiling zerocopy-derive v0.8.66
+xyn-workspace>    Compiling shlex v2.0.1
+xyn-workspace>    Compiling find-msvc-tools v0.1.16
+xyn-workspace>    Compiling cc v1.12.0
+xyn-workspace>    Compiling xyn-take v0.0.0 (/build/source/crates/xyn-take)
+xyn-workspace>    Compiling alloca v0.4.0
+xyn-workspace>    Compiling anstyle v1.0.14
+xyn-workspace>    Compiling ciborium-io v0.2.2
+xyn-workspace>    Compiling clap_lex v1.1.2
+xyn-workspace>    Compiling xyn-control v0.0.0 (/build/source/crates/xyn-control)
+xyn-workspace>    Compiling half v2.7.1
+xyn-workspace>    Compiling either v1.19.0
+xyn-workspace>    Compiling itertools v0.13.0
+xyn-workspace>    Compiling ciborium-ll v0.2.2
+xyn-workspace>    Compiling clap_builder v4.6.10
+xyn-workspace>    Compiling regex-automata v0.4.19
+xyn-workspace>    Compiling same-file v1.0.6
+xyn-workspace>    Compiling cpufeatures v0.3.1
+xyn-workspace>    Compiling cast v0.3.0
+xyn-workspace>    Compiling criterion-plot v0.8.2
+xyn-workspace>    Compiling chacha20 v0.10.2
+xyn-workspace>    Compiling walkdir v2.5.1
+xyn-workspace>    Compiling regex v1.13.2
+xyn-workspace>    Compiling clap v4.6.10
+xyn-workspace>    Compiling ciborium v0.2.2
+xyn-workspace>    Compiling tinytemplate v1.2.1
+xyn-workspace>    Compiling rand v0.10.4
+xyn-workspace>    Compiling rand_xorshift v0.5.0
+xyn-workspace>    Compiling page_size v0.6.0
+xyn-workspace>    Compiling unarray v0.1.4
+xyn-workspace>    Compiling anes v0.1.6
+xyn-workspace>    Compiling core_detect v1.0.0
+xyn-workspace>    Compiling oorandom v11.1.5
+xyn-workspace>    Compiling proptest v1.12.0
+xyn-workspace>    Compiling criterion v0.8.2
+xyn-workspace>    Compiling xyn-script v0.0.0 (/build/source/crates/xyn-script)
+xyn-workspace>    Compiling xyn-cli v0.0.0 (/build/source/crates/xyn-cli)
+xyn-workspace>    Compiling xyn-tui v0.0.0 (/build/source/crates/xyn-tui)
+xyn-workspace>    Compiling libloading v0.8.9
+xyn-workspace>    Compiling clack-host v0.2.0
+xyn-workspace>    Compiling xyn-test-signals v0.0.0 (/build/source/crates/xyn-test-signals)
+xyn-workspace>    Compiling xyn-daemon v0.0.0 (/build/source/crates/xyn-daemon)
+xyn-workspace>    Compiling clack-extensions v0.2.0
+xyn-workspace>    Compiling xyn-plugin-wrap v0.0.0 (/build/source/crates/xyn-plugin-wrap)
+xyn-workspace>    Compiling xyn-meter v0.0.0 (/build/source/crates/xyn-meter)
+xyn-workspace>    Compiling xyn-sampler v0.0.0 (/build/source/crates/xyn-sampler)
+xyn-workspace>    Compiling xyn-preview v0.0.0 (/build/source/crates/xyn-preview)
+xyn-workspace>    Compiling xyn-midi-sched v0.0.0 (/build/source/crates/xyn-midi-sched)
+xyn-workspace>    Compiling xyn-recall v0.0.0 (/build/source/crates/xyn-recall)
+xyn-workspace>    Compiling xyn-midi-file v0.0.0 (/build/source/crates/xyn-midi-file)
+xyn-workspace>    Compiling xyn-model v0.0.0 (/build/source/crates/xyn-model)
+xyn-workspace>     Finished `release` profile [optimized] target(s) in 2m 08s
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_cli-2515246448a13ac2)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn-84b0f2c627743f8c)
+xyn-workspace> 
+xyn-workspace> running 6 tests
+xyn-workspace> test cli_clip_subcommands_preserve_coordinates_and_explicit_implicit_length ... ok
+xyn-workspace> test repl::tests::latency_output_matches_golden_report ... ok
+xyn-workspace> test repl::tests::completes_live_tracks_aliases_manifest_parameter_ids_and_typed_units ... ok
+xyn-workspace> test tests::preview_diff_matches_golden_output ... ok
+xyn-workspace> test action_help_golden_entry ... ok
+xyn-workspace> test help_lists_a_cli_command_for_every_native_route ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/cli.rs (target/x86_64-unknown-linux-gnu/release/deps/cli-062ff1c1a5ec4fd5)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test socket_client_keeps_startup_warning_when_reassembling_project_pages ... ok
+xyn-workspace> test timeline_forms_work_from_native_cli_and_xynscript ... ok
+xyn-workspace> test call_events_subscribe_streams_events_and_keeps_caller_request_ids ... ok
+xyn-workspace> test call_events_subscribe_checks_the_expected_revision ... ok
+xyn-workspace> test file_and_inline_scripts_share_live_state_and_repl_history_routes ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_control-93bc0de558a0268e)
+xyn-workspace> 
+xyn-workspace> running 44 tests
+xyn-workspace> test checkpoint::strict_json::tests::escaped_and_literal_keys_compare_identically_inside_arrays ... ok
+xyn-workspace> test checkpoint::tests::checkpoint_envelope_fits_its_allowance_at_maximum_field_widths ... ok
+xyn-workspace> test events::tests::coalescing_keeps_latest_pending_gain_and_ring_keeps_both ... ok
+xyn-workspace> test events::meter_feed::tests::stalled_reader_only_has_the_latest_snapshot_available ... ok
+xyn-workspace> test events::tests::contended_meter_slot_leaves_reliable_events_available ... ok
+xyn-workspace> test events::tests::bounded_replay_and_slow_reader_resync_do_not_affect_fast_reader ... ok
+xyn-workspace> test events::tests::overflow_cannot_overtake_a_project_boundary_being_published ... ok
+xyn-workspace> test events::tests::subscriber_limit_cleanup_and_project_boundary ... ok
+xyn-workspace> test journal::tests::checksum_matches_crc32_check_vector ... ok
+xyn-workspace> test journal::tests::checksummed_record_cannot_invoke_file_or_transport_routes ... ok
+xyn-workspace> test journal::tests::incompatible_checksummed_record_is_preserved ... ok
+xyn-workspace> test libraries::tests::lab_only_builds_are_individually_pageable_and_unavailable_for_restore ... ok
+xyn-workspace> test journal::tests::oversized_checksummed_record_is_preserved_after_validation ... ok
+xyn-workspace> test mcp::notification_tests::note_tool_schemas_include_conditional_arguments ... ok
+xyn-workspace> test mcp::notification_tests::rejected_replacement_preserves_the_original_filtered_native_events ... ok
+xyn-workspace> test libraries::tests::library_routes_use_a_policy_capture_graph_inventory_and_catalog ... ok
+xyn-workspace> test mcp::notification_tests::reports_a_native_event_read_failure ... ok
+xyn-workspace> test mcp::notification_tests::tool_listing_and_execution_enforce_each_bridge_scope ... ok
+xyn-workspace> test project::render::tests::a_short_loop_ignores_the_song_limit_and_splits_sampler_channels ... ok
+xyn-workspace> test project::render::tests::strip_image_reaches_the_plan_and_is_refused_on_the_master ... ok
+xyn-workspace> test project::render::tests::the_saved_sound_renders_exactly_like_the_old_override ... ok
+xyn-workspace> test journal::tests::journal_accepts_record_and_storage_caps_then_refuses_one_over ... ok
+xyn-workspace> test session::render_request_limits::both_render_routes_fit_all_sampler_entries_with_a_bounded_receipt ... ok
+xyn-workspace> test session::tests::a_scene_launch_notification_keeps_the_loop_and_next_marker ... ok
+xyn-workspace> test session::tests::mutation_payload_caps_accept_the_boundary_and_refuse_one_byte_more ... ok
+xyn-workspace> test session::render::tests::accepted_cancellation_and_publication_are_mutually_exclusive ... ok
+xyn-workspace> test session::tests::snapshot_reserve_covers_maximum_native_envelope ... ok
+xyn-workspace> test session::tests::unsupported_transport_has_no_initial_state ... ok
+xyn-workspace> test journal::tests::damaged_newline_between_large_records_is_trimmed_on_writable_open ... ok
+xyn-workspace> test storage::render::tests::render_stage_is_inside_the_project_and_owner_only ... ok
+xyn-workspace> test session::tests::v1_snapshot_at_old_limit_round_trips_over_native_framing ... ok
+xyn-workspace> test storage::tests::interruption_after_temp_sync_preserves_the_previous_file ... ok
+xyn-workspace> test storage::tests::relative_path_byte_limit ... ok
+xyn-workspace> test storage::tests::dropping_writer_unlocks_even_with_inherited_descriptor_open ... ok
+xyn-workspace> test unix::event_tests::malformed_subscription_arguments_are_refused ... ok
+xyn-workspace> test unix::event_tests::limits_the_number_of_scope_frames ... ok
+xyn-workspace> test unix::event_tests::read_only_open_sends_a_project_boundary_then_closes_the_stream ... ok
+xyn-workspace> test unix::event_tests::ordered_native_events_for_three_readers ... ok
+xyn-workspace> test unix::event_tests::repeated_narrowing_cannot_restore_transport_or_reuse_a_receipt ... ok
+xyn-workspace> test unix::event_tests::scopes_allow_only_the_named_capability_before_dispatch ... ok
+xyn-workspace> test unix::event_tests::transport_feed_reports_committed_loop_before_and_after_acknowledgment ... ok
+xyn-workspace> test mcp::notification_tests::replaces_its_subscription_at_the_native_limit ... ok
+xyn-workspace> test session::tests::native_snapshot_pages_when_the_wire_value_outgrows_a_frame ... ok
+xyn-workspace> test unix::event_tests::scope_frames_share_one_connection_deadline ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/bin/xyn-control-mcp.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_control_mcp-1994ea420852ef4b)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/bundle.rs (target/x86_64-unknown-linux-gnu/release/deps/bundle-70e7fa91edfc38cb)
+xyn-workspace> 
+xyn-workspace> running 16 tests
+xyn-workspace> test asset_audit_bounds_total_sibling_hashing_and_reports_unverified ... ok
+xyn-workspace> test audit_reports_an_unavailable_instrument_without_an_effect_instance ... ok
+xyn-workspace> test a_regular_legacy_xyn_file_opens_and_saves_as_a_bare_checkpoint ... ok
+xyn-workspace> test audit_distinguishes_moved_missing_and_changed_and_rejects_unsafe_paths ... ok
+xyn-workspace> test effect_display_names_use_the_manifest_then_the_registry_then_the_descriptor ... ok
+xyn-workspace> test client_reads_neutral_strip_values_for_fresh_and_migrated_projects ... ok
+xyn-workspace> test installed_registry_lookups_precede_engine_edits_and_restore_missing_placeholders ... ok
+xyn-workspace> test removing_audio_is_acknowledged_undoable_and_replayed_with_exact_clip_metadata ... ok
+xyn-workspace> test clip_edits_preserve_geometry_across_undo_redo_and_journal_replay ... ok
+xyn-workspace> test opening_bundle_resolves_audio_against_the_engine_asset_base ... ok
+xyn-workspace> test save_cannot_overwrite_an_exported_bundle_without_its_active_writer ... ok
+xyn-workspace> test root_asset_registration_with_a_legacy_bundle_replays_and_reexports ... ok
+xyn-workspace> test three_clip_moves_commit_and_undo_as_one_transaction ... ok
+xyn-workspace> test save_as_copies_assets_and_keeps_missing_plugin_state_on_reopen_and_save ... ok
+xyn-workspace> test track_creation_reorder_and_input_share_undo_and_journal_rules ... ok
+xyn-workspace> test snapshots_are_read_only_copies_and_enforce_the_limit ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+xyn-workspace> 
+xyn-workspace>      Running tests/control.rs (target/x86_64-unknown-linux-gnu/release/deps/control-f685ea20fd6eb52a)
+xyn-workspace> 
+xyn-workspace> running 45 tests
+xyn-workspace> test clone_except_preserves_original_and_outgoing_bus_across_undo_redo ... ok
+xyn-workspace> test cloning_copies_lanes_with_independent_targets_and_skips_exclusions ... ok
+xyn-workspace> test creates_arms_and_routes_independent_plugin_instances ... ok
+xyn-workspace> test duplicate_v1_tracks_field_does_not_restore_or_clear_history ... ok
+xyn-workspace> test edits_effect_chain_order_and_preserves_connected_instances ... ok
+xyn-workspace> test automation_normalizes_manifest_values_and_tracks_removal_through_undo_and_reopen ... ok
+xyn-workspace> test history_coalesces_explicit_gestures_and_bounds_depth ... ok
+xyn-workspace> test history_roundtrips_each_edit_and_clears_redo_on_new_work ... ok
+xyn-workspace> test audio_assets_trim_split_fade_and_keep_the_source_untouched ... ok
+xyn-workspace> test kick_pattern_and_clips_survive_undo_and_project_roundtrip ... ok
+xyn-workspace> test invalid_project_files_and_path_escapes_leave_the_session_untouched ... ok
+xyn-workspace> test malformed_checkpoint_shapes_preserve_active_history_and_engine ... ok
+xyn-workspace> test malformed_transaction_entries_report_their_index_without_applying ... ok
+xyn-workspace> test manifest_registration_and_display_value_errors_preserve_state ... ok
+xyn-workspace> test manifested_units_normalize_before_engine_apply_and_preserve_instance_isolation ... ok
+xyn-workspace> test mcp_initializes_lists_and_calls_the_live_unix_service ... ok
+xyn-workspace> test large_legacy_checkpoint_saves_and_reopens_without_losing_model_data ... ok
+xyn-workspace> test migrated_model_over_history_budget_is_rejected_without_touching_the_project ... ok
+xyn-workspace> test mixer_latency_aligns_three_branches_and_recomputes_after_plugin_changes ... ok
+xyn-workspace> test acknowledged_paged_undo_and_redo_survive_writable_recovery ... ok
+xyn-workspace> test mixer_sends_are_reversible_and_cycles_report_the_combined_path ... ok
+xyn-workspace> test mixer_schema_two_migration_preserves_ids_and_roundtrips_sends ... ok
+xyn-workspace> test near_limit_legacy_checkpoint_opens_and_model_and_latency_can_be_read ... ok
+xyn-workspace> test positional_checkpoints_cannot_replace_live_projects ... ok
+xyn-workspace> test paged_legacy_project_supports_edits_transactions_and_history ... ok
+xyn-workspace> test preview_rejects_asset_verification_beyond_its_request_budget ... ok
+xyn-workspace> test preview_without_commands_returns_a_typed_forecast ... ok
+xyn-workspace> test project_checkpoint_roundtrips_model_and_clears_history_after_restore ... ok
+xyn-workspace> test rejects_stale_revisions_and_replays_a_mutation_only_once ... ok
+xyn-workspace> test preview_matches_generated_transactions_and_leaves_session_untouched ... ok
+xyn-workspace> test save_refuses_audio_and_unrelated_files_but_replaces_checkpoints ... ok
+xyn-workspace> test migrated_model_at_the_budget_can_shrink_restore_and_save ... ok
+xyn-workspace> test save_replaces_schema_four_checkpoint_that_outgrows_the_model_limit ... ok
+xyn-workspace> test schema_five_acknowledged_edits_survive_schema_six_growth ... ok
+xyn-workspace> test schema_five_checkpoint_migrates_with_no_automation_lanes ... ok
+xyn-workspace> test schema_four_gain_edit_survives_schema_five_growth ... ok
+xyn-workspace> test transaction_ids_are_bounded_by_characters ... ok
+xyn-workspace> test transaction_resolves_display_values_against_new_instances_in_the_staged_project ... ok
+xyn-workspace> test transaction_undo_and_redo_wait_for_engine_restore ... ok
+xyn-workspace> test transactions_apply_once_or_fail_with_the_command_index ... ok
+xyn-workspace> test transport_reports_engine_acknowledgments_and_is_skipped_by_undo ... ok
+xyn-workspace> test unix_socket_is_private_and_rejects_oversized_header ... ok
+xyn-workspace> test schema_v1_project_migrates_to_empty_timeline_and_saves_in_current_schema ... ok
+xyn-workspace> test schema_four_migrates_to_an_empty_audio_arrangement_and_default_tempo ... ok
+xyn-workspace> test full_journal_can_be_saved_at_the_model_limit ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/instrument.rs (target/x86_64-unknown-linux-gnu/release/deps/instrument-ddef32f5c8a5a232)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test a_project_aware_engine_sees_the_project_after_the_edit ... ok
+xyn-workspace> test bad_definitions_are_refused_with_the_right_code ... ok
+xyn-workspace> test set_replace_and_clear_each_undo_and_redo_exactly ... ok
+xyn-workspace> test the_sampler_survives_save_open_and_track_clone ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+xyn-workspace> 
+xyn-workspace>      Running tests/journal.rs (target/x86_64-unknown-linux-gnu/release/deps/journal-6a1c320e4e3d6a49)
+xyn-workspace> 
+xyn-workspace> running 11 tests
+xyn-workspace> test corrupt_middle_stops_replay_and_a_reader_does_not_repair_the_tail ... ok
+xyn-workspace> test crash_after_checkpoint_rename_cannot_reapply_the_old_journal ... ok
+xyn-workspace> test higher_revision_foreign_checkpoint_preserves_uncovered_edits ... ok
+xyn-workspace> test crash_replays_a_validated_prefix_and_requires_explicit_takeover ... ok
+xyn-workspace> test journal_io_failure_reports_the_applied_edit_and_requires_a_checkpoint ... ok
+xyn-workspace> test saved_coverage_must_match_the_exact_journal ... ok
+xyn-workspace> test schema_three_checkpoint_starts_at_revision_zero_and_saves_in_current_schema ... ok
+xyn-workspace> test torn_tail_is_reported_and_cut_without_losing_the_good_prefix ... ok
+xyn-workspace> test writer_is_exclusive_and_read_only_open_can_see_acknowledged_edits ... ok
+xyn-workspace> test parallel_process_spawns_do_not_delay_an_explicit_writer_close ... ok
+xyn-workspace> test schema_seven_history_at_the_legacy_limit_replays_and_saves ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+xyn-workspace> 
+xyn-workspace>      Running tests/notes.rs (target/x86_64-unknown-linux-gnu/release/deps/notes-bfedf5736b3f7926)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test linked_and_independent_pattern_clips_use_the_expected_note_identity ... ok
+xyn-workspace> test note_edits_validate_atomically_and_round_trip_history ... ok
+xyn-workspace> test large_pattern_pages_match_brute_force_and_enforce_the_cap ... ok
+xyn-workspace> test schema_seven_migration_generates_stable_note_ids ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+xyn-workspace> 
+xyn-workspace>      Running tests/robustness.rs (target/x86_64-unknown-linux-gnu/release/deps/robustness-2548b81fb8fd404f)
+xyn-workspace> 
+xyn-workspace> running 12 tests
+xyn-workspace> test edits_are_atomic_acyclic_monotonic_and_reversible ... ok
+xyn-workspace> test mcp_rejects_malformed_lines_with_bounded_errors_and_recovers ... ok
+xyn-workspace> test mcp_latency_round_trip_accepts_a_full_mixer ... ok
+xyn-workspace> test native_client_rejects_a_response_one_item_over_its_limit ... ok
+xyn-workspace> test native_rejects_malformed_frames_with_bounded_errors_and_recovers ... ok
+xyn-workspace> test new_route_array_limits_have_live_at_limit_and_over_limit_coverage ... ok
+xyn-workspace> test new_routes_reject_malformed_shapes_over_the_socket ... ok
+xyn-workspace> test native_and_checkpoint_limits_are_enforced_before_model_deserialization ... ok
+xyn-workspace> test random_native_frames_get_structured_replies_and_leave_state_readable ... ok
+xyn-workspace> test random_checkpoint_and_journal_bytes_fail_or_report_recovery ... ok
+xyn-workspace> Error: Kind(BrokenPipe)
+xyn-workspace> test mcp_notification_timeout_stops_dispatch_with_stdin_open ... ok
+xyn-workspace> test mcp_exits_with_a_stalled_stdout_reader ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+xyn-workspace> 
+xyn-workspace>      Running tests/rt_boundary.rs (target/x86_64-unknown-linux-gnu/release/deps/rt_boundary-aee52231bb0299a6)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test automation_block_values_hold_endpoints_and_allocate_nothing ... ok
+xyn-workspace> test callback_state_and_queue_storage_are_reclaimed_on_control_thread ... ok
+xyn-workspace> test allocation_counter_detects_an_allocating_audio_callback ... ok
+xyn-workspace> test saturated_handoff_neither_waits_for_a_peer_nor_touches_the_heap ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/scenes.rs (target/x86_64-unknown-linux-gnu/release/deps/scenes-44f8b0325bc5df08)
+xyn-workspace> 
+xyn-workspace> running 11 tests
+xyn-workspace> test deleting_a_track_discards_its_launches_through_undo_and_redo ... ok
+xyn-workspace> test meter_bars_count_across_meter_changes_and_keep_fixed_bar ... ok
+xyn-workspace> test capture_uses_bounds_acknowledged_at_launch_before_source_trim ... ok
+xyn-workspace> test scene_plan_uses_meter_changes_and_captures_a_partial_play ... ok
+xyn-workspace> test mixed_capture_rounds_audio_inward_at_fractional_sample_boundaries ... ok
+xyn-workspace> test fractional_launch_capture_preserves_the_first_source_sample ... ok
+xyn-workspace> test scenes_are_saved_and_migrated_separately_from_launch_state ... ok
+xyn-workspace> test capture_preserves_launched_fade_anchors_in_journal_and_after_trim ... ok
+xyn-workspace> test two_hundred_generated_launch_sequences_match_a_reference_schedule ... ok
+xyn-workspace> test timeline_edits_round_trip_and_seek_to_a_marker ... ok
+xyn-workspace> test schema_eight_at_the_legacy_limit_accepts_empty_scene_metadata ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_daemon-f5af467de6c11e63)
+xyn-workspace> 
+xyn-workspace> running 17 tests
+xyn-workspace> test tests::a_partial_frame_does_not_hold_the_session ... ok
+xyn-workspace> test tests::a_refused_switch_keeps_a_missing_checkpoint_remembered ... ok
+xyn-workspace> test tests::a_saturated_queue_replies_busy_while_engine_is_blocked ... ok
+xyn-workspace> test tests::concurrent_edits_and_independent_event_subscription ... ok
+xyn-workspace> test tests::event_subscription_accepts_all_nine_filter_kinds ... ok
+xyn-workspace> test tests::library_routes_enforce_the_agent_profile ... ok
+xyn-workspace> test tests::a_pending_take_stays_with_its_project_across_play_and_failed_replacement ... ok
+xyn-workspace> test tests::daemon_binding_survives_a_failed_engine_and_a_failed_restore ... ok
+xyn-workspace> test tests::engine_health_events_gate_edits_and_restart_restores_the_same_revision ... ok
+xyn-workspace> test tests::schema_twelve_projects_keep_neutral_mixer_defaults ... ok
+xyn-workspace> test tests::schema_thirteen_checkpoints_keep_the_post_fader_tap_by_default ... ok
+xyn-workspace> test tests::startup_salvages_a_torn_take_without_changing_the_original ... ok
+xyn-workspace> test tests::mixer_fields_survive_transaction_history_checkpoint_and_events ... ok
+xyn-workspace> test tests::truncated_recording_warns_and_keeps_the_original_without_placing_a_clip ... ok
+xyn-workspace> test tests::stopped_recording_imports_and_undoes_one_asset_and_clip_transaction ... ok
+xyn-workspace> test tests::two_recorded_tracks_are_placed_with_distinct_clip_ids ... ok
+xyn-workspace> test tests::meter_topics_are_rate_limited_coalesced_and_keep_control_responsive ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xynd-567737f28b0ad8cd)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/lifecycle.rs (target/x86_64-unknown-linux-gnu/release/deps/lifecycle-5b58b809c600a3f8)
+xyn-workspace> 
+xyn-workspace> running 10 tests
+xyn-workspace> test paused_daemon_process ... ignored, subprocess entry point for lifecycle fixtures
+xyn-workspace> xynd: checkpoint saved; could not clear journal: Is a directory (os error 21)
+xyn-workspace> xynd: automatic checkpoint failed: checkpoint saved; could not clear journal: Is a directory (os error 21)
+xyn-workspace> xynd: project startup recovery: No such file or directory (os error 2)
+xyn-workspace> test renamed_checkpoint_can_be_opened_after_a_missing_startup_warning ... ok
+xyn-workspace> test second_daemon_cannot_take_the_journal_writer_lock ... ok
+xyn-workspace> test sigkill_during_transaction_recovers_previous_ack_and_stale_socket ... ok
+xyn-workspace> test startup_preserves_a_live_listener_and_refuses_to_replace_a_regular_file ... ok
+xyn-workspace> test term_saves_at_same_revision_and_notifies_before_closing_streams ... ok
+xyn-workspace> test term_stops_accepting_and_finishes_the_edit_in_flight ... ok
+xyn-workspace> xynd: automatic checkpoint failed: project lifecycle: PermissionDenied: destination is not a valid XynOS checkpoint
+xyn-workspace> test automatic_retry_clears_the_old_journal_without_republishing_the_checkpoint ... ok
+xyn-workspace> test failed_automatic_checkpoint_emits_a_project_warning_and_preserves_edits ... ok
+xyn-workspace> test periodic_checkpoint_keeps_long_gain_sessions_writable_and_recovers_the_last_edit has been running for over 60 seconds
+xyn-workspace> test periodic_checkpoint_keeps_long_gain_sessions_writable_and_recovers_the_last_edit ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 88.75s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_media-9e295e8eb5b0d64c)
+xyn-workspace> 
+xyn-workspace> running 2 tests
+xyn-workspace> test waveform::tests::concurrent_readers_hold_an_immutable_prefix_of_every_zoom ... ok
+xyn-workspace> test waveform::tests::live_cache_is_byte_identical_and_has_no_decode_on_open ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running tests/export.rs (target/x86_64-unknown-linux-gnu/release/deps/export-9047cf2a24e65705)
+xyn-workspace> 
+xyn-workspace> running 6 tests
+xyn-workspace> test float_header_contains_extension_and_total_frame_fact ... ok
+xyn-workspace> test default_tpdf_has_expected_quantized_silence_statistics ... ok
+xyn-workspace> test simulated_failure_never_publishes_a_partial_file ... ok
+xyn-workspace> test resamples_tone_to_project_rate_without_changing_source ... ok
+xyn-workspace> test default_dither_preserves_saturation_for_both_signs ... ok
+xyn-workspace> test round_trips_each_encoding_with_tail_and_clip_count ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+xyn-workspace> 
+xyn-workspace>      Running tests/import.rs (target/x86_64-unknown-linux-gnu/release/deps/import-9cfb1fabff004444)
+xyn-workspace> 
+xyn-workspace> running 8 tests
+xyn-workspace> test decodes_generated_flac_mp3_and_vorbis_and_rejects_truncation ... ignored, fixture encoder requires ffmpeg with FLAC, libmp3lame and libvorbis
+xyn-workspace> test decodes_wav_and_aiff_using_the_content ... ok
+xyn-workspace> test file_hash_uses_encoded_bytes_and_is_stable_across_paths ... ok
+xyn-workspace> test floating_point_wav_reports_source_depth_and_rejects_nonfinite_pcm ... ok
+xyn-workspace> test empty_corrupt_unsupported_and_truncated_inputs_are_errors ... ok
+xyn-workspace> test every_peak_and_partial_window_matches_a_brute_force_reference ... ok
+xyn-workspace> test cache_reuses_identical_assets_and_rebuilds_after_version_or_hash_mismatch ... ok
+xyn-workspace> test large_file_is_imported_with_bounded_peak_memory ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.25s
+xyn-workspace> 
+xyn-workspace>      Running tests/mp3_regressions.rs (target/x86_64-unknown-linux-gnu/release/deps/mp3_regressions-d22f62b951957fed)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test appended_id3_frame_like_bytes_are_invisible_to_decoder ... ignored, requires FFmpeg
+xyn-workspace> test legacy_short_waveform_is_rebuilt ... ignored, requires FFmpeg and ffprobe
+xyn-workspace> test trailing_id3_footer_is_accepted_without_hiding_truncation ... ignored, requires FFmpeg
+xyn-workspace> test untagged_variable_bitrate_import_and_cache_preserve_the_tail ... ignored, requires FFmpeg and ffprobe
+xyn-workspace> test vbri_frame_count_detects_a_missing_final_frame ... ignored, requires FFmpeg
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/slices.rs (target/x86_64-unknown-linux-gnu/release/deps/slices-117cb9f92d44311f)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test a_snap_lands_on_an_exact_zero_between_negative_samples ... ok
+xyn-workspace> test a_click_that_peaks_in_the_last_complete_window_is_found ... ok
+xyn-workspace> test grid_and_zero_snap_produce_contiguous_nonempty_slices ... ok
+xyn-workspace> test finds_every_generated_click_even_in_opposite_polarity_channels ... ok
+xyn-workspace> test sustained_tones_have_no_onsets ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_meter-8138e9a2bc4793b9)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/bus.rs (target/x86_64-unknown-linux-gnu/release/deps/bus-bbf84999ba650da1)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test block_metrics_and_slot_reuse ... ok
+xyn-workspace> test invalid_blocks_leave_measurement_and_history_intact ... ok
+xyn-workspace> test stalled_reader_does_not_block_writer_or_allocate ... ok
+xyn-workspace> test racing_reader_sees_complete_frames ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running tests/meter.rs (target/x86_64-unknown-linux-gnu/release/deps/meter-c66ab8f0e49e85bd)
+xyn-workspace> 
+xyn-workspace> running 7 tests
+xyn-workspace> test finish_reads_loudness_after_a_partial_final_interval ... ok
+xyn-workspace> test intersample_true_peak_matches_ebu_tolerance ... ok
+xyn-workspace> test rejected_blocks_do_not_advance_meter_and_readers_share_latest_snapshot ... ok
+xyn-workspace> test sample_peak_hold_release_rms_and_clips_are_per_channel ... ok
+xyn-workspace> test mono_loudness_uses_one_channel_and_integrated_applies_both_gates ... ok
+xyn-workspace> test ebu_tech_3341_steady_tones_at_all_rates ... ok
+xyn-workspace> test processing_and_publication_do_not_allocate_or_free ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_midi_file-1f3c72727e3393a8)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/smf.rs (target/x86_64-unknown-linux-gnu/release/deps/smf-678d48a850e93e09)
+xyn-workspace> 
+xyn-workspace> running 7 tests
+xyn-workspace> test end_of_track_preserves_trailing_rest_and_silent_tracks ... ok
+xyn-workspace> test rejects_invalid_explicit_track_end ... ok
+xyn-workspace> test rejects_bad_status_overlong_delta_truncation_and_bad_headers ... ok
+xyn-workspace> test truncated_tempo_and_meter_payloads_are_malformed ... ok
+xyn-workspace> test type_one_imports_and_exports_note_tempo_and_meter_tracks ... ok
+xyn-workspace> test type_zero_rescales_endpoints_and_pairs_overlaps_fifo ... ok
+xyn-workspace> test caps_even_valid_running_status_and_rejects_unrepresentable_export ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_midi_sched-568ff1f70901d6fa)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/schedule.rs (target/x86_64-unknown-linux-gnu/release/deps/schedule-37c6d5fe269f6f2d)
+xyn-workspace> 
+xyn-workspace> running 13 tests
+xyn-workspace> test all_notes_off_breaks_pairing_across_seeks ... ok
+xyn-workspace> test allocation_counter_covers_loop_wrap_seek_and_stop ... ok
+xyn-workspace> test block_sizes_preserve_absolute_offsets_and_same_sample_release_order ... ok
+xyn-workspace> test channel_clear_before_wrap_needs_no_individual_release_slots ... ok
+xyn-workspace> test channel_clear_credits_prior_notes_without_double_counting_offs ... ok
+xyn-workspace> test fractional_segments_keep_exact_timing_after_a_day_and_seek_jumps_to_end ... ok
+xyn-workspace> test loop_flushes_spanning_notes_at_wrap_including_block_edge ... ok
+xyn-workspace> test mandatory_buffer_error_preserves_state_for_retry ... ok
+xyn-workspace> test output_budget_drops_new_starts_but_preserves_real_releases ... ok
+xyn-workspace> test pending_release_allows_start_with_a_free_output_slot ... ok
+xyn-workspace> test same_sample_controller_precedes_its_release ... ok
+xyn-workspace> test seeks_and_stop_release_sounding_notes_and_pedal_in_the_same_block ... ok
+xyn-workspace> test tempo_change_frames_and_meter_match_closed_form ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_model-808a4da7e6f77f00)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test tests::accepts_bounds ... ok
+xyn-workspace> test tests::minus_six_db_is_about_half ... ok
+xyn-workspace> test tests::rejects_out_of_range_and_nan ... ok
+xyn-workspace> test tests::unity_is_linear_one ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_plugin_lab-03f70354843758fc)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/builds.rs (target/x86_64-unknown-linux-gnu/release/deps/builds-01b289441319f47b)
+xyn-workspace> 
+xyn-workspace> running 14 tests
+xyn-workspace> test comparisons::parameter_carry_is_confirmed_and_exact_and_a_is_untouched ... ok
+xyn-workspace> test builds_are_immutable_and_resources_distinguish_duplicate_vendor_claims ... ok
+xyn-workspace> test comparisons::report_json_captures_fixture_hashes_and_all_decisions_in_order ... ok
+xyn-workspace> test discovery_skips_bundle_symlinks_but_lab_inspection_rejects_them ... ok
+xyn-workspace> test comparisons::production_alias_and_same_content_are_refused ... ok
+xyn-workspace> test comparisons::stopped_and_bar_boundary_swaps_require_fresh_workers_and_recheck_transport ... ok
+xyn-workspace> test renamed_drop_is_seen_once_and_unsafe_paths_or_formats_are_refused ... ok
+xyn-workspace> test incomplete_bundle_and_changes_restart_settle_window ... ok
+xyn-workspace> test schema_rejection_releases_the_pending_slot ... ok
+xyn-workspace> test standard_moduleinfo_takes_precedence_and_both_paths_are_hashed ... ok
+xyn-workspace> test loading_at_lower_record_capacity_preserves_the_active_file ... ok
+xyn-workspace> test registry_rejects_records_that_would_exceed_the_store_budget ... ok
+xyn-workspace> test store_restores_records_and_preserves_bad_files_without_following_symlinks ... ok
+xyn-workspace> test validates_registered_builds_with_bounded_sandboxed_fixture ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+xyn-workspace> 
+xyn-workspace>      Running tests/measure.rs (target/x86_64-unknown-linux-gnu/release/deps/measure-9f17ef4d84ad60ac)
+xyn-workspace> 
+xyn-workspace> running 24 tests
+xyn-workspace> test correlation_finds_clipped_transient_among_repeated_quieter_events ... ok
+xyn-workspace> test correlation_charges_every_nonzero_sample_at_every_lag ... ok
+xyn-workspace> test correlation_finds_delay_after_gain_and_saturation ... ok
+xyn-workspace> test bypass_null_respects_gain_and_seed_and_exports_units ... ok
+xyn-workspace> test correlation_finds_delay_of_a_fixture_with_a_nearly_constant_level ... ok
+xyn-workspace> test correlation_finds_delay_of_clipped_transient_with_trailing_silence ... ok
+xyn-workspace> test correlation_finds_seven_frame_pure_delay_with_capture_tail ... ok
+xyn-workspace> test correlation_finds_shifted_waveform ... ok
+xyn-workspace> test correlation_finds_the_delay_of_two_clipped_events ... ok
+xyn-workspace> test correlation_keeps_a_short_tail_from_outscoring_the_full_reference ... ok
+xyn-workspace> test correlation_recovers_shift_with_silent_first_frame_across_full_lag_range ... ok
+xyn-workspace> test correlation_reports_an_exact_tie_across_polarities ... ok
+xyn-workspace> test correlation_reports_insufficient_capture_coverage ... ok
+xyn-workspace> test correlation_reports_inverted_polarity_and_confidence ... ok
+xyn-workspace> test correlation_uses_the_edges_of_a_periodic_fixture ... ok
+xyn-workspace> test correlation_uses_the_entire_capture_to_determine_confidence ... ok
+xyn-workspace> test correlation_without_shared_channel_signal_does_not_report_a_lag ... ok
+xyn-workspace> test impulse_latency_and_mismatch ... ok
+xyn-workspace> test nonfinite_dc_and_denormal_sanity ... ok
+xyn-workspace> test correlation_fits_the_budget_for_a_sparse_padded_fixture ... ok
+xyn-workspace> test tail_uses_last_threshold_crossing ... ok
+xyn-workspace> test correlation_work_limit_preserves_other_measurements ... ok
+xyn-workspace> test steady_tone_latency_is_not_applicable_when_delay_exceeds_search_range ... ok
+xyn-workspace> test steady_tone_latency_is_not_applicable_when_delay_is_in_search_range ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_plugin_scan-391fc4efd10144e6)
+xyn-workspace> 
+xyn-workspace> running 3 tests
+xyn-workspace> test publication_tests::accepted_cancel_wins_over_timeout_during_publication ... ok
+xyn-workspace> test queue::batch_tests::waiting_scan_enters_a_fresh_budget_after_exhaustion ... ok
+xyn-workspace> test state::tests::invalid_versions_are_preserved_and_failed_save_keeps_previous_state ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/bin/xyn-scan-sandbox.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_scan_sandbox-7d392aa6956aa73f)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/bounded_input.rs (target/x86_64-unknown-linux-gnu/release/deps/bounded_input-edaaf2cf53a6a6d0)
+xyn-workspace> 
+xyn-workspace> running 3 tests
+xyn-workspace> test oversized_scanner_inputs_fail_before_allocating ... ok
+xyn-workspace> test moduleinfo_is_bounded_and_bad_data_is_typed ... ok
+xyn-workspace> test state_is_bounded_and_bad_data_is_typed ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/supervisor.rs (target/x86_64-unknown-linux-gnu/release/deps/supervisor-c5a0c17da4b843f6)
+xyn-workspace> 
+xyn-workspace> running 32 tests
+xyn-workspace> test a_missing_launcher_never_runs_the_scanner_unconfined ... ok
+xyn-workspace> test discovers_nested_vst3_and_clap_without_following_symlinks ... ok
+xyn-workspace> test a_fresh_cancel_is_not_quarantine_and_start_failure_is ... ok
+xyn-workspace> test a_changed_input_does_not_use_the_only_child_launch_slot ... ok
+xyn-workspace> test exec_errno_retains_the_workers_exit_status ... ok
+xyn-workspace> test discovery_and_verified_queue_can_share_an_inspection_limit ... ok
+xyn-workspace> test cancellation_reaps_a_running_child_and_preserves_prior_quarantine ... ok
+xyn-workspace> test explicit_retry_can_clear_quarantine_after_success ... ok
+xyn-workspace> test launcher_exec_denial_is_not_a_plugin_exit_or_quarantine ... ok
+xyn-workspace> test namespace_hides_the_supervisor_and_reaps_a_worker_descendant ... ok
+xyn-workspace> test older_launcher_is_refused_before_dispatch ... ok
+xyn-workspace> test persisted_queue_restores_backoff_known_good_and_hash_keyed_quarantine ... ok
+xyn-workspace> test quarantine_records_crash_bad_exit_malformed_output_and_each_stream_limit ... ok
+xyn-workspace> test queue_uses_injected_backoff_and_requires_new_hash_after_quarantine ... ok
+xyn-workspace> test reconcile_evicts_supervisor_results_for_removed_paths ... ok
+xyn-workspace> test oversized_vst3_does_not_hide_unrelated_candidates ... ok
+xyn-workspace> test restored_queue_keeps_fifo_and_reconciles_missing_paths ... ok
+xyn-workspace> test sandbox_closes_an_inherited_descriptor_before_scanner_exec ... ok
+xyn-workspace> test sandbox_filesystem_confines_scanner_when_landlock_is_available ... ok
+xyn-workspace> test sandbox_limits_environment_and_network_and_reports_all_caps ... ok
+xyn-workspace> test sandbox_rejects_over_limit_memory_and_a_single_spawn_probe ... ok
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test sandbox_accepts_normal_umask ... ok
+xyn-workspace> test snapshot_harvests_child_success_even_before_polling ... ok
+xyn-workspace> test staging_reports_limits_and_io_instead_of_claiming_content_changed ... ok
+xyn-workspace> test state_reserves_space_for_quarantine_ahead_of_large_good_manifests ... ok
+xyn-workspace> test successful_manifest_is_typed_and_complete ... ok
+xyn-workspace> test symlinked_moduleinfo_is_skipped_without_losing_other_candidates ... ok
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test seccomp_install_failure_keeps_the_plugin_unscanned ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.14s
+xyn-workspace> 
+xyn-workspace> test seccomp_install_failure_keeps_the_plugin_unscanned ... ok
+xyn-workspace> test verified_dispatch_refuses_replaced_module_without_caching ... ok
+xyn-workspace> test unavailable_namespace_stops_the_scan_before_seccomp ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.12s
+xyn-workspace> 
+xyn-workspace> test unavailable_namespace_stops_the_scan_before_seccomp ... ok
+xyn-workspace> test hanging_child_times_out_while_status_and_busy_checks_remain_available ... ok
+xyn-workspace> test queue_submit_is_responsive_during_hang_and_attempt_budget_bounds_batch ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_plugin_wrap-b1d94f81ac1766c0)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test state::tests::channel_settings_round_trip_into_sampler_types ... ok
+xyn-workspace> test state::tests::unknown_settings_are_refused ... ok
+xyn-workspace> [CLAP_PLUGIN_ERROR] unsupported sampler state version or zone count
+xyn-workspace> [CLAP_PLUGIN_ERROR] audio source hash mismatch
+xyn-workspace> test ffi::tests::built_dynamic_plugin_matches_render_and_reloads_state ... ok
+xyn-workspace> test ffi::tests::a_state_load_while_active_plays_from_the_next_block ... ok
+xyn-workspace> test ffi::tests::linked_clap_callbacks_match_render_without_allocating ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_control_preview-6438f71ca7e9279b)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/preview.rs (target/x86_64-unknown-linux-gnu/release/deps/preview-ff7865b2604a4016)
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test the_silent_preview_serves_edits_transport_and_projects_without_audio ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_protocol-97c097928cfb3d51)
+xyn-workspace> 
+xyn-workspace> running 16 tests
+xyn-workspace> test actions::audio_clip_remove_schema_and_wire_require_only_the_clip_id ... ok
+xyn-workspace> test actions::clip_edit_schemas_and_wire_distinguish_omitted_and_null_length ... ok
+xyn-workspace> test actions::mixer_schema_tests::mcp_accepts_all_mixer_only_fields_and_keeps_gestures_gain_only ... ok
+xyn-workspace> test actions::set_play_mode_schema_ties_the_ids_to_pattern_mode ... ok
+xyn-workspace> test instrument::tests::a_bare_zone_takes_the_plugin_defaults_and_round_trips ... ok
+xyn-workspace> test instrument::tests::bad_zones_are_refused ... ok
+xyn-workspace> test instrument::tests::instrument_set_needs_an_explicit_sampler_or_null ... ok
+xyn-workspace> test tests::decodes_contract_example ... ok
+xyn-workspace> test json_limits::tests::structural_limits_accept_the_boundary_and_refuse_the_next_byte_or_item ... ok
+xyn-workspace> test tests::error_codes_use_contract_spelling ... ok
+xyn-workspace> test actions::tests::all_native_routes_have_complete_action_metadata ... ok
+xyn-workspace> test arrangement::tests::integer_round_trip_across_tempo_changes_at_supported_audio_rates ... ok
+xyn-workspace> test tests::rejects_oversize_before_parsing ... ok
+xyn-workspace> test tests::rejects_unknown_fields ... ok
+xyn-workspace> test tests::rejects_wrong_version ... ok
+xyn-workspace> test tests::roundtrips ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_recall-d263f40ce9dc6c65)
+xyn-workspace> 
+xyn-workspace> running 11 tests
+xyn-workspace> test export::clearing_after_planning_invalidates_prepared_export ... ok
+xyn-workspace> test export::bounded_inputs::filenames_are_single_components_or_typed_rejections ... ok
+xyn-workspace> test export::bounded_inputs::ranges_reserve_only_bounded_capture_bytes ... ok
+xyn-workspace> test export::tests::detects_overwrite_of_an_already_copied_block ... ok
+xyn-workspace> test export::tests::expiry_during_failed_directory_sync_withdraws_and_audits ... ok
+xyn-workspace> test export::tests::expiry_during_publication_withdraws_file_and_audits ... ok
+xyn-workspace> test export::tests::managed_withdrawal_cannot_clobber_an_existing_file ... ok
+xyn-workspace> test export::tests::rejects_escapes_and_cleans_up_an_interrupted_publication ... ok
+xyn-workspace> test export::tests::revocation_stops_capture_while_publication_is_blocked ... ok
+xyn-workspace> test export::tests::writes_exact_duration_and_reports_drops_in_both_formats ... ok
+xyn-workspace> test export::tests::consent_is_per_source_and_logout_or_drop_releases_capture ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+xyn-workspace> 
+xyn-workspace>      Running tests/capture.rs (target/x86_64-unknown-linux-gnu/release/deps/capture-85c498462f6d7607)
+xyn-workspace> 
+xyn-workspace> running 9 tests
+xyn-workspace> test disconnect_marks_the_exact_boundary_even_after_queue_loss ... ok
+xyn-workspace> test documented_budget_figures_and_aggregate_cap ... ok
+xyn-workspace> test rejects_invalid_geometry_and_arithmetic_overflow ... ok
+xyn-workspace> test producer_push_never_allocates_or_frees ... ok
+xyn-workspace> test pause_freezes_clock_and_clear_discards_pending_blocks_and_disclosures ... ok
+xyn-workspace> test concurrent_drain_counts_every_attempt_once ... ok
+xyn-workspace> test reports_interior_and_trailing_drops_and_expires_only_captured_frames ... ok
+xyn-workspace> test validates_clock_limits_and_mono_geometry ... ok
+xyn-workspace> test wraps_without_mixing_audio_and_clips_partial_stereo_blocks ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/policy.rs (target/x86_64-unknown-linux-gnu/release/deps/policy-4750ddadb5ce4685)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test expiry_and_revocation_withhold_audio_and_disclose_frame_gaps ... ok
+xyn-workspace> test revocation_invalidates_a_prepared_export_and_audit_stays_bounded ... ok
+xyn-workspace> test sensitive_sources_deny_start_until_granted_and_grants_are_source_specific ... ok
+xyn-workspace> test indicator_tracks_random_commands ... ok
+xyn-workspace> test split_worker_drains_during_managed_export ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/timeline.rs (target/x86_64-unknown-linux-gnu/release/deps/timeline-ab54907c49adce3a)
+xyn-workspace> 
+xyn-workspace> running 3 tests
+xyn-workspace> test unauthorized_and_withheld_ranges_have_no_offer_and_stale_offers_are_rechecked ... ok
+xyn-workspace> test sampler_asset_hashes_the_published_wav ... ok
+xyn-workspace> test view_after_wrap_trims_and_exports_only_selected_frames_with_gaps ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_render-4871bd4e27ccc4a9)
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test graph::tests::a_muted_solo_bus_does_not_open_its_sources_for_stems ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_render-d3fb20a36e00ed59)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test export::range::tests::until_silent_defaults_are_rate_relative ... ok
+xyn-workspace> test export::range::tests::decaying_tone_tail_stops_on_the_hold_frame_or_cap ... ok
+xyn-workspace> test export::publication::tests::a_failed_settled_report_puts_the_prior_pair_back ... ok
+xyn-workspace> test export::tests::rate_conversion_needs_only_a_bounded_source_chunk ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running tests/cli.rs (target/x86_64-unknown-linux-gnu/release/deps/cli-c52276e3914bdbce)
+xyn-workspace> 
+xyn-workspace> running 31 tests
+xyn-workspace> test a_bundle_name_that_contains_an_input_or_collides_with_mix_is_refused ... ok
+xyn-workspace> test a_clipping_render_reports_beside_an_unmarked_legacy_pair ... ok
+xyn-workspace> test a_folder_output_leaves_the_report_and_plan_untouched ... ok
+xyn-workspace> test a_bundle_from_before_stem_markers_is_kept_and_named ... ok
+xyn-workspace> test a_sampler_fade_out_ends_on_the_last_frame_despite_compensated_latency ... ok
+xyn-workspace> test a_restored_earlier_wav_is_not_replaced_after_a_completed_export ... ok
+xyn-workspace> test a_symlink_to_an_owned_rejection_is_preserved ... ok
+xyn-workspace> test a_rerun_finishes_a_publication_interrupted_between_renames ... ok
+xyn-workspace> test clean_render_preserves_unrelated_large_file_at_rejected_report_path ... ok
+xyn-workspace> test an_owned_rejected_report_is_replaced_then_removed ... ok
+xyn-workspace> test any_unrelated_bundle_file_or_tampered_wav_refuses_the_whole_export ... ok
+xyn-workspace> test clipping_writes_report_and_requires_explicit_override ... ok
+xyn-workspace> test failure_publishing_report_disposes_of_staged_audio ... ok
+xyn-workspace> test clipping_a_stem_after_rendering_the_mix_preserves_the_prior_bundle ... ok
+xyn-workspace> test concurrent_publications_keep_wav_and_report_together ... ok
+xyn-workspace> test instrument_fades_automation_and_pre_fader_sends_use_the_render_graph ... ok
+xyn-workspace> test integer_round_trip_and_report_match_direct_meter ... ok
+xyn-workspace> test aligned_post_fader_stems_sum_to_the_mix_with_master_processing ... ok
+xyn-workspace> test master_id_defaults_but_track_ids_are_required ... ok
+xyn-workspace> test output_and_report_cannot_overwrite_inputs ... ok
+xyn-workspace> test old_v1_plan_still_renders_the_same_float_samples ... ok
+xyn-workspace> test rejected_report_destination_cannot_overwrite_plan ... ok
+xyn-workspace> test loop_region_matches_full_float_render_and_reports_its_tail ... ok
+xyn-workspace> test rejection_preserves_unrelated_file_at_rejected_report_path ... ok
+xyn-workspace> test resampling_uses_output_rate_for_file_and_report_length ... ok
+xyn-workspace> test sampler_insert_latency_compensates_an_ordinary_audio_track ... ok
+xyn-workspace> test rejected_render_keeps_the_last_good_pair ... ok
+xyn-workspace> test unrelated_single_output_is_preserved_without_creating_a_report ... ok
+xyn-workspace> test validates_source_containment_and_hash_on_the_opened_file ... ok
+xyn-workspace> test stem_replacement_refuses_a_separate_export_saved_inside_the_bundle ... ok
+xyn-workspace> test renders_four_sampler_steps_at_exact_tempo_mapped_frames_in_every_tested_block ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+xyn-workspace> 
+xyn-workspace>      Running tests/render.rs (target/x86_64-unknown-linux-gnu/release/deps/render-2cb42dacc93e29b4)
+xyn-workspace> 
+xyn-workspace> running 16 tests
+xyn-workspace> test centre_pan_is_equal_power_and_the_centre_gain_is_configurable ... ok
+xyn-workspace> test compensation_aligns_local_bus_clips_with_receives_and_master_inserts ... ok
+xyn-workspace> test cycle_error_names_the_closed_route ... ok
+xyn-workspace> test explicit_fades_reach_zero_and_unity_with_the_expected_midpoints ... ok
+xyn-workspace> test gain_and_pan_automation_ramps_follow_program_frames_through_latency ... ok
+xyn-workspace> test monitor_click_is_separate_from_bounce ... ok
+xyn-workspace> test mute_and_solo_gate_sources_without_muting_required_buses ... ok
+xyn-workspace> test overlapping_clips_crossfade_and_a_contained_clip_returns_to_the_bed ... ok
+xyn-workspace> test phase_swap_and_separation_shape_the_image_before_the_fader ... ok
+xyn-workspace> test block_processing_allocates_and_frees_nothing_even_across_clip_changes ... ok
+xyn-workspace> test sends_tap_before_or_after_the_fader_and_pan ... ok
+xyn-workspace> test separation_outside_minus_one_to_one_is_refused ... ok
+xyn-workspace> test source_storage_is_shared_and_bad_plan_data_is_rejected ... ok
+xyn-workspace> test summing_uses_track_id_order_even_when_topology_and_insertion_order_differ ... ok
+xyn-workspace> test t10_three_unequal_paths_align_with_zero_sample_error ... ok
+xyn-workspace> test t08_exact_render_length_and_block_size_invariance ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_sampler-7841f267747d58b6)
+xyn-workspace> 
+xyn-workspace> running 18 tests
+xyn-workspace> test effects::tests::a_short_trim_pitched_down_keeps_its_late_sound ... ok
+xyn-workspace> test effects::tests::dc_polarity_normalize_and_swap ... ok
+xyn-workspace> test effects::tests::fades_trim_silence_and_length ... ok
+xyn-workspace> test effects::tests::no_effects_share_the_source ... ok
+xyn-workspace> test effects::tests::loop_crossfade_makes_the_seam_continuous ... ok
+xyn-workspace> test effects::tests::resample_stretch_doubles_length_and_scales_points ... ok
+xyn-workspace> test effects::tests::stretch_reads_only_the_trim ... ok
+xyn-workspace> test effects::tests::tuner_finds_a_whole_period ... ok
+xyn-workspace> test effects::tests::a_short_clip_still_stretches_without_changing_pitch ... ok
+xyn-workspace> test effects::tests::a_stretch_too_long_is_refused_before_it_is_made ... ok
+xyn-workspace> test filter::tests::high_pass_and_notch_behave ... ok
+xyn-workspace> test modulation::tests::lfo_waits_for_its_delay_then_fades_in ... ok
+xyn-workspace> test modulation::tests::mod_envelope_releases_from_its_current_level ... ok
+xyn-workspace> test modulation::tests::zero_tension_is_a_straight_line_and_tension_bends_both_ways ... ok
+xyn-workspace> test slices::tests::sliced_zones_tile_stereo_pcm_and_share_storage ... ok
+xyn-workspace> test filter::tests::low_pass_passes_lows_and_cuts_highs ... ok
+xyn-workspace> test effects::tests::wsola_stretch_keeps_the_pitch ... ok
+xyn-workspace> test effects::tests::stretch_mode_shifts_pitch_without_changing_length ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+xyn-workspace> 
+xyn-workspace>      Running tests/click.rs (target/x86_64-unknown-linux-gnu/release/deps/click-b945914710ab58d3)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test invalid_meter_tempo_and_overflow_fail_in_setup ... ok
+xyn-workspace> test process_performs_no_allocations_at_beats_or_record_start ... ok
+xyn-workspace> test clicks_land_on_exact_frames_across_tempo_and_meter_changes ... ok
+xyn-workspace> test record_starts_after_exact_count_in_including_bars_before_zero ... ok
+xyn-workspace> test click_and_record_offset_are_bit_identical_across_block_partitions ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/features.rs (target/x86_64-unknown-linux-gnu/release/deps/features-7589c6a61903b5c7)
+xyn-workspace> 
+xyn-workspace> running 12 tests
+xyn-workspace> test bad_feature_values_are_refused ... ok
+xyn-workspace> test envelope_delay_and_tension_shape_the_level ... ok
+xyn-workspace> test mod_envelopes_keep_releasing_after_note_off ... ok
+xyn-workspace> test filter_cutoff_follows_mod_x ... ok
+xyn-workspace> test negative_tremolo_dips_at_the_wave_top_and_fades_in_with_the_attack ... ok
+xyn-workspace> test pan_lfo_moves_the_sound_between_sides ... ok
+xyn-workspace> test modulated_voices_allocate_nothing_while_playing ... ok
+xyn-workspace> test ping_pong_bounces_between_the_loop_points ... ok
+xyn-workspace> test pitch_envelope_raises_the_note_by_its_range ... ok
+xyn-workspace> test start_offset_skips_into_the_sample ... ok
+xyn-workspace> test transient_declick_keeps_the_attack_and_generic_fades_it ... ok
+xyn-workspace> test volume_lfo_is_a_tremolo_that_never_exceeds_full_level ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/processing.rs (target/x86_64-unknown-linux-gnu/release/deps/processing-549dfcb3dede8a48)
+xyn-workspace> 
+xyn-workspace> running 15 tests
+xyn-workspace> test ahdsr_uses_output_frames_and_release_starts_at_the_current_level ... ok
+xyn-workspace> test choke_fades_older_notes_without_choking_layers_on_the_same_note ... ok
+xyn-workspace> test gated_loop_continues_through_release_at_the_trim_boundary ... ok
+xyn-workspace> test interpolation_modes_use_the_expected_fractional_sample ... ok
+xyn-workspace> test invalid_sampler_options_and_zone_geometry_fail_preparation ... ok
+xyn-workspace> test malformed_events_leave_sampler_and_output_unchanged ... ok
+xyn-workspace> test process_uses_no_allocator_during_events_and_voice_turnover ... ok
+xyn-workspace> test release_during_a_start_ramp_does_not_rise ... ok
+xyn-workspace> test reverse_reads_the_trimmed_stereo_frames_bit_exact_at_unity ... ok
+xyn-workspace> test stealing_and_rapid_resteals_bound_the_sample_step ... ok
+xyn-workspace> test steals_released_voices_before_held_and_then_the_oldest_held_voice ... ok
+xyn-workspace> test sustain_releases_gated_notes_on_their_channel_and_one_shots_ignore_note_off ... ok
+xyn-workspace> test an_octave_up_reads_a440_as_880_hz_with_both_interpolators ... ok
+xyn-workspace> test velocity_zone_pan_gain_and_tuning_use_prepared_controls ... ok
+xyn-workspace> test block_partitions_up_to_8192_frames_are_bit_identical ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_script-af1e891e43ffee31)
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test lowering::native_calls::standalone_library_engine_meter_and_render_calls_share_the_protocol ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/hardening.rs (target/x86_64-unknown-linux-gnu/release/deps/hardening-e2bc3ad75ba87661)
+xyn-workspace> 
+xyn-workspace> running 2 tests
+xyn-workspace> test lexer_parser_and_planner_accept_bounds_then_reject_one_over ... ok
+xyn-workspace> test source_pipeline_returns_positioned_errors_for_random_and_grammar_shaped_input ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/lexer.rs (target/x86_64-unknown-linux-gnu/release/deps/lexer-d954f75bdf19204d)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test golden_musical_literals_and_keyword_spans ... ok
+xyn-workspace> test golden_unit_spellings_strings_and_punctuation ... ok
+xyn-workspace> test malformed_literals_report_precise_utf8_byte_spans ... ok
+xyn-workspace> test negative_note_octave_does_not_consume_decimal_subtraction ... ok
+xyn-workspace> test ratio_can_start_denominator_with_decimal_point ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/lowering.rs (target/x86_64-unknown-linux-gnu/release/deps/lowering-8ace0655492f2cce)
+xyn-workspace> 
+xyn-workspace> running 16 tests
+xyn-workspace> test a_track_named_notes_keeps_ordinary_member_calls ... ok
+xyn-workspace> test aliases_and_calls_match_and_limits_reject_unavailable_operations ... ok
+xyn-workspace> test aliases_reject_names_that_differ_only_by_ascii_case ... ok
+xyn-workspace> test aliases_resolve_ascii_case_insensitively_before_track_names ... ok
+xyn-workspace> test indexed_mixer_automation_sets_and_clears_track_gain ... ok
+xyn-workspace> test clip_script_forms_lower_to_the_native_edit_routes ... ok
+xyn-workspace> test instrument_set_sample_names_the_track_and_the_asset ... ok
+xyn-workspace> test loop_set_takes_bare_and_quoted_booleans ... ok
+xyn-workspace> test mixer_track_forms_lower_and_apply_together ... ok
+xyn-workspace> test quick_note_forms_share_one_mock_service_transaction ... ok
+xyn-workspace> test quoted_track_references_prefer_ids_and_require_exact_unique_labels ... ok
+xyn-workspace> test scripts_reject_mixed_transport_and_keep_failed_transactions_atomic ... ok
+xyn-workspace> test arrangement_statements_apply_together_through_the_mock_service ... ok
+xyn-workspace> test script_and_direct_control_edits_build_the_same_kick_channel_in_one_undo_record ... ok
+xyn-workspace> test sends_resolve_bus_names_independently_of_audio_track_names ... ok
+xyn-workspace> test a_reopened_bundle_keeps_the_original_sample_selector ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+xyn-workspace> 
+xyn-workspace>      Running tests/parser.rs (target/x86_64-unknown-linux-gnu/release/deps/parser-41c6e56d531fa6cf)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test golden_arithmetic_multiline_and_contextual_durations ... ok
+xyn-workspace> test golden_documented_examples ... ok
+xyn-workspace> test positioned_syntax_and_p1_errors ... ok
+xyn-workspace> test nested_call_has_its_own_duration_context ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_take-86af94fdbd87101c)
+xyn-workspace> 
+xyn-workspace> running 2 tests
+xyn-workspace> test tests::a_backed_up_ring_drops_whole_blocks ... ok
+xyn-workspace> test wave::tests::sparse_take_crossing_four_gib_uses_rf64_extents ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/external.rs (target/x86_64-unknown-linux-gnu/release/deps/external-e4c683b6ac2a13d3)
+xyn-workspace> 
+xyn-workspace> running 4 tests
+xyn-workspace> test detects_truncation_wrong_encoding_geometry_and_invalid_placement ... ok
+xyn-workspace> test imports_peaks_and_applies_asset_and_clip_in_one_mock_transaction ... ok
+xyn-workspace> test salvage_stops_at_the_fact_boundary_before_valid_trailing_chunks ... ok
+xyn-workspace> test salvage_keeps_originals_and_recovers_only_complete_unambiguous_frames ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+xyn-workspace> 
+xyn-workspace>      Running tests/recording.rs (target/x86_64-unknown-linux-gnu/release/deps/recording-f5fc6902b53e458c)
+xyn-workspace> 
+xyn-workspace> running 10 tests
+xyn-workspace> test crash_child_after_pcm_flush ... ok
+xyn-workspace> test a_waveform_cache_failure_keeps_the_published_take ... ok
+xyn-workspace> test drop_and_device_events_keep_their_timeline_positions ... ok
+xyn-workspace> test a_gap_survives_a_crash_after_later_pcm_reaches_disk ... ok
+xyn-workspace> test a_committed_take_is_recovered_bit_exact_after_abandonment_and_a_torn_frame ... ok
+xyn-workspace> test publishes_pcm24_with_odd_data_padding_and_preserves_unknown_stage ... ok
+xyn-workspace> test invalid_take_inputs_fail_without_staging_or_advancing ... ok
+xyn-workspace> test rt_push_has_no_allocations_or_deallocations ... ok
+xyn-workspace> test publish_never_overwrites_and_recovery_ignores_partial_metadata_after_seal ... ok
+xyn-workspace> test take_waveform_matches_a_fresh_decode_in_both_recording_formats ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_test_signals-b8f67675fd033677)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_signal-d890bf6cbff76594)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/fixtures.rs (target/x86_64-unknown-linux-gnu/release/deps/fixtures-802c0ab3a3215af1)
+xyn-workspace> 
+xyn-workspace> running 10 tests
+xyn-workspace> test cli_reads_a_recipe_from_stdin_pipe ... ok
+xyn-workspace> test cli_rejects_fixture_and_sidecar_recipe_collisions ... ok
+xyn-workspace> test cli_regeneration_accepts_its_own_sidecar_but_not_the_fixture_itself ... ok
+xyn-workspace> test cli_regenerates_manifest_and_refuses_a_bad_hash_before_replacement ... ok
+xyn-workspace> test a_folder_destination_leaves_the_existing_manifest_unchanged ... ok
+xyn-workspace> test pink_power_spectral_density_falls_three_db_per_octave ... ok
+xyn-workspace> test midi_length_pitch_velocity_and_channel_survive_writing ... ok
+xyn-workspace> test cli_replays_unedited_high_precision_sine_manifest ... ok
+xyn-workspace> test tone_sweep_and_impulse_have_the_expected_level_and_timing ... ok
+xyn-workspace> test golden_hashes_cover_all_generators ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_trace-6147662cffce5f8c)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/bin/xyn-trace-dump.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_trace_dump-85658d76491c73f1)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/bounded_input.rs (target/x86_64-unknown-linux-gnu/release/deps/bounded_input-de67c78411ad5181)
+xyn-workspace> 
+xyn-workspace> running 3 tests
+xyn-workspace> test dump_is_bounded_and_rejects_with_structured_errors ... ok
+xyn-workspace> test event_log_is_bounded_and_reports_position ... ok
+xyn-workspace> test oversized_trace_inputs_are_rejected_before_parsing ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/device.rs (target/x86_64-unknown-linux-gnu/release/deps/device-4849ff719ba58b03)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test explicit_user_patch_unlink_is_not_restored_after_unplug ... ok
+xyn-workspace> test same_device_returns_with_opt_in_restore_or_consent_and_flapping_is_idempotent ... ok
+xyn-workspace> test look_alikes_on_other_buses_never_inherit_auto_restore ... ok
+xyn-workspace> test unplug_holds_output_even_during_recording_and_defers_disruption ... ok
+xyn-workspace> test teardown_order_preserves_routes_and_restore_waits_for_ports ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/dump_cli.rs (target/x86_64-unknown-linux-gnu/release/deps/dump_cli-7f9b0eeecd2a0418)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test diff_uses_shared_aliases_and_json_shape ... ok
+xyn-workspace> test events_overlay_base_and_plan_output_never_prints_raw_metadata ... ok
+xyn-workspace> test interface_text_and_json_match_golden_output ... ok
+xyn-workspace> test exports_ambiguous_members_and_declared_counts ... ok
+xyn-workspace> test overlays_warn_on_discard_and_unresolved_objects_without_leaking_ids ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/events.rs (target/x86_64-unknown-linux-gnu/release/deps/events-e8a2a811ba6fe57b)
+xyn-workspace> 
+xyn-workspace> running 5 tests
+xyn-workspace> test removals_cascade_from_nodes_to_links_and_discard_pending_children ... ok
+xyn-workspace> test format_changes_follow_through_to_ports_and_bad_logs_have_limits ... ok
+xyn-workspace> test replay_ignores_updates_to_deliberately_discarded_objects ... ok
+xyn-workspace> test logs_replay_to_the_same_graph_and_emit_matching_diffs ... ok
+xyn-workspace> test permuted_additions_converge ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+xyn-workspace> 
+xyn-workspace>      Running tests/graph.rs (target/x86_64-unknown-linux-gnu/release/deps/graph-b8f33ef4ab8d3279)
+xyn-workspace> 
+xyn-workspace> running 12 tests
+xyn-workspace> test active_format_rate_changes_and_client_owner_resolves_after_node ... ok
+xyn-workspace> test ambiguous_members_cannot_splice_paths_and_rewiring_changes_the_diff ... ok
+xyn-workspace> test diff_reports_add_remove_and_change ... ok
+xyn-workspace> test equal_member_observations_cannot_apply_an_unsafe_plan ... ok
+xyn-workspace> test golden_interface_and_browser ... ok
+xyn-workspace> test golden_midi_and_internal_engine_link ... ok
+xyn-workspace> test media_title_changes_only_the_node_observation_in_dumps_and_events ... ok
+xyn-workspace> test invalid_input_has_a_position_and_a_size_limit ... ok
+xyn-workspace> test renumbered_and_reordered_dumps_are_equal ... ok
+xyn-workspace> test shared_stream_names_resolve_ports_and_links_independent_of_dump_ids ... ok
+xyn-workspace> test truly_ambiguous_nodes_and_their_links_remain_in_the_snapshot ... ok
+xyn-workspace> test validates_routes_and_all_link_rejections ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/patch.rs (target/x86_64-unknown-linux-gnu/release/deps/patch-fc6d1b47adb5a93f)
+xyn-workspace> 
+xyn-workspace> running 10 tests
+xyn-workspace> test atomic_ordered_plan_matches_diff_and_ignores_existing_adds ... ok
+xyn-workspace> test destinations_show_route_and_consent_requirements ... ok
+xyn-workspace> test dump_metadata_cannot_claim_a_validated_feedback_delay ... ok
+xyn-workspace> test errors_name_ports_and_channel_mismatches ... ok
+xyn-workspace> test maps_channels_and_requires_explicit_downmix ... ok
+xyn-workspace> test negotiated_positions_ignore_stale_declared_channel_count ... ok
+xyn-workspace> test recall_consent_requires_the_same_full_stable_key ... ok
+xyn-workspace> test rejects_feedback_with_an_ordered_path_unless_an_edge_has_delay ... ok
+xyn-workspace> test accepted_plans_never_leave_instantaneous_cycles ... ok
+xyn-workspace> test destinations_agree_with_the_single_edit_planner ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+xyn-workspace> 
+xyn-workspace>      Running tests/recorded.rs (target/x86_64-unknown-linux-gnu/release/deps/recorded-7848e1562d9a76bf)
+xyn-workspace> 
+xyn-workspace> running 3 tests
+xyn-workspace> test recorded_top_puts_xynd_and_the_recorder_under_the_sink_driver ... ok
+xyn-workspace> test recorded_profiler_follows_xynd_through_the_sink_driver_without_xruns ... ok
+xyn-workspace> test recorded_monitor_stream_starts_with_a_dump_of_the_playing_graph ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/stats.rs (target/x86_64-unknown-linux-gnu/release/deps/stats-7118658089c64510)
+xyn-workspace> 
+xyn-workspace> running 8 tests
+xyn-workspace> test history_is_bounded_and_ambiguous_nodes_are_omitted ... ok
+xyn-workspace> test profiler_accepts_escaped_names_and_explains_invalid_json ... ok
+xyn-workspace> test profiler_attributes_only_observed_driver_cycles_and_handles_resets ... ok
+xyn-workspace> test profiler_ignores_timestamps_from_a_previous_activation ... ok
+xyn-workspace> test profiler_keeps_driver_latency_separate_from_missing_clock_geometry ... ok
+xyn-workspace> test top_joins_renumbered_graph_and_leaves_missing_fields_unknown ... ok
+xyn-workspace> test size_limit_matches_graph_parser ... ok
+xyn-workspace> test top_timing_uses_the_recording_decimal_separator ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_tui-cd5a7e5e45fa037f)
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/release/deps/xyn_tui-1616a163c4107633)
+xyn-workspace> 
+xyn-workspace> running 8 tests
+xyn-workspace> test keys::a_literal_space_binds_like_the_named_key ... ok
+xyn-workspace> test keys::existing_mute_override_displaces_the_new_output_default ... ok
+xyn-workspace> test keys::explicit_collision_names_both_actions ... ok
+xyn-workspace> test keys::tab_override_requires_a_panel_binding ... ok
+xyn-workspace> test tests::a_removal_prompt_closes_when_the_effect_order_on_screen_changes ... ok
+xyn-workspace> test tests::insert_page_exposes_the_absolute_slot_for_removal ... ok
+xyn-workspace> test tests::narrow_track_rows_keep_selection_and_name ... ok
+xyn-workspace> test tests::track_status_fits_with_long_ascii_and_wide_names ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>      Running tests/editors.rs (target/x86_64-unknown-linux-gnu/release/deps/editors-3e1a350e8696edbe)
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test editor_edits_match_native_snapshot_and_transport_waits_for_ack ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+xyn-workspace> 
+xyn-workspace>      Running tests/mixer.rs (target/x86_64-unknown-linux-gnu/release/deps/mixer-01f2f630753e9dc7)
+xyn-workspace> 
+xyn-workspace> running 1 test
+xyn-workspace> test mixer_socket_actions_match_the_same_native_edits ... ok
+xyn-workspace> 
+xyn-workspace> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_cli
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_control
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_daemon
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_media
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_meter
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_midi_file
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_midi_sched
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_model
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_plugin_lab
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_plugin_scan
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_plugin_wrap
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_protocol
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_recall
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_render
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_sampler
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_script
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_take
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_test_signals
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_trace
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace>    Doc-tests xyn_tui
+xyn-workspace> 
+xyn-workspace> running 0 tests
+xyn-workspace> 
+xyn-workspace> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-workspace> 
+xyn-workspace> Finished cargoCheckHook
+xyn-workspace> checkPhase completed in 4 minutes 19 seconds
+xyn-workspace> Running phase: installPhase
+xyn-workspace> Executing cargoInstallHook
+xyn-workspace> Finished cargoInstallHook
+xyn-workspace> Running phase: fixupPhase
+xyn-workspace> shrinking RPATHs of ELF executables and libraries in /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-trace-dump
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-tui
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-scan-sandbox
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-control-mcp
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-render
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-signal
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xynd
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin/xyn-control-preview
+xyn-workspace> shrinking /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/lib/libxyn_plugin_wrap.so
+xyn-workspace> checking for references to /build/ in /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0...
+xyn-workspace> patching script interpreter paths in /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0
+xyn-workspace> stripping (with command strip and flags -S -p) in /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/lib /nix/store/rr6gsbfnz1y0x86a7vbli6djlgvbrbmy-xyn-workspace-0.0.0/bin
+building '/nix/store/qcycmwqznl1v3rxi5qgjzhnfp01s5bwi-system-path.drv'...
+system-path> created 41000 symlinks in user environment
+system-path> install-info: warning: no info dir entry in `/nix/store/8dp6h5msw11haymflg7zz68crdd5sahy-system-path/share/info/gawknotes.info'
+building '/nix/store/r3ngnq7bbyg9w0pfl2q5s38nyf09n1y4-unit-xyn-control-preview.service.drv'...
+building '/nix/store/4xinlsfpk582kzk1aw5qxdzkqga2ya78-unit-accounts-daemon.service.drv'...
+building '/nix/store/kqbkmgsbs8wr8qfw9cilxs5bz1ppc8kw-X-Restart-Triggers-polkit.drv'...
+building '/nix/store/qlniz07q5n51g9mmw0aa9d9ap8zl1q2n-dbus-1.drv'...
+building '/nix/store/cvjm8n51x0cibv3y0qqb37px7ik9nr6q-unit-polkit.service.drv'...
+building '/nix/store/c3fkdd3slm22mm5zkblb422v10mhraqi-X-Restart-Triggers-dbus-broker.drv'...
+building '/nix/store/4m19gm4kaj0mgv03lb4hp3bg9gv92wsa-unit-dbus-broker.service.drv'...
+building '/nix/store/77qh0sm03da8l04nk9lnaw1gb2rhzpz1-unit-dbus-broker.service.drv'...
+building '/nix/store/hccimdsjg3mqksjjvpp026krbvcyqm0a-user-units.drv'...
+building '/nix/store/54qqy2anv8iv3ldwx78gkqjf12d33rxy-system-units.drv'...
+building '/nix/store/bn3dhs1shiwmcr7blzh9hlmw5g7479ny-etc.drv'...
+building '/nix/store/msdllzm32pkj9n9wqsdq9lk93jf53n7s-activate.drv'...
+building '/nix/store/55baffpcxmif4linsrg867d69aanjmxh-nixos-system-machine-test.drv'...
+building '/nix/store/8n3v6qk83mr5qg7sj2w5b4sd7yw71r33-closure-info.drv'...
+building '/nix/store/d8ba7xihw9g0i7kb82x5vm6bgn75dp93-run-nixos-vm.drv'...
+building '/nix/store/9cjhfd6033k7agkq81jyh8kgq30k8ff2-nixos-vm.drv'...
+building '/nix/store/79wr4kx70ky8p9w0zbqk19k6ws1iqb1z-driverConfiguration.json.drv'...
+building '/nix/store/z0wvqlh9kxn60chnpgzp6gdfm731418z-nixos-test-driver-xyn-look.drv'...
+nixos-test-driver-xyn-look> Running type check (enable/disable: config.skipTypeCheck)
+nixos-test-driver-xyn-look> See https://nixos.org/manual/nixos/stable/#test-opt-skipTypeCheck
+nixos-test-driver-xyn-look> All checks passed!
+nixos-test-driver-xyn-look> Linting test script (enable/disable: config.skipLint)
+nixos-test-driver-xyn-look> See https://nixos.org/manual/nixos/stable/#test-opt-skipLint
+nixos-test-driver-xyn-look> All checks passed!
+/nix/store/mq7p08vz3rc22zcqcz13jl9krrzx8smn-nixos-test-driver-xyn-look

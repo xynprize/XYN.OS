@@ -1,0 +1,9 @@
+_wave_params(nchannels=2, sampwidth=2, framerate=48000, nframes=381952, comptype='NONE', compname='not compressed')
+0-1s RMS 0.000000, positive zero crossings/s 0.0
+1-2s RMS 0.111802, positive zero crossings/s 400.0
+2-3s RMS 0.176775, positive zero crossings/s 1000.0
+3-4s RMS 0.176775, positive zero crossings/s 1000.0
+4-5s RMS 0.176775, positive zero crossings/s 1000.0
+5-6s RMS 0.176775, positive zero crossings/s 1000.0
+6-7s RMS 0.176775, positive zero crossings/s 1000.0
+Full capture RMS 0.158007

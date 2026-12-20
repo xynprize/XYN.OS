@@ -181,3 +181,13 @@ Both #150 and #142 share this integration result. FAIL stock daos-smoke twice be
 | Late device availability | PASS |
 
 No hardware or VM recovery decision needed for these PRs. The WAV redo failure remains open.
+
+## #135 stock sample preview fix
+
+Job 32eae2f7-b9d7-4c05-8adc-279c09783c71. PASS on PR head 86dfc2dd1e49c66f27c22c973bdb4a3e74feb0d4. This supersedes the stock preview failure above. The original integrated guest measured 0.000000 RMS because the shell user service could not resolve any player. The fix places pkgs.pipewire on that unit's PATH. No global change or guest override.
+
+Built the PR head alone from an LF git archive in WSL Ubuntu with nix build -L --no-link --print-out-paths .#checks.x86_64-linux.look-vm.driver. The first build passed 139 shell tests before interruption. The retry completed. The default nixos-test-driver exited 0 including the new check resolving pw-play with the running shell's PATH. GitHub check, engine-maolan and shell-look passed.
+
+Replayed live135stock.py (the original live135.py with actions135stock.txt stopping before the override) via the driver's --test-script option. Evidence under evidence/stock135 includes build, retry, look and stock logs, screenshots and preview135.wav. The shell resolved PipeWire 1.6.11's pw-play and PID 1822 played Tone.wav. Running evidence/rms135.py on the sink capture measured left-channel RMS 0.000000 during the first second, 0.176775 at 1 kHz over seconds 2-7 and 0.158007 overall. This is VM playback evidence only.
+
+The rack drop created the Tone instrument. The original playlist coordinates missed because the imported sample shifted down and the recorded folder click collapsed Test Kit.
