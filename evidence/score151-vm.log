@@ -1,0 +1,515 @@
+trace: PASS xyn-vbox xyn.apps.score enabled, systemPackages contains /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0
+these 27 derivations will be built:
+  /nix/store/cd7dxk200nv9p0ixk54yflqm8qvq90np-xyn-score-0.1.0.0.drv
+  /nix/store/8fpfmjr2kvd3gzn5wwny94s71gqjqn5f-system-path.drv
+  /nix/store/p0qkqzxn0z3ny0mr0sv5ghni671fn75b-dbus-1.drv
+  /nix/store/0gszzgc0zg71bns05p0dn9ppgjy3aipx-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/bxvd4vv8mmwl00dz2i1n8j1gbcqvf7qn-unit-dbus-broker.service.drv
+  /nix/store/3wmmkzpbfrkf7i0ggsxraa4kng60rwlv-user-units.drv
+  /nix/store/657kqb73x033i0gy6mamzvbqpviwipqk-udev-rules.drv
+  /nix/store/9x13hzj6y0361abqs38vwxvflh7fzwbh-hwdb.bin.drv
+  /nix/store/r3v2gz2zgxg17235yvplph81bmcqshvw-nixos.conf.drv
+  /nix/store/vq2m0vg67f2329x1wxhnm11hzimxl1h5-X-Restart-Triggers-systemd-udevd.drv
+  /nix/store/bs1qrjs378fkkqc6xx53y9nn2m1swafa-unit-systemd-udevd.service.drv
+  /nix/store/mvg0c4znd2ib0243yj2zkz7n6jid80js-unit-dbus-broker.service.drv
+  /nix/store/a5nzwm5rb0zanlg4qll8c1c0v100j90f-X-Restart-Triggers-systemd-modules-load.drv
+  /nix/store/r2vnbqry6blz0w9z80hb8pw5rrli06y9-unit-systemd-modules-load.service.drv
+  /nix/store/z5i0dlw3qkgcplj1g3d4hsz5zc295sj9-system-units.drv
+  /nix/store/04nj26p8k3k3iz3882an59ydfdcy551i-etc.drv
+  /nix/store/cxby3lwfvpp7xaxk3ilfl257q40wivdw-rms.py.drv
+  /nix/store/1qiz425sbb262bzp2lrlgqmn3n47h3vr-test-script.drv
+  /nix/store/qjs6gxpw96knbgjj5whirm2nzvsc4ym1-users-groups.json.drv
+  /nix/store/mnvcsbms9p5d5wd09bikkadq9gjrb5ax-activate.drv
+  /nix/store/xyh9184cwzm06hi15fg3l2jxrxc2pfib-nixos-system-machine-test.drv
+  /nix/store/zbs9cchxh2f6z570k1pkndsyd7vdr9ip-closure-info.drv
+  /nix/store/n8saa2qbv9ydxm8lcbxwggr9wkflsy4y-run-nixos-vm.drv
+  /nix/store/2gr8wy99n9jklkahz2ianc9j8sr0p7km-nixos-vm.drv
+  /nix/store/qbcrhaqqngk2nvdhjn6y2x163mndplr7-driverConfiguration.json.drv
+  /nix/store/3nhi5s7k9bds6zkx3aimbbhkwcc2ywks-nixos-test-driver-score151.drv
+  /nix/store/vb5pan63p1qwicbczd4yxm1hmkf7cg1g-vm-test-run-score151.drv
+these 5 paths will be fetched (136.6 MiB download, 199.0 MiB unpacked):
+  /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3
+  /nix/store/1svdps1s34myfwav9mnd0hjqsk3jlpci-dry-activate
+  /nix/store/40rvakx70argvpkb42ccckpb00lnan9l-fluidsynth-2.5.6-man
+  /nix/store/sqm4cb35v3vl6qmca1gla7lp2dg5d9pl-python3.14-3.14.10-doc
+  /nix/store/2p85ciw0d2zqk5n2hzh8f2yhhw56hfvp-users-groups.json
+building '/nix/store/cxby3lwfvpp7xaxk3ilfl257q40wivdw-rms.py.drv'...
+copying path '/nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3' from 'https://cache.nixos.org'...
+building '/nix/store/9x13hzj6y0361abqs38vwxvflh7fzwbh-hwdb.bin.drv'...
+copying path '/nix/store/40rvakx70argvpkb42ccckpb00lnan9l-fluidsynth-2.5.6-man' from 'https://cache.nixos.org'...
+copying path '/nix/store/sqm4cb35v3vl6qmca1gla7lp2dg5d9pl-python3.14-3.14.10-doc' from 'https://cache.nixos.org'...
+building '/nix/store/r3v2gz2zgxg17235yvplph81bmcqshvw-nixos.conf.drv'...
+hwdb.bin> Adding hwdb files for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+building '/nix/store/1qiz425sbb262bzp2lrlgqmn3n47h3vr-test-script.drv'...
+copying path '/nix/store/2p85ciw0d2zqk5n2hzh8f2yhhw56hfvp-users-groups.json' from 'https://cache.nixos.org'...
+building '/nix/store/a5nzwm5rb0zanlg4qll8c1c0v100j90f-X-Restart-Triggers-systemd-modules-load.drv'...
+copying path '/nix/store/1svdps1s34myfwav9mnd0hjqsk3jlpci-dry-activate' from 'https://cache.nixos.org'...
+building '/nix/store/657kqb73x033i0gy6mamzvbqpviwipqk-udev-rules.drv'...
+udev-rules> Adding rules for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules/etc/udev/rules.d/98-ipv6-privacy-extensions.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/98-ipv6-privacy-extensions.rules
+udev-rules> Adding rules for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+udev-rules> Copying /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules/etc/udev/rules.d/99-ipv6-privacy-extensions.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/99-ipv6-privacy-extensions.rules
+udev-rules> Adding rules for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/10-dm.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/10-dm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/11-dm-lvm.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/11-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/13-dm-disk.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/13-dm-disk.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/69-dm-lvm.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/69-dm-lvm.rules
+udev-rules> Copying /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41/lib/udev/rules.d/95-dm-notify.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/95-dm-notify.rules
+udev-rules> Adding rules for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+udev-rules> Copying /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1/lib/udev/rules.d/69-bcache.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/69-bcache.rules
+udev-rules> Adding rules for package /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/50-udev-default.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/50-udev-default.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-autosuspend.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-autosuspend.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-block.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-block.rules
+hwdb.bin> Adding hwdb files for package /nix/store/ndl5vl8z1dh3ir3w04z8zanj0qrq5mli-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/gbqc57hs7778b1ih77bwdjsrj5b921s7-ipv6-privacy-extensions.rules
+hwdb.bin> Adding hwdb files for package /nix/store/snnjmy722l35ilrb7zk28wid9xr8js28-lvm2-2.03.41
+hwdb.bin> Adding hwdb files for package /nix/store/cj4gj9k3q2hhr1lrzva091hlns5zkk0m-bcache-tools-1.1
+hwdb.bin> Adding hwdb files for package /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-cdrom_id.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-cdrom_id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-dmi-id.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-dmi-id.rules
+hwdb.bin> Adding hwdb files for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-drm.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-drm.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-evdev.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-evdev.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-fido-id.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-fido-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-gpiochip.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-gpiochip.rules
+hwdb.bin> Generating hwdb database...
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-infiniband.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-infiniband.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-input-id.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-input-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-alsa.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-alsa.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-hidraw.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-hidraw.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-input.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-input.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-media-controller.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-media-controller.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-mtd.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-storage-mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage-tape.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-storage-tape.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-storage.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-storage.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-persistent-v4l.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-persistent-v4l.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-sensor.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-sensor.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-serial.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-serial.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/60-tpm2-id.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/60-tpm2-id.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/64-btrfs.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/64-btrfs.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/65-integration.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/65-integration.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-camera.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-camera.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-joystick.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-joystick.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-memory.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-memory.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-mouse.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-mouse.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-power-switch.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-power-switch.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-touchpad.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-touchpad.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/70-uaccess.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/70-uaccess.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/71-seat.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/71-seat.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/73-seat-late.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/73-seat-late.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-net-description.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/75-net-description.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/75-probe_mtd.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/75-probe_mtd.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/78-sound-card.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/78-sound-card.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-drivers.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/80-drivers.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/80-net-setup-link.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/80-net-setup-link.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-bridge.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/81-net-bridge.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/81-net-dhcp.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/81-net-dhcp.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/82-net-auto-link-local.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/82-net-auto-link-local.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-image-dissect.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/90-image-dissect.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-iocost.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/90-iocost.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/90-vconsole.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/90-vconsole.rules
+udev-rules> Copying /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev/rules.d/99-systemd.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/99-systemd.rules
+udev-rules> Adding rules for package /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules
+udev-rules> Copying /nix/store/idmrbfvkm66wspg743zhybms4x8cnmhr-extra-udev-rules/etc/udev/rules.d/99-local.rules to /nix/store/6hr09aw4s7kv2vyqm6irlgbkq0m52i63-udev-rules/99-local.rules
+udev-rules> Adding rules for package /nix/store/5ph0kfiqy6kxgjikxfssdcrjsp5nf0w6-extra-hwdb-file
+udev-rules> Checking that all programs called by relative paths in udev rules exist in /nix/store/4hkhxjgvcdww7ahaiwnld5klv4m7f6py-systemd-262.2/lib/udev... OK
+udev-rules> Checking that all programs called by absolute paths in udev rules exist... OK
+udev-rules> Verifying udev rules using udevadm verify...
+hwdb.bin> 
+udev-rules> 
+udev-rules> 55 udev rules files have been checked.
+udev-rules>   Success: 55
+udev-rules>   Fail:    0
+udev-rules> OK
+building '/nix/store/r2vnbqry6blz0w9z80hb8pw5rrli06y9-unit-systemd-modules-load.service.drv'...
+building '/nix/store/vq2m0vg67f2329x1wxhnm11hzimxl1h5-X-Restart-Triggers-systemd-udevd.drv'...
+building '/nix/store/bs1qrjs378fkkqc6xx53y9nn2m1swafa-unit-systemd-udevd.service.drv'...
+building '/nix/store/cd7dxk200nv9p0ixk54yflqm8qvq90np-xyn-score-0.1.0.0.drv'...
+xyn-score> Running phase: setupCompilerEnvironmentPhase
+xyn-score> Build with /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102.
+xyn-score> Running phase: unpackPhase
+xyn-score> unpacking source archive /nix/store/22azkz2f2jk2cl6ib61n6bqkpniawsaf-xyn-score
+xyn-score> source root is xyn-score
+xyn-score> Running phase: patchPhase
+xyn-score> Running phase: compileBuildDriverPhase
+xyn-score> setupCompileFlags: -package-db=/build/tmp.iY6hHOF8ZN/setup-package.conf.d -threaded
+xyn-score> [1 of 2] Compiling Main             ( /nix/store/4mdp8nhyfddh7bllbi7xszz7k9955n79-Setup.hs, /build/tmp.iY6hHOF8ZN/Main.o )
+xyn-score> [2 of 2] Linking Setup
+xyn-score> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-score> Running phase: configurePhase
+xyn-score> configureFlags: --verbose --prefix=/nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0 --libdir=$prefix/lib/$compiler/lib --libsubdir=$abi/$libname --with-gcc=gcc --package-db=/build/tmp.iY6hHOF8ZN/package.conf.d --ghc-option=-j2 --ghc-option=+RTS --ghc-option=-A64M --ghc-option=-RTS --disable-library-profiling --disable-profiling --enable-shared --disable-coverage --enable-static --disable-executable-dynamic --enable-tests --disable-benchmarks --enable-library-vanilla --disable-library-for-ghci --enable-split-sections --enable-library-stripping --enable-executable-stripping --ghc-option=-fobject-determinism --extra-lib-dirs=/nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/lib --extra-lib-dirs=/nix/store/lb2n00r7q8wjx0xxrkmr4iv8xwpraa76-libffi-3.8.0/lib --extra-lib-dirs=/nix/store/xqridqslfb0x90d29nnqjbd0vzbvg883-elfutils-0.195/lib --extra-lib-dirs=/nix/store/kyjdiyq25c7qpahmc4iz8j92vxm3920m-gmp-with-cxx-6.3.0/lib --extra-lib-dirs=/nix/store/8j4ybva1c7l7lc23k6hhashdn8iclwps-numactl-2.0.18/lib
+xyn-score> Using Parsec parser
+xyn-score> Configuring xyn-score-0.1.0.0...
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency containers >=0.6: using containers-0.7
+xyn-score> Dependency megaparsec >=9.0: using megaparsec-9.7.0
+xyn-score> Dependency mtl >=2.2: using mtl-2.3.2
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency zmidi-core >=0.9: using zmidi-core-0.9.0
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency optparse-applicative >=0.17: using optparse-applicative-0.19.0.0
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency xyn-score: using xyn-score-0.1.0.0
+xyn-score> Dependency QuickCheck >=2.14: using QuickCheck-2.16.0.0
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency containers >=0.6: using containers-0.7
+xyn-score> Dependency megaparsec >=9.0: using megaparsec-9.7.0
+xyn-score> Dependency tasty >=1.4: using tasty-1.5.4
+xyn-score> Dependency tasty-golden >=2.3: using tasty-golden-2.3.6
+xyn-score> Dependency tasty-hunit >=0.10: using tasty-hunit-0.10.2
+xyn-score> Dependency tasty-quickcheck >=0.10: using tasty-quickcheck-0.11.1
+xyn-score> Dependency temporary >=1.3: using temporary-1.3
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency xyn-score: using xyn-score-0.1.0.0
+xyn-score> Dependency zmidi-core >=0.9: using zmidi-core-0.9.0
+xyn-score> Source component graph:
+xyn-score>     component lib
+xyn-score>     component exe:xyn-score dependency lib
+xyn-score>     component test:xyn-score-test dependency lib
+xyn-score> Configured component graph:
+xyn-score>     component xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include mtl-2.3.2-755f
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     component xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>     component xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         include QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         include tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         include tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         include tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         include temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score> Linked component graph:
+xyn-score>     unit xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include mtl-2.3.2-755f
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>         XynScore.AST=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.AST,XynScore.Checker=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Checker,XynScore.Eval=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Eval,XynScore.Midi=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Midi,XynScore.Parser=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Parser,XynScore.Pretty=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Pretty
+xyn-score>     unit xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>     unit xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         include QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         include tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         include tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         include tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         include temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score> Ready component graph:
+xyn-score>     definite xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends containers-0.7-6b49
+xyn-score>         depends megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         depends mtl-2.3.2-755f
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     definite xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         depends QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends containers-0.7-6b49
+xyn-score>         depends megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         depends tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         depends tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         depends tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         depends tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         depends temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         depends zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     definite xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score> Using Cabal-3.14.2.0 compiled by ghc-9.12
+xyn-score> Using compiler: ghc-9.12.4.20261102
+xyn-score> Using install prefix:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0
+xyn-score> Executables installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/bin
+xyn-score> Libraries installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score> Dynamic Libraries installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59
+xyn-score> Private executables installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/libexec/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Data files installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/share/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Documentation installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/share/doc/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Configuration files installed in:
+xyn-score> /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0/etc
+xyn-score> No alex found
+xyn-score> Using ar found on system at:
+xyn-score> /nix/store/xp6bgs9fzbdy5xxqp6dfxnpv89rgald7-binutils-wrapper-2.46/bin/ar
+xyn-score> No c2hs found
+xyn-score> No cpphs found
+xyn-score> No doctest found
+xyn-score> Using gcc version 16.2.0 given by user at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc
+xyn-score> Using ghc version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/ghc
+xyn-score> Using ghc-pkg version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/ghc-pkg-9.12.4.20261102
+xyn-score> No ghcjs found
+xyn-score> No ghcjs-pkg found
+xyn-score> No greencard found
+xyn-score> Using haddock version 2.32.0 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/haddock-ghc-9.12.4.20261102
+xyn-score> No happy found
+xyn-score> No haskell-suite found
+xyn-score> No haskell-suite-pkg found
+xyn-score> No hmake found
+xyn-score> Using hpc version 0.69 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/hpc-ghc-9.12.4.20261102
+xyn-score> Using hsc2hs version 0.68.10 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/hsc2hs-ghc-9.12.4.20261102
+xyn-score> No hscolour found
+xyn-score> No jhc found
+xyn-score> Using ld found on system at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/ld
+xyn-score> No pkg-config found
+xyn-score> Using runghc version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/runghc-9.12.4.20261102
+xyn-score> Using strip version 2.46 found on system at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/strip
+xyn-score> Using tar found on system at:
+xyn-score> /nix/store/6xafji89ryqvxiv7p1ld5a5c0hqyyhcn-gnutar-1.35/bin/tar
+xyn-score> No uhc found
+xyn-score> Running phase: buildPhase
+xyn-score> Preprocessing library for xyn-score-0.1.0.0...
+xyn-score> Building library for xyn-score-0.1.0.0...
+xyn-score> [1 of 6] Compiling XynScore.AST     ( src/XynScore/AST.hs, dist/build/XynScore/AST.o, dist/build/XynScore/AST.dyn_o )
+xyn-score> [2 of 6] Compiling XynScore.Parser  ( src/XynScore/Parser.hs, dist/build/XynScore/Parser.o, dist/build/XynScore/Parser.dyn_o )
+xyn-score> [3 of 6] Compiling XynScore.Pretty  ( src/XynScore/Pretty.hs, dist/build/XynScore/Pretty.o, dist/build/XynScore/Pretty.dyn_o )
+xyn-score> [4 of 6] Compiling XynScore.Checker ( src/XynScore/Checker.hs, dist/build/XynScore/Checker.o, dist/build/XynScore/Checker.dyn_o )
+xyn-score> [5 of 6] Compiling XynScore.Eval    ( src/XynScore/Eval.hs, dist/build/XynScore/Eval.o, dist/build/XynScore/Eval.dyn_o )
+xyn-score> [6 of 6] Compiling XynScore.Midi    ( src/XynScore/Midi.hs, dist/build/XynScore/Midi.o, dist/build/XynScore/Midi.dyn_o )
+xyn-score> Preprocessing test suite 'xyn-score-test' for xyn-score-0.1.0.0...
+xyn-score> Building test suite 'xyn-score-test' for xyn-score-0.1.0.0...
+xyn-score> [1 of 1] Compiling Main             ( test/Main.hs, dist/build/xyn-score-test/xyn-score-test-tmp/Main.o )
+xyn-score> [2 of 2] Linking dist/build/xyn-score-test/xyn-score-test
+xyn-score> Preprocessing executable 'xyn-score' for xyn-score-0.1.0.0...
+xyn-score> Building executable 'xyn-score' for xyn-score-0.1.0.0...
+xyn-score> [1 of 1] Compiling Main             ( app/Main.hs, dist/build/xyn-score/xyn-score-tmp/Main.o )
+xyn-score> [2 of 2] Linking dist/build/xyn-score/xyn-score
+xyn-score> Running phase: checkPhase
+xyn-score> Running 1 test suites...
+xyn-score> Test suite xyn-score-test: RUNNING...
+xyn-score> xyn-score
+xyn-score>   Parser Round-Trip Properties
+xyn-score>     parseExpr (prettyExpr e) == Right e:                                  OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     parseProgram (prettyProgram p) == Right p:                            OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>   Transform Laws
+xyn-score>     AST: transposeExpr 0 == id:                                           OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     AST: reverseExpr . reverseExpr == id:                                 OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     AST: exprDuration preserved by transposeExpr k:                       OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: transpose 0 == id:                                              OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: reverse . reverse == id:                                        OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: total duration preserved by transpose k:                        OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: transpose commutes with reverse:                                OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: par layering is commutative:                                    OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>   Parser Error Reporting
+xyn-score>     reports line and column when note duration colon is missing:          OK
+xyn-score>     rejects reserved keyword used as pattern name:                        OK
+xyn-score>     rejects empty chord with line and column:                             OK
+xyn-score>   Semantic Checker
+xyn-score>     undefined pattern reference includes line/col:                        OK
+xyn-score>     detects direct pattern self-cycle:                                    OK
+xyn-score>     detects mutual pattern cycle:                                         OK
+xyn-score>     rejects zero duration numerator:                                      OK
+xyn-score>     rejects zero duration denominator:                                    OK
+xyn-score>     rejects negative duration:                                            OK
+xyn-score>     rejects duplicate pattern names:                                      OK
+xyn-score>     rejects non-positive tempo and duplicate tempo:                       OK
+xyn-score>     requires at least one track:                                          OK
+xyn-score>     rejects invalid repeat, every, velocity, channel, program, and pitch: OK
+xyn-score>   MIDI Serialization & Round-Trip
+xyn-score>     example 1 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK
+xyn-score>     example 2 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK
+xyn-score>     example 3 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK
+xyn-score>     rejects evaluated pitches outside 0..127 when building MIDI:          OK
+xyn-score>   Golden Tests (3 Examples)
+xyn-score>     01-arpeggio:                                                          FAIL
+xyn-score>       Test output was different from 'test/golden/01-arpeggio.events.golden'. It was:
+xyn-score>       tempo: 120 bpm
+xyn-score>       track "lead" (channel 1, program 81, duration 4/1, events 32):
+xyn-score>         0/1       dur=1/8     pitch=C4   ( 60)  vel=96
+xyn-score>         1/8       dur=1/8     pitch=E4   ( 64)  vel=96
+xyn-score>         1/4       dur=1/8     pitch=G4   ( 67)  vel=96
+xyn-score>         3/8       dur=1/8     pitch=B4   ( 71)  vel=96
+xyn-score>         1/2       dur=1/8     pitch=C5   ( 72)  vel=96
+xyn-score>         5/8       dur=1/8     pitch=B4   ( 71)  vel=96
+xyn-score>         3/4       dur=1/8     pitch=G4   ( 67)  vel=96
+xyn-score>         7/8       dur=1/8     pitch=E4   ( 64)  vel=96
+xyn-score>         1/1       dur=1/8     pitch=C4   ( 60)  vel=96
+xyn-score>         9/8       dur=1/8     pitch=E4   ( 64)  vel=96
+xyn-score>         5/4       dur=1/8     pitch=G4   ( 67)  vel=96
+xyn-score>         11/8      dur=1/8     pitch=B4   ( 71)  vel=96
+xyn-score>         3/2       dur=1/8     pitch=C5   ( 72)  vel=96
+xyn-score>         13/8      dur=1/8     pitch=B4   ( 71)  vel=96
+xyn-score>         7/4       dur=1/8     pitch=G4   ( 67)  vel=96
+xyn-score>         15/8      dur=1/8     pitch=E4   ( 64)  vel=96
+xyn-score>         2/1       dur=1/8     pitch=C4   ( 60)  vel=96
+xyn-score>         17/8      dur=1/8     pitch=E4   ( 64)  vel=96
+xyn-score>         9/4       dur=1/8     pitch=G4   ( 67)<truncated>
+xyn-score>       Use --accept or increase --size-cutoff to see full output.
+xyn-score>       Use -p '/01-arpeggio/' to rerun this test only.
+xyn-score>     02-chords-and-layers:                                                 FAIL
+xyn-score>       Test output was different from 'test/golden/02-chords-and-layers.events.golden'. It was:
+xyn-score>       tempo: 96 bpm
+xyn-score>       track "keys" (channel 1, program 4, duration 4/1, events 60):
+xyn-score>         0/1       dur=1/2     pitch=C4   ( 60)  vel=72
+xyn-score>         0/1       dur=1/2     pitch=E4   ( 64)  vel=72
+xyn-score>         0/1       dur=1/2     pitch=G4   ( 67)  vel=72
+xyn-score>         0/1       dur=1/2     pitch=B4   ( 71)  vel=72
+xyn-score>         0/1       dur=1/8     pitch=E5   ( 76)  vel=104
+xyn-score>         1/8       dur=1/8     pitch=D5   ( 74)  vel=104
+xyn-score>         1/4       dur=1/8     pitch=C5   ( 72)  vel=104
+xyn-score>         3/8       dur=1/8     pitch=B4   ( 71)  vel=104
+xyn-score>         1/2       dur=1/2     pitch=A3   ( 57)  vel=72
+xyn-score>         1/2       dur=1/2     pitch=C4   ( 60)  vel=72
+xyn-score>         1/2       dur=1/2     pitch=E4   ( 64)  vel=72
+xyn-score>         1/2       dur=1/2     pitch=G4   ( 67)  vel=72
+xyn-score>         5/8       dur=1/8     pitch=G4   ( 67)  vel=104
+xyn-score>         3/4       dur=1/8     pitch=A4   ( 69)  vel=104
+xyn-score>         7/8       dur=1/8     pitch=B4   ( 71)  vel=104
+xyn-score>         1/1       dur=1/2     pitch=F3   ( 53)  vel=72
+xyn-score>         1/1       dur=1/2     pitch=A3   ( 57)  vel=72
+xyn-score>         1/1       dur=1/2     pitch=C4   ( 60)  vel=72
+xyn-score>         1/1       dur=1/2     pitch=E4   <truncated>
+xyn-score>       Use --accept or increase --size-cutoff to see full output.
+xyn-score>       Use -p '/02-chords-and-layers/' to rerun this test only.
+xyn-score>     03-polyrhythm:                                                        FAIL
+xyn-score>       Test output was different from 'test/golden/03-polyrhythm.events.golden'. It was:
+xyn-score>       tempo: 132 bpm
+xyn-score>       track "bells" (channel 1, program 14, duration 2/1, events 48):
+xyn-score>         0/1       dur=1/12    pitch=C5   ( 72)  vel=96
+xyn-score>         0/1       dur=1/12    pitch=D5   ( 74)  vel=70
+xyn-score>         1/12      dur=1/12    pitch=B4   ( 71)  vel=70
+xyn-score>         1/12      dur=1/12    pitch=E5   ( 76)  vel=96
+xyn-score>         1/6       dur=1/12    pitch=G4   ( 67)  vel=70
+xyn-score>         1/6       dur=1/12    pitch=G5   ( 79)  vel=96
+xyn-score>         1/4       dur=1/12    pitch=G4   ( 67)  vel=70
+xyn-score>         1/4       dur=1/12    pitch=C5   ( 72)  vel=96
+xyn-score>         1/3       dur=1/12    pitch=E4   ( 64)  vel=70
+xyn-score>         1/3       dur=1/12    pitch=E5   ( 76)  vel=96
+xyn-score>         5/12      dur=1/12    pitch=C4   ( 60)  vel=70
+xyn-score>         5/12      dur=1/12    pitch=G5   ( 79)  vel=96
+xyn-score>         1/2       dur=1/12    pitch=G4   ( 67)  vel=70
+xyn-score>         1/2       dur=1/12    pitch=C5   ( 72)  vel=96
+xyn-score>         7/12      dur=1/12    pitch=E4   ( 64)  vel=70
+xyn-score>         7/12      dur=1/12    pitch=E5   ( 76)  vel=96
+xyn-score>         2/3       dur=1/12    pitch=C4   ( 60)  vel=70
+xyn-score>         2/3       dur=1/12    pitch=G5   ( 79)  vel=96
+xyn-score>         3/4       dur=1/12    pitch=G4   ( 67<truncated>
+xyn-score>       Use --accept or increase --size-cutoff to see full output.
+xyn-score>       Use -p '/03-polyrhythm/' to rerun this test only.
+xyn-score> 
+xyn-score> 3 out of 30 tests failed (0.01s)
+xyn-score> Test suite xyn-score-test: FAIL
+xyn-score> Test suite logged to: dist/test/xyn-score-0.1.0.0-xyn-score-test.log
+xyn-score> 0 of 1 test suites (0 of 1 test cases) passed.
+error: Cannot build '/nix/store/cd7dxk200nv9p0ixk54yflqm8qvq90np-xyn-score-0.1.0.0.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/kc683gdwjs8appnhp5gs1rxpg91d4041-xyn-score-0.1.0.0
+       Last 25 log lines:
+       >         0/1       dur=1/12    pitch=D5   ( 74)  vel=70
+       >         1/12      dur=1/12    pitch=B4   ( 71)  vel=70
+       >         1/12      dur=1/12    pitch=E5   ( 76)  vel=96
+       >         1/6       dur=1/12    pitch=G4   ( 67)  vel=70
+       >         1/6       dur=1/12    pitch=G5   ( 79)  vel=96
+       >         1/4       dur=1/12    pitch=G4   ( 67)  vel=70
+       >         1/4       dur=1/12    pitch=C5   ( 72)  vel=96
+       >         1/3       dur=1/12    pitch=E4   ( 64)  vel=70
+       >         1/3       dur=1/12    pitch=E5   ( 76)  vel=96
+       >         5/12      dur=1/12    pitch=C4   ( 60)  vel=70
+       >         5/12      dur=1/12    pitch=G5   ( 79)  vel=96
+       >         1/2       dur=1/12    pitch=G4   ( 67)  vel=70
+       >         1/2       dur=1/12    pitch=C5   ( 72)  vel=96
+       >         7/12      dur=1/12    pitch=E4   ( 64)  vel=70
+       >         7/12      dur=1/12    pitch=E5   ( 76)  vel=96
+       >         2/3       dur=1/12    pitch=C4   ( 60)  vel=70
+       >         2/3       dur=1/12    pitch=G5   ( 79)  vel=96
+       >         3/4       dur=1/12    pitch=G4   ( 67<truncated>
+       >       Use --accept or increase --size-cutoff to see full output.
+       >       Use -p '/03-polyrhythm/' to rerun this test only.
+       >
+       > 3 out of 30 tests failed (0.01s)
+       > Test suite xyn-score-test: FAIL
+       > Test suite logged to: dist/test/xyn-score-0.1.0.0-xyn-score-test.log
+       > 0 of 1 test suites (0 of 1 test cases) passed.
+       For full logs, run:
+         nix-store -l /nix/store/cd7dxk200nv9p0ixk54yflqm8qvq90np-xyn-score-0.1.0.0.drv
+error: Cannot build '/nix/store/8fpfmjr2kvd3gzn5wwny94s71gqjqn5f-system-path.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/lmk233ajxc4w1p1n72fgbp2xgj09w0fn-system-path
+error: Cannot build '/nix/store/xyh9184cwzm06hi15fg3l2jxrxc2pfib-nixos-system-machine-test.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/yszhjqkpf4w20fysxqxizlq26c9rmigc-nixos-system-machine-test
+error: Cannot build '/nix/store/2gr8wy99n9jklkahz2ianc9j8sr0p7km-nixos-vm.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/xnm25f5snm8z5sqji3869gvnz6f0f8jj-nixos-vm
+error: Cannot build '/nix/store/qbcrhaqqngk2nvdhjn6y2x163mndplr7-driverConfiguration.json.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/d4cskj9775grjsqp9rfcy6p1v6x9xyg5-driverConfiguration.json
+error: Cannot build '/nix/store/3nhi5s7k9bds6zkx3aimbbhkwcc2ywks-nixos-test-driver-score151.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/hpy6rvfw38dmj19xsqg9i2mbvw0qmv2a-nixos-test-driver-score151
+error: Cannot build '/nix/store/vb5pan63p1qwicbczd4yxm1hmkf7cg1g-vm-test-run-score151.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/djwswcym4nj7dnr4rjf9afjbnnv6z5nl-vm-test-run-score151

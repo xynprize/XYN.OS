@@ -97,3 +97,15 @@ XynOS saved-state restore appears frozen. SSH timed out before banner and the Vi
 ### Resume checkpoint, Dec 19
 
 The first engine-maolan build was interrupted (evidence/build152.log). Retried from the same WSL archive with the same limits. VirtualBox still reported restoring at 08:18 EST. Despite the static VM log, VBoxHeadless PID 400 read counters increased from 1,544,648,833 bytes around 08:10 to 3,412,424,833 at 08:17:57. Waiting for restore without VM controls.
+
+## #151 xyn-score
+
+Job f148f2ea-228e-4b17-bece-7ad5e11df3c7. Fetched origin/main at 5bf5f90 (#153), advanced from e09f35b and unchanged since the #152 checkpoint. Merged #151 c615240 into 2b120ba as 557e431 on hermes/vm-verify-1218. Kept both credits and score path filters and checks in .github/workflows/ci.yml and scripts/check (evidence/merge-151.log). No product fixes. This run supersedes the earlier #151 integration failure.
+
+Archived 557e431 excluding REPORT.md and evidence into WSL. From the extracted root, with e pointing to the absolute evidence directory, ran the throttled command in Execution with .#xyn-score and separately with --impure --file "$e/score151.nix" replacing the checks attribute. The disposable NixOS guest uses the compiler selected from xyn-vbox and test-only FluidSynth and FluidR3. Playback measures signed 16-bit stereo WAV samples normalized to full scale. No VirtualBox state changes or physical audio tests.
+
+### Bugs found
+
+No product defect established. Windows archive conversion reproduced three golden comparison failures in packages/xyn-score/test/golden/*.events.golden with git archive under core.autocrlf=true (evidence/score151-build.log and evidence/score151-vm.log). The index had LF and the first export had CRLF. Re-exported with git -c core.autocrlf=false archive 557e431 -- . ':!evidence' ':!REPORT.md' and extracted to a fresh directory. All 30 package tests passed in the VM build (evidence/score151-lf.log). No golden files edited.
+
+First LF guest run failed at fixture setup because the harness referenced a WSL-only path. The corrected evidence/score151.nix references the flake store path. The VirtualBox profile assertion passed before boot.

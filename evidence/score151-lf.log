@@ -1,0 +1,1369 @@
+trace: PASS xyn-vbox xyn.apps.score enabled, systemPackages contains /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0
+these 18 derivations will be built:
+  /nix/store/fvh3g5whk8h2df4jd4mjhsy8lmza856z-xyn-score-0.1.0.0.drv
+  /nix/store/xprg8brj7gdsz88m92rwrg2mrfvprj6s-system-path.drv
+  /nix/store/26dg17msrj4p129w0hi9xvhp8c2rnv42-dbus-1.drv
+  /nix/store/773wzyfg2h9k278da56z19c5k86qnz9k-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/1gaf8garn0zg49iwcmcppm6wwz4sr8wr-unit-dbus-broker.service.drv
+  /nix/store/n0wcpf7yh717jck924pj5mv1g2d54hyn-unit-dbus-broker.service.drv
+  /nix/store/3pds5x9h76cb8rb2g2rnyiqp9l19wmps-system-units.drv
+  /nix/store/c9y976dr6asfajv10sk5g4zlr3r07sn0-user-units.drv
+  /nix/store/q6d6s9r5dgz86j6g72yf2pai6n1ax2jw-etc.drv
+  /nix/store/wfhjhncaf08pvcdn3j6v4nzbc3y2b58f-activate.drv
+  /nix/store/m2iqxj0yvyqjmgzc5amsgk8997q54g7b-nixos-system-machine-test.drv
+  /nix/store/pzh80d440zxr9jlhfd6jw5l3z0lwg44x-closure-info.drv
+  /nix/store/1majlz1790jvmrg7ynx2a5dcdrbvr2f2-run-nixos-vm.drv
+  /nix/store/jcp6hnp9l7gi5chg4n54vqanb24hhg7a-test-script.drv
+  /nix/store/mdf009mww23iljl6qv61fign9bi2jknn-nixos-vm.drv
+  /nix/store/fsy60yaisml5bkqhjki05mqayfkwim60-driverConfiguration.json.drv
+  /nix/store/9zvxa0h4mil45zacj94kziph4kjp839f-nixos-test-driver-score151.drv
+  /nix/store/jqvzzn7jgx03ii2zy39fdns5bnb02m2a-vm-test-run-score151.drv
+building '/nix/store/jcp6hnp9l7gi5chg4n54vqanb24hhg7a-test-script.drv'...
+building '/nix/store/fvh3g5whk8h2df4jd4mjhsy8lmza856z-xyn-score-0.1.0.0.drv'...
+xyn-score> Running phase: setupCompilerEnvironmentPhase
+xyn-score> Build with /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102.
+xyn-score> Running phase: unpackPhase
+xyn-score> unpacking source archive /nix/store/9qbwz469wfs0i2sk72pnx3gb66qbrs4q-xyn-score
+xyn-score> source root is xyn-score
+xyn-score> Running phase: patchPhase
+xyn-score> Running phase: compileBuildDriverPhase
+xyn-score> setupCompileFlags: -package-db=/build/tmp.HJQDTJE3ET/setup-package.conf.d -threaded
+xyn-score> [1 of 2] Compiling Main             ( /nix/store/4mdp8nhyfddh7bllbi7xszz7k9955n79-Setup.hs, /build/tmp.HJQDTJE3ET/Main.o )
+xyn-score> [2 of 2] Linking Setup
+xyn-score> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-score> Running phase: configurePhase
+xyn-score> configureFlags: --verbose --prefix=/nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0 --libdir=$prefix/lib/$compiler/lib --libsubdir=$abi/$libname --with-gcc=gcc --package-db=/build/tmp.HJQDTJE3ET/package.conf.d --ghc-option=-j2 --ghc-option=+RTS --ghc-option=-A64M --ghc-option=-RTS --disable-library-profiling --disable-profiling --enable-shared --disable-coverage --enable-static --disable-executable-dynamic --enable-tests --disable-benchmarks --enable-library-vanilla --disable-library-for-ghci --enable-split-sections --enable-library-stripping --enable-executable-stripping --ghc-option=-fobject-determinism --extra-lib-dirs=/nix/store/nggxyzmhlyxk39byfkzcfvs1jp0dswci-ncurses-6.6/lib --extra-lib-dirs=/nix/store/lb2n00r7q8wjx0xxrkmr4iv8xwpraa76-libffi-3.8.0/lib --extra-lib-dirs=/nix/store/xqridqslfb0x90d29nnqjbd0vzbvg883-elfutils-0.195/lib --extra-lib-dirs=/nix/store/kyjdiyq25c7qpahmc4iz8j92vxm3920m-gmp-with-cxx-6.3.0/lib --extra-lib-dirs=/nix/store/8j4ybva1c7l7lc23k6hhashdn8iclwps-numactl-2.0.18/lib
+xyn-score> Using Parsec parser
+xyn-score> Configuring xyn-score-0.1.0.0...
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency containers >=0.6: using containers-0.7
+xyn-score> Dependency megaparsec >=9.0: using megaparsec-9.7.0
+xyn-score> Dependency mtl >=2.2: using mtl-2.3.2
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency zmidi-core >=0.9: using zmidi-core-0.9.0
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency optparse-applicative >=0.17: using optparse-applicative-0.19.0.0
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency xyn-score: using xyn-score-0.1.0.0
+xyn-score> Dependency QuickCheck >=2.14: using QuickCheck-2.16.0.0
+xyn-score> Dependency base >=4.16 && <5: using base-4.21.3.0
+xyn-score> Dependency bytestring >=0.11: using bytestring-0.12.2.0
+xyn-score> Dependency containers >=0.6: using containers-0.7
+xyn-score> Dependency megaparsec >=9.0: using megaparsec-9.7.0
+xyn-score> Dependency tasty >=1.4: using tasty-1.5.4
+xyn-score> Dependency tasty-golden >=2.3: using tasty-golden-2.3.6
+xyn-score> Dependency tasty-hunit >=0.10: using tasty-hunit-0.10.2
+xyn-score> Dependency tasty-quickcheck >=0.10: using tasty-quickcheck-0.11.1
+xyn-score> Dependency temporary >=1.3: using temporary-1.3
+xyn-score> Dependency text >=2.0: using text-2.1.4
+xyn-score> Dependency xyn-score: using xyn-score-0.1.0.0
+xyn-score> Dependency zmidi-core >=0.9: using zmidi-core-0.9.0
+xyn-score> Source component graph:
+xyn-score>     component lib
+xyn-score>     component exe:xyn-score dependency lib
+xyn-score>     component test:xyn-score-test dependency lib
+xyn-score> Configured component graph:
+xyn-score>     component xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include mtl-2.3.2-755f
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     component xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>     component xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         include QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         include tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         include tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         include tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         include temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score> Linked component graph:
+xyn-score>     unit xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include mtl-2.3.2-755f
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>         XynScore.AST=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.AST,XynScore.Checker=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Checker,XynScore.Eval=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Eval,XynScore.Midi=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Midi,XynScore.Parser=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Parser,XynScore.Pretty=xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx:XynScore.Pretty
+xyn-score>     unit xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>     unit xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         include QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         include base-4.21.3.0-0dd7
+xyn-score>         include bytestring-0.12.2.0-6f3a
+xyn-score>         include containers-0.7-6b49
+xyn-score>         include megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         include tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         include tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         include tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         include tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         include temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         include text-2.1.4-2dcf
+xyn-score>         include xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         include zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score> Ready component graph:
+xyn-score>     definite xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends containers-0.7-6b49
+xyn-score>         depends megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         depends mtl-2.3.2-755f
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     definite xyn-score-0.1.0.0-gfjlpinex42132ooZlxlD-xyn-score-test
+xyn-score>         depends QuickCheck-2.16.0.0-CpAGDoGJS1u3iKmlt7g9Mq
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends containers-0.7-6b49
+xyn-score>         depends megaparsec-9.7.0-57AD3SRZIou5rZkyvaXDk0
+xyn-score>         depends tasty-1.5.4-926HaHTKdZx8Y41Em678ib
+xyn-score>         depends tasty-golden-2.3.6-JIVBgCUNG6O1kNP2uEEAvy
+xyn-score>         depends tasty-hunit-0.10.2-DOuGEnOSkJKEh9H9R9WWKY
+xyn-score>         depends tasty-quickcheck-0.11.1-HLVqyBce7LY3caVL6Yeixb
+xyn-score>         depends temporary-1.3-8aDFpvtzf4uB4ut8HRmPJ6
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score>         depends zmidi-core-0.9.0-8gbMCJEU6Bv2udT31yE1HN
+xyn-score>     definite xyn-score-0.1.0.0-FMQy4o4Y21a2xCb12JHwaa-xyn-score
+xyn-score>         depends base-4.21.3.0-0dd7
+xyn-score>         depends bytestring-0.12.2.0-6f3a
+xyn-score>         depends optparse-applicative-0.19.0.0-Ifm4xzZm9E459K7E90nmhe
+xyn-score>         depends text-2.1.4-2dcf
+xyn-score>         depends xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score> Using Cabal-3.14.2.0 compiled by ghc-9.12
+xyn-score> Using compiler: ghc-9.12.4.20261102
+xyn-score> Using install prefix:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0
+xyn-score> Executables installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin
+xyn-score> Libraries installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score> Dynamic Libraries installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59
+xyn-score> Private executables installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/libexec/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Data files installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/share/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Documentation installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/share/doc/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0
+xyn-score> Configuration files installed in:
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/etc
+xyn-score> No alex found
+xyn-score> Using ar found on system at:
+xyn-score> /nix/store/xp6bgs9fzbdy5xxqp6dfxnpv89rgald7-binutils-wrapper-2.46/bin/ar
+xyn-score> No c2hs found
+xyn-score> No cpphs found
+xyn-score> No doctest found
+xyn-score> Using gcc version 16.2.0 given by user at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc
+xyn-score> Using ghc version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/ghc
+xyn-score> Using ghc-pkg version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/ghc-pkg-9.12.4.20261102
+xyn-score> No ghcjs found
+xyn-score> No ghcjs-pkg found
+xyn-score> No greencard found
+xyn-score> Using haddock version 2.32.0 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/haddock-ghc-9.12.4.20261102
+xyn-score> No happy found
+xyn-score> No haskell-suite found
+xyn-score> No haskell-suite-pkg found
+xyn-score> No hmake found
+xyn-score> Using hpc version 0.69 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/hpc-ghc-9.12.4.20261102
+xyn-score> Using hsc2hs version 0.68.10 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/hsc2hs-ghc-9.12.4.20261102
+xyn-score> No hscolour found
+xyn-score> No jhc found
+xyn-score> Using ld found on system at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/ld
+xyn-score> No pkg-config found
+xyn-score> Using runghc version 9.12.4.20261102 found on system at:
+xyn-score> /nix/store/7337d9saaqw6qpwcqb4042mmdz8ic38n-ghc-9.12.4.20261102/bin/runghc-9.12.4.20261102
+xyn-score> Using strip version 2.46 found on system at:
+xyn-score> /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/strip
+xyn-score> Using tar found on system at:
+xyn-score> /nix/store/6xafji89ryqvxiv7p1ld5a5c0hqyyhcn-gnutar-1.35/bin/tar
+xyn-score> No uhc found
+xyn-score> Running phase: buildPhase
+xyn-score> Preprocessing library for xyn-score-0.1.0.0...
+xyn-score> Building library for xyn-score-0.1.0.0...
+xyn-score> [1 of 6] Compiling XynScore.AST     ( src/XynScore/AST.hs, dist/build/XynScore/AST.o, dist/build/XynScore/AST.dyn_o )
+xyn-score> [2 of 6] Compiling XynScore.Parser  ( src/XynScore/Parser.hs, dist/build/XynScore/Parser.o, dist/build/XynScore/Parser.dyn_o )
+xyn-score> [3 of 6] Compiling XynScore.Pretty  ( src/XynScore/Pretty.hs, dist/build/XynScore/Pretty.o, dist/build/XynScore/Pretty.dyn_o )
+xyn-score> [4 of 6] Compiling XynScore.Checker ( src/XynScore/Checker.hs, dist/build/XynScore/Checker.o, dist/build/XynScore/Checker.dyn_o )
+xyn-score> [5 of 6] Compiling XynScore.Eval    ( src/XynScore/Eval.hs, dist/build/XynScore/Eval.o, dist/build/XynScore/Eval.dyn_o )
+xyn-score> [6 of 6] Compiling XynScore.Midi    ( src/XynScore/Midi.hs, dist/build/XynScore/Midi.o, dist/build/XynScore/Midi.dyn_o )
+xyn-score> Preprocessing test suite 'xyn-score-test' for xyn-score-0.1.0.0...
+xyn-score> Building test suite 'xyn-score-test' for xyn-score-0.1.0.0...
+xyn-score> [1 of 1] Compiling Main             ( test/Main.hs, dist/build/xyn-score-test/xyn-score-test-tmp/Main.o )
+xyn-score> [2 of 2] Linking dist/build/xyn-score-test/xyn-score-test
+xyn-score> Preprocessing executable 'xyn-score' for xyn-score-0.1.0.0...
+xyn-score> Building executable 'xyn-score' for xyn-score-0.1.0.0...
+xyn-score> [1 of 1] Compiling Main             ( app/Main.hs, dist/build/xyn-score/xyn-score-tmp/Main.o )
+xyn-score> [2 of 2] Linking dist/build/xyn-score/xyn-score
+xyn-score> Running phase: checkPhase
+xyn-score> Running 1 test suites...
+xyn-score> Test suite xyn-score-test: RUNNING...
+xyn-score> xyn-score
+xyn-score>   Parser Round-Trip Properties
+xyn-score>     parseExpr (prettyExpr e) == Right e:                                  OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     parseProgram (prettyProgram p) == Right p:                            OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>   Transform Laws
+xyn-score>     AST: transposeExpr 0 == id:                                           OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     AST: reverseExpr . reverseExpr == id:                                 OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     AST: exprDuration preserved by transposeExpr k:                       OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: transpose 0 == id:                                              OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: reverse . reverse == id:                                        OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: total duration preserved by transpose k:                        OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: transpose commutes with reverse:                                OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>     Eval: par layering is commutative:                                    OK
+xyn-score>       +++ OK, passed 100 tests.
+xyn-score>   Parser Error Reporting
+xyn-score>     reports line and column when note duration colon is missing:          OK
+xyn-score>     rejects reserved keyword used as pattern name:                        OK
+xyn-score>     rejects empty chord with line and column:                             OK
+xyn-score>   Semantic Checker
+xyn-score>     undefined pattern reference includes line/col:                        OK
+xyn-score>     detects direct pattern self-cycle:                                    OK
+xyn-score>     detects mutual pattern cycle:                                         OK
+xyn-score>     rejects zero duration numerator:                                      OK
+xyn-score>     rejects zero duration denominator:                                    OK
+xyn-score>     rejects negative duration:                                            OK
+xyn-score>     rejects duplicate pattern names:                                      OK
+xyn-score>     rejects non-positive tempo and duplicate tempo:                       OK
+xyn-score>     requires at least one track:                                          OK
+xyn-score>     rejects invalid repeat, every, velocity, channel, program, and pitch: OK
+xyn-score>   MIDI Serialization & Round-Trip
+xyn-score>     example 1 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK (0.02s)
+xyn-score>     example 2 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK (0.02s)
+xyn-score>     example 3 produces valid Type-1 MIDI with balanced NoteOn/NoteOff:    OK
+xyn-score>     rejects evaluated pitches outside 0..127 when building MIDI:          OK
+xyn-score>   Golden Tests (3 Examples)
+xyn-score>     01-arpeggio:                                                          OK
+xyn-score>     02-chords-and-layers:                                                 OK
+xyn-score>     03-polyrhythm:                                                        OK
+xyn-score> 
+xyn-score> All 30 tests passed (0.06s)
+xyn-score> Test suite xyn-score-test: PASS
+xyn-score> Test suite logged to: dist/test/xyn-score-0.1.0.0-xyn-score-test.log
+xyn-score> 1 of 1 test suites (1 of 1 test cases) passed.
+xyn-score> Running phase: haddockPhase
+xyn-score> Running phase: installPhase
+xyn-score> Installing library in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59/xyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx
+xyn-score> Installing executable xyn-score in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin
+xyn-score> Warning: The directory
+xyn-score> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin is not in
+xyn-score> the system search path.
+xyn-score> Registering library for xyn-score-0.1.0.0...
+xyn-score> Running phase: fixupPhase
+xyn-score> shrinking RPATHs of ELF executables and libraries in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0
+xyn-score> shrinking /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin/xyn-score
+xyn-score> shrinking /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/lib/ghc-9.12.4.20261102/lib/x86_64-linux-ghc-9.12.4.20261102-4b59/libHSxyn-score-0.1.0.0-LdfJxGfb74IBRChjZHsWx-ghc9.12.4.20261102.so
+xyn-score> checking for references to /build/ in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0...
+xyn-score> patching script interpreter paths in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0
+xyn-score> stripping (with command strip and flags -S -p) in /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/lib /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin
+building '/nix/store/xprg8brj7gdsz88m92rwrg2mrfvprj6s-system-path.drv'...
+system-path> created 7141 symlinks in user environment
+system-path> install-info: warning: no info dir entry in `/nix/store/54dhp0asif5v1v43pz982lqb1cwwv7va-system-path/share/info/gawknotes.info'
+building '/nix/store/26dg17msrj4p129w0hi9xvhp8c2rnv42-dbus-1.drv'...
+building '/nix/store/773wzyfg2h9k278da56z19c5k86qnz9k-X-Restart-Triggers-dbus-broker.drv'...
+building '/nix/store/1gaf8garn0zg49iwcmcppm6wwz4sr8wr-unit-dbus-broker.service.drv'...
+building '/nix/store/n0wcpf7yh717jck924pj5mv1g2d54hyn-unit-dbus-broker.service.drv'...
+building '/nix/store/c9y976dr6asfajv10sk5g4zlr3r07sn0-user-units.drv'...
+building '/nix/store/3pds5x9h76cb8rb2g2rnyiqp9l19wmps-system-units.drv'...
+building '/nix/store/q6d6s9r5dgz86j6g72yf2pai6n1ax2jw-etc.drv'...
+building '/nix/store/wfhjhncaf08pvcdn3j6v4nzbc3y2b58f-activate.drv'...
+building '/nix/store/m2iqxj0yvyqjmgzc5amsgk8997q54g7b-nixos-system-machine-test.drv'...
+building '/nix/store/pzh80d440zxr9jlhfd6jw5l3z0lwg44x-closure-info.drv'...
+building '/nix/store/1majlz1790jvmrg7ynx2a5dcdrbvr2f2-run-nixos-vm.drv'...
+building '/nix/store/mdf009mww23iljl6qv61fign9bi2jknn-nixos-vm.drv'...
+building '/nix/store/fsy60yaisml5bkqhjki05mqayfkwim60-driverConfiguration.json.drv'...
+building '/nix/store/9zvxa0h4mil45zacj94kziph4kjp839f-nixos-test-driver-score151.drv'...
+nixos-test-driver-score151> Running type check (enable/disable: config.skipTypeCheck)
+nixos-test-driver-score151> See https://nixos.org/manual/nixos/stable/#test-opt-skipTypeCheck
+nixos-test-driver-score151> All checks passed!
+nixos-test-driver-score151> Linting test script (enable/disable: config.skipLint)
+nixos-test-driver-score151> See https://nixos.org/manual/nixos/stable/#test-opt-skipLint
+nixos-test-driver-score151> All checks passed!
+building '/nix/store/jqvzzn7jgx03ii2zy39fdns5bnb02m2a-vm-test-run-score151.drv'...
+vm-test-run-score151> [0.00s] Machine state will be reset. To keep it, pass --keep-machine-state
+vm-test-run-score151> [0.01s] start all VLans
+vm-test-run-score151> [0.07s] (finished: start all VLans, in 0.05 seconds)
+vm-test-run-score151> [0.07s] Test will time out and terminate in 3600.0 seconds
+vm-test-run-score151> [0.07s] run the VM test script
+vm-test-run-score151> additionally exposed symbols:
+vm-test-run-score151>     machine,
+vm-test-run-score151>     vlan1,
+vm-test-run-score151>     start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+vm-test-run-score151> [0.07s] machine: waiting for unit multi-user.target
+vm-test-run-score151> [0.07s] machine: waiting for the VM to finish booting
+vm-test-run-score151> [0.07s] machine: starting vm
+vm-test-run-score151> machine # Disk image does not exist, creating the virtualisation disk image...
+vm-test-run-score151> [5.18s] machine: QEMU running (pid 45)
+vm-test-run-score151> machine # Formatting '/build/vm-state-machine/tmp.Daexxsa7Zd', fmt=raw size=1073741824
+vm-test-run-score151> machine # mke2fs 1.47.4 (6-Mar-2025)
+vm-test-run-score151> machine # Discarding device blocks:      0/262144             done
+vm-test-run-score151> machine # Creating filesystem with 262144 4k blocks and 65536 inodes
+vm-test-run-score151> machine # Filesystem UUID: 1128b6b2-2858-4954-b3aa-b7dd1c5891fe
+vm-test-run-score151> machine # Superblock backups stored on blocks:
+vm-test-run-score151> machine #         32768, 98304, 163840, 229376
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # Allocating group tables: 0/8   done
+vm-test-run-score151> machine # Writing inode tables: 0/8   done
+vm-test-run-score151> machine # Creating journal (8192 blocks): done
+vm-test-run-score151> machine # Writing superblocks and filesystem accounting information: 0/8   done
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # Virtualisation disk image created.
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-score151> machine # [2026-12-20T04:52:40Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-score151> machine # [2026-12-20T04:52:42Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-score151> machine # [2026-12-20T04:52:42Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-score151> machine # [2026-12-20T04:52:42Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-score151> machine # qemu-system-x86_64: Could not access KVM kernel module: Permission denied
+vm-test-run-score151> machine # qemu-system-x86_64: failed to initialize kvm: Permission denied
+vm-test-run-score151> machine # qemu-system-x86_64: falling back to tcg
+vm-test-run-score151> machine # cSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+5EFCC750+5EF2C750 CA00
+vm-test-run-score151> machine # Press Ctrl-B to configure iPXE (PCI 00:02.0)...
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # iPXE (http://ipxe.org) 00:05.0 CB00 PCI2.10 PnP PMM 5EFCC750 5EF2C750 CB00
+vm-test-run-score151> machine # Press Ctrl-B to configure iPXE (PCI 00:05.0)...
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # 
+vm-test-run-score151> machine # Booting from ROM...
+vm-test-run-score151> machine # Probing EDD (edd=off to disable)... oc[    0.000000] Linux version 6.18.65 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1795419406
+vm-test-run-score151> machine # [    0.000000] Command line: console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/wrim3abkcmpq54nmki9ddv8b1ik1an0b-nixos-system-machine-test/init regInfo=/nix/.ro-store/j83qhnsjhkx25m6sc5md1vxh1a93gvvl-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-score151> machine # [    0.000000] BIOS-provided physical RAM map:
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000005ffd7fff] usable
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x000000005ffd8000-0x000000005fffffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+vm-test-run-score151> machine # [    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+vm-test-run-score151> machine # [    0.000000] NX (Execute Disable) protection: active
+vm-test-run-score151> machine # [    0.000000] APIC: Static calls initialized
+vm-test-run-score151> machine # [    0.000000] SMBIOS 2.8 present.
+vm-test-run-score151> machine # [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+vm-test-run-score151> machine # [    0.000000] DMI: Memory slots populated: 1/1
+vm-test-run-score151> machine # [    0.000000] tsc: Fast TSC calibration failed
+vm-test-run-score151> machine # [    0.000000] last_pfn = 0x5ffd8 max_arch_pfn = 0x10000000000
+vm-test-run-score151> machine # [    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+vm-test-run-score151> machine # [    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT
+vm-test-run-score151> machine # [    0.000000] found SMP MP-table at [mem 0x000f5450-0x000f545f]
+vm-test-run-score151> machine # [    0.000000] Using GB pages for direct mapping
+vm-test-run-score151> machine # [    0.000000] RAMDISK: [mem 0x5e453000-0x5ffcffff]
+vm-test-run-score151> machine # [    0.000000] ACPI: Early table checksum verification disabled
+vm-test-run-score151> machine # [    0.000000] ACPI: RSDP 0x00000000000F5270 000014 (v00 BOCHS )
+vm-test-run-score151> machine # [    0.000000] ACPI: RSDT 0x000000005FFE2422 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: FACP 0x000000005FFE221A 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: DSDT 0x000000005FFE0040 0021DA (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: FACS 0x000000005FFE0000 000040
+vm-test-run-score151> machine # [    0.000000] ACPI: APIC 0x000000005FFE230E 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: HPET 0x000000005FFE2386 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: MCFG 0x000000005FFE23BE 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: WAET 0x000000005FFE23FA 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving FACP table memory at [mem 0x5ffe221a-0x5ffe230d]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving DSDT table memory at [mem 0x5ffe0040-0x5ffe2219]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving FACS table memory at [mem 0x5ffe0000-0x5ffe003f]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving APIC table memory at [mem 0x5ffe230e-0x5ffe2385]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving HPET table memory at [mem 0x5ffe2386-0x5ffe23bd]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving MCFG table memory at [mem 0x5ffe23be-0x5ffe23f9]
+vm-test-run-score151> machine # [    0.000000] ACPI: Reserving WAET table memory at [mem 0x5ffe23fa-0x5ffe2421]
+vm-test-run-score151> machine # [    0.000000] No NUMA configuration found
+vm-test-run-score151> machine # [    0.000000] Faking a node at [mem 0x0000000000000000-0x000000005ffd7fff]
+vm-test-run-score151> machine # [    0.000000] NODE_DATA(0) allocated [mem 0x5ffd2780-0x5ffd7cff]
+vm-test-run-score151> machine # [    0.000000] Zone ranges:
+vm-test-run-score151> machine # [    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+vm-test-run-score151> machine # [    0.000000]   DMA32    [mem 0x0000000001000000-0x000000005ffd7fff]
+vm-test-run-score151> machine # [    0.000000]   Normal   empty
+vm-test-run-score151> machine # [    0.000000]   Device   empty
+vm-test-run-score151> machine # [    0.000000] Movable zone start for each node
+vm-test-run-score151> machine # [    0.000000] Early memory node ranges
+vm-test-run-score151> machine # [    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+vm-test-run-score151> machine # [    0.000000]   node   0: [mem 0x0000000000100000-0x000000005ffd7fff]
+vm-test-run-score151> machine # [    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000005ffd7fff]
+vm-test-run-score151> machine # [    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+vm-test-run-score151> machine # [    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+vm-test-run-score151> machine # [    0.000000] On node 0, zone DMA32: 40 pages in unavailable ranges
+vm-test-run-score151> machine # [    0.000000] ACPI: PM-Timer IO Port: 0x608
+vm-test-run-score151> machine # [    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+vm-test-run-score151> machine # [    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+vm-test-run-score151> machine # [    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+vm-test-run-score151> machine # [    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+vm-test-run-score151> machine # [    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+vm-test-run-score151> machine # [    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+vm-test-run-score151> machine # [    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+vm-test-run-score151> machine # [    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+vm-test-run-score151> machine # [    0.000000] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+vm-test-run-score151> machine # [    0.000000] CPU topo: Max. logical packages:   1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Max. logical dies:       1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Max. dies per package:   1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Max. threads per core:   1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Num. cores per package:     1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Num. threads per package:   1
+vm-test-run-score151> machine # [    0.000000] CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+vm-test-run-score151> machine # [    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+vm-test-run-score151> machine # [    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+vm-test-run-score151> machine # [    0.000000] [mem 0x60000000-0xafffffff] available for PCI devices
+vm-test-run-score151> machine # [    0.000000] Booting paravirtualized kernel on bare hardware
+vm-test-run-score151> machine # [    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+vm-test-run-score151> machine # [    0.000000] setup_percpu: NR_CPUS:512 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+vm-test-run-score151> machine # [    0.000000] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u2097152
+vm-test-run-score151> machine # [    0.000000] Kernel command line: console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/wrim3abkcmpq54nmki9ddv8b1ik1an0b-nixos-system-machine-test/init regInfo=/nix/.ro-store/j83qhnsjhkx25m6sc5md1vxh1a93gvvl-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-score151> machine # [    0.000000] Unknown kernel command line parameters "regInfo=/nix/.ro-store/j83qhnsjhkx25m6sc5md1vxh1a93gvvl-closure-info/registration", will be passed to user space.
+vm-test-run-score151> machine # [    0.000000] random: crng init done
+vm-test-run-score151> machine # [    0.000000] printk: log buffer data + meta data: 1048576 + 3670016 = 4718592 bytes
+vm-test-run-score151> machine # [    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+vm-test-run-score151> machine # [    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+vm-test-run-score151> machine # [    0.000000] Fallback order for Node 0: 0
+vm-test-run-score151> machine # [    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 393078
+vm-test-run-score151> machine # [    0.000000] Policy zone: DMA32
+vm-test-run-score151> machine # [    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+vm-test-run-score151> machine # [    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+vm-test-run-score151> machine # [    0.000000] allocated 3145728 bytes of page_ext
+vm-test-run-score151> machine # [    0.000000] ftrace: allocating 49059 entries in 192 pages
+vm-test-run-score151> machine # [    0.000000] ftrace: allocated 192 pages with 2 groups
+vm-test-run-score151> machine # [    0.000000] Dynamic Preempt: lazy
+vm-test-run-score151> machine # [    0.000000] rcu: Preemptible hierarchical RCU implementation.
+vm-test-run-score151> machine # [    0.000000] rcu:     RCU event tracing is enabled.
+vm-test-run-score151> machine # [    0.000000] rcu:     RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=1.
+vm-test-run-score151> machine # [    0.000000]  Trampoline variant of Tasks RCU enabled.
+vm-test-run-score151> machine # [    0.000000]  Rude variant of Tasks RCU enabled.
+vm-test-run-score151> machine # [    0.000000]  Tracing variant of Tasks RCU enabled.
+vm-test-run-score151> machine # [    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+vm-test-run-score151> machine # [    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+vm-test-run-score151> machine # [    0.000000] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-score151> machine # [    0.000000] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-score151> machine # [    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+vm-test-run-score151> machine # [    0.000000] NR_IRQS: 33024, nr_irqs: 256, preallocated irqs: 16
+vm-test-run-score151> machine # [    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+vm-test-run-score151> machine # [    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+vm-test-run-score151> machine # [    0.000000] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+vm-test-run-score151> machine # [    0.000000] Console: colour VGA+ 80x25
+vm-test-run-score151> machine # [    0.000000] printk: legacy console [tty0] enabled
+vm-test-run-score151> machine # [    0.000000] printk: legacy console [ttyS0] enabled
+vm-test-run-score151> machine # [    0.000000] ACPI: Core revision 20250807
+vm-test-run-score151> machine # [    0.000000] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+vm-test-run-score151> machine # [    0.003000] APIC: Switch to symmetric I/O mode setup
+vm-test-run-score151> machine # [    0.004000] x2apic: IRQ remapping doesn't support X2APIC mode
+vm-test-run-score151> machine # [    0.010000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+vm-test-run-score151> machine # [    0.019000] tsc: Unable to calibrate against PIT
+vm-test-run-score151> machine # [    0.019000] tsc: using HPET reference calibration
+vm-test-run-score151> machine # [    0.019000] tsc: Detected 4101.536 MHz processor
+vm-test-run-score151> machine # [    0.000360] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x3b1f0ab3104, max_idle_ns: 440795378838 ns
+vm-test-run-score151> machine # [    0.002386] Calibrating delay loop (skipped), value calculated using timer frequency.. 8203.07 BogoMIPS (lpj=4101536)
+vm-test-run-score151> machine # [    0.009536] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+vm-test-run-score151> machine # [    0.026734] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+vm-test-run-score151> machine # [    0.027212] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+vm-test-run-score151> machine # [    0.029503] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+vm-test-run-score151> machine # [    0.031831] Speculative Store Bypass: Vulnerable
+vm-test-run-score151> machine # [    0.033451] Spectre V2 : Mitigation: Retpolines
+vm-test-run-score151> machine # [    0.034760] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+vm-test-run-score151> machine # [    0.035280] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+vm-test-run-score151> machine # [    0.041023] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+vm-test-run-score151> machine # [    0.044389] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+vm-test-run-score151> machine # [    0.044590] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+vm-test-run-score151> machine # [    0.045187] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+vm-test-run-score151> machine # [    0.045430] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+vm-test-run-score151> machine # [    0.045620] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+vm-test-run-score151> machine # [    0.046131] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+vm-test-run-score151> machine # [    0.046796] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+vm-test-run-score151> machine # [    0.046964] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+vm-test-run-score151> machine # [    0.047160] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+vm-test-run-score151> machine # [    0.047352] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+vm-test-run-score151> machine # [    0.431664] Freeing SMP alternatives memory: 48K
+vm-test-run-score151> machine # [    0.433891] pid_max: default: 32768 minimum: 301
+vm-test-run-score151> machine # [    0.443135] LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima
+vm-test-run-score151> machine # [    0.449082] landlock: Up and running.
+vm-test-run-score151> machine # [    0.449337] Yama: becoming mindful.
+vm-test-run-score151> machine # [    0.451498] LSM support for eBPF active
+vm-test-run-score151> machine # [    0.454307] VFS: Disk quotas dquot_6.6.0
+vm-test-run-score151> machine # [    0.454795] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+vm-test-run-score151> machine # [    0.455874] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+vm-test-run-score151> machine # [    0.456305] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+vm-test-run-score151> machine # [    0.595036] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+vm-test-run-score151> machine # [    0.613813] Performance Events: PMU not available due to virtualization, using software events only.
+vm-test-run-score151> machine # [    0.616947] signal: max sigframe size: 3632
+vm-test-run-score151> machine # [    0.621453] rcu: Hierarchical SRCU implementation.
+vm-test-run-score151> machine # [    0.621748] rcu:     Max phase no-delay instances is 400.
+vm-test-run-score151> machine # [    0.635463] NMI watchdog: Perf NMI watchdog permanently disabled
+vm-test-run-score151> machine # [    0.639294] smp: Bringing up secondary CPUs ...
+vm-test-run-score151> machine # [    0.640920] smp: Brought up 1 node, 1 CPU
+vm-test-run-score151> machine # [    0.641316] smpboot: Total of 1 processors activated (8203.07 BogoMIPS)
+vm-test-run-score151> machine # [    0.653570] Memory: 1449380K/1572312K available (18230K kernel code, 5433K rwdata, 13696K rodata, 6724K init, 3980K bss, 114540K reserved, 0K cma-reserved)
+vm-test-run-score151> machine # [    0.662276] devtmpfs: initialized
+vm-test-run-score151> machine # [    0.669020] x86/mm: Memory block size: 128MB
+vm-test-run-score151> machine # [    0.684433] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+vm-test-run-score151> machine # [    0.687567] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+vm-test-run-score151> machine # [    0.693561] pinctrl core: initialized pinctrl subsystem
+vm-test-run-score151> machine # [    0.701893] PM: RTC time: 04:52:46, date: 2026-12-20
+vm-test-run-score151> machine # [    0.726678] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+vm-test-run-score151> machine # [    0.731948] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+vm-test-run-score151> machine # [    0.733437] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+vm-test-run-score151> machine # [    0.735589] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+vm-test-run-score151> machine # [    0.736427] audit: initializing netlink subsys (disabled)
+vm-test-run-score151> machine # [    0.742399] audit: type=2000 audit(1797742365.760:1): state=initialized audit_enabled=0 res=1
+vm-test-run-score151> machine # [    0.747495] thermal_sys: Registered thermal governor 'fair_share'
+vm-test-run-score151> machine # [    0.747555] thermal_sys: Registered thermal governor 'bang_bang'
+vm-test-run-score151> machine # [    0.747771] thermal_sys: Registered thermal governor 'step_wise'
+vm-test-run-score151> machine # [    0.747968] thermal_sys: Registered thermal governor 'user_space'
+vm-test-run-score151> machine # [    0.748136] thermal_sys: Registered thermal governor 'power_allocator'
+vm-test-run-score151> machine # [    0.749175] cpuidle: using governor menu
+vm-test-run-score151> machine # [    0.754217] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+vm-test-run-score151> machine # [    0.758623] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+vm-test-run-score151> machine # [    0.759790] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+vm-test-run-score151> machine # [    0.762602] PCI: Using configuration type 1 for base access
+vm-test-run-score151> machine # [    0.769063] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+vm-test-run-score151> machine # [    0.794127] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+vm-test-run-score151> machine # [    0.794406] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+vm-test-run-score151> machine # [    0.794826] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+vm-test-run-score151> machine # [    0.797463] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+vm-test-run-score151> machine # [    0.879559] ACPI: Added _OSI(Module Device)
+vm-test-run-score151> machine # [    0.886150] ACPI: Added _OSI(Processor Device)
+vm-test-run-score151> machine # [    0.886381] ACPI: Added _OSI(Processor Aggregator Device)
+vm-test-run-score151> machine # [    0.997091] ACPI: 1 ACPI AML tables successfully acquired and loaded
+vm-test-run-score151> machine # [    1.028817] ACPI: Interpreter enabled
+vm-test-run-score151> machine # [    1.030366] ACPI: PM: (supports S0 S3 S4 S5)
+vm-test-run-score151> machine # [    1.030597] ACPI: Using IOAPIC for interrupt routing
+vm-test-run-score151> machine # [    1.037873] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+vm-test-run-score151> machine # [    1.038455] PCI: Using E820 reservations for host bridge windows
+vm-test-run-score151> machine # [    1.041845] ACPI: Enabled 2 GPEs in block 00 to 3F
+vm-test-run-score151> machine # [    1.104386] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+vm-test-run-score151> machine # [    1.105170] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+vm-test-run-score151> machine # [    1.106980] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+vm-test-run-score151> machine # [    1.108471] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability]
+vm-test-run-score151> machine # [    1.113878] PCI host bridge to bus 0000:00
+vm-test-run-score151> machine # [    1.114444] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+vm-test-run-score151> machine # [    1.115144] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+vm-test-run-score151> machine # [    1.116089] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+vm-test-run-score151> machine # [    1.116500] pci_bus 0000:00: root bus resource [mem 0x60000000-0xafffffff window]
+vm-test-run-score151> machine # [    1.117610] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+vm-test-run-score151> machine # [    1.118075] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+vm-test-run-score151> machine # [    1.118449] pci_bus 0000:00: root bus resource [bus 00-ff]
+vm-test-run-score151> machine # [    1.122334] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.128698] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.131479] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+vm-test-run-score151> machine # [    1.132276] pci 0000:00:01.0: BAR 2 [mem 0xfebd0000-0xfebd0fff]
+vm-test-run-score151> machine # [    1.132675] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+vm-test-run-score151> machine # [    1.133427] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+vm-test-run-score151> machine # [    1.135153] pci 0000:00:02.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.137172] pci 0000:00:02.0: BAR 0 [io  0xc100-0xc11f]
+vm-test-run-score151> machine # [    1.137495] pci 0000:00:02.0: BAR 1 [mem 0xfebd1000-0xfebd1fff]
+vm-test-run-score151> machine # [    1.138165] pci 0000:00:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref]
+vm-test-run-score151> machine # [    1.138407] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+vm-test-run-score151> machine # [    1.140219] pci 0000:00:03.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.143036] pci 0000:00:03.0: BAR 0 [io  0xc120-0xc13f]
+vm-test-run-score151> machine # [    1.144239] pci 0000:00:03.0: BAR 1 [mem 0xfebd2000-0xfebd2fff]
+vm-test-run-score151> machine # [    1.145375] pci 0000:00:03.0: BAR 4 [mem 0xfe004000-0xfe007fff 64bit pref]
+vm-test-run-score151> machine # [    1.148482] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.149036] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
+vm-test-run-score151> machine # [    1.149036] pci 0000:00:04.0: BAR 1 [mem 0xfebd3000-0xfebd3fff]
+vm-test-run-score151> machine # [    1.149036] pci 0000:00:04.0: BAR 4 [mem 0xfe008000-0xfe00bfff 64bit pref]
+vm-test-run-score151> machine # [    1.149036] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.149036] pci 0000:00:05.0: BAR 0 [io  0xc140-0xc15f]
+vm-test-run-score151> machine # [    1.149305] pci 0000:00:05.0: BAR 1 [mem 0xfebd4000-0xfebd4fff]
+vm-test-run-score151> machine # [    1.149533] pci 0000:00:05.0: BAR 4 [mem 0xfe00c000-0xfe00ffff 64bit pref]
+vm-test-run-score151> machine # [    1.149718] pci 0000:00:05.0: ROM [mem 0xfeb80000-0xfebbffff pref]
+vm-test-run-score151> machine # [    1.151939] pci 0000:00:06.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.155086] pci 0000:00:06.0: BAR 1 [mem 0xfebd5000-0xfebd5fff]
+vm-test-run-score151> machine # [    1.155476] pci 0000:00:06.0: BAR 4 [mem 0xfe010000-0xfe013fff 64bit pref]
+vm-test-run-score151> machine # [    1.158719] pci 0000:00:07.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.160101] pci 0000:00:07.0: BAR 1 [mem 0xfebd6000-0xfebd6fff]
+vm-test-run-score151> machine # [    1.160391] pci 0000:00:07.0: BAR 4 [mem 0xfe014000-0xfe017fff 64bit pref]
+vm-test-run-score151> machine # [    1.162355] pci 0000:00:08.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.163706] pci 0000:00:08.0: BAR 1 [mem 0xfebd7000-0xfebd7fff]
+vm-test-run-score151> machine # [    1.164276] pci 0000:00:08.0: BAR 4 [mem 0xfe018000-0xfe01bfff 64bit pref]
+vm-test-run-score151> machine # [    1.165960] pci 0000:00:09.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.167098] pci 0000:00:09.0: BAR 1 [mem 0xfebd8000-0xfebd8fff]
+vm-test-run-score151> machine # [    1.167319] pci 0000:00:09.0: BAR 4 [mem 0xfe01c000-0xfe01ffff 64bit pref]
+vm-test-run-score151> machine # [    1.169627] pci 0000:00:0a.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.175079] pci 0000:00:0a.0: BAR 0 [io  0xc080-0xc0bf]
+vm-test-run-score151> machine # [    1.175406] pci 0000:00:0a.0: BAR 1 [mem 0xfebd9000-0xfebd9fff]
+vm-test-run-score151> machine # [    1.175673] pci 0000:00:0a.0: BAR 4 [mem 0xfe020000-0xfe023fff 64bit pref]
+vm-test-run-score151> machine # [    1.177518] pci 0000:00:0b.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.179146] pci 0000:00:0b.0: BAR 0 [io  0xc160-0xc17f]
+vm-test-run-score151> machine # [    1.180095] pci 0000:00:0b.0: BAR 1 [mem 0xfebda000-0xfebdafff]
+vm-test-run-score151> machine # [    1.180295] pci 0000:00:0b.0: BAR 4 [mem 0xfe024000-0xfe027fff 64bit pref]
+vm-test-run-score151> machine # [    1.181938] pci 0000:00:1d.0: [8086:2934] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.182846] pci 0000:00:1d.0: BAR 4 [io  0xc180-0xc19f]
+vm-test-run-score151> machine # [    1.185710] pci 0000:00:1d.1: [8086:2935] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.189191] pci 0000:00:1d.1: BAR 4 [io  0xc1a0-0xc1bf]
+vm-test-run-score151> machine # [    1.192548] pci 0000:00:1d.2: [8086:2936] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.193766] pci 0000:00:1d.2: BAR 4 [io  0xc1c0-0xc1df]
+vm-test-run-score151> machine # [    1.195379] pci 0000:00:1d.7: [8086:293a] type 00 class 0x0c0320 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.196096] pci 0000:00:1d.7: BAR 0 [mem 0xfebdb000-0xfebdbfff]
+vm-test-run-score151> machine # [    1.197878] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.198854] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+vm-test-run-score151> machine # [    1.202169] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.204111] pci 0000:00:1f.2: BAR 4 [io  0xc1e0-0xc1ff]
+vm-test-run-score151> machine # [    1.205326] pci 0000:00:1f.2: BAR 5 [mem 0xfebdc000-0xfebdcfff]
+vm-test-run-score151> machine # [    1.206872] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+vm-test-run-score151> machine # [    1.207801] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+vm-test-run-score151> machine # [    1.216823] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+vm-test-run-score151> machine # [    1.220622] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+vm-test-run-score151> machine # [    1.222431] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+vm-test-run-score151> machine # [    1.224416] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+vm-test-run-score151> machine # [    1.228158] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+vm-test-run-score151> machine # [    1.228967] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+vm-test-run-score151> machine # [    1.229900] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+vm-test-run-score151> machine # [    1.231438] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+vm-test-run-score151> machine # [    1.231836] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+vm-test-run-score151> machine # [    1.232180] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+vm-test-run-score151> machine # [    1.232451] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+vm-test-run-score151> machine # [    1.232711] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+vm-test-run-score151> machine # [    1.233146] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+vm-test-run-score151> machine # [    1.233388] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+vm-test-run-score151> machine # [    1.233648] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+vm-test-run-score151> machine # [    1.233905] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+vm-test-run-score151> machine # [    1.243364] iommu: Default domain type: Translated
+vm-test-run-score151> machine # [    1.243611] iommu: DMA domain TLB invalidation policy: lazy mode
+vm-test-run-score151> machine # [    1.245643] ACPI: bus type USB registered
+vm-test-run-score151> machine # [    1.246579] usbcore: registered new interface driver usbfs
+vm-test-run-score151> machine # [    1.247284] usbcore: registered new interface driver hub
+vm-test-run-score151> machine # [    1.247670] usbcore: registered new device driver usb
+vm-test-run-score151> machine # [    1.266631] NetLabel: Initializing
+vm-test-run-score151> machine # [    1.268283] NetLabel:  domain hash size = 128
+vm-test-run-score151> machine # [    1.269254] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+vm-test-run-score151> machine # [    1.270698] NetLabel:  unlabeled traffic allowed by default
+vm-test-run-score151> machine # [    1.271427] PCI: Using ACPI for IRQ routing
+vm-test-run-score151> machine # [    1.280540] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+vm-test-run-score151> machine # [    1.280869] pci 0000:00:01.0: vgaarb: bridge control possible
+vm-test-run-score151> machine # [    1.281036] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+vm-test-run-score151> machine # [    1.281115] vgaarb: loaded
+vm-test-run-score151> machine # [    1.282388] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+vm-test-run-score151> machine # [    1.282636] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+vm-test-run-score151> machine # [    1.288036] clocksource: Switched to clocksource tsc-early
+vm-test-run-score151> machine # [    1.313813] pnp: PnP ACPI init
+vm-test-run-score151> machine # [    1.317348] ACPI: IRQ 4 override to edge(!), high(!)
+vm-test-run-score151> machine # [    1.319376] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+vm-test-run-score151> machine # [    1.326918] pnp: PnP ACPI: found 5 devices
+vm-test-run-score151> machine # [    1.364375] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+vm-test-run-score151> machine # [    1.366147] clocksource: Switched to clocksource acpi_pm
+vm-test-run-score151> machine # [    1.368755] NET: Registered PF_INET protocol family
+vm-test-run-score151> machine # [    1.371043] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+vm-test-run-score151> machine # [    1.452015] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+vm-test-run-score151> machine # [    1.452754] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+vm-test-run-score151> machine # [    1.453521] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+vm-test-run-score151> machine # [    1.454520] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+vm-test-run-score151> machine # [    1.454965] TCP: Hash tables configured (established 16384 bind 16384)
+vm-test-run-score151> machine # [    1.458189] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+vm-test-run-score151> machine # [    1.461405] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+vm-test-run-score151> machine # [    1.472877] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+vm-test-run-score151> machine # [    1.476471] NET: Registered PF_UNIX/PF_LOCAL protocol family
+vm-test-run-score151> machine # [    1.479826] NET: Registered PF_XDP protocol family
+vm-test-run-score151> machine # [    1.481146] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+vm-test-run-score151> machine # [    1.481386] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+vm-test-run-score151> machine # [    1.481596] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+vm-test-run-score151> machine # [    1.481784] pci_bus 0000:00: resource 7 [mem 0x60000000-0xafffffff window]
+vm-test-run-score151> machine # [    1.482002] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+vm-test-run-score151> machine # [    1.483635] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+vm-test-run-score151> machine # [    1.489341] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+vm-test-run-score151> machine # [    1.498557] pci 0000:00:1d.0: quirk_usb_early_handoff+0x0/0x870 took 13787 usecs
+vm-test-run-score151> machine # [    1.501470] ACPI: \_SB_.GSIB: Enabled at IRQ 17
+vm-test-run-score151> machine # [    1.507667] ACPI: \_SB_.GSIC: Enabled at IRQ 18
+vm-test-run-score151> machine # [    1.515235] ACPI: \_SB_.GSID: Enabled at IRQ 19
+vm-test-run-score151> machine # [    1.519336] PCI: CLS 0 bytes, default 64
+vm-test-run-score151> machine # [    1.529475] Trying to unpack rootfs image as initramfs...
+vm-test-run-score151> machine # [    1.743711] Initialise system trusted keyrings
+vm-test-run-score151> machine # [    1.748230] Key type blacklist registered
+vm-test-run-score151> machine # [    1.751595] workingset: timestamp_bits=40 max_order=19 bucket_order=0
+vm-test-run-score151> machine # [    1.763485] integrity: Platform Keyring initialized
+vm-test-run-score151> machine # [    1.764051] integrity: Machine keyring initialized
+vm-test-run-score151> machine # [    1.898281] Key type asymmetric registered
+vm-test-run-score151> machine # [    1.898608] Asymmetric key parser 'x509' registered
+vm-test-run-score151> machine # [    1.903825] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+vm-test-run-score151> machine # [    1.907752] io scheduler mq-deadline registered
+vm-test-run-score151> machine # [    1.908225] io scheduler kyber registered
+vm-test-run-score151> machine # [    1.949817] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+vm-test-run-score151> machine # [    1.977595] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+vm-test-run-score151> machine # [    2.007821] Linux agpgart interface v0.103
+vm-test-run-score151> machine # [    2.012989] ACPI: bus type drm_connector registered
+vm-test-run-score151> machine # [    2.030993] usbcore: registered new interface driver usbserial_generic
+vm-test-run-score151> machine # [    2.033868] usbserial: USB Serial support registered for generic
+vm-test-run-score151> machine # [    2.034783] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+vm-test-run-score151> machine # [    2.042367] drop_monitor: Initializing network drop monitor service
+vm-test-run-score151> machine # [    2.043801] NET: Registered PF_INET6 protocol family
+vm-test-run-score151> machine # [    2.065291] Segment Routing with IPv6
+vm-test-run-score151> machine # [    2.065754] In-situ OAM (IOAM) with IPv6
+vm-test-run-score151> machine # [    2.080303] IPI shorthand broadcast: enabled
+vm-test-run-score151> machine # [    2.146850] sched_clock: Marking stable (2166073313, -19963421)->(2183068102, -36958210)
+vm-test-run-score151> machine # [    2.155535] registered taskstats version 1
+vm-test-run-score151> machine # [    2.162439] Loading compiled-in X.509 certificates
+vm-test-run-score151> machine # [    2.281769] Demotion targets for Node 0: null
+vm-test-run-score151> machine # [    2.285858] Key type .fscrypt registered
+vm-test-run-score151> machine # [    2.286168] Key type fscrypt-provisioning registered
+vm-test-run-score151> machine # [    2.290651] ima: No TPM chip found, activating TPM-bypass!
+vm-test-run-score151> machine # [    2.294976] ima: Allocated hash algorithm: sha1
+vm-test-run-score151> machine # [    2.306424] ima: No architecture policies found
+vm-test-run-score151> machine # [    2.321825] PM:   Magic number: 6:302:869
+vm-test-run-score151> machine # [    2.330929] RAS: Correctable Errors collector initialized.
+vm-test-run-score151> machine # [    2.386239] clk: Disabling unused clocks
+vm-test-run-score151> machine # [    2.393448] PM: genpd: Disabling unused power domains
+vm-test-run-score151> machine # [    2.573358] tsc: Refined TSC clocksource calibration: 4101.523 MHz
+vm-test-run-score151> machine # [    2.573936] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x3b1efde6358, max_idle_ns: 440795254485 ns
+vm-test-run-score151> machine # [    3.908269] Freeing initrd memory: 28148K
+vm-test-run-score151> machine # [    3.994014] Freeing unused decrypted memory: 2028K
+vm-test-run-score151> machine # [    4.382697] Freeing unused kernel image (initmem) memory: 6724K
+vm-test-run-score151> machine # [    4.383316] Write protecting the kernel read-only data: 32768k
+vm-test-run-score151> machine # [    4.385447] Freeing unused kernel image (text/rodata gap) memory: 200K
+vm-test-run-score151> machine # [    4.388949] Freeing unused kernel image (rodata/data gap) memory: 640K
+vm-test-run-score151> machine # [    4.539813] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+vm-test-run-score151> machine # [    4.540577] Run /init as init process
+vm-test-run-score151> machine # [    4.790289] autofs4: module verification failed: signature and/or required key missing - tainting kernel
+vm-test-run-score151> machine # [    4.811893] systemd[1]: Inserted module 'autofs4'
+vm-test-run-score151> machine # [    4.967154] fuse: init (API version 7.45)
+vm-test-run-score151> machine # [    5.022623] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+vm-test-run-score151> machine # [    5.031324] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+vm-test-run-score151> machine # [    5.049839] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+vm-test-run-score151> machine # [    5.053611] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+vm-test-run-score151> machine # [    5.067392] virtiofs virtio5: discovered new tag: nix-store
+vm-test-run-score151> machine # [    5.073260] virtiofs virtio5: virtio_fs_setup_dax: No cache capability
+vm-test-run-score151> machine # [    5.090656] virtiofs virtio6: discovered new tag: shared
+vm-test-run-score151> machine # [    5.094295] virtiofs virtio6: virtio_fs_setup_dax: No cache capability
+vm-test-run-score151> machine # [    5.100050] virtiofs virtio7: discovered new tag: xchg
+vm-test-run-score151> machine # [    5.102051] virtiofs virtio7: virtio_fs_setup_dax: No cache capability
+vm-test-run-score151> machine # [    5.258983] systemd[1]: Successfully made /usr/ read-only.
+vm-test-run-score151> machine # [    5.279476] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-score151> machine # [    5.280512] systemd[1]: Detected virtualization qemu.
+vm-test-run-score151> machine # [    5.281154] systemd[1]: Detected architecture x86-64.
+vm-test-run-score151> machine # [    5.286603] systemd[1]: Running in initrd.
+vm-test-run-score151> machine # [    5.300732] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-score151> machine # [    5.309920] systemd[1]: Hostname set to <machine>.
+vm-test-run-score151> machine # [    5.506607] clocksource: timekeeping watchdog on CPU0: Marking clocksource 'tsc' as unstable because the skew is too large:
+vm-test-run-score151> machine # [    5.506984] clocksource:                       'hpet' wd_nsec: 503986080 wd_now: 2199429f wd_last: 1e983d0f mask: ffffffff
+vm-test-run-score151> machine # [    5.507450] clocksource:                       'tsc' cs_nsec: 502351463 cs_now: 77486adbb cs_last: 6f9b75f9d mask: ffffffffffffffff
+vm-test-run-score151> machine # [    5.507861] clocksource:                       Clocksource 'tsc' skewed -1634617 ns (-1 ms) over watchdog 'hpet' interval of 503986080 ns (503 ms)
+vm-test-run-score151> machine # [    5.508880] clocksource:                       'acpi_pm' (not 'tsc') is current clocksource.
+vm-test-run-score151> machine # [    5.509555] tsc: Marking TSC unstable due to clocksource watchdog
+vm-test-run-score151> machine # [    5.510784] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+vm-test-run-score151> machine # [    5.511066] sched_clock: Marking unstable (5532308686, -19963421)<-(5547676126, -36958210)
+vm-test-run-score151> machine # [    6.621816] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-score151> machine # [    7.709741] systemd[1]: Queued start job for default target Initrd Default Target.
+vm-test-run-score151> machine # [    7.782578] systemd[1]: Created slice Slice /system/modprobe.
+vm-test-run-score151> machine # [    7.788389] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-score151> machine # [    7.789916] systemd[1]: Expecting device /dev/disk/by-label/nixos...
+vm-test-run-score151> machine # [    7.791685] systemd[1]: Reached target Path Units.
+vm-test-run-score151> machine # [    7.796132] systemd[1]: Reached target Slice Units.
+vm-test-run-score151> machine # [    7.796583] systemd[1]: Reached target Swaps.
+vm-test-run-score151> machine # [    7.797608] systemd[1]: Reached target Timer Units.
+vm-test-run-score151> machine # [    7.802133] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-score151> machine # [    7.805666] systemd[1]: Listening on Journal Socket (/dev/log).
+vm-test-run-score151> machine # [    7.809426] systemd[1]: Listening on Journal Sockets.
+vm-test-run-score151> machine # [    7.812307] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [    7.815337] systemd[1]: Listening on udev Kernel Socket.
+vm-test-run-score151> machine # [    7.817969] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-score151> machine # [    7.818822] systemd[1]: Reached target Socket Units.
+vm-test-run-score151> machine # [    7.861590] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-score151> machine # [    7.924029] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-score151> machine # [    8.097582] systemd[1]: Starting Journal Service...
+vm-test-run-score151> machine # [    8.263824] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-score151> machine # [    8.278837] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [    8.443676] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-score151> machine # [    8.677971] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-score151> machine # [    8.894005] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-score151> machine # [    8.918966] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-score151> machine # [    9.013684] systemd[1]: Kernel Configuration File System skipped, unmet condition check ConditionPathExists=/sys/kernel/config
+vm-test-run-score151> machine # [    9.104100] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-score151> machine # [    9.540974] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+vm-test-run-score151> machine # [    9.540974] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+vm-test-run-score151> machine # [    9.959936] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-score151> machine # [   10.113248] systemd-journald[67]: Collecting audit messages is disabled.
+vm-test-run-score151> machine # [   10.120833] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-score151> machine # [   10.267948] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-score151> machine # [   10.391854] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-score151> machine # [   10.979190] hrtimer: interrupt took 7547607 ns
+vm-test-run-score151> machine # [   11.135014] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-score151> machine # [   11.338661] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-score151> machine # [   11.388349] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-score151> machine # [   11.389017] systemd[1]: Reached target Local File Systems.
+vm-test-run-score151> machine # [   11.490807] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-score151> machine # [   12.437912] systemd[1]: Started Journal Service.
+vm-test-run-score151> machine # [   12.492677] systemd-modules-load[68]: Inserted module 'dm_mod'
+vm-test-run-score151> machine # [   12.600841] systemd-modules-load[68]: Inserted module 'virtio_balloon'
+vm-test-run-score151> machine # [   12.625434] systemd-modules-load[68]: Inserted module 'virtio_gpu'
+vm-test-run-score151> machine # [   12.664809] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-score151> machine # [   12.978275] systemd-udevd[74]: Using default interface naming scheme 'v261'.
+vm-test-run-score151> machine # [   13.474472] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-score151> machine # [   14.074420] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-score151> machine # [   15.930530] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-score151> machine # [   15.941799] systemd[1]: Reached target System Initialization.
+vm-test-run-score151> machine # [   15.951797] systemd[1]: Reached target Basic System.
+vm-test-run-score151> machine # [   20.415009] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+vm-test-run-score151> machine # [   20.449757] serio: i8042 KBD port at 0x60,0x64 irq 1
+vm-test-run-score151> machine # [   20.461474] serio: i8042 AUX port at 0x60,0x64 irq 12
+vm-test-run-score151> machine # [   20.590597] virtio_blk virtio2: 1/0/0 default/read/poll queues
+vm-test-run-score151> machine # [   20.641468] virtio_blk virtio2: [vda] 2097152 512-byte logical blocks (1.07 GB/1.00 GiB)
+vm-test-run-score151> machine # [   20.712088] ehci-pci 0000:00:1d.7: EHCI Host Controller
+vm-test-run-score151> machine # [   20.712696] ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 1
+vm-test-run-score151> machine # [   20.717494] ehci-pci 0000:00:1d.7: irq 19, io mem 0xfebdb000
+vm-test-run-score151> machine # [   20.723299] ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00
+vm-test-run-score151> machine # [   20.729665] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+vm-test-run-score151> machine # [   20.729844] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-score151> machine # [   20.729968] usb usb1: Product: EHCI Host Controller
+vm-test-run-score151> machine # [   20.730069] usb usb1: Manufacturer: Linux 6.18.65 ehci_hcd
+vm-test-run-score151> machine # [   20.731154] usb usb1: SerialNumber: 0000:00:1d.7
+vm-test-run-score151> machine # [   20.735757] hub 1-0:1.0: USB hub found
+vm-test-run-score151> machine # [   20.738259] hub 1-0:1.0: 6 ports detected
+vm-test-run-score151> machine # [   20.792713] uhci_hcd 0000:00:1d.0: UHCI Host Controller
+vm-test-run-score151> machine # [   20.792996] uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 2
+vm-test-run-score151> machine # [   20.801887] uhci_hcd 0000:00:1d.0: detected 2 ports
+vm-test-run-score151> machine # [   20.807479] uhci_hcd 0000:00:1d.0: irq 16, io port 0x0000c180
+vm-test-run-score151> machine # [   20.824300] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-score151> machine # [   20.824591] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-score151> machine # [   20.824756] usb usb2: Product: UHCI Host Controller
+vm-test-run-score151> machine # [   20.824863] usb usb2: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-score151> machine # [   20.824947] usb usb2: SerialNumber: 0000:00:1d.0
+vm-test-run-score151> machine # [   20.839961] hub 2-0:1.0: USB hub found
+vm-test-run-score151> machine # [   20.847178] hub 2-0:1.0: 2 ports detected
+vm-test-run-score151> machine # [   20.863047] uhci_hcd 0000:00:1d.1: UHCI Host Controller
+vm-test-run-score151> machine # [   20.873245] uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 3
+vm-test-run-score151> machine # [   20.873443] uhci_hcd 0000:00:1d.1: detected 2 ports
+vm-test-run-score151> machine # [   20.873794] uhci_hcd 0000:00:1d.1: irq 17, io port 0x0000c1a0
+vm-test-run-score151> machine # [   20.890670] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-score151> machine # [   20.890827] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-score151> machine # [   20.891003] usb usb3: Product: UHCI Host Controller
+vm-test-run-score151> machine # [   20.891092] usb usb3: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-score151> machine # [   20.892284] usb usb3: SerialNumber: 0000:00:1d.1
+vm-test-run-score151> machine # [   20.906600] hub 3-0:1.0: USB hub found
+vm-test-run-score151> machine # [   20.908250] hub 3-0:1.0: 2 ports detected
+vm-test-run-score151> machine # [   20.951658] uhci_hcd 0000:00:1d.2: UHCI Host Controller
+vm-test-run-score151> machine # [   20.951892] uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 4
+vm-test-run-score151> machine # [   20.956312] uhci_hcd 0000:00:1d.2: detected 2 ports
+vm-test-run-score151> machine # [   20.956930] uhci_hcd 0000:00:1d.2: irq 18, io port 0x0000c1c0
+vm-test-run-score151> machine # [   20.979504] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-score151> machine # [   20.979717] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-score151> machine # [   20.979805] usb usb4: Product: UHCI Host Controller
+vm-test-run-score151> machine # [   20.979935] usb usb4: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-score151> machine # [   20.980068] usb usb4: SerialNumber: 0000:00:1d.2
+vm-test-run-score151> machine # [   20.981400] usb 1-1: new high-speed USB device number 2 using ehci-pci
+vm-test-run-score151> machine # [   21.006651] hub 4-0:1.0: USB hub found
+vm-test-run-score151> machine # [   21.013243] hub 4-0:1.0: 2 ports detected
+vm-test-run-score151> machine # [   21.047946] SCSI subsystem initialized
+vm-test-run-score151> machine # [   21.125688] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+vm-test-run-score151> machine # [   21.125952] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+vm-test-run-score151> machine # [   21.126050] usb 1-1: Product: QEMU USB Tablet
+vm-test-run-score151> machine # [   21.126253] usb 1-1: Manufacturer: QEMU
+vm-test-run-score151> machine # [   21.126356] usb 1-1: SerialNumber: 28754-0000:00:1d.7-1
+vm-test-run-score151> machine # [   21.657563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+vm-test-run-score151> machine # [   21.785502] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-score151> machine # [   21.952914] (udev-worker)[108]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-score151> machine # [   21.988599] (udev-worker)[108]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-score151> machine # [   22.012392] (udev-worker)[106]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-score151> machine # [   22.255725] systemd-vconsole-setup[119]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-score151> machine # [   22.279459] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-score151> machine # [   22.480818] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+vm-test-run-score151> machine # [   22.488389] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+vm-test-run-score151> machine # [   22.488716] ahci 0000:00:1f.2: flags: 64bit ncq only
+vm-test-run-score151> machine # [   22.525091] scsi host0: ahci
+vm-test-run-score151> machine # [   22.534929] scsi host1: ahci
+vm-test-run-score151> machine # [   22.546053] scsi host2: ahci
+vm-test-run-score151> machine # [   22.560639] scsi host3: ahci
+vm-test-run-score151> machine # [   22.567742] scsi host4: ahci
+vm-test-run-score151> machine # [   22.573299] scsi host5: ahci
+vm-test-run-score151> machine # [   22.574018] ata1: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc100 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.577334] ata2: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc180 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.577549] ata3: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc200 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.577721] ata4: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc280 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.577924] ata5: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc300 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.578068] ata6: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc380 irq 47 lpm-pol 1
+vm-test-run-score151> machine # [   22.765465] systemd[1]: Found device /dev/disk/by-label/nixos.
+vm-test-run-score151> machine # [   22.770348] systemd[1]: Reached target Initrd Root Device.
+vm-test-run-score151> machine # [   22.798863] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...
+vm-test-run-score151> machine # [   22.898638] ata4: SATA link down (SStatus 0 SControl 300)
+vm-test-run-score151> machine # [   22.902289] ata1: SATA link down (SStatus 0 SControl 300)
+vm-test-run-score151> machine # [   22.903184] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+vm-test-run-score151> machine # [   22.913513] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+vm-test-run-score151> machine # [   22.913847] ata3.00: applying bridge limits
+vm-test-run-score151> machine # [   22.918758] ata6: SATA link down (SStatus 0 SControl 300)
+vm-test-run-score151> machine # [   22.919445] ata5: SATA link down (SStatus 0 SControl 300)
+vm-test-run-score151> machine # [   22.919962] ata2: SATA link down (SStatus 0 SControl 300)
+vm-test-run-score151> machine # [   22.920746] ata3.00: configured for UDMA/100
+vm-test-run-score151> machine # [   22.931585] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+vm-test-run-score151> machine # [   23.222556] systemd-fsck[154]: nixos: clean, 12/65536 files, 13019/262144 blocks
+vm-test-run-score151> machine # [   23.390425] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.
+vm-test-run-score151> machine # [   23.430661] systemd[1]: Mounting /sysroot...
+vm-test-run-score151> machine # [   24.295698] EXT4-fs (vda): mounted filesystem 1128b6b2-2858-4954-b3aa-b7dd1c5891fe r/w with ordered data mode. Quota mode: none.
+vm-test-run-score151> machine # [   24.384168] systemd[1]: Mounted /sysroot.
+vm-test-run-score151> machine # [   24.390563] systemd[1]: Reached target Initrd Root File System.
+vm-test-run-score151> machine # [   24.451322] systemd[1]: Mounting /sysroot/nix/.ro-store...
+vm-test-run-score151> machine # [   24.506336] systemd[1]: Mounting /sysroot/nix/.rw-store...
+vm-test-run-score151> machine # [   24.580979] systemd[1]: Mounting /sysroot/run...
+vm-test-run-score151> machine # [   24.678455] systemd[1]: Mounting /sysroot/tmp/shared...
+vm-test-run-score151> machine # [   24.747324] systemd[1]: Mounting /sysroot/tmp/xchg...
+vm-test-run-score151> machine # [   24.856299] systemd[1]: Starting Mountpoints Configured in the Real Root...
+vm-test-run-score151> machine # [   24.932049] hid: raw HID events driver (C) Jiri Kosina
+vm-test-run-score151> machine # [   25.030622] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+vm-test-run-score151> machine # [   25.057470] cdrom: Uniform CD-ROM driver Revision: 3.20
+vm-test-run-score151> machine # [   25.092758] usbcore: registered new interface driver usbhid
+vm-test-run-score151> machine # [   25.092943] usbhid: USB HID core driver
+vm-test-run-score151> machine # [   25.241366] systemd-sysroot-fstab-check[170]: /sysroot should be mounted in the initrd, will request daemon-reload.
+vm-test-run-score151> machine # [   25.271492] systemd[1]: Mounted /sysroot/nix/.ro-store.
+vm-test-run-score151> machine # [   25.327992] systemd[1]: Mounted /sysroot/nix/.rw-store.
+vm-test-run-score151> machine # [   25.331014] systemd[1]: Mounted /sysroot/run.
+vm-test-run-score151> machine # [   25.334410] systemd[1]: Mounted /sysroot/tmp/shared.
+vm-test-run-score151> machine # [   25.336641] systemd[1]: Mounted /sysroot/tmp/xchg.
+vm-test-run-score151> machine # [   25.374962] systemd[1]: Reload requested from client PID 170 ('systemd-sysroot') (unit initrd-parse-etc.service)...
+vm-test-run-score151> machine # [   25.376816] systemd[1]: Reloading...
+vm-test-run-score151> machine # [   25.881993] systemd[1]: Reloading finished in 503 ms.
+vm-test-run-score151> machine # [   25.923291] systemd-sysroot-fstab-check[170]: Requesting initrd-fs.target/start/replace...
+vm-test-run-score151> machine # [   25.938298] systemd-sysroot-fstab-check[170]: Requesting swap.target/start/replace...
+vm-test-run-score151> machine # [   25.948626] systemd[1]: initrd-parse-etc.service: Deactivated successfully.
+vm-test-run-score151> machine # [   25.953378] systemd[1]: Finished Mountpoints Configured in the Real Root.
+vm-test-run-score151> machine # [   25.955440] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.
+vm-test-run-score151> machine # [   25.972797] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-score151> machine # [   26.116235] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-score151> machine # [   26.121404] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-score151> machine # [   26.144479] systemd[1]: Mounting /sysroot/nix/store...
+vm-test-run-score151> machine # [   26.382379] systemd[1]: Mounted /sysroot/nix/store.
+vm-test-run-score151> machine # [   26.387309] systemd[1]: Reached target Initrd File Systems.
+vm-test-run-score151> machine # [   26.401426] systemd[1]: Starting Find NixOS closure...
+vm-test-run-score151> machine # [   26.396280] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:1d.7/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input2
+vm-test-run-score151> machine # [   26.404609] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:1d.7-1/input0
+vm-test-run-score151> machine # [   26.433800] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...
+vm-test-run-score151> machine # [   26.639392] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.
+vm-test-run-score151> machine # [   26.658429] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.
+vm-test-run-score151> machine # [   26.872589] systemd[1]: Finished Find NixOS closure.
+vm-test-run-score151> machine # [   26.878291] systemd[1]: Reached target Initrd Default Target.
+vm-test-run-score151> machine # [   26.903263] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...
+vm-test-run-score151> machine # [   27.083629] systemd[1]: Stopped target Initrd Default Target.
+vm-test-run-score151> machine # [   27.086204] systemd[1]: Stopped target Basic System.
+vm-test-run-score151> machine # [   27.088952] systemd[1]: Stopped target Initrd Root Device.
+vm-test-run-score151> machine # [   27.091648] systemd[1]: Stopped target Path Units.
+vm-test-run-score151> machine # [   27.094296] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.
+vm-test-run-score151> machine # [   27.096881] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.
+vm-test-run-score151> machine # [   27.100335] systemd[1]: Stopped target Slice Units.
+vm-test-run-score151> machine # [   27.103209] systemd[1]: Stopped target Socket Units.
+vm-test-run-score151> machine # [   27.105669] systemd[1]: Stopped target System Initialization.
+vm-test-run-score151> machine # [   27.107342] systemd[1]: Stopped target Swaps.
+vm-test-run-score151> machine # [   27.110318] systemd[1]: Stopped target Timer Units.
+vm-test-run-score151> machine # [   27.112285] systemd[1]: dbus.socket: Deactivated successfully.
+vm-test-run-score151> machine # [   27.113905] systemd[1]: Closed D-Bus System Message Bus Socket.
+vm-test-run-score151> machine # [   27.116559] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.118743] systemd[1]: Stopped Find NixOS closure.
+vm-test-run-score151> machine # [   27.128489] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-score151> machine # [   27.129240] systemd[1]: systemd-sysctl.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.130421] systemd[1]: Stopped Apply Kernel Variables.
+vm-test-run-score151> machine # [   27.134010] systemd[1]: systemd-modules-load.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.136773] systemd[1]: Stopped Load Kernel Modules.
+vm-test-run-score151> machine # [   27.141388] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.145301] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.
+vm-test-run-score151> machine # [   27.149206] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.151387] systemd[1]: Stopped Create System Files and Directories.
+vm-test-run-score151> machine # [   27.156175] systemd[1]: Stopped target Local File Systems.
+vm-test-run-score151> machine # [   27.159642] systemd[1]: Stopped target Preparation for Local File Systems.
+vm-test-run-score151> machine # [   27.161402] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.164195] systemd[1]: Stopped Coldplug All udev Devices.
+vm-test-run-score151> machine # [   27.167223] systemd[1]: systemd-udev-trigger.service: Consumed 2.713s CPU time over 18.697s wall clock time, 3.2M memory peak.
+vm-test-run-score151> machine # [   27.177266] systemd[1]: Stopping Rule-based Manager for Device Events and Files...
+vm-test-run-score151> machine # [   27.179180] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.184292] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-score151> machine # [   27.239290] systemd[1]: systemd-udevd.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.247376] systemd[1]: Stopped Rule-based Manager for Device Events and Files.
+vm-test-run-score151> machine # [   27.252549] systemd[1]: systemd-udevd.service: Consumed 8.887s CPU time over 15.730s wall clock time, 16.1M memory peak.
+vm-test-run-score151> machine # [   27.266948] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.269534] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-score151> machine # [   27.292325] systemd[1]: initrd-cleanup.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.294987] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.
+vm-test-run-score151> machine # [   27.305297] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.
+vm-test-run-score151> machine # [   27.306007] systemd[1]: Closed udev Varlink Socket.
+vm-test-run-score151> machine # [   27.311590] systemd[1]: Starting Cleanup udev Database...
+vm-test-run-score151> machine # [   27.313396] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.314721] systemd[1]: Stopped Create Static Device Nodes in /dev.
+vm-test-run-score151> machine # [   27.316558] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.318426] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.
+vm-test-run-score151> machine # [   27.319015] systemd[1]: kmod-static-nodes.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.320728] systemd[1]: Stopped Create List of Static Device Nodes.
+vm-test-run-score151> machine # [   27.390538] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.
+vm-test-run-score151> machine # [   27.393399] systemd[1]: Finished Cleanup udev Database.
+vm-test-run-score151> machine # [   27.398224] systemd[1]: Reached target Switch Root.
+vm-test-run-score151> machine # [   27.405296] systemd[1]: Starting NixOS Activation...
+vm-test-run-score151> [35.27s] machine: Guest root shell did not produce any data yet...
+vm-test-run-score151> [35.27s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-score151> machine # [   28.438385] initrd-nixos-activation-start[225]: booting system configuration /nix/store/wrim3abkcmpq54nmki9ddv8b1ik1an0b-nixos-system-machine-test
+vm-test-run-score151> machine # [   28.702730] initrd-nixos-activation-start[225]: running activation script...
+vm-test-run-score151> machine # [   31.797005] initrd-nixos-activation-start[248]: setting up /etc...
+vm-test-run-score151> machine # [   32.788682] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.
+vm-test-run-score151> machine # [   32.791692] systemd[1]: Finished NixOS Activation.
+vm-test-run-score151> machine # [   32.794602] systemd[1]: initrd-nixos-activation.service: Consumed 2.249s CPU time over 5.381s wall clock time, 26.8M memory peak.
+vm-test-run-score151> machine # [   32.801894] systemd[1]: Starting Switch Root...
+vm-test-run-score151> machine # [   32.876107] systemd[1]: Switching root.
+vm-test-run-score151> machine # [   33.016850] systemd-journald[67]: Received SIGTERM from PID 1 (systemd).
+vm-test-run-score151> machine # [   34.092766] NET: Registered PF_VSOCK protocol family
+vm-test-run-score151> machine # [   34.534798] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-score151> machine # [   34.535474] systemd[1]: Detected virtualization qemu.
+vm-test-run-score151> machine # [   34.535834] systemd[1]: Detected architecture x86-64.
+vm-test-run-score151> machine # [   34.536360] systemd[1]: Detected first boot.
+vm-test-run-score151> machine # [   34.608453] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-score151> machine # [   35.470251] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-score151> machine # [   36.615797] systemd[1]: Applying preset policy.
+vm-test-run-score151> machine # [   37.394522] systemd[1]: Populated /etc with preset unit settings.
+vm-test-run-score151> machine # [   39.988653] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+vm-test-run-score151> machine # [   39.990755] systemd[1]: Stopped initrd-switch-root.service.
+vm-test-run-score151> machine # [   40.001674] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+vm-test-run-score151> machine # [   40.010563] systemd[1]: Created slice Slice /system/getty.
+vm-test-run-score151> machine # [   40.015625] systemd[1]: Created slice User and Session Slice.
+vm-test-run-score151> machine # [   40.017655] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-score151> machine # [   40.018544] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+vm-test-run-score151> machine # [   40.019299] systemd[1]: Expecting device /dev/hvc0...
+vm-test-run-score151> machine # [   40.019587] systemd[1]: Expecting device /dev/ttyS0...
+vm-test-run-score151> machine # [   40.019884] systemd[1]: Reached target Local Encrypted Volumes.
+vm-test-run-score151> machine # [   40.020387] systemd[1]: Stopped target initrd-fs.target.
+vm-test-run-score151> machine # [   40.020723] systemd[1]: Stopped target initrd-root-fs.target.
+vm-test-run-score151> machine # [   40.020955] systemd[1]: Stopped target initrd-switch-root.target.
+vm-test-run-score151> machine # [   40.021297] systemd[1]: Reached target Virtual Machines and Containers.
+vm-test-run-score151> machine # [   40.021604] systemd[1]: Reached target Path Units.
+vm-test-run-score151> machine # [   40.021830] systemd[1]: Reached target Remote File Systems.
+vm-test-run-score151> machine # [   40.022460] systemd[1]: Reached target Slice Units.
+vm-test-run-score151> machine # [   40.022690] systemd[1]: Reached target Swaps.
+vm-test-run-score151> machine # [   40.031730] systemd[1]: Listening on Query the User Interactively for a Password.
+vm-test-run-score151> machine # [   40.041979] systemd[1]: Listening on Process Core Dump Socket.
+vm-test-run-score151> machine # [   40.049030] systemd[1]: Listening on Credential Encryption/Decryption.
+vm-test-run-score151> machine # [   40.055871] systemd[1]: Listening on Factory Reset Management.
+vm-test-run-score151> machine # [   40.057007] systemd[1]: Listening on Hostname Service Socket.
+vm-test-run-score151> machine # [   40.070008] systemd[1]: Starting Journal Log Access Socket...
+vm-test-run-score151> machine # [   40.078819] systemd[1]: Listening on Journal Audit Socket.
+vm-test-run-score151> machine # [   40.149606] systemd[1]: Listening on Console Output Muting Service Socket.
+vm-test-run-score151> machine # [   40.151327] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+vm-test-run-score151> machine # [   40.152350] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [   40.152808] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+vm-test-run-score151> machine # [   40.170554] systemd[1]: Listening on Disk Repartitioning Service Socket.
+vm-test-run-score151> machine # [   40.171853] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-score151> machine # [   40.257531] systemd[1]: Mounting Huge Pages File System...
+vm-test-run-score151> machine # [   40.287706] systemd[1]: Mounting POSIX Message Queue File System...
+vm-test-run-score151> machine # [   40.324640] systemd[1]: Mounting Kernel Debug File System...
+vm-test-run-score151> machine # [   40.372398] systemd[1]: Mounting Kernel Trace File System...
+vm-test-run-score151> machine # [   40.486387] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-score151> machine # [   40.575331] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-score151> machine # [   40.581731] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+vm-test-run-score151> machine # [   40.586002] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-score151> machine # [   40.587513] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-score151> machine # [   40.619805] systemd[1]: Mounting FUSE Control File System...
+vm-test-run-score151> machine # [   40.626651] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-score151> machine # [   40.744516] systemd[1]: Starting Journal Service...
+vm-test-run-score151> machine # [   41.370520] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-score151> machine # [   41.449712] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+vm-test-run-score151> machine # [   41.502952] systemd[1]: Starting Remount Root and Kernel File Systems...
+vm-test-run-score151> machine # [   41.505624] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [   41.756236] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-score151> machine # [   41.982597] systemd[1]: Listening on Journal Log Access Socket.
+vm-test-run-score151> machine # [   42.031568] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-score151> machine # [   42.193604] systemd-journald[319]: Collecting audit messages is enabled.
+vm-test-run-score151> machine # [   42.254683] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-score151> machine # [   42.311862] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-score151> machine # [   42.385598] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-score151> machine # [   42.401336] systemd[1]: Started Journal Service.
+vm-test-run-score151> machine # [   42.403613] systemd[1]: Queued start job for default target Multi-User System.
+vm-test-run-score151> machine # [   42.443367] systemd[1]: systemd-journald.service: Deactivated successfully.
+vm-test-run-score151> machine # [   42.449354] systemd[1]: systemd-journald.service: Consumed 1.604s CPU time over 31.850s wall clock time, 4.9M memory peak.
+vm-test-run-score151> machine # [   42.519692] systemd[1]: Mounting Kernel Configuration File System...
+vm-test-run-score151> machine # [   42.565378] systemd[1]: Mounted Huge Pages File System.
+vm-test-run-score151> machine # [   42.585306] systemd[1]: Mounted POSIX Message Queue File System.
+vm-test-run-score151> machine # [   42.588327] systemd[1]: Mounted Kernel Debug File System.
+vm-test-run-score151> machine # [   42.594196] systemd[1]: Mounted Kernel Trace File System.
+vm-test-run-score151> machine # [   42.729745] loop: module loaded
+vm-test-run-score151> machine # [   42.775390] systemd-modules-load[321]: Inserted module 'loop'
+vm-test-run-score151> machine # [   42.849866] EXT4-fs (vda): re-mounted 1128b6b2-2858-4954-b3aa-b7dd1c5891fe.
+vm-test-run-score151> machine # [   42.885527] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-score151> machine # [   42.934947] systemd[1]: Mounted FUSE Control File System.
+vm-test-run-score151> machine # [   42.962407] systemd[1]: Finished Remount Root and Kernel File Systems.
+vm-test-run-score151> machine # [   42.984362] systemd[1]: Listening on Disk Image Download Service Socket.
+vm-test-run-score151> machine # [   43.036399] systemd[1]: Starting Firewall...
+vm-test-run-score151> machine # [   43.100529] systemd[1]: Starting Flush Journal to Persistent Storage...
+vm-test-run-score151> machine # [   43.107732] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-score151> machine # [   43.213287] systemd[1]: Starting Load/Save OS Random Seed...
+vm-test-run-score151> machine # [   43.318289] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-score151> machine # [   43.321841] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [   43.465002] systemd-oomd[322]: No swap; memory pressure usage will be degraded
+vm-test-run-score151> machine # [   43.801325] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.
+vm-test-run-score151> machine # [   44.197396] systemd[1]: Mounted Kernel Configuration File System.
+vm-test-run-score151> machine # [   44.190508] systemd-journald[319]: Received client request to flush runtime journal.
+vm-test-run-score151> machine # [   44.814710] systemd[1]: Finished Load/Save OS Random Seed.
+vm-test-run-score151> machine # [   44.823393] systemd[1]: Reached target First Boot Complete.
+vm-test-run-score151> machine # [   44.825414] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-score151> machine # [   44.827796] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-score151> machine # [   44.835750] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-score151> machine # [   44.850320] systemd[1]: Finished Flush Journal to Persistent Storage.
+vm-test-run-score151> machine # [   45.445169] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-score151> machine # [   45.694500] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-score151> machine # [   45.708596] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-score151> machine # [   45.740208] systemd[1]: Mounting /run/wrappers...
+vm-test-run-score151> machine # [   45.772904] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-score151> machine # [   46.052618] systemd[1]: Mounted /run/wrappers.
+vm-test-run-score151> machine # [   46.059297] systemd[1]: Reached target Local File Systems.
+vm-test-run-score151> machine # [   46.117367] systemd[1]: Listening on Boot Loader Control Service Socket.
+vm-test-run-score151> machine # [   46.148521] systemd[1]: Starting register-nix-paths.service...
+vm-test-run-score151> machine # [   46.220794] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-score151> machine # [   46.221955] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-score151> machine # [   46.328626] systemd[1]: Starting Save Transient machine-id to Disk...
+vm-test-run-score151> machine # [   46.431555] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-score151> machine # [   46.601012] systemd-udevd[356]: Using default interface naming scheme 'v261'.
+vm-test-run-score151> machine # [   48.181839] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.
+vm-test-run-score151> machine # [   48.218966] systemd[1]: Finished Save Transient machine-id to Disk.
+vm-test-run-score151> machine # [   49.519887] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-score151> machine # [   49.546321] systemd[1]: Starting Rebuild Journal Catalog...
+vm-test-run-score151> machine # [   49.631498] systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+vm-test-run-score151> machine # [   50.023998] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-score151> machine # [   50.702453] systemd[1]: Finished Record System Boot/Shutdown in UTMP.
+vm-test-run-score151> machine # [   51.542614] systemd[1]: Finished Rebuild Journal Catalog.
+vm-test-run-score151> machine # [   51.624284] systemd[1]: Starting Update is Completed...
+vm-test-run-score151> machine # [   52.060023] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-score151> machine # [   52.551778] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.
+vm-test-run-score151> machine # [   52.635204] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.
+vm-test-run-score151> machine # [   52.721891] systemd[1]: Finished Update is Completed.
+vm-test-run-score151> machine # [   53.307449] (udev-worker)[426]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-score151> machine # [   53.310923] (udev-worker)[426]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-score151> machine # [   53.400707] (udev-worker)[431]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-score151> machine # [   54.415404] systemd[1]: Condition check resulted in Virtio network device being skipped.
+vm-test-run-score151> machine # [   54.425676] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-score151> machine # [   54.431588] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-score151> machine # [   54.434015] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-score151> machine # [   54.437310] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-score151> machine # [   54.438140] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [   54.438817] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-score151> machine # [   57.600857] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-score151> machine # [   57.609183] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-score151> [65.30s] machine: Guest root shell did not produce any data yet...
+vm-test-run-score151> [65.30s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-score151> machine # [   57.952625] input: Power Button as /devices/platform/LNXPWRBN:00/input/input3
+vm-test-run-score151> machine # [   57.975406] ACPI: button: Power Button [PWRF]
+vm-test-run-score151> machine # [   58.884337] mousedev: PS/2 mouse device common for all mice
+vm-test-run-score151> machine # [   59.080873] systemd[1]: Finished register-nix-paths.service.
+vm-test-run-score151> machine # [   59.085244] systemd[1]: Reached target System Initialization.
+vm-test-run-score151> machine # [   59.073266] rtc_cmos PNP0B00:00: RTC can wake from S4
+vm-test-run-score151> machine # [   59.078045] rtc_cmos PNP0B00:00: registered as rtc0
+vm-test-run-score151> machine # [   59.078686] rtc_cmos PNP0B00:00: setting system clock to 2026-12-20T04:53:49 UTC (1797742429)
+vm-test-run-score151> machine # [   59.081008] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+vm-test-run-score151> machine # [   59.141319] systemd[1]: Started Discard unused filesystem blocks once a week.
+vm-test-run-score151> machine # [   59.147403] systemd[1]: Started Daily Cleanup of Temporary Directories.
+vm-test-run-score151> machine # [   59.148593] systemd[1]: Reached target Timer Units.
+vm-test-run-score151> machine # [   59.154373] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-score151> machine # [   59.156731] systemd[1]: Listening on Nix Daemon Socket.
+vm-test-run-score151> machine # [   59.140048] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:06.0/virtio4/input/input4
+vm-test-run-score151> machine # [   59.163464] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-score151> machine # [   59.165243] systemd[1]: Reached target Socket Units.
+vm-test-run-score151> machine # [   59.172933] systemd[1]: Reached target Basic System.
+vm-test-run-score151> machine # [   59.228226] systemd[1]: Started backdoor.service.
+vm-test-run-score151> machine # [   59.229508] parport_pc 00:02: reported by Plug and Play ACPI
+vm-test-run-score151> machine # [   59.231783] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)]
+vm-test-run-score151> machine # [   59.311333] systemd[1]: Starting Import lastlog data into lastlog2 database...
+vm-test-run-score151> machine # [   59.363956] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-score151> machine # [   59.347524] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console
+vm-test-run-score151> machine # [   59.352765] Console: switching to colour dummy device 80x25
+vm-test-run-score151> machine # [   59.375169] [drm] Found bochs VGA, ID 0xb0c5.
+vm-test-run-score151> machine # [   59.375314] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebd0000.
+vm-test-run-score151> machine # [   59.402833] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic
+vm-test-run-score151> machine # [   59.403017] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0
+vm-test-run-score151> machine # [   59.574616] systemd[1]: Starting Post-Boot Actions...
+vm-test-run-score151> machine # [   59.818909] systemd[1]: Started Reset console on configuration changes.
+vm-test-run-score151> machine # [   59.832945] Console: switching to colour frame buffer device 160x50
+vm-test-run-score151> machine # [   59.877337] systemd[1]: Starting resolvconf update...
+vm-test-run-score151> machine # [   59.887024] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+vm-test-run-score151> machine # [   60.126875] systemd[1]: Starting D-Bus System Message Bus...
+vm-test-run-score151> machine # [   60.650543] systemd[1]: Finished Post-Boot Actions.
+vm-test-run-score151> machine # [   60.751278] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-score151> machine # [   60.757561] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-score151> machine # [   60.763585] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-score151> machine # [   60.790800] nsncd[532]: Dec 20 04:53:51.125 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-score151> machine # [   60.876330] systemd[1]: Starting User Login Management...
+vm-test-run-score151> machine # connecting to host...
+vm-test-run-score151> machine # [   61.094003] systemd[1]: Finished Import lastlog data into lastlog2 database.
+vm-test-run-score151> [69.21s] machine: Guest shell says: b'Spawning backdoor root shell...\n'
+vm-test-run-score151> [69.21s] machine: connected to guest root shell
+vm-test-run-score151> [69.21s] machine: (connecting took 63.97 seconds)
+vm-test-run-score151> [69.21s] machine: (finished: waiting for the VM to finish booting, in 69.15 seconds)
+vm-test-run-score151> machine # [   62.083865] dbus-broker-launch[541]: Looking up NSS user entry for 'systemd-timesync'...
+vm-test-run-score151> machine # [   62.178299] dbus-broker-launch[541]: NSS returned no entry for 'systemd-timesync'
+vm-test-run-score151> machine # [   62.178953] dbus-broker-launch[541]: Invalid user-name in /nix/store/54dhp0asif5v1v43pz982lqb1cwwv7va-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"
+vm-test-run-score151> machine # [   62.587253] lpc_ich 0000:00:1f.0: I/O space for GPIO uninitialized
+vm-test-run-score151> machine # [   62.610318] systemd-logind[561]: New seat seat0.
+vm-test-run-score151> machine # [   62.644863] systemd[1]: Started User Login Management.
+vm-test-run-score151> machine # [   62.714392] systemd[1]: Starting linger-users.service...
+vm-test-run-score151> machine # [   62.797564] systemd[1]: Started D-Bus System Message Bus.
+vm-test-run-score151> machine # [   63.213882] dbus-broker-launch[541]: Ready
+vm-test-run-score151> machine # [   63.402463] systemd[1]: linger-users.service: Deactivated successfully.
+vm-test-run-score151> machine # [   63.417357] systemd[1]: Finished linger-users.service.
+vm-test-run-score151> machine # [   63.601892] systemd[1]: Stopped target Host and Network Name Lookups.
+vm-test-run-score151> machine # [   63.614791] systemd[1]: Stopping Host and Network Name Lookups...
+vm-test-run-score151> machine # [   63.620752] systemd[1]: Stopped target User and Group Name Lookups.
+vm-test-run-score151> machine # [   63.629705] systemd[1]: Stopping User and Group Name Lookups...
+vm-test-run-score151> machine # [   63.636760] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...
+vm-test-run-score151> machine # [   63.661755] systemd[1]: nscd.service: Deactivated successfully.
+vm-test-run-score151> machine # [   63.670139] systemd[1]: Stopped Name Service Cache Daemon (nsncd).
+vm-test-run-score151> machine # [   63.848787] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-score151> machine # [   64.205328] systemd[1]: Finished resolvconf update.
+vm-test-run-score151> machine # [   64.307834] systemd[1]: Starting DHCP Client...
+vm-test-run-score151> machine # [   64.375087] nsncd[661]: Dec 20 04:53:54.770 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-score151> machine # [   64.388577] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-score151> machine # [   64.407553] systemd[1]: Finished Firewall.
+vm-test-run-score151> machine # [   64.430980] systemd[1]: Reached target Preparation for Network.
+vm-test-run-score151> machine # [   64.433856] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-score151> machine # [   64.442220] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-score151> machine # [   64.485610] systemd[1]: Starting Address configuration of eth1...
+vm-test-run-score151> machine # [   64.541704] systemd[1]: Starting Extra networking commands....
+vm-test-run-score151> machine # [   65.687205] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+vm-test-run-score151> machine # [   65.702662] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+vm-test-run-score151> machine # [   65.750834] network-addresses-eth1-start[693]: adding address 192.168.1.1/24... done
+vm-test-run-score151> machine # [   65.909264] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-score151> machine # [   65.918485] network-addresses-eth1-start[693]: adding address 2001:db8:1::1/64... done
+vm-test-run-score151> machine # [   65.988534] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input5
+vm-test-run-score151> machine # [   66.204337] systemd[1]: Finished Address configuration of eth1.
+vm-test-run-score151> machine # [   66.732977] dhcpcd[712]: dhcpcd-10.5.2 starting
+vm-test-run-score151> machine # [   66.980986] dhcpcd[766]: dev: loaded udev
+vm-test-run-score151> machine # [   67.227537] 8021q: 802.1Q VLAN Support v1.8
+vm-test-run-score151> machine # [   67.227902] 8021q: adding VLAN 0 to HW filter on device eth1
+vm-test-run-score151> machine # [   67.351876] kvm_amd: Nested Virtualization enabled
+vm-test-run-score151> machine # [   67.352554] kvm_amd: Nested Paging enabled
+vm-test-run-score151> machine # [   67.352978] kvm_amd: Virtual GIF supported
+vm-test-run-score151> machine # [   67.354408] kvm_amd: PMU virtualization is disabled
+vm-test-run-score151> machine # [   68.149504] systemd[1]: Finished Extra networking commands..
+vm-test-run-score151> machine # [   68.268643] systemd[1]: Reached target Network.
+vm-test-run-score151> machine # [   68.526219] systemd[1]: Starting Permit User Sessions...
+vm-test-run-score151> machine # [   68.991011] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+vm-test-run-score151> machine # [   69.024571] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+vm-test-run-score151> machine # [   69.031845] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+vm-test-run-score151> machine # [   69.124181] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+vm-test-run-score151> machine # [   69.124739] cfg80211: failed to load regulatory.db
+vm-test-run-score151> machine # [   69.250774] systemd[1]: Finished Permit User Sessions.
+vm-test-run-score151> machine # [   69.365275] systemd[1]: Started Getty on tty1.
+vm-test-run-score151> machine # [   69.397315] systemd[1]: Reached target Login Prompts.
+vm-test-run-score151> machine # [   69.983990] systemd-vconsole-setup[726]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-score151> machine # [   70.006308] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-score151> machine # [   70.031801] 8021q: adding VLAN 0 to HW filter on device eth0
+vm-test-run-score151> machine # [   70.070846] dhcpcd[766]: eth0: waiting for carrier
+vm-test-run-score151> machine # [   70.077603] dhcpcd[766]: eth0: carrier acquired
+vm-test-run-score151> machine # [   70.147296] dhcpcd[766]: DUID 00:01:00:01:32:ba:1b:e8:52:54:00:12:34:56
+vm-test-run-score151> machine # [   70.148001] dhcpcd[766]: eth0: IAID 00:12:34:56
+vm-test-run-score151> machine # [   70.151714] dhcpcd[766]: eth0: adding address fe80::5054:ff:fe12:3456
+vm-test-run-score151> machine # [   70.528216] systemd-logind[561]: Watching system buttons on /dev/input/event2 (Power Button)
+vm-test-run-score151> machine # [   70.553784] systemd-logind[561]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)
+vm-test-run-score151> machine # [   70.764407] ppdev: user-space parallel port driver
+vm-test-run-score151> machine # [   70.986892] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-score151> machine # [   70.995725] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-score151> machine # [   71.003848] systemd[1]: Stopping Virtual Console Setup...
+vm-test-run-score151> machine # [   71.050772] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-score151> machine # [   71.127332] systemd-logind[561]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)
+vm-test-run-score151> machine # [   71.187982] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-score151> machine # [   71.194005] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-score151> machine # [   71.256728] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-score151> machine # [   71.485430] iTCO_wdt iTCO_wdt.1.auto: Found a ICH9 TCO device (Version=2, TCOBASE=0x0660)
+vm-test-run-score151> machine # [   71.495582] iTCO_wdt iTCO_wdt.1.auto: initialized. heartbeat=30 sec (nowayout=0)
+vm-test-run-score151> machine # [   71.566654] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+vm-test-run-score151> machine # [   71.835455] dhcpcd[766]: eth0: soliciting a DHCP lease
+vm-test-run-score151> machine # [   71.932944] NET: Registered PF_PACKET protocol family
+vm-test-run-score151> machine # [   71.983339] dhcpcd[766]: eth0: offered 10.0.2.15 from 10.0.2.2
+vm-test-run-score151> machine # [   71.993742] dhcpcd[766]: eth0: probing address 10.0.2.15/24
+vm-test-run-score151> machine # [   72.179816] dhcpcd[766]: eth0: soliciting an IPv6 router
+vm-test-run-score151> machine # [   72.207452] dhcpcd[766]: eth0: Router Advertisement from fe80::2
+vm-test-run-score151> machine # [   72.215171] dhcpcd[766]: eth0: adding address fec0::5054:ff:fe12:3456/64
+vm-test-run-score151> machine # [   72.229203] dhcpcd[766]: eth0: adding route to fec0::/64
+vm-test-run-score151> machine # [   72.233514] dhcpcd[766]: eth0: adding default route via fe80::2
+vm-test-run-score151> machine # [   72.405294] systemd-vconsole-setup[836]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-score151> machine # [   72.421872] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-score151> machine # [   76.452174] dhcpcd[766]: eth0: leased 10.0.2.15 for 86400 seconds
+vm-test-run-score151> machine # [   76.457733] dhcpcd[766]: eth0: adding route to 10.0.2.0/24
+vm-test-run-score151> machine # [   76.459386] dhcpcd[766]: eth0: adding default route via 10.0.2.2
+vm-test-run-score151> machine # [   76.856809] systemd[1]: Started DHCP Client.
+vm-test-run-score151> machine # [   76.864985] systemd[1]: Reached target Multi-User System.
+vm-test-run-score151> machine # [   76.868628] systemd[1]: Startup finished in 4.679s (kernel) + 28.623s (initrd) + 43.565s (userspace) = 1min 16.868s.
+vm-test-run-score151> [84.98s] machine: (finished: waiting for unit multi-user.target, in 84.91 seconds)
+vm-test-run-score151> [84.98s] machine: must succeed: readlink -f $(command -v xyn-score)
+vm-test-run-score151> [85.11s] machine: (finished: must succeed: readlink -f $(command -v xyn-score), in 0.13 seconds)
+vm-test-run-score151> /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin/xyn-score
+vm-test-run-score151> 
+vm-test-run-score151> [85.11s] machine: must succeed: find /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3 -iname '*.sf2' | head -1
+vm-test-run-score151> [85.29s] machine: (finished: must succeed: find /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3 -iname '*.sf2' | head -1, in 0.18 seconds)
+vm-test-run-score151> /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3/share/soundfonts/FluidR3_GM2-2.sf2
+vm-test-run-score151> [85.29s] machine: must succeed: xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn -o /tmp/01-arpeggio.mid && sha256sum /tmp/01-arpeggio.mid
+vm-test-run-score151> machine # failed to read /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn: /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn: openFile: does not exist (No such file or directory)
+vm-test-run-score151> [85.59s] machine: output:
+vm-test-run-score151> [85.60s] !!! Traceback (most recent call last):
+vm-test-run-score151> [85.60s] !!!   File "<string>", line 7, in <module>
+vm-test-run-score151> [85.60s] !!!     print(machine.succeed(f"xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/{song}.xyn -o /tmp/{song}.mid && sha256sum /tmp/{song}.mid"))
+vm-test-run-score151> [85.60s] !!! 
+vm-test-run-score151> [85.60s] !!! RequestedAssertionFailed: command `xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn -o /tmp/01-arpeggio.mid && sha256sum /tmp/01-arpeggio.mid` failed (exit code 1)
+vm-test-run-score151> [85.60s] cleanup
+vm-test-run-score151> [85.60s] kill QemuMachine (pid 45)
+vm-test-run-score151> machine # qemu-system-x86_64: terminating on signal 15 from pid 45 (/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14)
+vm-test-run-score151> machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-score151> machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-score151> machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+vm-test-run-score151> [85.71s] (finished: cleanup, in 0.12 seconds)
+error: Cannot build '/nix/store/jqvzzn7jgx03ii2zy39fdns5bnb02m2a-vm-test-run-score151.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/cyb4fna5fzhb3cxsy47dfzzlswrbdjjm-vm-test-run-score151
+       Last 25 log lines:
+       > machine # [   76.864985] systemd[1]: Reached target Multi-User System.
+       > machine # [   76.868628] systemd[1]: Startup finished in 4.679s (kernel) + 28.623s (initrd) + 43.565s (userspace) = 1min 16.868s.
+       > [84.98s] machine: (finished: waiting for unit multi-user.target, in 84.91 seconds)
+       > [84.98s] machine: must succeed: readlink -f $(command -v xyn-score)
+       > [85.11s] machine: (finished: must succeed: readlink -f $(command -v xyn-score), in 0.13 seconds)
+       > /nix/store/r1d65izbai5lv8d37f2palfc1q8afly2-xyn-score-0.1.0.0/bin/xyn-score
+       >
+       > [85.11s] machine: must succeed: find /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3 -iname '*.sf2' | head -1
+       > [85.29s] machine: (finished: must succeed: find /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3 -iname '*.sf2' | head -1, in 0.18 seconds)
+       > /nix/store/hr983rrvg3y57acsqc7y43p3gc76m4ml-Fluid-3/share/soundfonts/FluidR3_GM2-2.sf2
+       > [85.29s] machine: must succeed: xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn -o /tmp/01-arpeggio.mid && sha256sum /tmp/01-arpeggio.mid
+       > machine # failed to read /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn: /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn: openFile: does not exist (No such file or directory)
+       > [85.59s] machine: output:
+       > [85.60s] !!! Traceback (most recent call last):
+       > [85.60s] !!!   File "<string>", line 7, in <module>
+       > [85.60s] !!!     print(machine.succeed(f"xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/{song}.xyn -o /tmp/{song}.mid && sha256sum /tmp/{song}.mid"))
+       > [85.60s] !!! 
+       > [85.60s] !!! RequestedAssertionFailed: command `xyn-score build /tmp/score151.8csvMR/lf/packages/xyn-score/examples/01-arpeggio.xyn -o /tmp/01-arpeggio.mid && sha256sum /tmp/01-arpeggio.mid` failed (exit code 1)
+       > [85.60s] cleanup
+       > [85.60s] kill QemuMachine (pid 45)
+       > machine # qemu-system-x86_64: terminating on signal 15 from pid 45 (/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14)
+       > machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+       > machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+       > machine # [2026-12-20T04:54:11Z INFO  virtiofsd] Client disconnected, shutting down
+       > [85.71s] (finished: cleanup, in 0.12 seconds)
+       For full logs, run:
+         nix-store -l /nix/store/jqvzzn7jgx03ii2zy39fdns5bnb02m2a-vm-test-run-score151.drv
