@@ -165,3 +165,19 @@ In engine/maolan/src/tests.rs:1085-1113, a_source_replaced_at_its_path_is_not_pl
 FAIL unmodified CI retry for both PRs. Same assertion, 66 passed and 1 failed, both previously interrupted tests passed again (evidence/daos3bb5-retry.log). Neither stock build booted.
 
 For a separate guest verdict, ran bash evidence/daos3bb5.sh from the worktree in WSL. It copies the archive and adds a test filter only in the temporary copy (evidence/daos3bb5.diff). The library reported 66 passed and one filtered. The first diagnostic guest run was interrupted during CLAP discovery after socket and real-time checks (evidence/daos3bb5-guest.log). Retried the Execution command unchanged from /tmp/daos3bb5-guest. No guest assertions modified.
+
+### Final verdict
+
+Both #150 and #142 share this integration result. FAIL stock daos-smoke twice before boot. PASS diagnostic guest, exit 0, 15/15 subtests in evidence/daos3bb5-final.log. Guest recordings and diagnostics are in evidence/daos3bb5.tgz. This supersedes the interrupted Dec 18 result for these checks.
+
+| Guest check | Result |
+|---|---|
+| Tone fixture, daemon socket, real-time scheduling and locked memory, CLAP discovery | PASS |
+| Control API project creation and tone playback | PASS |
+| Gain, pan, clip removal, mute and trim | PASS |
+| Input arming and recording or explicit refusal | PASS |
+| Project recovery after service restart | PASS |
+| Mid-play device loss and recovery | PASS |
+| Late device availability | PASS |
+
+No hardware or VM recovery decision needed for these PRs. The WAV redo failure remains open.
