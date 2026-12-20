@@ -36,6 +36,7 @@ How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [02 Architecture & decisions](docs/02-architecture.md) | System boundaries, engine decision, reuse/fork strategy |
 | [03 DAW experience](docs/03-daw.md) | Track model, Compose, Arrange, Session, Mixer, Patch and UI |
 | [04 XynScript](docs/04-xynscript.md) | Language, syntax, semantics, data structures and implementation |
+| [xyn-score](docs/xyn-score.md) | Write songs and patterns and export Standard MIDI Files |
 | [05 Audio engine & services](docs/05-audio.md) | Real-time safety, routing, Recall, Trace, latency and audio performance presets |
 | [06 Plugin lab & RXLA](docs/06-plugin-lab.md) | Native editors, test builds, compatibility, measurements |
 | [07 Project runtime](docs/07-runtime.md) | Project storage, version pinning, migration, recovery |
