@@ -1,0 +1,1650 @@
+these 20 derivations will be built:
+  /nix/store/z25jfwlwfgmrpykas9gggymq84a6rqbl-xyn-engine-maolan-0.0.0.drv
+  /nix/store/l597rlbl7jm4qw45cs4idr12nzifjhhh-system-path.drv
+  /nix/store/r8yvl10sidnky88c5bg7skxgh0jrmdhr-X-Restart-Triggers-polkit.drv
+  /nix/store/sgjfbmfqjncqwppp6faaizqbxjhp4k57-unit-polkit.service.drv
+  /nix/store/dkgig23j6bkqnjnmmijwr2synhihfs0i-dbus-1.drv
+  /nix/store/dmp4p06k59agrhl5wg5dawjz9va1zirv-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/xpx7awpz32162df4xxs7lzpy6m6yccpb-unit-dbus-broker.service.drv
+  /nix/store/0rgc6zh4fvcjbsllpkd0m63khazapzqb-system-units.drv
+  /nix/store/qlcxqixk7x3hh8nxfpbn5m2vzaankajx-unit-xynd.service.drv
+  /nix/store/sqpn8kj8rgl4kh8fldn1z30xi9f5abiv-unit-dbus-broker.service.drv
+  /nix/store/rp7b52y31gymnzksh7wvdq3rlyxjf6wn-user-units.drv
+  /nix/store/xgwf8073yz77ys5ryj27gvjwz8q3ny7w-etc.drv
+  /nix/store/ailn94zbl0b6bn93pl9lrl31385ka1lf-activate.drv
+  /nix/store/p5vhma0w76sgwhw8cr9996y630xkjr7s-nixos-system-machine-test.drv
+  /nix/store/r1lccxhvwcpinzlckn3j4bixc5c9sz5y-closure-info.drv
+  /nix/store/pkkxc608s01nz7m56zlq8mcpf0nizzbk-run-nixos-vm.drv
+  /nix/store/3ysqzzin5vggxpph34wri5w8r6gz48bs-nixos-vm.drv
+  /nix/store/bis45x4gbch5ynqysdxarj3ijycqmbdf-driverConfiguration.json.drv
+  /nix/store/1idkhaqfj35kxvz7cwaldyzhzlcd051b-nixos-test-driver-xyn-daos-smoke.drv
+  /nix/store/3j17v5c6cxa7i06gyhi97pdy7xp5f869-vm-test-run-xyn-daos-smoke.drv
+building '/nix/store/z25jfwlwfgmrpykas9gggymq84a6rqbl-xyn-engine-maolan-0.0.0.drv'...
+xyn-engine-maolan> Running phase: unpackPhase
+xyn-engine-maolan> unpacking source archive /nix/store/3f21jla0d3g2v8agkp3s9c1hkxpc2ax3-source
+xyn-engine-maolan> source root is source
+xyn-engine-maolan> Executing cargoSetupPostUnpackHook
+xyn-engine-maolan> Finished cargoSetupPostUnpackHook
+xyn-engine-maolan> Running phase: patchPhase
+xyn-engine-maolan> Executing cargoSetupPostPatchHook
+xyn-engine-maolan> Validating consistency between /build/source/engine/maolan/Cargo.lock and /build/cargo-vendor-dir/Cargo.lock
+xyn-engine-maolan> Finished cargoSetupPostPatchHook
+xyn-engine-maolan> Running phase: updateAutotoolsGnuConfigScriptsPhase
+xyn-engine-maolan> Running phase: configurePhase
+xyn-engine-maolan> Running phase: buildPhase
+xyn-engine-maolan> Executing cargoBuildHook
+xyn-engine-maolan> /build/source/engine/maolan /build/source
+xyn-engine-maolan> cargoBuildHook flags: -j 2 --target x86_64-unknown-linux-gnu --offline --profile release
+xyn-engine-maolan>    Compiling proc-macro2 v1.0.107
+xyn-engine-maolan>    Compiling autocfg v1.5.1
+xyn-engine-maolan>    Compiling unicode-ident v1.0.27
+xyn-engine-maolan>    Compiling quote v1.0.47
+xyn-engine-maolan>    Compiling num-traits v0.2.19
+xyn-engine-maolan>    Compiling libc v0.2.191
+xyn-engine-maolan>    Compiling cfg-if v1.0.5
+xyn-engine-maolan>    Compiling syn v3.0.10
+xyn-engine-maolan>    Compiling bytemuck v1.25.2
+xyn-engine-maolan>    Compiling serde_core v1.0.229
+xyn-engine-maolan>    Compiling bitflags v2.13.2
+xyn-engine-maolan>    Compiling version_check v0.9.5
+xyn-engine-maolan>    Compiling generic-array v0.14.7
+xyn-engine-maolan>    Compiling smallvec v1.16.6
+xyn-engine-maolan>    Compiling num-complex v0.4.6
+xyn-engine-maolan>    Compiling typenum v1.20.1
+xyn-engine-maolan>    Compiling zmij v1.0.23
+xyn-engine-maolan>    Compiling serde_json v1.0.154
+xyn-engine-maolan>    Compiling log v0.4.35
+xyn-engine-maolan>    Compiling itoa v1.0.19
+xyn-engine-maolan>    Compiling memchr v2.8.3
+xyn-engine-maolan>    Compiling lazy_static v1.5.1
+xyn-engine-maolan>    Compiling thiserror v2.0.21
+xyn-engine-maolan>    Compiling crypto-common v0.1.7
+xyn-engine-maolan>    Compiling thiserror-impl v2.0.21
+xyn-engine-maolan>    Compiling num-integer v0.1.47
+xyn-engine-maolan>    Compiling symphonia-core v0.6.1
+xyn-engine-maolan>    Compiling syn v2.0.119
+xyn-engine-maolan>    Compiling once_cell v1.21.4
+xyn-engine-maolan>    Compiling cpufeatures v0.2.17
+xyn-engine-maolan>    Compiling regex-lite v0.1.9
+xyn-engine-maolan>    Compiling getrandom v0.4.3
+xyn-engine-maolan>    Compiling strength_reduce v0.2.4
+xyn-engine-maolan>    Compiling transpose v0.2.3
+xyn-engine-maolan>    Compiling symphonia-metadata v0.6.1
+xyn-engine-maolan>    Compiling primal-check v0.3.4
+xyn-engine-maolan>    Compiling cfg_aliases v0.2.2
+xyn-engine-maolan>    Compiling rustfft v6.4.1
+xyn-engine-maolan>    Compiling block-buffer v0.10.4
+xyn-engine-maolan>    Compiling rustix v1.1.6
+xyn-engine-maolan>    Compiling pkg-config v0.3.34
+xyn-engine-maolan>    Compiling crossbeam-utils v0.8.23
+xyn-engine-maolan>    Compiling serde v1.0.229
+xyn-engine-maolan>    Compiling digest v0.10.7
+xyn-engine-maolan>    Compiling symphonia-common v0.6.1
+xyn-engine-maolan>    Compiling oxideav-core v0.1.43
+xyn-engine-maolan>    Compiling serde_derive v1.0.229
+xyn-engine-maolan>    Compiling linux-raw-sys v0.12.1
+xyn-engine-maolan>    Compiling sha2 v0.10.9
+xyn-engine-maolan>    Compiling crossbeam-epoch v0.9.21
+xyn-engine-maolan>    Compiling fastrand v2.5.0
+xyn-engine-maolan>    Compiling tempfile v3.27.0
+xyn-engine-maolan>    Compiling block-padding v0.3.3
+xyn-engine-maolan>    Compiling extended v0.1.0
+xyn-engine-maolan>    Compiling crossbeam-deque v0.8.8
+xyn-engine-maolan>    Compiling symphonia-format-riff v0.6.1
+xyn-engine-maolan>    Compiling inout v0.1.4
+xyn-engine-maolan>    Compiling symphonia-codec-vorbis v0.6.1
+xyn-engine-maolan>    Compiling symphonia-format-ogg v0.6.1
+xyn-engine-maolan>    Compiling symphonia-bundle-flac v0.6.1
+xyn-engine-maolan>    Compiling nix v0.30.1
+xyn-engine-maolan>    Compiling enumflags2_derive v0.7.12
+xyn-engine-maolan>    Compiling symphonia-codec-pcm v0.6.1
+xyn-engine-maolan>    Compiling symphonia-bundle-mp3 v0.6.1
+xyn-engine-maolan>    Compiling shlex v2.0.1
+xyn-engine-maolan>    Compiling rayon-core v1.13.0
+xyn-engine-maolan>    Compiling find-msvc-tools v0.1.16
+xyn-engine-maolan>    Compiling ebur128 v0.1.11
+xyn-engine-maolan>    Compiling dasp_sample v0.11.0
+xyn-engine-maolan>    Compiling dasp_frame v0.11.0
+xyn-engine-maolan>    Compiling cc v1.12.0
+xyn-engine-maolan>    Compiling jack-sys v0.7.0
+xyn-engine-maolan>    Compiling symphonia v0.6.1
+xyn-engine-maolan>    Compiling enumflags2 v0.7.12
+xyn-engine-maolan>    Compiling cipher v0.4.4
+xyn-engine-maolan>    Compiling rubato v0.16.2
+xyn-engine-maolan>    Compiling errno v0.3.15
+xyn-engine-maolan>    Compiling libm v0.2.16
+xyn-engine-maolan>    Compiling parking_lot_core v0.9.12
+xyn-engine-maolan>    Compiling bitflags v1.3.2
+xyn-engine-maolan>    Compiling xyn-media v0.0.0 (/build/source/crates/xyn-media)
+xyn-engine-maolan>    Compiling signal-hook-registry v1.4.8
+xyn-engine-maolan>    Compiling landlock v0.4.8
+xyn-engine-maolan>    Compiling alsa-sys v0.6.1
+xyn-engine-maolan>    Compiling tracing-core v0.1.36
+xyn-engine-maolan>    Compiling seccompiler v0.5.0
+xyn-engine-maolan>    Compiling bigdecimal v0.4.11
+xyn-engine-maolan>    Compiling audio-codec-algorithms v0.8.1
+xyn-engine-maolan>    Compiling either v1.19.0
+xyn-engine-maolan>    Compiling pin-project-lite v0.2.18
+xyn-engine-maolan>    Compiling xyn-midi-sched v0.0.0 (/build/source/crates/xyn-midi-sched)
+xyn-engine-maolan>    Compiling rustversion v1.0.23
+xyn-engine-maolan>    Compiling scopeguard v1.2.0
+xyn-engine-maolan>    Compiling rtrb v0.3.6
+xyn-engine-maolan>    Compiling lock_api v0.4.14
+xyn-engine-maolan>    Compiling xyn-sampler v0.0.0 (/build/source/crates/xyn-sampler)
+xyn-engine-maolan>    Compiling rayon v1.12.0
+xyn-engine-maolan>    Compiling audioadapter-sample v5.2.0
+xyn-engine-maolan>    Compiling xyn-plugin-scan v0.0.0 (/build/source/crates/xyn-plugin-scan)
+xyn-engine-maolan>    Compiling xyn-meter v0.0.0 (/build/source/crates/xyn-meter)
+xyn-engine-maolan>    Compiling xyn-protocol v0.0.0 (/build/source/crates/xyn-protocol)
+xyn-engine-maolan>    Compiling nix v0.32.0
+xyn-engine-maolan>    Compiling tracing-attributes v0.1.31
+xyn-engine-maolan>    Compiling num-bigint v0.4.8
+xyn-engine-maolan>    Compiling libloading v0.9.1
+xyn-engine-maolan>    Compiling regex-syntax v0.8.12
+xyn-engine-maolan>    Compiling winnow v1.0.5
+xyn-engine-maolan>    Compiling audioadapter v5.0.0
+xyn-engine-maolan>    Compiling signal-hook v0.3.18
+xyn-engine-maolan>    Compiling compcol v0.6.11
+xyn-engine-maolan>    Compiling jack v0.14.0
+xyn-engine-maolan>    Compiling oxideav-id3 v0.0.7
+xyn-engine-maolan>    Compiling audioadapter-buffers v5.2.0
+xyn-engine-maolan>    Compiling toml_parser v1.1.7+spec-1.1.0
+xyn-engine-maolan>    Compiling regex-automata v0.4.19
+xyn-engine-maolan>    Compiling tracing v0.1.44
+xyn-engine-maolan>    Compiling xyn-take v0.0.0 (/build/source/crates/xyn-take)
+xyn-engine-maolan>    Compiling parking_lot v0.12.5
+xyn-engine-maolan>    Compiling xyn-render v0.0.0 (/build/source/crates/xyn-render)
+xyn-engine-maolan>    Compiling xyn-plugin-lab v0.0.0 (/build/source/crates/xyn-plugin-lab)
+xyn-engine-maolan>    Compiling midly v0.5.3
+xyn-engine-maolan>    Compiling xyn-recall v0.0.0 (/build/source/crates/xyn-recall)
+xyn-engine-maolan>    Compiling ctr v0.9.2
+xyn-engine-maolan>    Compiling aes v0.8.4
+xyn-engine-maolan>    Compiling cbc v0.1.2
+xyn-engine-maolan>    Compiling oxideav-ogg v0.1.9
+xyn-engine-maolan>    Compiling realfft v3.5.1
+xyn-engine-maolan>    Compiling timestretch-core v0.17.0
+xyn-engine-maolan>    Compiling visibility v0.1.1
+xyn-engine-maolan>    Compiling xyn-trace v0.0.0 (/build/source/crates/xyn-trace)
+xyn-engine-maolan>    Compiling toml_datetime v1.1.3+spec-1.1.0
+xyn-engine-maolan>    Compiling serde_spanned v1.1.3
+xyn-engine-maolan>    Compiling tokio-macros v2.7.2
+xyn-engine-maolan>    Compiling socket2 v0.6.5
+xyn-engine-maolan>    Compiling mio v1.2.5
+xyn-engine-maolan>    Compiling windowfunctions v0.1.1
+xyn-engine-maolan>    Compiling toml_writer v1.2.0+spec-1.1.0
+xyn-engine-maolan>    Compiling bytes v1.12.2
+xyn-engine-maolan>    Compiling xyn-model v0.0.0 (/build/source/crates/xyn-model)
+xyn-engine-maolan>    Compiling xyn-control v0.0.0 (/build/source/crates/xyn-control)
+xyn-engine-maolan>    Compiling tokio v1.54.1
+xyn-engine-maolan>    Compiling toml v1.2.3+spec-1.1.0
+xyn-engine-maolan>    Compiling rubato v5.1.0
+xyn-engine-maolan>    Compiling timestretch v0.17.0
+xyn-engine-maolan>    Compiling oxideav-vorbis v0.0.13
+xyn-engine-maolan>    Compiling oxideav-mp4 v0.0.11
+xyn-engine-maolan>    Compiling arc-swap v1.9.5
+xyn-engine-maolan>    Compiling alsa v0.12.1
+xyn-engine-maolan>    Compiling matchers v0.2.0
+xyn-engine-maolan>    Compiling oxideav-flac v0.0.13
+xyn-engine-maolan>    Compiling tracing-log v0.2.0
+xyn-engine-maolan>    Compiling crossbeam-queue v0.3.14
+xyn-engine-maolan>    Compiling oxideav-mp3 v0.1.4
+xyn-engine-maolan>    Compiling oxideav-aac v0.1.7
+xyn-engine-maolan>    Compiling oxideav-basic v0.0.12
+xyn-engine-maolan>    Compiling uuid v1.29.3
+xyn-engine-maolan>    Compiling sharded-slab v0.1.7
+xyn-engine-maolan>    Compiling fearless_simd_macros v0.1.0
+xyn-engine-maolan>    Compiling num_cpus v1.17.0
+xyn-engine-maolan>    Compiling maolan-plugin-protocol v0.0.21
+xyn-engine-maolan>    Compiling thread_local v1.1.10
+xyn-engine-maolan>    Compiling basedrop v0.1.3
+xyn-engine-maolan>    Compiling rtrb v0.4.1
+xyn-engine-maolan>    Compiling fearless_simd v1.3.0
+xyn-engine-maolan>    Compiling nu-ansi-term v0.50.3
+xyn-engine-maolan>    Compiling tracing-subscriber v0.3.23
+xyn-engine-maolan>    Compiling maolan-engine v0.4.29 (/build/source/engine/maolan/vendor/maolan-engine)
+xyn-engine-maolan>    Compiling xyn-daemon v0.0.0 (/build/source/crates/xyn-daemon)
+xyn-engine-maolan>    Compiling xyn-midi-file v0.0.0 (/build/source/crates/xyn-midi-file)
+xyn-engine-maolan>    Compiling xyn-engine-maolan v0.0.0 (/build/source/engine/maolan)
+xyn-engine-maolan>     Finished `release` profile [optimized] target(s) in 2m 47s
+xyn-engine-maolan> /build/source
+xyn-engine-maolan> Executing cargoInstallPostBuildHook
+xyn-engine-maolan> Finished cargoInstallPostBuildHook
+xyn-engine-maolan> Finished cargoBuildHook
+xyn-engine-maolan> buildPhase completed in 3 minutes 3 seconds
+xyn-engine-maolan> Running phase: checkPhase
+xyn-engine-maolan> Executing cargoCheckHook
+xyn-engine-maolan> /build/source/engine/maolan /build/source
+xyn-engine-maolan> cargoCheckHook flags: -j 2 --profile release --target x86_64-unknown-linux-gnu --offline -- --skip=tests::a_source_replaced_at_its_path_is_not_played_as_the_original
+xyn-engine-maolan>    Compiling hound v3.5.1
+xyn-engine-maolan>    Compiling xyn-engine-maolan v0.0.0 (/build/source/engine/maolan)
+xyn-engine-maolan>     Finished `release` profile [optimized] target(s) in 16.34s
+xyn-engine-maolan>      Running unittests src/lib.rs (/build/source/target/x86_64-unknown-linux-gnu/release/deps/xyn_engine_maolan-d8e9f5da229c2358)
+xyn-engine-maolan> 
+xyn-engine-maolan> running 66 tests
+xyn-engine-maolan> test settings::tests::no_file_is_no_settings_and_a_file_overrides_only_what_it_names ... ok
+xyn-engine-maolan> test settings::tests::the_status_says_what_was_opened_and_is_written_whole ... ok
+xyn-engine-maolan> test source::tests::a_changed_file_is_inspected_again ... ok
+xyn-engine-maolan> test source::tests::a_pipe_or_device_is_refused_without_blocking ... ok
+xyn-engine-maolan> test source::tests::an_oversized_fmt_chunk_is_refused_without_reading_it ... ok
+xyn-engine-maolan> test source::tests::layouts_match_what_maolan_streams ... ok
+xyn-engine-maolan> test settings::tests::nonsense_in_the_file_is_refused_with_its_reason ... ok
+xyn-engine-maolan> test tests::a_failed_recovery_stops_work_until_a_restore_restarts_the_engine ... ok
+xyn-engine-maolan> test tests::a_pattern_clip_on_an_audio_track_is_refused_untouched ... ok
+xyn-engine-maolan> test tests::a_bundle_with_a_saved_sound_reopens_and_plays_the_copy_inside_it ... ok
+xyn-engine-maolan> test tests::a_project_switch_removes_a_track_that_reuses_the_master_id ... ok
+xyn-engine-maolan> test tests::a_recorded_take_becomes_an_undoable_clip_on_its_track ... ok
+xyn-engine-maolan> test tests::a_recording_track_cannot_go_before_the_stop ... ok
+xyn-engine-maolan> test tests::a_refusal_part_way_rolls_the_engine_back ... ok
+xyn-engine-maolan> test tests::a_refused_balance_rolls_back_the_confirmed_level ... ok
+xyn-engine-maolan> test tests::a_portable_audio_bundle_uses_a_private_verified_wav_alias ... ok
+xyn-engine-maolan> test tests::a_refused_load_leaves_the_old_sound_playing ... ok
+xyn-engine-maolan> test tests::a_refused_play_leaves_record_enable_off ... ok
+xyn-engine-maolan> test tests::a_restart_reports_the_fresh_engines_tempo ... ok
+xyn-engine-maolan> test tests::a_sound_change_while_playing_is_refused_before_anything_moves ... ok
+xyn-engine-maolan> test tests::a_stop_stuck_behind_a_dead_device_stops_on_a_fresh_engine ... ok
+xyn-engine-maolan> test tests::a_take_reaches_a_project_store_behind_a_symbolic_link ... ok
+xyn-engine-maolan> test tests::a_take_the_engine_failed_to_write_is_not_placed ... ok
+xyn-engine-maolan> test tests::a_timeout_moves_the_project_to_a_fresh_engine ... ok
+xyn-engine-maolan> test tests::a_transaction_is_validated_before_the_engine_is_touched ... ok
+xyn-engine-maolan> test tests::an_explicit_sampler_track_saves_and_reopens ... ok
+xyn-engine-maolan> test tests::an_input_that_refuses_is_not_tried_again_on_every_arm ... ok
+xyn-engine-maolan> test tests::an_instrument_sound_inside_a_bundle_is_refused_not_misread ... ok
+xyn-engine-maolan> test tests::an_instrument_track_loads_its_sound_and_reloads_on_change ... ok
+xyn-engine-maolan> test tests::audio_clip_move_between_tracks_and_remove_preserve_engine_order ... ok
+xyn-engine-maolan> test tests::audio_clips_place_trim_and_split ... ok
+xyn-engine-maolan> test tests::engine_restart_recovers_a_stopped_engine ... ok
+xyn-engine-maolan> test tests::a_refused_bundle_switch_restores_the_previous_live_wav_aliases ... ok
+xyn-engine-maolan> test tests::inaudible_edits_send_nothing ... ok
+xyn-engine-maolan> test tests::input_monitor_plays_the_input_always_never_or_while_armed ... ok
+xyn-engine-maolan> test tests::legacy_bundle_and_root_relative_wavs_use_the_context_roots ... ok
+xyn-engine-maolan> test tests::live_pan_phase_swap_and_width_match_the_export ... ok
+xyn-engine-maolan> test tests::master_id_matches_the_session_default ... ok
+xyn-engine-maolan> test tests::master_maps_to_the_hardware_output ... ok
+xyn-engine-maolan> test tests::master_pan_is_refused_even_centred ... ok
+xyn-engine-maolan> test tests::midi_files_the_engine_no_longer_plays_are_deleted ... ok
+xyn-engine-maolan> test tests::every_armed_track_records_its_own_take ... ok
+xyn-engine-maolan> test tests::only_wav_sources_maolan_seeks_exactly_are_placed ... ok
+xyn-engine-maolan> test tests::no_input_opens_until_a_track_is_armed ... ok
+xyn-engine-maolan> test tests::pattern_clips_play_their_notes_from_a_midi_file ... ok
+xyn-engine-maolan> test tests::pattern_mode_loops_one_pattern_and_song_mode_brings_the_playlist_back ... ok
+xyn-engine-maolan> test tests::pattern_mode_needs_a_pattern_and_an_instrument_track ... ok
+xyn-engine-maolan> test tests::peak_only_maolan_does_not_advertise_a_full_meter_stream ... ok
+xyn-engine-maolan> test tests::opening_a_project_without_the_previewed_pattern_plays_its_playlist ... ok
+xyn-engine-maolan> test tests::recording_stop_preserves_takes_across_transient_and_persistent_stalls ... ok
+xyn-engine-maolan> test tests::recording_while_playing_punches_in_without_restarting_the_transport ... ok
+xyn-engine-maolan> test tests::recording_without_an_input_is_refused_with_the_reason ... ok
+xyn-engine-maolan> test tests::removing_the_previewed_track_falls_back_to_song_mode ... ok
+xyn-engine-maolan> test tests::restore_refuses_projects_it_cannot_play ... ok
+xyn-engine-maolan> test tests::solo_gates_tracks_without_overwriting_their_mutes_or_the_master ... ok
+xyn-engine-maolan> test tests::sources_at_another_rate_are_refused_untouched ... ok
+xyn-engine-maolan> test tests::strip_controls_the_engine_cannot_play_are_refused_before_commit ... ok
+xyn-engine-maolan> test tests::queued_take_after_failed_stop_and_restart_stays_with_the_original_project ... ok
+xyn-engine-maolan> test tests::switching_modes_reports_the_playhead_at_the_top ... ok
+xyn-engine-maolan> test tests::the_loop_plays_in_samples_and_follows_the_tempo ... ok
+xyn-engine-maolan> test tests::strip_replays_after_history_open_restart_and_takeover ... ok
+xyn-engine-maolan> test tests::track_edits_reach_the_engine_once ... ok
+xyn-engine-maolan> test tests::transport_seeks_in_samples ... ok
+xyn-engine-maolan> test tests::undo_redo_and_new_project_restore_the_engine ... ok
+xyn-engine-maolan> test tests::unscoped_sources_play_only_when_the_root_holds_their_bytes ... ok
+xyn-engine-maolan> test tests::unsupported_edits_change_nothing ... ok
+xyn-engine-maolan> 
+xyn-engine-maolan> test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4.16s
+xyn-engine-maolan> 
+xyn-engine-maolan>      Running unittests src/bin/xynd-maolan.rs (/build/source/target/x86_64-unknown-linux-gnu/release/deps/xynd_maolan-b800c6fd27c71bb7)
+xyn-engine-maolan> 
+xyn-engine-maolan> running 2 tests
+xyn-engine-maolan> test tests::bad_flags_are_configuration_errors ... ok
+xyn-engine-maolan> test tests::flags_set_the_device_and_directories ... ok
+xyn-engine-maolan> 
+xyn-engine-maolan> test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-engine-maolan> 
+xyn-engine-maolan>      Running tests/maolan_null.rs (/build/source/target/x86_64-unknown-linux-gnu/release/deps/maolan_null-c8fb25a4a1edd436)
+xyn-engine-maolan> 
+xyn-engine-maolan> running 4 tests
+xyn-engine-maolan> test adapter_drives_the_real_engine ... ok
+xyn-engine-maolan> test a_take_recorded_by_the_real_engine_becomes_a_clip ... ok
+xyn-engine-maolan> 
+xyn-engine-maolan> running 1 test
+xyn-engine-maolan> test session_edits_and_undo_reach_the_real_engine ... ok
+xyn-engine-maolan> test stopped_monitor_passes_live_audio_without_moving_the_playhead ... ok
+xyn-engine-maolan> 
+xyn-engine-maolan> test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.32s
+xyn-engine-maolan> 
+xyn-engine-maolan> test stopped_monitor_passes_live_audio_without_moving_the_playhead ... ok
+xyn-engine-maolan> 
+xyn-engine-maolan> test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+xyn-engine-maolan> 
+xyn-engine-maolan>    Doc-tests xyn_engine_maolan
+xyn-engine-maolan> 
+xyn-engine-maolan> running 0 tests
+xyn-engine-maolan> 
+xyn-engine-maolan> test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+xyn-engine-maolan> 
+xyn-engine-maolan> /build/source
+xyn-engine-maolan> Finished cargoCheckHook
+xyn-engine-maolan> Running phase: installPhase
+xyn-engine-maolan> Executing cargoInstallHook
+xyn-engine-maolan> Finished cargoInstallHook
+xyn-engine-maolan> Running phase: fixupPhase
+xyn-engine-maolan> shrinking RPATHs of ELF executables and libraries in /nix/store/vh28nbsyzqjw51rb612ggj56j40p2sn2-xyn-engine-maolan-0.0.0
+xyn-engine-maolan> shrinking /nix/store/vh28nbsyzqjw51rb612ggj56j40p2sn2-xyn-engine-maolan-0.0.0/bin/xynd-maolan
+xyn-engine-maolan> checking for references to /build/ in /nix/store/vh28nbsyzqjw51rb612ggj56j40p2sn2-xyn-engine-maolan-0.0.0...
+xyn-engine-maolan> patching script interpreter paths in /nix/store/vh28nbsyzqjw51rb612ggj56j40p2sn2-xyn-engine-maolan-0.0.0
+xyn-engine-maolan> stripping (with command strip and flags -S -p) in /nix/store/vh28nbsyzqjw51rb612ggj56j40p2sn2-xyn-engine-maolan-0.0.0/bin
+building '/nix/store/l597rlbl7jm4qw45cs4idr12nzifjhhh-system-path.drv'...
+building '/nix/store/qlcxqixk7x3hh8nxfpbn5m2vzaankajx-unit-xynd.service.drv'...
+system-path> created 7682 symlinks in user environment
+system-path> install-info: warning: no info dir entry in `/nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/info/gawknotes.info'
+building '/nix/store/r8yvl10sidnky88c5bg7skxgh0jrmdhr-X-Restart-Triggers-polkit.drv'...
+building '/nix/store/dkgig23j6bkqnjnmmijwr2synhihfs0i-dbus-1.drv'...
+building '/nix/store/sgjfbmfqjncqwppp6faaizqbxjhp4k57-unit-polkit.service.drv'...
+building '/nix/store/dmp4p06k59agrhl5wg5dawjz9va1zirv-X-Restart-Triggers-dbus-broker.drv'...
+building '/nix/store/sqpn8kj8rgl4kh8fldn1z30xi9f5abiv-unit-dbus-broker.service.drv'...
+building '/nix/store/xpx7awpz32162df4xxs7lzpy6m6yccpb-unit-dbus-broker.service.drv'...
+building '/nix/store/rp7b52y31gymnzksh7wvdq3rlyxjf6wn-user-units.drv'...
+building '/nix/store/0rgc6zh4fvcjbsllpkd0m63khazapzqb-system-units.drv'...
+building '/nix/store/xgwf8073yz77ys5ryj27gvjwz8q3ny7w-etc.drv'...
+building '/nix/store/ailn94zbl0b6bn93pl9lrl31385ka1lf-activate.drv'...
+building '/nix/store/p5vhma0w76sgwhw8cr9996y630xkjr7s-nixos-system-machine-test.drv'...
+building '/nix/store/r1lccxhvwcpinzlckn3j4bixc5c9sz5y-closure-info.drv'...
+building '/nix/store/pkkxc608s01nz7m56zlq8mcpf0nizzbk-run-nixos-vm.drv'...
+building '/nix/store/3ysqzzin5vggxpph34wri5w8r6gz48bs-nixos-vm.drv'...
+building '/nix/store/bis45x4gbch5ynqysdxarj3ijycqmbdf-driverConfiguration.json.drv'...
+building '/nix/store/1idkhaqfj35kxvz7cwaldyzhzlcd051b-nixos-test-driver-xyn-daos-smoke.drv'...
+nixos-test-driver-xyn-daos-smoke> Running type check (enable/disable: config.skipTypeCheck)
+nixos-test-driver-xyn-daos-smoke> See https://nixos.org/manual/nixos/stable/#test-opt-skipTypeCheck
+nixos-test-driver-xyn-daos-smoke> All checks passed!
+nixos-test-driver-xyn-daos-smoke> Linting test script (enable/disable: config.skipLint)
+nixos-test-driver-xyn-daos-smoke> See https://nixos.org/manual/nixos/stable/#test-opt-skipLint
+nixos-test-driver-xyn-daos-smoke> All checks passed!
+building '/nix/store/3j17v5c6cxa7i06gyhi97pdy7xp5f869-vm-test-run-xyn-daos-smoke.drv'...
+vm-test-run-xyn-daos-smoke> [0.00s] Machine state will be reset. To keep it, pass --keep-machine-state
+vm-test-run-xyn-daos-smoke> [0.00s] start all VLans
+vm-test-run-xyn-daos-smoke> [0.05s] (finished: start all VLans, in 0.04 seconds)
+vm-test-run-xyn-daos-smoke> [0.05s] Test will time out and terminate in 3600.0 seconds
+vm-test-run-xyn-daos-smoke> [0.05s] run the VM test script
+vm-test-run-xyn-daos-smoke> additionally exposed symbols:
+vm-test-run-xyn-daos-smoke>     machine,
+vm-test-run-xyn-daos-smoke>     vlan1,
+vm-test-run-xyn-daos-smoke>     start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+vm-test-run-xyn-daos-smoke> [0.05s] machine: waiting for unit multi-user.target
+vm-test-run-xyn-daos-smoke> [0.05s] machine: waiting for the VM to finish booting
+vm-test-run-xyn-daos-smoke> [0.05s] machine: starting vm
+vm-test-run-xyn-daos-smoke> machine # Disk image does not exist, creating the virtualisation disk image...
+vm-test-run-xyn-daos-smoke> machine # Formatting '/build/vm-state-machine/tmp.5Y8oyiDMSI', fmt=raw size=1073741824
+vm-test-run-xyn-daos-smoke> machine # mke2fs 1.47.4 (6-Mar-2025)
+vm-test-run-xyn-daos-smoke> machine # Discarding device blocks:      0/262144             done
+vm-test-run-xyn-daos-smoke> machine # Creating filesystem with 262144 4k blocks and 65536 inodes
+vm-test-run-xyn-daos-smoke> machine # Filesystem UUID: 6978e549-fd94-4c22-8000-a0bc38bbf2f8
+vm-test-run-xyn-daos-smoke> machine # Superblock backups stored on blocks:
+vm-test-run-xyn-daos-smoke> [3.44s] machine: QEMU running (pid 45)
+vm-test-run-xyn-daos-smoke> machine #   32768, 98304, 163840, 229376
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # Allocating group tables: 0/8   done
+vm-test-run-xyn-daos-smoke> machine # Writing inode tables: 0/8   done
+vm-test-run-xyn-daos-smoke> machine # Creating journal (8192 blocks): done
+vm-test-run-xyn-daos-smoke> machine # Writing superblocks and filesystem accounting information: 0/8   done
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # Virtualisation disk image created.
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] Failed to open file handle for the root node: Operation not permitted (os error 1)
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z WARN  virtiofsd::passthrough] File handles do not appear safe to use, disabling file handles altogether
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:37Z INFO  virtiofsd] Waiting for vhost-user socket connection...
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:39Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:39Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-daos-smoke> machine # [2026-12-20T05:30:39Z INFO  virtiofsd] Client connected, servicing requests
+vm-test-run-xyn-daos-smoke> machine # qemu-system-x86_64: Could not access KVM kernel module: Permission denied
+vm-test-run-xyn-daos-smoke> machine # qemu-system-x86_64: failed to initialize kvm: Permission denied
+vm-test-run-xyn-daos-smoke> machine # qemu-system-x86_64: falling back to tcg
+vm-test-run-xyn-daos-smoke> machine # cSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFCC750+7EF2C750 CA00
+vm-test-run-xyn-daos-smoke> machine # Press Ctrl-B to configure iPXE (PCI 00:02.0)...
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # iPXE (http://ipxe.org) 00:05.0 CB00 PCI2.10 PnP PMM 7EFCC750 7EF2C750 CB00
+vm-test-run-xyn-daos-smoke> machine # Press Ctrl-B to configure iPXE (PCI 00:05.0)...
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # 
+vm-test-run-xyn-daos-smoke> machine # Booting from ROM...
+vm-test-run-xyn-daos-smoke> machine # Probing EDD (edd=off to disable)... oc[    0.000000] Linux version 6.18.65 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1795419406
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] Command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/wh05bbjlpbdsvcha7fh2hsshlrbc1sld-nixos-system-machine-test/init regInfo=/nix/.ro-store/aw3k6ga2rmhmp9c1mgy4azpzqzs1aicp-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-provided physical RAM map:
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd7fff] usable
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x000000007ffd8000-0x000000007fffffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000013fffffff] usable
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] NX (Execute Disable) protection: active
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] APIC: Static calls initialized
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] SMBIOS 2.8 present.
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] DMI: Memory slots populated: 1/1
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] tsc: Fast TSC calibration using PIT
+vm-test-run-xyn-daos-smoke> machine # [    0.000000] tsc: Detected 4110.031 MHz processor
+vm-test-run-xyn-daos-smoke> machine # [    0.007690] last_pfn = 0x140000 max_arch_pfn = 0x10000000000
+vm-test-run-xyn-daos-smoke> machine # [    0.008106] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+vm-test-run-xyn-daos-smoke> machine # [    0.008264] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT
+vm-test-run-xyn-daos-smoke> machine # [    0.009115] last_pfn = 0x7ffd8 max_arch_pfn = 0x10000000000
+vm-test-run-xyn-daos-smoke> machine # [    0.022895] found SMP MP-table at [mem 0x000f5450-0x000f545f]
+vm-test-run-xyn-daos-smoke> machine # [    0.024230] Using GB pages for direct mapping
+vm-test-run-xyn-daos-smoke> machine # [    0.026498] RAMDISK: [mem 0x7e453000-0x7ffcffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.026835] ACPI: Early table checksum verification disabled
+vm-test-run-xyn-daos-smoke> machine # [    0.027195] ACPI: RSDP 0x00000000000F5250 000014 (v00 BOCHS )
+vm-test-run-xyn-daos-smoke> machine # [    0.027401] ACPI: RSDT 0x000000007FFE2539 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.027875] ACPI: FACP 0x000000007FFE2319 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028214] ACPI: DSDT 0x000000007FFE0040 0022D9 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028254] ACPI: FACS 0x000000007FFE0000 000040
+vm-test-run-xyn-daos-smoke> machine # [    0.028284] ACPI: APIC 0x000000007FFE240D 000090 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028299] ACPI: HPET 0x000000007FFE249D 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028314] ACPI: MCFG 0x000000007FFE24D5 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028327] ACPI: WAET 0x000000007FFE2511 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+vm-test-run-xyn-daos-smoke> machine # [    0.028376] ACPI: Reserving FACP table memory at [mem 0x7ffe2319-0x7ffe240c]
+vm-test-run-xyn-daos-smoke> machine # [    0.028391] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2318]
+vm-test-run-xyn-daos-smoke> machine # [    0.028396] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+vm-test-run-xyn-daos-smoke> machine # [    0.028399] ACPI: Reserving APIC table memory at [mem 0x7ffe240d-0x7ffe249c]
+vm-test-run-xyn-daos-smoke> machine # [    0.028403] ACPI: Reserving HPET table memory at [mem 0x7ffe249d-0x7ffe24d4]
+vm-test-run-xyn-daos-smoke> machine # [    0.028407] ACPI: Reserving MCFG table memory at [mem 0x7ffe24d5-0x7ffe2510]
+vm-test-run-xyn-daos-smoke> machine # [    0.028410] ACPI: Reserving WAET table memory at [mem 0x7ffe2511-0x7ffe2538]
+vm-test-run-xyn-daos-smoke> machine # [    0.032062] No NUMA configuration found
+vm-test-run-xyn-daos-smoke> machine # [    0.032078] Faking a node at [mem 0x0000000000000000-0x000000013fffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.032433] NODE_DATA(0) allocated [mem 0x13fff8780-0x13fffdcff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034650] Zone ranges:
+vm-test-run-xyn-daos-smoke> machine # [    0.034668]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034746]   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034754]   Normal   [mem 0x0000000100000000-0x000000013fffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034761]   Device   empty
+vm-test-run-xyn-daos-smoke> machine # [    0.034772] Movable zone start for each node
+vm-test-run-xyn-daos-smoke> machine # [    0.034790] Early memory node ranges
+vm-test-run-xyn-daos-smoke> machine # [    0.034806]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034911]   node   0: [mem 0x0000000000100000-0x000000007ffd7fff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034934]   node   0: [mem 0x0000000100000000-0x000000013fffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.034997] Initmem setup node 0 [mem 0x0000000000001000-0x000000013fffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.035607] On node 0, zone DMA: 1 pages in unavailable ranges
+vm-test-run-xyn-daos-smoke> machine # [    0.035834] On node 0, zone DMA: 97 pages in unavailable ranges
+vm-test-run-xyn-daos-smoke> machine # [    0.075913] On node 0, zone Normal: 40 pages in unavailable ranges
+vm-test-run-xyn-daos-smoke> machine # [    0.076406] ACPI: PM-Timer IO Port: 0x608
+vm-test-run-xyn-daos-smoke> machine # [    0.076750] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+vm-test-run-xyn-daos-smoke> machine # [    0.077064] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+vm-test-run-xyn-daos-smoke> machine # [    0.077151] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+vm-test-run-xyn-daos-smoke> machine # [    0.077292] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+vm-test-run-xyn-daos-smoke> machine # [    0.077364] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+vm-test-run-xyn-daos-smoke> machine # [    0.077442] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+vm-test-run-xyn-daos-smoke> machine # [    0.077449] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+vm-test-run-xyn-daos-smoke> machine # [    0.077561] ACPI: Using ACPI (MADT) for SMP configuration information
+vm-test-run-xyn-daos-smoke> machine # [    0.077587] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+vm-test-run-xyn-daos-smoke> machine # [    0.077854] CPU topo: Max. logical packages:   1
+vm-test-run-xyn-daos-smoke> machine # [    0.077877] CPU topo: Max. logical dies:       1
+vm-test-run-xyn-daos-smoke> machine # [    0.077896] CPU topo: Max. dies per package:   1
+vm-test-run-xyn-daos-smoke> machine # [    0.077935] CPU topo: Max. threads per core:   1
+vm-test-run-xyn-daos-smoke> machine # [    0.078075] CPU topo: Num. cores per package:     4
+vm-test-run-xyn-daos-smoke> machine # [    0.078089] CPU topo: Num. threads per package:   4
+vm-test-run-xyn-daos-smoke> machine # [    0.078094] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+vm-test-run-xyn-daos-smoke> machine # [    0.078585] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+vm-test-run-xyn-daos-smoke> machine # [    0.078604] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.078610] PM: hibernation: Registered nosave memory: [mem 0x7ffd8000-0xffffffff]
+vm-test-run-xyn-daos-smoke> machine # [    0.078674] [mem 0xc0000000-0xfed1bfff] available for PCI devices
+vm-test-run-xyn-daos-smoke> machine # [    0.078714] Booting paravirtualized kernel on bare hardware
+vm-test-run-xyn-daos-smoke> machine # [    0.079067] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+vm-test-run-xyn-daos-smoke> machine # [    0.086638] setup_percpu: NR_CPUS:512 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+vm-test-run-xyn-daos-smoke> machine # [    0.089827] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u524288
+vm-test-run-xyn-daos-smoke> machine # [    0.090677] Kernel command line: threadirqs console=ttyS0 console=tty0 panic=1 boot.panic_on_fail clocksource=acpi_pm root=fstab loglevel=7 net.ifnames=0 lsm=landlock,yama,bpf init=/nix/store/wh05bbjlpbdsvcha7fh2hsshlrbc1sld-nixos-system-machine-test/init regInfo=/nix/.ro-store/aw3k6ga2rmhmp9c1mgy4azpzqzs1aicp-closure-info/registration console=ttyS0,115200n8 console=tty0
+vm-test-run-xyn-daos-smoke> machine # [    0.091856] Unknown kernel command line parameters "regInfo=/nix/.ro-store/aw3k6ga2rmhmp9c1mgy4azpzqzs1aicp-closure-info/registration", will be passed to user space.
+vm-test-run-xyn-daos-smoke> machine # [    0.092296] random: crng init done
+vm-test-run-xyn-daos-smoke> machine # [    0.092349] printk: log buffer data + meta data: 1048576 + 3670016 = 4718592 bytes
+vm-test-run-xyn-daos-smoke> machine # [    0.095763] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    0.097282] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    0.099603] software IO TLB: area num 4.
+vm-test-run-xyn-daos-smoke> machine # [    0.158437] Fallback order for Node 0: 0
+vm-test-run-xyn-daos-smoke> machine # [    0.158766] Built 1 zonelists, mobility grouping on.  Total pages: 786294
+vm-test-run-xyn-daos-smoke> machine # [    0.158823] Policy zone: Normal
+vm-test-run-xyn-daos-smoke> machine # [    0.161119] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+vm-test-run-xyn-daos-smoke> machine # [    0.183721] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+vm-test-run-xyn-daos-smoke> machine # [    0.189817] allocated 6291456 bytes of page_ext
+vm-test-run-xyn-daos-smoke> machine # [    0.217986] ftrace: allocating 49059 entries in 192 pages
+vm-test-run-xyn-daos-smoke> machine # [    0.218103] ftrace: allocated 192 pages with 2 groups
+vm-test-run-xyn-daos-smoke> machine # [    0.224112] Dynamic Preempt: lazy
+vm-test-run-xyn-daos-smoke> machine # [    0.226590] rcu: Preemptible hierarchical RCU implementation.
+vm-test-run-xyn-daos-smoke> machine # [    0.226600] rcu:       RCU event tracing is enabled.
+vm-test-run-xyn-daos-smoke> machine # [    0.226614] rcu:       RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=4.
+vm-test-run-xyn-daos-smoke> machine # [    0.226681]    Trampoline variant of Tasks RCU enabled.
+vm-test-run-xyn-daos-smoke> machine # [    0.226685]    Rude variant of Tasks RCU enabled.
+vm-test-run-xyn-daos-smoke> machine # [    0.226689]    Tracing variant of Tasks RCU enabled.
+vm-test-run-xyn-daos-smoke> machine # [    0.226758] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+vm-test-run-xyn-daos-smoke> machine # [    0.226774] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+vm-test-run-xyn-daos-smoke> machine # [    0.227564] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+vm-test-run-xyn-daos-smoke> machine # [    0.227580] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+vm-test-run-xyn-daos-smoke> machine # [    0.227587] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+vm-test-run-xyn-daos-smoke> machine # [    0.252610] NR_IRQS: 33024, nr_irqs: 456, preallocated irqs: 16
+vm-test-run-xyn-daos-smoke> machine # [    0.259278] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+vm-test-run-xyn-daos-smoke> machine # [    0.259681] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+vm-test-run-xyn-daos-smoke> machine # [    0.262685] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+vm-test-run-xyn-daos-smoke> machine # [    0.266260] Console: colour VGA+ 80x25
+vm-test-run-xyn-daos-smoke> machine # [    0.266512] printk: legacy console [tty0] enabled
+vm-test-run-xyn-daos-smoke> machine # [    0.272213] printk: legacy console [ttyS0] enabled
+vm-test-run-xyn-daos-smoke> machine # [    0.279235] ACPI: Core revision 20250807
+vm-test-run-xyn-daos-smoke> machine # [    0.284543] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+vm-test-run-xyn-daos-smoke> machine # [    0.286080] APIC: Switch to symmetric I/O mode setup
+vm-test-run-xyn-daos-smoke> machine # [    0.288371] x2apic: IRQ remapping doesn't support X2APIC mode
+vm-test-run-xyn-daos-smoke> machine # [    0.291245] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+vm-test-run-xyn-daos-smoke> machine # [    0.296676] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x3b3e631faf6, max_idle_ns: 440795392321 ns
+vm-test-run-xyn-daos-smoke> machine # [    0.297151] Calibrating delay loop (skipped), value calculated using timer frequency.. 8220.06 BogoMIPS (lpj=4110031)
+vm-test-run-xyn-daos-smoke> machine # [    0.300325] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+vm-test-run-xyn-daos-smoke> machine # [    0.307319] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+vm-test-run-xyn-daos-smoke> machine # [    0.307512] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+vm-test-run-xyn-daos-smoke> machine # [    0.308524] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+vm-test-run-xyn-daos-smoke> machine # [    0.309187] Speculative Store Bypass: Vulnerable
+vm-test-run-xyn-daos-smoke> machine # [    0.309659] Spectre V2 : Mitigation: Retpolines
+vm-test-run-xyn-daos-smoke> machine # [    0.309981] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+vm-test-run-xyn-daos-smoke> machine # [    0.310222] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+vm-test-run-xyn-daos-smoke> machine # [    0.313425] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+vm-test-run-xyn-daos-smoke> machine # [    0.315473] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+vm-test-run-xyn-daos-smoke> machine # [    0.315955] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+vm-test-run-xyn-daos-smoke> machine # [    0.316060] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+vm-test-run-xyn-daos-smoke> machine # [    0.316440] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+vm-test-run-xyn-daos-smoke> machine # [    0.316589] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+vm-test-run-xyn-daos-smoke> machine # [    0.316816] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+vm-test-run-xyn-daos-smoke> machine # [    0.317076] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+vm-test-run-xyn-daos-smoke> machine # [    0.317184] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+vm-test-run-xyn-daos-smoke> machine # [    0.317286] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+vm-test-run-xyn-daos-smoke> machine # [    0.317408] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+vm-test-run-xyn-daos-smoke> machine # [    0.417113] Freeing SMP alternatives memory: 48K
+vm-test-run-xyn-daos-smoke> machine # [    0.417828] pid_max: default: 32768 minimum: 301
+vm-test-run-xyn-daos-smoke> machine # [    0.424350] LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima
+vm-test-run-xyn-daos-smoke> machine # [    0.426087] landlock: Up and running.
+vm-test-run-xyn-daos-smoke> machine # [    0.426194] Yama: becoming mindful.
+vm-test-run-xyn-daos-smoke> machine # [    0.426867] LSM support for eBPF active
+vm-test-run-xyn-daos-smoke> machine # [    0.428690] VFS: Disk quotas dquot_6.6.0
+vm-test-run-xyn-daos-smoke> machine # [    0.429081] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+vm-test-run-xyn-daos-smoke> machine # [    0.429999] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    0.430230] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    0.556593] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+vm-test-run-xyn-daos-smoke> machine # [    0.566693] Performance Events: PMU not available due to virtualization, using software events only.
+vm-test-run-xyn-daos-smoke> machine # [    0.567650] signal: max sigframe size: 3632
+vm-test-run-xyn-daos-smoke> machine # [    0.569129] rcu: Hierarchical SRCU implementation.
+vm-test-run-xyn-daos-smoke> machine # [    0.569256] rcu:       Max phase no-delay instances is 400.
+vm-test-run-xyn-daos-smoke> machine # [    0.571426] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+vm-test-run-xyn-daos-smoke> machine # [    0.575540] NMI watchdog: Perf NMI watchdog permanently disabled
+vm-test-run-xyn-daos-smoke> machine # [    0.578376] smp: Bringing up secondary CPUs ...
+vm-test-run-xyn-daos-smoke> machine # [    0.582121] smpboot: x86: Booting SMP configuration:
+vm-test-run-xyn-daos-smoke> machine # [    0.582247] .... node  #0, CPUs:      #1 #2 #3
+vm-test-run-xyn-daos-smoke> machine # [    0.810706] smp: Brought up 1 node, 4 CPUs
+vm-test-run-xyn-daos-smoke> machine # [    0.811028] smpboot: Total of 4 processors activated (32891.45 BogoMIPS)
+vm-test-run-xyn-daos-smoke> machine # [    0.819359] Memory: 2922228K/3145176K available (18230K kernel code, 5433K rwdata, 13696K rodata, 6724K init, 3980K bss, 209704K reserved, 0K cma-reserved)
+vm-test-run-xyn-daos-smoke> machine # [    0.829150] devtmpfs: initialized
+vm-test-run-xyn-daos-smoke> machine # [    0.833251] x86/mm: Memory block size: 128MB
+vm-test-run-xyn-daos-smoke> machine # [    0.844977] posixtimers hash table entries: 2048 (order: 3, 32768 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    0.845377] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+vm-test-run-xyn-daos-smoke> machine # [    0.848543] pinctrl core: initialized pinctrl subsystem
+vm-test-run-xyn-daos-smoke> machine # [    0.855253] PM: RTC time: 05:30:41, date: 2026-12-20
+vm-test-run-xyn-daos-smoke> machine # [    0.868255] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+vm-test-run-xyn-daos-smoke> machine # [    0.871551] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+vm-test-run-xyn-daos-smoke> machine # [    0.872375] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+vm-test-run-xyn-daos-smoke> machine # [    0.873720] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+vm-test-run-xyn-daos-smoke> machine # [    0.874137] audit: initializing netlink subsys (disabled)
+vm-test-run-xyn-daos-smoke> machine # [    0.876090] audit: type=2000 audit(1797744640.588:1): state=initialized audit_enabled=0 res=1
+vm-test-run-xyn-daos-smoke> machine # [    0.879029] thermal_sys: Registered thermal governor 'fair_share'
+vm-test-run-xyn-daos-smoke> machine # [    0.879029] thermal_sys: Registered thermal governor 'bang_bang'
+vm-test-run-xyn-daos-smoke> machine # [    0.879119] thermal_sys: Registered thermal governor 'step_wise'
+vm-test-run-xyn-daos-smoke> machine # [    0.879377] thermal_sys: Registered thermal governor 'user_space'
+vm-test-run-xyn-daos-smoke> machine # [    0.879485] thermal_sys: Registered thermal governor 'power_allocator'
+vm-test-run-xyn-daos-smoke> machine # [    0.880995] cpuidle: using governor menu
+vm-test-run-xyn-daos-smoke> machine # [    0.882370] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+vm-test-run-xyn-daos-smoke> machine # [    0.884838] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+vm-test-run-xyn-daos-smoke> machine # [    0.885357] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+vm-test-run-xyn-daos-smoke> machine # [    0.887765] PCI: Using configuration type 1 for base access
+vm-test-run-xyn-daos-smoke> machine # [    0.888632] mtrr: your CPUs had inconsistent fixed MTRR settings
+vm-test-run-xyn-daos-smoke> machine # [    0.888971] mtrr: your CPUs had inconsistent variable MTRR settings
+vm-test-run-xyn-daos-smoke> machine # [    0.889123] mtrr: your CPUs had inconsistent MTRRdefType settings
+vm-test-run-xyn-daos-smoke> machine # [    0.889231] mtrr: probably your BIOS does not setup all CPUs.
+vm-test-run-xyn-daos-smoke> machine # [    0.889333] mtrr: corrected configuration.
+vm-test-run-xyn-daos-smoke> machine # [    0.891126] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+vm-test-run-xyn-daos-smoke> machine # [    0.895558] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+vm-test-run-xyn-daos-smoke> machine # [    0.895558] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+vm-test-run-xyn-daos-smoke> machine # [    0.895558] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+vm-test-run-xyn-daos-smoke> machine # [    0.895747] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+vm-test-run-xyn-daos-smoke> machine # [    0.915451] ACPI: Added _OSI(Module Device)
+vm-test-run-xyn-daos-smoke> machine # [    0.915608] ACPI: Added _OSI(Processor Device)
+vm-test-run-xyn-daos-smoke> machine # [    0.915694] ACPI: Added _OSI(Processor Aggregator Device)
+vm-test-run-xyn-daos-smoke> machine # [    0.930530] ACPI: 1 ACPI AML tables successfully acquired and loaded
+vm-test-run-xyn-daos-smoke> machine # [    0.944045] ACPI: Interpreter enabled
+vm-test-run-xyn-daos-smoke> machine # [    0.944829] ACPI: PM: (supports S0 S3 S4 S5)
+vm-test-run-xyn-daos-smoke> machine # [    0.945005] ACPI: Using IOAPIC for interrupt routing
+vm-test-run-xyn-daos-smoke> machine # [    0.947980] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+vm-test-run-xyn-daos-smoke> machine # [    0.948309] PCI: Using E820 reservations for host bridge windows
+vm-test-run-xyn-daos-smoke> machine # [    0.950085] ACPI: Enabled 2 GPEs in block 00 to 3F
+vm-test-run-xyn-daos-smoke> machine # [    0.980701] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+vm-test-run-xyn-daos-smoke> machine # [    0.981335] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+vm-test-run-xyn-daos-smoke> machine # [    0.984156] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+vm-test-run-xyn-daos-smoke> machine # [    0.985037] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability]
+vm-test-run-xyn-daos-smoke> machine # [    0.988680] PCI host bridge to bus 0000:00
+vm-test-run-xyn-daos-smoke> machine # [    0.989043] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+vm-test-run-xyn-daos-smoke> machine # [    0.989218] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+vm-test-run-xyn-daos-smoke> machine # [    0.989329] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+vm-test-run-xyn-daos-smoke> machine # [    0.989490] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+vm-test-run-xyn-daos-smoke> machine # [    0.989713] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+vm-test-run-xyn-daos-smoke> machine # [    0.989958] pci_bus 0000:00: root bus resource [mem 0xc000000000-0xc7ffffffff window]
+vm-test-run-xyn-daos-smoke> machine # [    0.990187] pci_bus 0000:00: root bus resource [bus 00-ff]
+vm-test-run-xyn-daos-smoke> machine # [    0.993733] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    0.997974] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    0.999066] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+vm-test-run-xyn-daos-smoke> machine # [    0.999252] pci 0000:00:01.0: BAR 2 [mem 0xfebd0000-0xfebd0fff]
+vm-test-run-xyn-daos-smoke> machine # [    0.999378] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.000381] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+vm-test-run-xyn-daos-smoke> machine # [    1.001466] pci 0000:00:02.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.004003] pci 0000:00:02.0: BAR 0 [io  0xc100-0xc11f]
+vm-test-run-xyn-daos-smoke> machine # [    1.004168] pci 0000:00:02.0: BAR 1 [mem 0xfebd1000-0xfebd1fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.004467] pci 0000:00:02.0: BAR 4 [mem 0xc000000000-0xc000003fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.005036] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.005818] pci 0000:00:03.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.008938] pci 0000:00:03.0: BAR 0 [io  0xc120-0xc13f]
+vm-test-run-xyn-daos-smoke> machine # [    1.009041] pci 0000:00:03.0: BAR 1 [mem 0xfebd2000-0xfebd2fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.009193] pci 0000:00:03.0: BAR 4 [mem 0xc000004000-0xc000007fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.010982] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.012938] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
+vm-test-run-xyn-daos-smoke> machine # [    1.013960] pci 0000:00:04.0: BAR 1 [mem 0xfebd3000-0xfebd3fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.014066] pci 0000:00:04.0: BAR 4 [mem 0xc000008000-0xc00000bfff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.014793] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.016938] pci 0000:00:05.0: BAR 0 [io  0xc140-0xc15f]
+vm-test-run-xyn-daos-smoke> machine # [    1.018028] pci 0000:00:05.0: BAR 1 [mem 0xfebd4000-0xfebd4fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.018195] pci 0000:00:05.0: BAR 4 [mem 0xc00000c000-0xc00000ffff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.018311] pci 0000:00:05.0: ROM [mem 0xfeb80000-0xfebbffff pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.019673] pci 0000:00:06.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.020938] pci 0000:00:06.0: BAR 1 [mem 0xfebd5000-0xfebd5fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.021159] pci 0000:00:06.0: BAR 4 [mem 0xc000010000-0xc000013fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.023233] pci 0000:00:07.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.024627] pci 0000:00:07.0: BAR 1 [mem 0xfebd6000-0xfebd6fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.025042] pci 0000:00:07.0: BAR 4 [mem 0xc000014000-0xc000017fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.025716] pci 0000:00:08.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.027967] pci 0000:00:08.0: BAR 1 [mem 0xfebd7000-0xfebd7fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.028097] pci 0000:00:08.0: BAR 4 [mem 0xc000018000-0xc00001bfff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.028938] pci 0000:00:09.0: [1af4:105a] type 00 class 0x018000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.030938] pci 0000:00:09.0: BAR 1 [mem 0xfebd8000-0xfebd8fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.031956] pci 0000:00:09.0: BAR 4 [mem 0xc00001c000-0xc00001ffff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.032588] pci 0000:00:0a.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.034810] pci 0000:00:0a.0: BAR 0 [io  0xc080-0xc0bf]
+vm-test-run-xyn-daos-smoke> machine # [    1.035028] pci 0000:00:0a.0: BAR 1 [mem 0xfebd9000-0xfebd9fff]
+vm-test-run-xyn-daos-smoke> machine # [    1.035520] pci 0000:00:0a.0: BAR 4 [mem 0xc000020000-0xc000023fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.036563] pci 0000:00:0b.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.038938] pci 0000:00:0b.0: BAR 0 [io  0xc160-0xc17f]
+vm-test-run-xyn-daos-smoke> machine # [    1.038938] pci 0000:00:0b.0: BAR 1 [mem 0xfebda000-0xfebdafff]
+vm-test-run-xyn-daos-smoke> machine # [    1.038938] pci 0000:00:0b.0: BAR 4 [mem 0xc000024000-0xc000027fff 64bit pref]
+vm-test-run-xyn-daos-smoke> machine # [    1.040608] pci 0000:00:1d.0: [8086:2934] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.041517] pci 0000:00:1d.0: BAR 4 [io  0xc180-0xc19f]
+vm-test-run-xyn-daos-smoke> machine # [    1.043071] pci 0000:00:1d.1: [8086:2935] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.043977] pci 0000:00:1d.1: BAR 4 [io  0xc1a0-0xc1bf]
+vm-test-run-xyn-daos-smoke> machine # [    1.044639] pci 0000:00:1d.2: [8086:2936] type 00 class 0x0c0300 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.046256] pci 0000:00:1d.2: BAR 4 [io  0xc1c0-0xc1df]
+vm-test-run-xyn-daos-smoke> machine # [    1.047062] pci 0000:00:1d.7: [8086:293a] type 00 class 0x0c0320 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.047852] pci 0000:00:1d.7: BAR 0 [mem 0xfebdb000-0xfebdbfff]
+vm-test-run-xyn-daos-smoke> machine # [    1.050046] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.051042] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+vm-test-run-xyn-daos-smoke> machine # [    1.051693] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.052980] pci 0000:00:1f.2: BAR 4 [io  0xc1e0-0xc1ff]
+vm-test-run-xyn-daos-smoke> machine # [    1.053105] pci 0000:00:1f.2: BAR 5 [mem 0xfebdc000-0xfebdcfff]
+vm-test-run-xyn-daos-smoke> machine # [    1.054502] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+vm-test-run-xyn-daos-smoke> machine # [    1.055270] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+vm-test-run-xyn-daos-smoke> machine # [    1.059982] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+vm-test-run-xyn-daos-smoke> machine # [    1.060697] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+vm-test-run-xyn-daos-smoke> machine # [    1.061224] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+vm-test-run-xyn-daos-smoke> machine # [    1.061817] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+vm-test-run-xyn-daos-smoke> machine # [    1.063415] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+vm-test-run-xyn-daos-smoke> machine # [    1.064323] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+vm-test-run-xyn-daos-smoke> machine # [    1.065302] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+vm-test-run-xyn-daos-smoke> machine # [    1.066072] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+vm-test-run-xyn-daos-smoke> machine # [    1.066316] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+vm-test-run-xyn-daos-smoke> machine # [    1.066553] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+vm-test-run-xyn-daos-smoke> machine # [    1.066798] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+vm-test-run-xyn-daos-smoke> machine # [    1.067033] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+vm-test-run-xyn-daos-smoke> machine # [    1.067209] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+vm-test-run-xyn-daos-smoke> machine # [    1.067427] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+vm-test-run-xyn-daos-smoke> machine # [    1.067673] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+vm-test-run-xyn-daos-smoke> machine # [    1.068034] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+vm-test-run-xyn-daos-smoke> machine # [    1.073299] iommu: Default domain type: Translated
+vm-test-run-xyn-daos-smoke> machine # [    1.073981] iommu: DMA domain TLB invalidation policy: lazy mode
+vm-test-run-xyn-daos-smoke> machine # [    1.076378] ACPI: bus type USB registered
+vm-test-run-xyn-daos-smoke> machine # [    1.076984] usbcore: registered new interface driver usbfs
+vm-test-run-xyn-daos-smoke> machine # [    1.077388] usbcore: registered new interface driver hub
+vm-test-run-xyn-daos-smoke> machine # [    1.077631] usbcore: registered new device driver usb
+vm-test-run-xyn-daos-smoke> machine # [    1.087597] NetLabel: Initializing
+vm-test-run-xyn-daos-smoke> machine # [    1.087738] NetLabel:  domain hash size = 128
+vm-test-run-xyn-daos-smoke> machine # [    1.087969] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+vm-test-run-xyn-daos-smoke> machine # [    1.088993] NetLabel:  unlabeled traffic allowed by default
+vm-test-run-xyn-daos-smoke> machine # [    1.089165] PCI: Using ACPI for IRQ routing
+vm-test-run-xyn-daos-smoke> machine # [    1.094661] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+vm-test-run-xyn-daos-smoke> machine # [    1.094757] pci 0000:00:01.0: vgaarb: bridge control possible
+vm-test-run-xyn-daos-smoke> machine # [    1.094938] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+vm-test-run-xyn-daos-smoke> machine # [    1.096008] vgaarb: loaded
+vm-test-run-xyn-daos-smoke> machine # [    1.096342] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+vm-test-run-xyn-daos-smoke> machine # [    1.096426] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+vm-test-run-xyn-daos-smoke> machine # [    1.102228] clocksource: Switched to clocksource tsc-early
+vm-test-run-xyn-daos-smoke> machine # [    1.108842] pnp: PnP ACPI init
+vm-test-run-xyn-daos-smoke> machine # [    1.110850] ACPI: IRQ 4 override to edge(!), high(!)
+vm-test-run-xyn-daos-smoke> machine # [    1.111999] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+vm-test-run-xyn-daos-smoke> machine # [    1.114239] pnp: PnP ACPI: found 5 devices
+vm-test-run-xyn-daos-smoke> machine # [    1.148140] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+vm-test-run-xyn-daos-smoke> machine # [    1.148805] clocksource: Switched to clocksource acpi_pm
+vm-test-run-xyn-daos-smoke> machine # [    1.152018] NET: Registered PF_INET protocol family
+vm-test-run-xyn-daos-smoke> machine # [    1.154371] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.199842] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.200298] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.201080] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.202203] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.202588] TCP: Hash tables configured (established 32768 bind 32768)
+vm-test-run-xyn-daos-smoke> machine # [    1.203927] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.204435] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.204906] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+vm-test-run-xyn-daos-smoke> machine # [    1.206110] NET: Registered PF_UNIX/PF_LOCAL protocol family
+vm-test-run-xyn-daos-smoke> machine # [    1.206603] NET: Registered PF_XDP protocol family
+vm-test-run-xyn-daos-smoke> machine # [    1.207247] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+vm-test-run-xyn-daos-smoke> machine # [    1.207414] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+vm-test-run-xyn-daos-smoke> machine # [    1.207522] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+vm-test-run-xyn-daos-smoke> machine # [    1.207973] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+vm-test-run-xyn-daos-smoke> machine # [    1.208082] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+vm-test-run-xyn-daos-smoke> machine # [    1.208186] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xc7ffffffff window]
+vm-test-run-xyn-daos-smoke> machine # [    1.211977] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+vm-test-run-xyn-daos-smoke> machine # [    1.218101] ACPI: \_SB_.GSIB: Enabled at IRQ 17
+vm-test-run-xyn-daos-smoke> machine # [    1.221334] ACPI: \_SB_.GSIC: Enabled at IRQ 18
+vm-test-run-xyn-daos-smoke> machine # [    1.224817] ACPI: \_SB_.GSID: Enabled at IRQ 19
+vm-test-run-xyn-daos-smoke> machine # [    1.227733] PCI: CLS 0 bytes, default 64
+vm-test-run-xyn-daos-smoke> machine # [    1.228341] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+vm-test-run-xyn-daos-smoke> machine # [    1.228635] software IO TLB: mapped [mem 0x000000007a453000-0x000000007e453000] (64MB)
+vm-test-run-xyn-daos-smoke> machine # [    1.231114] Trying to unpack rootfs image as initramfs...
+vm-test-run-xyn-daos-smoke> machine # [    1.287069] Initialise system trusted keyrings
+vm-test-run-xyn-daos-smoke> machine # [    1.289891] Key type blacklist registered
+vm-test-run-xyn-daos-smoke> machine # [    1.291231] workingset: timestamp_bits=40 max_order=20 bucket_order=0
+vm-test-run-xyn-daos-smoke> machine # [    1.295154] integrity: Platform Keyring initialized
+vm-test-run-xyn-daos-smoke> machine # [    1.295815] integrity: Machine keyring initialized
+vm-test-run-xyn-daos-smoke> machine # [    1.333932] Key type asymmetric registered
+vm-test-run-xyn-daos-smoke> machine # [    1.334245] Asymmetric key parser 'x509' registered
+vm-test-run-xyn-daos-smoke> machine # [    1.335105] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+vm-test-run-xyn-daos-smoke> machine # [    1.336281] io scheduler mq-deadline registered
+vm-test-run-xyn-daos-smoke> machine # [    1.336456] io scheduler kyber registered
+vm-test-run-xyn-daos-smoke> machine # [    1.346356] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+vm-test-run-xyn-daos-smoke> machine # [    1.349847] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+vm-test-run-xyn-daos-smoke> machine # [    1.356311] Linux agpgart interface v0.103
+vm-test-run-xyn-daos-smoke> machine # [    1.357265] ACPI: bus type drm_connector registered
+vm-test-run-xyn-daos-smoke> machine # [    1.364320] usbcore: registered new interface driver usbserial_generic
+vm-test-run-xyn-daos-smoke> machine # [    1.365059] usbserial: USB Serial support registered for generic
+vm-test-run-xyn-daos-smoke> machine # [    1.365276] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+vm-test-run-xyn-daos-smoke> machine # [    1.367703] drop_monitor: Initializing network drop monitor service
+vm-test-run-xyn-daos-smoke> machine # [    1.368702] NET: Registered PF_INET6 protocol family
+vm-test-run-xyn-daos-smoke> machine # [    1.376877] Segment Routing with IPv6
+vm-test-run-xyn-daos-smoke> machine # [    1.377201] In-situ OAM (IOAM) with IPv6
+vm-test-run-xyn-daos-smoke> machine # [    1.381997] IPI shorthand broadcast: enabled
+vm-test-run-xyn-daos-smoke> machine # [    1.396974] sched_clock: Marking stable (1369139751, 27327711)->(1409289382, -12821920)
+vm-test-run-xyn-daos-smoke> machine # [    1.400202] registered taskstats version 1
+vm-test-run-xyn-daos-smoke> machine # [    1.402181] Loading compiled-in X.509 certificates
+vm-test-run-xyn-daos-smoke> machine # [    1.431542] Demotion targets for Node 0: null
+vm-test-run-xyn-daos-smoke> machine # [    1.433006] Key type .fscrypt registered
+vm-test-run-xyn-daos-smoke> machine # [    1.433131] Key type fscrypt-provisioning registered
+vm-test-run-xyn-daos-smoke> machine # [    1.434854] ima: No TPM chip found, activating TPM-bypass!
+vm-test-run-xyn-daos-smoke> machine # [    1.435080] ima: Allocated hash algorithm: sha1
+vm-test-run-xyn-daos-smoke> machine # [    1.436771] ima: No architecture policies found
+vm-test-run-xyn-daos-smoke> machine # [    1.439781] PM:   Magic number: 6:546:517
+vm-test-run-xyn-daos-smoke> machine # [    1.442997] RAS: Correctable Errors collector initialized.
+vm-test-run-xyn-daos-smoke> machine # [    1.456809] clk: Disabling unused clocks
+vm-test-run-xyn-daos-smoke> machine # [    1.457330] PM: genpd: Disabling unused power domains
+vm-test-run-xyn-daos-smoke> machine # [    2.114537] Freeing initrd memory: 28148K
+vm-test-run-xyn-daos-smoke> machine # [    2.162004] Freeing unused decrypted memory: 2028K
+vm-test-run-xyn-daos-smoke> machine # [    2.246235] tsc: Refined TSC clocksource calibration: 4110.006 MHz
+vm-test-run-xyn-daos-smoke> machine # [    2.246863] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x3b3e4b218b8, max_idle_ns: 440795337666 ns
+vm-test-run-xyn-daos-smoke> machine # [    2.391349] Freeing unused kernel image (initmem) memory: 6724K
+vm-test-run-xyn-daos-smoke> machine # [    2.391828] Write protecting the kernel read-only data: 32768k
+vm-test-run-xyn-daos-smoke> machine # [    2.393961] Freeing unused kernel image (text/rodata gap) memory: 200K
+vm-test-run-xyn-daos-smoke> machine # [    2.395335] Freeing unused kernel image (rodata/data gap) memory: 640K
+vm-test-run-xyn-daos-smoke> machine # [    2.486810] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+vm-test-run-xyn-daos-smoke> machine # [    2.488097] Run /init as init process
+vm-test-run-xyn-daos-smoke> machine # [    2.620972] autofs4: module verification failed: signature and/or required key missing - tainting kernel
+vm-test-run-xyn-daos-smoke> machine # [    2.631217] systemd[1]: Inserted module 'autofs4'
+vm-test-run-xyn-daos-smoke> machine # [    2.744021] fuse: init (API version 7.45)
+vm-test-run-xyn-daos-smoke> machine # [    2.784490] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+vm-test-run-xyn-daos-smoke> machine # [    2.788767] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+vm-test-run-xyn-daos-smoke> machine # [    2.800445] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+vm-test-run-xyn-daos-smoke> machine # [    2.802470] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+vm-test-run-xyn-daos-smoke> machine # [    2.807126] clocksource: timekeeping watchdog on CPU0: Marking clocksource 'tsc' as unstable because the skew is too large:
+vm-test-run-xyn-daos-smoke> machine # [    2.807716] clocksource:                       'hpet' wd_nsec: 495854010 wd_now: f114645 wd_last: c1ca94c mask: ffffffff
+vm-test-run-xyn-daos-smoke> machine # [    2.807902] clocksource:                       'tsc' cs_nsec: 503473331 cs_now: 3f86363b7 cs_last: 37d0cb573 mask: ffffffffffffffff
+vm-test-run-xyn-daos-smoke> machine # [    2.809449] clocksource:                       Clocksource 'tsc' skewed 7619321 ns (7 ms) over watchdog 'hpet' interval of 495854010 ns (495 ms)
+vm-test-run-xyn-daos-smoke> machine # [    2.809724] clocksource:                       'acpi_pm' (not 'tsc') is current clocksource.
+vm-test-run-xyn-daos-smoke> machine # [    2.809920] tsc: Marking TSC unstable due to clocksource watchdog
+vm-test-run-xyn-daos-smoke> machine # [    2.810431] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+vm-test-run-xyn-daos-smoke> machine # [    2.813231] sched_clock: Marking unstable (2775323218, 27327711)<-(2823176798, -12821920)
+vm-test-run-xyn-daos-smoke> machine # [    2.803650] virtiofs virtio5: discovered new tag: nix-store
+vm-test-run-xyn-daos-smoke> machine # [    2.810732] virtiofs virtio5: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-daos-smoke> machine # [    2.819017] virtiofs virtio6: discovered new tag: shared
+vm-test-run-xyn-daos-smoke> machine # [    2.822022] virtiofs virtio6: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-daos-smoke> machine # [    2.826070] virtiofs virtio7: discovered new tag: xchg
+vm-test-run-xyn-daos-smoke> machine # [    2.828558] virtiofs virtio7: virtio_fs_setup_dax: No cache capability
+vm-test-run-xyn-daos-smoke> machine # [    2.911735] systemd[1]: Successfully made /usr/ read-only.
+vm-test-run-xyn-daos-smoke> machine # [    2.922158] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-xyn-daos-smoke> machine # [    2.922700] systemd[1]: Detected virtualization qemu.
+vm-test-run-xyn-daos-smoke> machine # [    2.923296] systemd[1]: Detected architecture x86-64.
+vm-test-run-xyn-daos-smoke> machine # [    2.923788] systemd[1]: Running in initrd.
+vm-test-run-xyn-daos-smoke> machine # [    2.929530] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-xyn-daos-smoke> machine # [    2.931651] systemd[1]: Hostname set to <machine>.
+vm-test-run-xyn-daos-smoke> machine # [    3.517860] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-xyn-daos-smoke> machine # [    3.786498] systemd[1]: Queued start job for default target Initrd Default Target.
+vm-test-run-xyn-daos-smoke> machine # [    3.821890] systemd[1]: Created slice Slice /system/modprobe.
+vm-test-run-xyn-daos-smoke> machine # [    3.824881] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-daos-smoke> machine # [    3.825741] systemd[1]: Expecting device /dev/disk/by-label/nixos...
+vm-test-run-xyn-daos-smoke> machine # [    3.826210] systemd[1]: Reached target Path Units.
+vm-test-run-xyn-daos-smoke> machine # [    3.826521] systemd[1]: Reached target Slice Units.
+vm-test-run-xyn-daos-smoke> machine # [    3.826780] systemd[1]: Reached target Swaps.
+vm-test-run-xyn-daos-smoke> machine # [    3.827007] systemd[1]: Reached target Timer Units.
+vm-test-run-xyn-daos-smoke> machine # [    3.829362] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-xyn-daos-smoke> machine # [    3.830729] systemd[1]: Listening on Journal Socket (/dev/log).
+vm-test-run-xyn-daos-smoke> machine # [    3.831371] systemd[1]: Listening on Journal Sockets.
+vm-test-run-xyn-daos-smoke> machine # [    3.832282] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [    3.833177] systemd[1]: Listening on udev Kernel Socket.
+vm-test-run-xyn-daos-smoke> machine # [    3.834162] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-xyn-daos-smoke> machine # [    3.834392] systemd[1]: Reached target Socket Units.
+vm-test-run-xyn-daos-smoke> machine # [    3.848169] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-xyn-daos-smoke> machine # [    3.854147] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-xyn-daos-smoke> machine # [    3.875694] systemd[1]: Starting Journal Service...
+vm-test-run-xyn-daos-smoke> machine # [    3.882959] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-xyn-daos-smoke> machine # [    3.883630] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [    3.897848] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-xyn-daos-smoke> machine # [    3.921290] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-xyn-daos-smoke> machine # [    3.931245] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    3.934252] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-xyn-daos-smoke> machine # [    3.941119] systemd[1]: Kernel Configuration File System skipped, unmet condition check ConditionPathExists=/sys/kernel/config
+vm-test-run-xyn-daos-smoke> machine # [    3.949913] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-xyn-daos-smoke> machine # [    4.017295] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-daos-smoke> machine # [    4.029082] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-xyn-daos-smoke> machine # [    4.033068] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+vm-test-run-xyn-daos-smoke> machine # [    4.034272] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+vm-test-run-xyn-daos-smoke> machine # [    4.037661] systemd-journald[111]: Collecting audit messages is disabled.
+vm-test-run-xyn-daos-smoke> machine # [    4.040966] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-xyn-daos-smoke> machine # [    4.047946] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-xyn-daos-smoke> machine # [    4.090947] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-xyn-daos-smoke> machine # [    4.092227] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [    4.093354] systemd[1]: Reached target Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [    4.102952] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-daos-smoke> machine # [    4.106134] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-xyn-daos-smoke> machine # [    4.196853] systemd[1]: Started Journal Service.
+vm-test-run-xyn-daos-smoke> machine # [    4.170801] systemd-modules-load[112]: Using 4 probe threads
+vm-test-run-xyn-daos-smoke> machine # [    4.190805] systemd-modules-load[112]: Inserted module 'virtio_balloon'
+vm-test-run-xyn-daos-smoke> machine # [    4.195724] systemd-modules-load[112]: Inserted module 'virtio_gpu'
+vm-test-run-xyn-daos-smoke> machine # [    4.199638] systemd-modules-load[112]: Inserted module 'dm_mod'
+vm-test-run-xyn-daos-smoke> machine # [    4.202487] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-xyn-daos-smoke> machine # [    4.210570] systemd-udevd[122]: Using default interface naming scheme 'v261'.
+vm-test-run-xyn-daos-smoke> machine # [    4.245864] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-xyn-daos-smoke> machine # [    4.311351] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-daos-smoke> machine # [    4.522794] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-xyn-daos-smoke> machine # [    4.559341] systemd[1]: Reached target System Initialization.
+vm-test-run-xyn-daos-smoke> machine # [    4.560856] systemd[1]: Reached target Basic System.
+vm-test-run-xyn-daos-smoke> machine # [    4.928316] virtio_blk virtio2: 4/0/0 default/read/poll queues
+vm-test-run-xyn-daos-smoke> machine # [    4.963343] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+vm-test-run-xyn-daos-smoke> machine # [    4.965276] virtio_blk virtio2: [vda] 2097152 512-byte logical blocks (1.07 GB/1.00 GiB)
+vm-test-run-xyn-daos-smoke> machine # [    4.968694] uhci_hcd 0000:00:1d.0: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.012068] uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 1
+vm-test-run-xyn-daos-smoke> machine # [    5.013296] uhci_hcd 0000:00:1d.0: detected 2 ports
+vm-test-run-xyn-daos-smoke> machine # [    5.015792] serio: i8042 KBD port at 0x60,0x64 irq 1
+vm-test-run-xyn-daos-smoke> machine # [    5.016190] serio: i8042 AUX port at 0x60,0x64 irq 12
+vm-test-run-xyn-daos-smoke> machine # [    5.029900] SCSI subsystem initialized
+vm-test-run-xyn-daos-smoke> machine # [    5.041615] uhci_hcd 0000:00:1d.0: irq 16, io port 0x0000c180
+vm-test-run-xyn-daos-smoke> machine # [    5.045357] usb usb1: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-daos-smoke> machine # [    5.045688] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-daos-smoke> machine # [    5.045821] usb usb1: Product: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.045927] usb usb1: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-daos-smoke> machine # [    5.046034] usb usb1: SerialNumber: 0000:00:1d.0
+vm-test-run-xyn-daos-smoke> machine # [    5.057595] hub 1-0:1.0: USB hub found
+vm-test-run-xyn-daos-smoke> machine # [    5.071735] hub 1-0:1.0: 2 ports detected
+vm-test-run-xyn-daos-smoke> machine # [    5.108685] ehci-pci 0000:00:1d.7: EHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.108900] ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 2
+vm-test-run-xyn-daos-smoke> machine # [    5.111879] ehci-pci 0000:00:1d.7: irq 19, io mem 0xfebdb000
+vm-test-run-xyn-daos-smoke> machine # [    5.118727] ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00
+vm-test-run-xyn-daos-smoke> machine # [    5.119322] usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+vm-test-run-xyn-daos-smoke> machine # [    5.120025] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-daos-smoke> machine # [    5.120139] usb usb2: Product: EHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.120201] usb usb2: Manufacturer: Linux 6.18.65 ehci_hcd
+vm-test-run-xyn-daos-smoke> machine # [    5.120390] usb usb2: SerialNumber: 0000:00:1d.7
+vm-test-run-xyn-daos-smoke> machine # [    5.122769] hub 2-0:1.0: USB hub found
+vm-test-run-xyn-daos-smoke> machine # [    5.123305] hub 2-0:1.0: 6 ports detected
+vm-test-run-xyn-daos-smoke> machine # [    5.108335] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-daos-smoke> machine # [    5.146153] hub 1-0:1.0: USB hub found
+vm-test-run-xyn-daos-smoke> machine # [    5.146552] hub 1-0:1.0: 2 ports detected
+vm-test-run-xyn-daos-smoke> machine # [    5.147734] uhci_hcd 0000:00:1d.1: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.148198] uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 3
+vm-test-run-xyn-daos-smoke> machine # [    5.148382] uhci_hcd 0000:00:1d.1: detected 2 ports
+vm-test-run-xyn-daos-smoke> machine # [    5.158739] uhci_hcd 0000:00:1d.1: irq 17, io port 0x0000c1a0
+vm-test-run-xyn-daos-smoke> machine # [    5.162567] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-daos-smoke> machine # [    5.162737] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-daos-smoke> machine # [    5.162857] usb usb3: Product: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.162950] usb usb3: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-daos-smoke> machine # [    5.163015] usb usb3: SerialNumber: 0000:00:1d.1
+vm-test-run-xyn-daos-smoke> machine # [    5.172063] hub 3-0:1.0: USB hub found
+vm-test-run-xyn-daos-smoke> machine # [    5.174294] hub 3-0:1.0: 2 ports detected
+vm-test-run-xyn-daos-smoke> machine # [    5.196180] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+vm-test-run-xyn-daos-smoke> machine # [    5.216027] uhci_hcd 0000:00:1d.2: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.216222] uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 4
+vm-test-run-xyn-daos-smoke> machine # [    5.216369] uhci_hcd 0000:00:1d.2: detected 2 ports
+vm-test-run-xyn-daos-smoke> machine # [    5.225954] uhci_hcd 0000:00:1d.2: irq 18, io port 0x0000c1c0
+vm-test-run-xyn-daos-smoke> machine # [    5.228291] usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.18
+vm-test-run-xyn-daos-smoke> machine # [    5.228628] usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+vm-test-run-xyn-daos-smoke> machine # [    5.229261] usb usb4: Product: UHCI Host Controller
+vm-test-run-xyn-daos-smoke> machine # [    5.230498] usb usb4: Manufacturer: Linux 6.18.65 uhci_hcd
+vm-test-run-xyn-daos-smoke> machine # [    5.230839] usb usb4: SerialNumber: 0000:00:1d.2
+vm-test-run-xyn-daos-smoke> machine # [    5.213415] (udev-worker)[145]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-xyn-daos-smoke> machine # [    5.214981] (udev-worker)[145]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-daos-smoke> machine # [    5.222773] (udev-worker)[133]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-daos-smoke> machine # [    5.250950] hub 4-0:1.0: USB hub found
+vm-test-run-xyn-daos-smoke> machine # [    5.251202] hub 4-0:1.0: 2 ports detected
+vm-test-run-xyn-daos-smoke> machine # [    5.234349] systemd-vconsole-setup[175]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-xyn-daos-smoke> machine # [    5.240698] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-xyn-daos-smoke> machine # [    5.304216] systemd[1]: Found device /dev/disk/by-label/nixos.
+vm-test-run-xyn-daos-smoke> machine # [    5.313584] systemd[1]: Reached target Initrd Root Device.
+vm-test-run-xyn-daos-smoke> machine # [    5.322017] systemd[1]: Starting File System Check on /dev/disk/by-label/nixos...
+vm-test-run-xyn-daos-smoke> machine # [    5.360992] usb 2-1: new high-speed USB device number 2 using ehci-pci
+vm-test-run-xyn-daos-smoke> machine # [    5.363208] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+vm-test-run-xyn-daos-smoke> machine # [    5.363396] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+vm-test-run-xyn-daos-smoke> machine # [    5.364178] ahci 0000:00:1f.2: flags: 64bit ncq only
+vm-test-run-xyn-daos-smoke> machine # [    5.372227] scsi host0: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.375925] scsi host1: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.387850] scsi host2: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.390123] scsi host3: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.393881] scsi host4: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.398153] scsi host5: ahci
+vm-test-run-xyn-daos-smoke> machine # [    5.399114] ata1: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc100 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.399337] ata2: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc180 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.399715] ata3: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc200 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.399831] ata4: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc280 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.399943] ata5: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc300 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.400046] ata6: SATA max UDMA/133 abar m4096@0xfebdc000 port 0xfebdc380 irq 50 lpm-pol 1
+vm-test-run-xyn-daos-smoke> machine # [    5.445964] systemd-fsck[209]: nixos: clean, 12/65536 files, 13019/262144 blocks
+vm-test-run-xyn-daos-smoke> machine # [    5.470989] systemd[1]: Finished File System Check on /dev/disk/by-label/nixos.
+vm-test-run-xyn-daos-smoke> machine # [    5.505192] usb 2-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+vm-test-run-xyn-daos-smoke> machine # [    5.506074] usb 2-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+vm-test-run-xyn-daos-smoke> machine # [    5.506191] usb 2-1: Product: QEMU USB Tablet
+vm-test-run-xyn-daos-smoke> machine # [    5.506249] usb 2-1: Manufacturer: QEMU
+vm-test-run-xyn-daos-smoke> machine # [    5.506719] usb 2-1: SerialNumber: 28754-0000:00:1d.7-1
+vm-test-run-xyn-daos-smoke> machine # [    5.574570] hid: raw HID events driver (C) Jiri Kosina
+vm-test-run-xyn-daos-smoke> machine # [    5.719854] ata2: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.721697] ata1: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.723083] ata6: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.725181] ata4: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.725547] ata5: SATA link down (SStatus 0 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.726329] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+vm-test-run-xyn-daos-smoke> machine # [    5.729170] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+vm-test-run-xyn-daos-smoke> machine # [    5.729387] ata3.00: applying bridge limits
+vm-test-run-xyn-daos-smoke> machine # [    5.730869] ata3.00: configured for UDMA/100
+vm-test-run-xyn-daos-smoke> machine # [    5.736545] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+vm-test-run-xyn-daos-smoke> machine # [    5.789030] usbcore: registered new interface driver usbhid
+vm-test-run-xyn-daos-smoke> machine # [    5.789205] usbhid: USB HID core driver
+vm-test-run-xyn-daos-smoke> machine # [    5.820327] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:1d.7/usb2/2-1/2-1:1.0/0003:0627:0001.0001/input/input2
+vm-test-run-xyn-daos-smoke> machine # [    5.822635] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:1d.7-1/input0
+vm-test-run-xyn-daos-smoke> machine # [    5.845583] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+vm-test-run-xyn-daos-smoke> machine # [    5.865113] cdrom: Uniform CD-ROM driver Revision: 3.20
+vm-test-run-xyn-daos-smoke> machine # [    5.886723] systemd[1]: Mounting /sysroot...
+vm-test-run-xyn-daos-smoke> machine # [    6.400653] EXT4-fs (vda): mounted filesystem 6978e549-fd94-4c22-8000-a0bc38bbf2f8 r/w with ordered data mode. Quota mode: none.
+vm-test-run-xyn-daos-smoke> machine # [    6.385692] systemd[1]: Mounted /sysroot.
+vm-test-run-xyn-daos-smoke> machine # [    6.388158] systemd[1]: Reached target Initrd Root File System.
+vm-test-run-xyn-daos-smoke> machine # [    6.408017] systemd[1]: Mounting /sysroot/nix/.ro-store...
+vm-test-run-xyn-daos-smoke> machine # [    6.414699] systemd[1]: Mounting /sysroot/nix/.rw-store...
+vm-test-run-xyn-daos-smoke> machine # [    6.422390] systemd[1]: Mounting /sysroot/run...
+vm-test-run-xyn-daos-smoke> machine # [    6.433747] systemd[1]: Mounting /sysroot/tmp/shared...
+vm-test-run-xyn-daos-smoke> machine # [    6.448847] systemd[1]: Mounting /sysroot/tmp/xchg...
+vm-test-run-xyn-daos-smoke> machine # [    6.458945] systemd[1]: Starting Mountpoints Configured in the Real Root...
+vm-test-run-xyn-daos-smoke> machine # [    6.473361] systemd[1]: Mounted /sysroot/nix/.rw-store.
+vm-test-run-xyn-daos-smoke> machine # [    6.475659] systemd[1]: Mounted /sysroot/run.
+vm-test-run-xyn-daos-smoke> machine # [    6.494457] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-xyn-daos-smoke> machine # [    6.506371] systemd[1]: Mounted /sysroot/nix/.ro-store.
+vm-test-run-xyn-daos-smoke> machine # [    6.510371] systemd[1]: Mounted /sysroot/tmp/shared.
+vm-test-run-xyn-daos-smoke> machine # [    6.513667] systemd-sysroot-fstab-check[228]: /sysroot should be mounted in the initrd, will request daemon-reload.
+vm-test-run-xyn-daos-smoke> machine # [    6.532255] systemd[1]: Mounted /sysroot/tmp/xchg.
+vm-test-run-xyn-daos-smoke> machine # [    6.536474] systemd[1]: Reload requested from client PID 228 ('systemd-sysroot') (unit initrd-parse-etc.service)...
+vm-test-run-xyn-daos-smoke> machine # [    6.539218] systemd[1]: Reloading...
+vm-test-run-xyn-daos-smoke> machine # [    6.909238] systemd[1]: Reloading finished in 368 ms.
+vm-test-run-xyn-daos-smoke> machine # [    6.945747] systemd-sysroot-fstab-check[228]: Requesting initrd-fs.target/start/replace...
+vm-test-run-xyn-daos-smoke> machine # [    6.954245] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    6.956257] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-xyn-daos-smoke> machine # [    6.968446] systemd-sysroot-fstab-check[228]: Requesting swap.target/start/replace...
+vm-test-run-xyn-daos-smoke> machine # [    6.977996] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-xyn-daos-smoke> machine # [    6.981170] systemd[1]: initrd-parse-etc.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    6.983512] systemd[1]: Finished Mountpoints Configured in the Real Root.
+vm-test-run-xyn-daos-smoke> machine # [    6.984580] systemd[1]: initrd-parse-etc.service: Triggering OnSuccess= dependencies.
+vm-test-run-xyn-daos-smoke> machine # [    7.028736] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.032281] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-xyn-daos-smoke> machine # [    7.042750] systemd[1]: Mounting /sysroot/nix/store...
+vm-test-run-xyn-daos-smoke> machine # [    7.147908] systemd[1]: Mounted /sysroot/nix/store.
+vm-test-run-xyn-daos-smoke> machine # [    7.152198] systemd[1]: Reached target Initrd File Systems.
+vm-test-run-xyn-daos-smoke> machine # [    7.160281] systemd[1]: Starting Find NixOS closure...
+vm-test-run-xyn-daos-smoke> machine # [    7.165533] systemd[1]: Starting Create Volatile Files and Directories in the Real Root...
+vm-test-run-xyn-daos-smoke> machine # [    7.222762] systemd[1]: Finished Create Volatile Files and Directories in the Real Root.
+vm-test-run-xyn-daos-smoke> machine # [    7.227983] systemd[1]: sysroot-run-credentials-systemd\x2dtmpfiles\x2dsetup\x2dsysroot.service.mount: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.310309] systemd[1]: Finished Find NixOS closure.
+vm-test-run-xyn-daos-smoke> machine # [    7.311949] systemd[1]: Reached target Initrd Default Target.
+vm-test-run-xyn-daos-smoke> machine # [    7.318468] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...
+vm-test-run-xyn-daos-smoke> machine # [    7.398620] systemd[1]: Stopped target Initrd Default Target.
+vm-test-run-xyn-daos-smoke> machine # [    7.400481] systemd[1]: Stopped target Basic System.
+vm-test-run-xyn-daos-smoke> machine # [    7.402540] systemd[1]: Stopped target Initrd Root Device.
+vm-test-run-xyn-daos-smoke> machine # [    7.403655] systemd[1]: Stopped target Path Units.
+vm-test-run-xyn-daos-smoke> machine # [    7.404515] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.405839] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-daos-smoke> machine # [    7.408510] systemd[1]: Stopped target Slice Units.
+vm-test-run-xyn-daos-smoke> machine # [    7.409316] systemd[1]: Stopped target Socket Units.
+vm-test-run-xyn-daos-smoke> machine # [    7.409883] systemd[1]: Stopped target System Initialization.
+vm-test-run-xyn-daos-smoke> machine # [    7.410945] systemd[1]: Stopped target Swaps.
+vm-test-run-xyn-daos-smoke> machine # [    7.412289] systemd[1]: Stopped target Timer Units.
+vm-test-run-xyn-daos-smoke> machine # [    7.413441] systemd[1]: dbus.socket: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.414013] systemd[1]: Closed D-Bus System Message Bus Socket.
+vm-test-run-xyn-daos-smoke> machine # [    7.415634] systemd[1]: initrd-find-nixos-closure.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.418350] systemd[1]: Stopped Find NixOS closure.
+vm-test-run-xyn-daos-smoke> machine # [    7.425194] systemd[1]: Starting rw-sysroot-nix-store.service...
+vm-test-run-xyn-daos-smoke> machine # [    7.426926] systemd[1]: systemd-sysctl.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.428676] systemd[1]: Stopped Apply Kernel Variables.
+vm-test-run-xyn-daos-smoke> machine # [    7.430357] systemd[1]: systemd-modules-load.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.432737] systemd[1]: Stopped Load Kernel Modules.
+vm-test-run-xyn-daos-smoke> machine # [    7.434520] systemd[1]: systemd-tmpfiles-setup-sysroot.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.436731] systemd[1]: Stopped Create Volatile Files and Directories in the Real Root.
+vm-test-run-xyn-daos-smoke> machine # [    7.438818] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.441529] systemd[1]: Stopped Create System Files and Directories.
+vm-test-run-xyn-daos-smoke> machine # [    7.444342] systemd[1]: Stopped target Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [    7.446018] systemd[1]: Stopped target Preparation for Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [    7.448408] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.450692] systemd[1]: Stopped Coldplug All udev Devices.
+vm-test-run-xyn-daos-smoke> machine # [    7.453268] systemd[1]: Stopping Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-daos-smoke> machine # [    7.456686] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.458304] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-xyn-daos-smoke> machine # [    7.489187] systemd[1]: systemd-udevd.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.491838] systemd[1]: Stopped Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-daos-smoke> machine # [    7.494406] systemd[1]: systemd-udevd.service: Consumed 3.612s CPU time over 3.413s wall clock time, 19.6M memory peak.
+vm-test-run-xyn-daos-smoke> machine # [    7.497276] systemd[1]: initrd-cleanup.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.498681] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.
+vm-test-run-xyn-daos-smoke> machine # [    7.501048] systemd[1]: rw-sysroot-nix-store.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.502932] systemd[1]: Finished rw-sysroot-nix-store.service.
+vm-test-run-xyn-daos-smoke> machine # [    7.517699] systemd[1]: systemd-udevd-varlink.socket: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.519868] systemd[1]: Closed udev Varlink Socket.
+vm-test-run-xyn-daos-smoke> machine # [    7.525240] systemd[1]: Starting Cleanup udev Database...
+vm-test-run-xyn-daos-smoke> machine # [    7.526991] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.528963] systemd[1]: Stopped Create Static Device Nodes in /dev.
+vm-test-run-xyn-daos-smoke> machine # [    7.530837] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.531774] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-daos-smoke> machine # [    7.533510] systemd[1]: kmod-static-nodes.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.535041] systemd[1]: Stopped Create List of Static Device Nodes.
+vm-test-run-xyn-daos-smoke> machine # [    7.606793] systemd[1]: initrd-udevadm-cleanup-db.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [    7.609304] systemd[1]: Finished Cleanup udev Database.
+vm-test-run-xyn-daos-smoke> machine # [    7.611665] systemd[1]: Reached target Switch Root.
+vm-test-run-xyn-daos-smoke> machine # [    7.618231] systemd[1]: Starting NixOS Activation...
+vm-test-run-xyn-daos-smoke> machine # [    8.855811] initrd-nixos-activation-start[274]: booting system configuration /nix/store/wh05bbjlpbdsvcha7fh2hsshlrbc1sld-nixos-system-machine-test
+vm-test-run-xyn-daos-smoke> machine # [    9.141480] initrd-nixos-activation-start[274]: running activation script...
+vm-test-run-xyn-daos-smoke> machine # [   17.725599] initrd-nixos-activation-start[297]: setting up /etc...
+vm-test-run-xyn-daos-smoke> machine # [   18.904932] systemd[1]: initrd-nixos-activation.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   18.907769] systemd[1]: Finished NixOS Activation.
+vm-test-run-xyn-daos-smoke> machine # [   18.909336] systemd[1]: initrd-nixos-activation.service: Consumed 2.413s CPU time over 11.285s wall clock time, 26.9M memory peak.
+vm-test-run-xyn-daos-smoke> machine # [   18.915655] systemd[1]: Starting Switch Root...
+vm-test-run-xyn-daos-smoke> machine # [   18.990534] systemd[1]: Switching root.
+vm-test-run-xyn-daos-smoke> machine # [   19.115729] systemd-journald[111]: Received SIGTERM from PID 1 (systemd).
+vm-test-run-xyn-daos-smoke> machine # [   19.956757] NET: Registered PF_VSOCK protocol family
+vm-test-run-xyn-daos-smoke> machine # [   20.383828] systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+vm-test-run-xyn-daos-smoke> machine # [   20.385075] systemd[1]: Detected virtualization qemu.
+vm-test-run-xyn-daos-smoke> machine # [   20.385620] systemd[1]: Detected architecture x86-64.
+vm-test-run-xyn-daos-smoke> machine # [   20.386074] systemd[1]: Detected first boot.
+vm-test-run-xyn-daos-smoke> machine # [   20.426801] systemd[1]: Initializing machine ID from random generator.
+vm-test-run-xyn-daos-smoke> machine # [   21.338366] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+vm-test-run-xyn-daos-smoke> machine # [   22.264176] systemd[1]: Applying preset policy.
+vm-test-run-xyn-daos-smoke> machine # [   23.318827] systemd[1]: Populated /etc with preset unit settings.
+vm-test-run-xyn-daos-smoke> machine # [   26.349506] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   26.351779] systemd[1]: Stopped initrd-switch-root.service.
+vm-test-run-xyn-daos-smoke> machine # [   26.361283] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+vm-test-run-xyn-daos-smoke> machine # [   26.370172] systemd[1]: Created slice Slice /system/getty.
+vm-test-run-xyn-daos-smoke> machine # [   26.374776] systemd[1]: Created slice User and Session Slice.
+vm-test-run-xyn-daos-smoke> machine # [   26.376679] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+vm-test-run-xyn-daos-smoke> machine # [   26.377272] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+vm-test-run-xyn-daos-smoke> machine # [   26.378341] systemd[1]: Expecting device /dev/hvc0...
+vm-test-run-xyn-daos-smoke> machine # [   26.378764] systemd[1]: Expecting device /dev/ttyS0...
+vm-test-run-xyn-daos-smoke> machine # [   26.379011] systemd[1]: Reached target Local Encrypted Volumes.
+vm-test-run-xyn-daos-smoke> machine # [   26.379333] systemd[1]: Stopped target initrd-fs.target.
+vm-test-run-xyn-daos-smoke> machine # [   26.379919] systemd[1]: Stopped target initrd-root-fs.target.
+vm-test-run-xyn-daos-smoke> machine # [   26.380126] systemd[1]: Stopped target initrd-switch-root.target.
+vm-test-run-xyn-daos-smoke> machine # [   26.380368] systemd[1]: Reached target Virtual Machines and Containers.
+vm-test-run-xyn-daos-smoke> machine # [   26.380898] systemd[1]: Reached target Path Units.
+vm-test-run-xyn-daos-smoke> machine # [   26.381125] systemd[1]: Reached target Remote File Systems.
+vm-test-run-xyn-daos-smoke> machine # [   26.381333] systemd[1]: Reached target Slice Units.
+vm-test-run-xyn-daos-smoke> machine # [   26.381608] systemd[1]: Reached target Swaps.
+vm-test-run-xyn-daos-smoke> machine # [   26.391290] systemd[1]: Listening on Query the User Interactively for a Password.
+vm-test-run-xyn-daos-smoke> machine # [   26.402563] systemd[1]: Listening on Process Core Dump Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.410142] systemd[1]: Listening on Credential Encryption/Decryption.
+vm-test-run-xyn-daos-smoke> machine # [   26.417694] systemd[1]: Listening on Factory Reset Management.
+vm-test-run-xyn-daos-smoke> machine # [   26.418568] systemd[1]: Listening on Hostname Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.434133] systemd[1]: Starting Journal Log Access Socket...
+vm-test-run-xyn-daos-smoke> machine # [   26.438057] systemd[1]: Listening on Journal Audit Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.448547] systemd[1]: Listening on Console Output Muting Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.450215] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.451281] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [   26.452826] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+vm-test-run-xyn-daos-smoke> machine # [   26.475222] systemd[1]: Listening on Disk Repartitioning Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.476312] systemd[1]: Listening on udev Varlink Socket.
+vm-test-run-xyn-daos-smoke> machine # [   26.555971] systemd[1]: Mounting Huge Pages File System...
+vm-test-run-xyn-daos-smoke> machine # [   26.566079] systemd[1]: Mounting POSIX Message Queue File System...
+vm-test-run-xyn-daos-smoke> machine # [   26.576891] systemd[1]: Mounting Kernel Debug File System...
+vm-test-run-xyn-daos-smoke> machine # [   26.592311] systemd[1]: Mounting Kernel Trace File System...
+vm-test-run-xyn-daos-smoke> machine # [   26.609178] systemd[1]: Starting Create List of Static Device Nodes...
+vm-test-run-xyn-daos-smoke> machine # [   26.640900] systemd[1]: Starting Load Kernel Module configfs...
+vm-test-run-xyn-daos-smoke> machine # [   26.641950] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+vm-test-run-xyn-daos-smoke> machine # [   26.642787] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-xyn-daos-smoke> machine # [   26.643529] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-xyn-daos-smoke> machine # [   26.670581] systemd[1]: Mounting FUSE Control File System...
+vm-test-run-xyn-daos-smoke> machine # [   26.673795] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-xyn-daos-smoke> machine # [   26.761989] systemd[1]: Starting Journal Service...
+vm-test-run-xyn-daos-smoke> machine # [   26.936320] systemd[1]: Starting Load Kernel Modules...
+vm-test-run-xyn-daos-smoke> machine # [   27.018741] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+vm-test-run-xyn-daos-smoke> machine # [   27.143814] systemd[1]: Starting Remount Root and Kernel File Systems...
+vm-test-run-xyn-daos-smoke> machine # [   27.144303] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [   27.169257] systemd[1]: Starting Coldplug All udev Devices...
+vm-test-run-xyn-daos-smoke> machine # [   27.183614] systemd[1]: Listening on Journal Log Access Socket.
+vm-test-run-xyn-daos-smoke> machine # [   27.186197] systemd[1]: Finished Create List of Static Device Nodes.
+vm-test-run-xyn-daos-smoke> machine # [   27.237958] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+vm-test-run-xyn-daos-smoke> machine # [   27.254754] systemd[1]: Mounted Huge Pages File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.257636] systemd[1]: Mounted POSIX Message Queue File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.260401] systemd[1]: Mounted Kernel Debug File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.262715] systemd[1]: Mounted Kernel Trace File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.274295] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   27.277297] systemd[1]: Finished Load Kernel Module configfs.
+vm-test-run-xyn-daos-smoke> machine # [   27.305365] systemd[1]: Mounting Kernel Configuration File System...
+vm-test-run-xyn-daos-smoke> machine # [   27.341175] systemd[1]: Mounted FUSE Control File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.390232] systemd-journald[368]: Collecting audit messages is enabled.
+vm-test-run-xyn-daos-smoke> machine # [   27.460835] systemd[1]: Started Journal Service.
+vm-test-run-xyn-daos-smoke> machine # [   27.432588] systemd[1]: Queued start job for default target Multi-User System.
+vm-test-run-xyn-daos-smoke> machine # [   27.450242] systemd[1]: systemd-journald.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   27.465825] systemd-modules-load[370]: Using 4 probe threads
+vm-test-run-xyn-daos-smoke> machine # [   27.469363] systemd-modules-load[370]: Module 'cpufreq_performance' is built in
+vm-test-run-xyn-daos-smoke> machine # [   27.517440] loop: module loaded
+vm-test-run-xyn-daos-smoke> machine # [   27.491355] systemd-modules-load[370]: Inserted module 'loop'
+vm-test-run-xyn-daos-smoke> machine # [   27.604273] EXT4-fs (vda): re-mounted 6978e549-fd94-4c22-8000-a0bc38bbf2f8.
+vm-test-run-xyn-daos-smoke> machine # [   27.630824] systemd[1]: Finished Remount Root and Kernel File Systems.
+vm-test-run-xyn-daos-smoke> machine # [   27.640522] systemd-oomd[371]: No swap; memory pressure usage will be degraded
+vm-test-run-xyn-daos-smoke> machine # [   27.643938] systemd[1]: Listening on Disk Image Download Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   27.719598] systemd[1]: Starting Flush Journal to Persistent Storage...
+vm-test-run-xyn-daos-smoke> machine # [   27.725989] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-xyn-daos-smoke> machine # [   27.734324] systemd[1]: Starting Load/Save OS Random Seed...
+vm-test-run-xyn-daos-smoke> machine # [   27.735389] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [   27.744965] systemd[1]: Mounted Kernel Configuration File System.
+vm-test-run-xyn-daos-smoke> machine # [   27.794705] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.
+vm-test-run-xyn-daos-smoke> machine # [   27.799981] systemd-modules-load[370]: Inserted module 'snd_rawmidi'
+vm-test-run-xyn-daos-smoke> machine # [   27.861322] systemd-modules-load[370]: Inserted module 'snd_seq'
+vm-test-run-xyn-daos-smoke> machine # [   27.883940] systemd[1]: Finished Load Kernel Modules.
+vm-test-run-xyn-daos-smoke> machine # [   27.897292] systemd[1]: Starting Firewall...
+vm-test-run-xyn-daos-smoke> machine # [   27.981217] systemd[1]: Starting Apply Kernel Variables...
+vm-test-run-xyn-daos-smoke> machine # [   28.094830] systemd-journald[368]: Received client request to flush runtime journal.
+vm-test-run-xyn-daos-smoke> machine # [   28.381750] systemd[1]: Finished Load/Save OS Random Seed.
+vm-test-run-xyn-daos-smoke> machine # [   28.384194] systemd[1]: Reached target First Boot Complete.
+vm-test-run-xyn-daos-smoke> machine # [   28.398756] systemd[1]: Finished Flush Journal to Persistent Storage.
+vm-test-run-xyn-daos-smoke> machine # [   28.424042] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+vm-test-run-xyn-daos-smoke> machine # [   28.441557] systemd[1]: Starting Create Static Device Nodes in /dev...
+vm-test-run-xyn-daos-smoke> machine # [   28.560786] systemd[1]: Finished Coldplug All udev Devices.
+vm-test-run-xyn-daos-smoke> machine # [   28.623220] systemd[1]: Finished Apply Kernel Variables.
+vm-test-run-xyn-daos-smoke> [33.52s] machine: Guest root shell did not produce any data yet...
+vm-test-run-xyn-daos-smoke> [33.52s] machine:   To debug, enter the VM and run 'systemctl status backdoor.service'.
+vm-test-run-xyn-daos-smoke> machine # [   28.844606] systemd[1]: Finished Create Static Device Nodes in /dev.
+vm-test-run-xyn-daos-smoke> machine # [   28.850754] systemd[1]: Reached target Preparation for Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [   28.869448] systemd[1]: Mounting /run/wrappers...
+vm-test-run-xyn-daos-smoke> machine # [   28.879806] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+vm-test-run-xyn-daos-smoke> machine # [   28.964867] systemd[1]: Mounted /run/wrappers.
+vm-test-run-xyn-daos-smoke> machine # [   28.969919] systemd[1]: Reached target Local File Systems.
+vm-test-run-xyn-daos-smoke> machine # [   29.021022] systemd[1]: Listening on Boot Loader Control Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   29.031304] systemd[1]: Starting register-nix-paths.service...
+vm-test-run-xyn-daos-smoke> machine # [   29.046739] systemd[1]: Starting Create SUID/SGID Wrappers...
+vm-test-run-xyn-daos-smoke> machine # [   29.048011] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-xyn-daos-smoke> machine # [   29.067441] systemd[1]: Starting Save Transient machine-id to Disk...
+vm-test-run-xyn-daos-smoke> machine # [   29.092505] systemd[1]: Starting Create System Files and Directories...
+vm-test-run-xyn-daos-smoke> machine # [   29.371029] systemd-udevd[408]: Using default interface naming scheme 'v261'.
+vm-test-run-xyn-daos-smoke> machine # [   30.203795] systemd[1]: etc-machine\x2did.mount: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   30.274764] systemd[1]: Finished Save Transient machine-id to Disk.
+vm-test-run-xyn-daos-smoke> machine # [   30.674913] systemd[1]: Finished Create System Files and Directories.
+vm-test-run-xyn-daos-smoke> machine # [   30.695532] systemd[1]: Starting Rebuild Journal Catalog...
+vm-test-run-xyn-daos-smoke> machine # [   30.727667] systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+vm-test-run-xyn-daos-smoke> machine # [   31.521579] systemd[1]: Finished Record System Boot/Shutdown in UTMP.
+vm-test-run-xyn-daos-smoke> machine # [   31.873661] systemd[1]: Started Rule-based Manager for Device Events and Files.
+vm-test-run-xyn-daos-smoke> machine # [   31.987840] systemd[1]: Finished Rebuild Journal Catalog.
+vm-test-run-xyn-daos-smoke> machine # [   32.066865] systemd[1]: Starting Update is Completed...
+vm-test-run-xyn-daos-smoke> machine # [   32.073029] systemd[1]: Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+vm-test-run-xyn-daos-smoke> machine # [   32.165965] systemd[1]: Condition check resulted in /dev/hvc0 being skipped.
+vm-test-run-xyn-daos-smoke> machine # [   32.225883] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.
+vm-test-run-xyn-daos-smoke> machine # [   32.726050] systemd[1]: Finished Update is Completed.
+vm-test-run-xyn-daos-smoke> machine # [   33.622866] input: Power Button as /devices/platform/LNXPWRBN:00/input/input3
+vm-test-run-xyn-daos-smoke> machine # [   33.638272] ACPI: button: Power Button [PWRF]
+vm-test-run-xyn-daos-smoke> machine # [   33.653416] lpc_ich 0000:00:1f.0: I/O space for GPIO uninitialized
+vm-test-run-xyn-daos-smoke> machine # [   33.687860] rtc_cmos PNP0B00:00: RTC can wake from S4
+vm-test-run-xyn-daos-smoke> machine # [   33.738526] rtc_cmos PNP0B00:00: registered as rtc0
+vm-test-run-xyn-daos-smoke> machine # [   33.752296] rtc_cmos PNP0B00:00: setting system clock to 2026-12-20T05:31:16 UTC (1797744676)
+vm-test-run-xyn-daos-smoke> machine # [   33.734008] (udev-worker)[511]: eth1: Config file /etc/systemd/network/40-eth1.link is applied to device based on potentially unpredictable interface name.
+vm-test-run-xyn-daos-smoke> machine # [   33.763751] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+vm-test-run-xyn-daos-smoke> machine # [   33.768097] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:06.0/virtio4/input/input4
+vm-test-run-xyn-daos-smoke> machine # [   33.743464] (udev-worker)[506]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-daos-smoke> machine # [   33.756046] (udev-worker)[511]: Network interface NamePolicy= disabled on kernel command line.
+vm-test-run-xyn-daos-smoke> machine # [   33.790264] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console
+vm-test-run-xyn-daos-smoke> machine # [   33.797657] Console: switching to colour dummy device 80x25
+vm-test-run-xyn-daos-smoke> machine # [   33.802863] [drm] Found bochs VGA, ID 0xb0c5.
+vm-test-run-xyn-daos-smoke> machine # [   33.803000] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebd0000.
+vm-test-run-xyn-daos-smoke> machine # [   33.815334] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic
+vm-test-run-xyn-daos-smoke> machine # [   33.815683] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0
+vm-test-run-xyn-daos-smoke> machine # [   33.922631] Console: switching to colour frame buffer device 160x50
+vm-test-run-xyn-daos-smoke> machine # [   33.935014] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+vm-test-run-xyn-daos-smoke> machine # [   33.984679] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input5
+vm-test-run-xyn-daos-smoke> machine # [   34.006117] mousedev: PS/2 mouse device common for all mice
+vm-test-run-xyn-daos-smoke> machine # [   34.028550] parport_pc 00:02: reported by Plug and Play ACPI
+vm-test-run-xyn-daos-smoke> machine # [   34.029188] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)]
+vm-test-run-xyn-daos-smoke> machine # [   34.273446] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+vm-test-run-xyn-daos-smoke> machine # [   34.275019] ppdev: user-space parallel port driver
+vm-test-run-xyn-daos-smoke> machine # [   34.279898] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+vm-test-run-xyn-daos-smoke> machine # [   34.511955] iTCO_wdt iTCO_wdt.0.auto: Found a ICH9 TCO device (Version=2, TCOBASE=0x0660)
+vm-test-run-xyn-daos-smoke> machine # [   34.514303] iTCO_wdt iTCO_wdt.0.auto: initialized. heartbeat=30 sec (nowayout=0)
+vm-test-run-xyn-daos-smoke> machine # [   34.578705] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-daos-smoke> machine # [   34.702629] systemd[1]: Condition check resulted in Virtio network device being skipped.
+vm-test-run-xyn-daos-smoke> machine # [   34.712533] systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+vm-test-run-xyn-daos-smoke> machine # [   34.715491] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+vm-test-run-xyn-daos-smoke> machine # [   34.718419] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+vm-test-run-xyn-daos-smoke> machine # [   34.722034] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+vm-test-run-xyn-daos-smoke> machine # [   34.724362] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [   34.727653] systemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+vm-test-run-xyn-daos-smoke> machine # [   34.884807] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   34.888822] systemd[1]: Stopped Virtual Console Setup.
+vm-test-run-xyn-daos-smoke> machine # [   34.941661] systemd[1]: Starting Virtual Console Setup...
+vm-test-run-xyn-daos-smoke> machine # [   35.340114] kvm_amd: Nested Virtualization enabled
+vm-test-run-xyn-daos-smoke> machine # [   35.340895] kvm_amd: Nested Paging enabled
+vm-test-run-xyn-daos-smoke> machine # [   35.341367] kvm_amd: Virtual GIF supported
+vm-test-run-xyn-daos-smoke> machine # [   35.341931] kvm_amd: PMU virtualization is disabled
+vm-test-run-xyn-daos-smoke> machine # [   36.359675] systemd[1]: suid-sgid-wrappers.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   36.369680] systemd[1]: Finished Create SUID/SGID Wrappers.
+vm-test-run-xyn-daos-smoke> machine # [   37.806735] systemd-vconsole-setup[559]: Configuration of first virtual console was skipped, ignoring remaining ones.
+vm-test-run-xyn-daos-smoke> machine # [   37.821795] systemd[1]: Finished Virtual Console Setup.
+vm-test-run-xyn-daos-smoke> machine # [   38.089781] systemd[1]: Finished register-nix-paths.service.
+vm-test-run-xyn-daos-smoke> machine # [   38.095601] systemd[1]: Reached target System Initialization.
+vm-test-run-xyn-daos-smoke> machine # [   38.120872] systemd[1]: Started Discard unused filesystem blocks once a week.
+vm-test-run-xyn-daos-smoke> machine # [   38.125630] systemd[1]: Started Daily Cleanup of Temporary Directories.
+vm-test-run-xyn-daos-smoke> machine # [   38.129798] systemd[1]: Reached target Timer Units.
+vm-test-run-xyn-daos-smoke> machine # [   38.133624] systemd[1]: Listening on D-Bus System Message Bus Socket.
+vm-test-run-xyn-daos-smoke> machine # [   38.138552] systemd[1]: Listening on Nix Daemon Socket.
+vm-test-run-xyn-daos-smoke> machine # [   38.313229] systemd[1]: Listening on Authorization Manager Agent Helper.
+vm-test-run-xyn-daos-smoke> machine # [   38.355999] systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+vm-test-run-xyn-daos-smoke> machine # [   38.358260] systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   38.359811] systemd[1]: Reached target Socket Units.
+vm-test-run-xyn-daos-smoke> machine # [   38.361040] systemd[1]: Reached target Basic System.
+vm-test-run-xyn-daos-smoke> machine # [   38.406759] systemd[1]: Started backdoor.service.
+vm-test-run-xyn-daos-smoke> machine # [   38.409476] systemd[1]: CPU Frequency Setup skipped, unmet condition check ConditionVirtualization=false
+vm-test-run-xyn-daos-smoke> machine # [   38.421415] systemd[1]: Starting Import lastlog data into lastlog2 database...
+vm-test-run-xyn-daos-smoke> machine # [   38.456447] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-daos-smoke> machine # [   38.469289] systemd[1]: Starting Post-Boot Actions...
+vm-test-run-xyn-daos-smoke> machine # [   38.492608] systemd[1]: Started Reset console on configuration changes.
+vm-test-run-xyn-daos-smoke> machine # [   38.583776] systemd[1]: Starting resolvconf update...
+vm-test-run-xyn-daos-smoke> machine # [   38.619006] systemd[1]: Starting SSH Host Keys Generation...
+vm-test-run-xyn-daos-smoke> machine # [   38.723395] systemd[1]: Starting D-Bus System Message Bus...
+vm-test-run-xyn-daos-smoke> machine # [   39.012305] systemd[1]: Finished Post-Boot Actions.
+vm-test-run-xyn-daos-smoke> machine # connecting to host...
+vm-test-run-xyn-daos-smoke> machine # [   39.401782] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-daos-smoke> machine # [   39.410677] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   39.413290] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   39.429681] nsncd[613]: Dec 20 05:31:22.181 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-xyn-daos-smoke> machine # [   39.464460] systemd[1]: Starting User Login Management...
+vm-test-run-xyn-daos-smoke> machine # [   39.470924] systemd[1]: Finished Import lastlog data into lastlog2 database.
+vm-test-run-xyn-daos-smoke> [44.80s] machine: Guest shell says: b'Spawning backdoor root shell...\n'
+vm-test-run-xyn-daos-smoke> [44.80s] machine: connected to guest root shell
+vm-test-run-xyn-daos-smoke> [44.80s] machine: (connecting took 41.31 seconds)
+vm-test-run-xyn-daos-smoke> [44.80s] machine: (finished: waiting for the VM to finish booting, in 44.76 seconds)
+vm-test-run-xyn-daos-smoke> machine # [   40.599465] systemd-logind[646]: New seat seat0.
+vm-test-run-xyn-daos-smoke> machine # [   40.622846] systemd-logind[646]: Watching system buttons on /dev/input/event3 (QEMU Virtio Keyboard)
+vm-test-run-xyn-daos-smoke> machine # [   40.623638] systemd-logind[646]: Watching system buttons on /dev/input/event2 (Power Button)
+vm-test-run-xyn-daos-smoke> machine # [   40.626326] systemd-logind[646]: Watching system buttons on /dev/input/event0 (AT Translated Set 2 keyboard)
+vm-test-run-xyn-daos-smoke> machine # [   40.635881] systemd[1]: Started User Login Management.
+vm-test-run-xyn-daos-smoke> machine # [   40.672239] systemd[1]: Starting linger-users.service...
+vm-test-run-xyn-daos-smoke> machine # [   40.816441] dbus-broker-launch[622]: Looking up NSS user entry for 'systemd-timesync'...
+vm-test-run-xyn-daos-smoke> machine # [   40.862545] dbus-broker-launch[622]: NSS returned no entry for 'systemd-timesync'
+vm-test-run-xyn-daos-smoke> machine # [   40.863540] dbus-broker-launch[622]: Invalid user-name in /nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/dbus-1/system.d/org.freedesktop.timesync1.conf +16: user="systemd-timesync"
+vm-test-run-xyn-daos-smoke> machine # [   41.160818] dbus-broker-launch[622]: Ignoring duplicate name 'org.freedesktop.RealtimeKit1' in service file '/nix/store/zvdwqm9ixf0i4s1wbvkwwaiwm1rm55xw-rtkit-0.14/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service'
+vm-test-run-xyn-daos-smoke> machine # [   41.164984] dbus-broker-launch[622]: Ignoring duplicate name 'org.freedesktop.PolicyKit1' in service file '/nix/store/ylgd6gwn87ff2ixyi7ffsb5vkaciqsgs-polkit-128/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service'
+vm-test-run-xyn-daos-smoke> machine # [   41.478616] systemd[1]: Started D-Bus System Message Bus.
+vm-test-run-xyn-daos-smoke> machine # [   41.486618] dbus-broker-launch[622]: Ready
+vm-test-run-xyn-daos-smoke> machine # [   41.606652] systemd[1]: Stopped target Host and Network Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   41.607731] systemd[1]: Stopping Host and Network Name Lookups...
+vm-test-run-xyn-daos-smoke> machine # [   41.608890] systemd[1]: Stopped target User and Group Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   41.610725] systemd[1]: Stopping User and Group Name Lookups...
+vm-test-run-xyn-daos-smoke> machine # [   41.613841] systemd[1]: Stopping Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-daos-smoke> machine # [   41.638385] systemd[1]: nscd.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   41.648850] systemd[1]: Stopped Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-daos-smoke> machine # [   41.997415] systemd[1]: linger-users.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   42.001688] systemd[1]: Finished linger-users.service.
+vm-test-run-xyn-daos-smoke> machine # [   42.063950] systemd[1]: Created slice Slice /user/1000.
+vm-test-run-xyn-daos-smoke> machine # [   42.067567] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+vm-test-run-xyn-daos-smoke> machine # [   42.091496] systemd[1]: Starting Name Service Cache Daemon (nsncd)...
+vm-test-run-xyn-daos-smoke> machine # [   42.147144] systemd[1]: Finished Firewall.
+vm-test-run-xyn-daos-smoke> machine # [   42.234465] systemd[1]: Finished resolvconf update.
+vm-test-run-xyn-daos-smoke> machine # [   42.242253] systemd[1]: Reached target Preparation for Network.
+vm-test-run-xyn-daos-smoke> machine # [   42.263507] systemd[1]: Starting DHCP Client...
+vm-test-run-xyn-daos-smoke> machine # [   42.287355] systemd[1]: Starting Address configuration of eth1...
+vm-test-run-xyn-daos-smoke> machine # [   42.295500] systemd[1]: Starting Extra networking commands....
+vm-test-run-xyn-daos-smoke> machine # [   42.329327] systemd[1]: Started Name Service Cache Daemon (nsncd).
+vm-test-run-xyn-daos-smoke> machine # [   42.337983] nsncd[743]: Dec 20 05:31:25.111 INFO started, config: Config { ignored_request_types: {}, worker_count: 8, handoff_timeout: 10s }, path: "/var/run/nscd/socket"
+vm-test-run-xyn-daos-smoke> machine # [   42.338695] systemd[1]: Reached target Host and Network Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   42.339220] systemd[1]: Reached target User and Group Name Lookups.
+vm-test-run-xyn-daos-smoke> machine # [   42.348375] systemd[1]: Starting User Runtime Directory /run/user/1000...
+vm-test-run-xyn-daos-smoke> machine # [   42.628308] systemd[1]: Finished User Runtime Directory /run/user/1000.
+vm-test-run-xyn-daos-smoke> machine # [   42.676600] systemd[1]: Starting User Manager for UID 1000...
+vm-test-run-xyn-daos-smoke> machine # [   43.026876] network-addresses-eth1-start[758]: adding address 192.168.1.1/24... done
+vm-test-run-xyn-daos-smoke> machine # [   43.217775] network-addresses-eth1-start[758]: adding address 2001:db8:1::1/64... done
+vm-test-run-xyn-daos-smoke> machine # [   43.485943] dhcpcd[776]: dhcpcd-10.5.2 starting
+vm-test-run-xyn-daos-smoke> machine # [   43.487469] systemd[1]: Finished Address configuration of eth1.
+vm-test-run-xyn-daos-smoke> machine # [   43.525476] (systemd)[780]: pam_unix(systemd-user:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   43.533656] dhcpcd[822]: dev: loaded udev
+vm-test-run-xyn-daos-smoke> machine # [   43.680055] systemd-logind[646]: New session '1' of user 'developer' with class 'manager' and type 'unspecified'.
+vm-test-run-xyn-daos-smoke> machine # [   43.715553] 8021q: 802.1Q VLAN Support v1.8
+vm-test-run-xyn-daos-smoke> machine # [   43.718888] 8021q: adding VLAN 0 to HW filter on device eth1
+vm-test-run-xyn-daos-smoke> machine # [   43.808602] systemd[1]: Finished Extra networking commands..
+vm-test-run-xyn-daos-smoke> machine # [   43.814395] systemd[1]: Reached target Network.
+vm-test-run-xyn-daos-smoke> machine # [   43.856767] systemd[1]: Starting Permit User Sessions...
+vm-test-run-xyn-daos-smoke> machine # [   44.024884] systemd[1]: Finished Permit User Sessions.
+vm-test-run-xyn-daos-smoke> machine # [   44.101507] systemd[1]: Started Getty on tty1.
+vm-test-run-xyn-daos-smoke> machine # [   44.105949] systemd[1]: Reached target Login Prompts.
+vm-test-run-xyn-daos-smoke> machine # [   44.426768] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+vm-test-run-xyn-daos-smoke> machine # [   44.434218] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+vm-test-run-xyn-daos-smoke> machine # [   44.435699] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+vm-test-run-xyn-daos-smoke> machine # [   44.483145] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+vm-test-run-xyn-daos-smoke> machine # [   44.486009] cfg80211: failed to load regulatory.db
+vm-test-run-xyn-daos-smoke> machine # [   44.557433] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+vm-test-run-xyn-daos-smoke> machine # [   44.749913] 8021q: adding VLAN 0 to HW filter on device eth0
+vm-test-run-xyn-daos-smoke> machine # [   44.727283] dhcpcd[822]: eth0: waiting for carrier
+vm-test-run-xyn-daos-smoke> machine # [   44.728251] dhcpcd[822]: eth0: carrier acquired
+vm-test-run-xyn-daos-smoke> machine # [   44.760292] dhcpcd[822]: DUID 00:01:00:01:32:ba:24:af:52:54:00:12:34:56
+vm-test-run-xyn-daos-smoke> machine # [   44.760908] dhcpcd[822]: eth0: IAID 00:12:34:56
+vm-test-run-xyn-daos-smoke> machine # [   44.761549] dhcpcd[822]: eth0: adding address fe80::5054:ff:fe12:3456
+vm-test-run-xyn-daos-smoke> machine # [   44.991366] sshd-keygen-start[663]: Generating public/private rsa key pair.
+vm-test-run-xyn-daos-smoke> machine # [   44.992927] sshd-keygen-start[663]: Your identification has been saved in /etc/ssh/ssh_host_rsa_key
+vm-test-run-xyn-daos-smoke> machine # [   44.996275] sshd-keygen-start[663]: Your public key has been saved in /etc/ssh/ssh_host_rsa_key.pub
+vm-test-run-xyn-daos-smoke> machine # [   44.997191] sshd-keygen-start[663]: The key fingerprint is:
+vm-test-run-xyn-daos-smoke> machine # [   45.001057] sshd-keygen-start[663]: SHA256:NimygAMwkUkv4uYF8EgkzoR6zbGc3vkbu/vFu6xuofE root@machine
+vm-test-run-xyn-daos-smoke> machine # [   45.002383] sshd-keygen-start[663]: The key's randomart image is:
+vm-test-run-xyn-daos-smoke> machine # [   45.002915] sshd-keygen-start[663]: +---[RSA 4096]----+
+vm-test-run-xyn-daos-smoke> machine # [   45.003045] sshd-keygen-start[663]: |XO               |
+vm-test-run-xyn-daos-smoke> machine # [   45.006312] sshd-keygen-start[663]: |%+. .            |
+vm-test-run-xyn-daos-smoke> machine # [   45.006985] sshd-keygen-start[663]: |==.= +           |
+vm-test-run-xyn-daos-smoke> machine # [   45.007476] sshd-keygen-start[663]: |=.+ *    .       |
+vm-test-run-xyn-daos-smoke> machine # [   45.011893] sshd-keygen-start[663]: |o+.o....S        |
+vm-test-run-xyn-daos-smoke> machine # [   45.013406] sshd-keygen-start[663]: |o....ooo....     |
+vm-test-run-xyn-daos-smoke> machine # [   45.013583] sshd-keygen-start[663]: | .  .  ..+ .o    |
+vm-test-run-xyn-daos-smoke> machine # [   45.016391] sshd-keygen-start[663]: |        ooEo .   |
+vm-test-run-xyn-daos-smoke> machine # [   45.016524] sshd-keygen-start[663]: |        =B+.+.   |
+vm-test-run-xyn-daos-smoke> machine # [   45.016654] sshd-keygen-start[663]: +----[SHA256]-----+
+vm-test-run-xyn-daos-smoke> machine # [   45.745695] sshd-keygen-start[879]: Generating public/private ed25519 key pair.
+vm-test-run-xyn-daos-smoke> machine # [   45.749367] sshd-keygen-start[879]: Your identification has been saved in /etc/ssh/ssh_host_ed25519_key
+vm-test-run-xyn-daos-smoke> machine # [   45.749997] sshd-keygen-start[879]: Your public key has been saved in /etc/ssh/ssh_host_ed25519_key.pub
+vm-test-run-xyn-daos-smoke> machine # [   45.752427] sshd-keygen-start[879]: The key fingerprint is:
+vm-test-run-xyn-daos-smoke> machine # [   45.756487] sshd-keygen-start[879]: SHA256:qi4JmYbYnZXn7S+W+Gi/Q4Dm4J5tDuLP/NBdIdLJBCY root@machine
+vm-test-run-xyn-daos-smoke> machine # [   45.760379] sshd-keygen-start[879]: The key's randomart image is:
+vm-test-run-xyn-daos-smoke> machine # [   45.760625] sshd-keygen-start[879]: +--[ED25519 256]--+
+vm-test-run-xyn-daos-smoke> machine # [   45.761943] sshd-keygen-start[879]: |    E o..        |
+vm-test-run-xyn-daos-smoke> machine # [   45.762415] sshd-keygen-start[879]: |     o + .       |
+vm-test-run-xyn-daos-smoke> machine # [   45.762585] sshd-keygen-start[879]: |      .o= .      |
+vm-test-run-xyn-daos-smoke> machine # [   45.765561] sshd-keygen-start[879]: |    . =.o. .     |
+vm-test-run-xyn-daos-smoke> machine # [   45.765761] sshd-keygen-start[879]: |o+ o * oSo.      |
+vm-test-run-xyn-daos-smoke> machine # [   45.765954] sshd-keygen-start[879]: |*.. +..o..o      |
+vm-test-run-xyn-daos-smoke> machine # [   45.766296] sshd-keygen-start[879]: |...oooo .+ .     |
+vm-test-run-xyn-daos-smoke> machine # [   45.766494] sshd-keygen-start[879]: | .o+o+o o.*      |
+vm-test-run-xyn-daos-smoke> machine # [   45.766682] sshd-keygen-start[879]: |  .+*+o..++=.    |
+vm-test-run-xyn-daos-smoke> machine # [   45.766867] sshd-keygen-start[879]: +----[SHA256]-----+
+vm-test-run-xyn-daos-smoke> machine # [   46.112476] sshd-keygen-start[890]: Generating public/private mldsa44-ed25519 key pair.
+vm-test-run-xyn-daos-smoke> machine # [   46.112951] sshd-keygen-start[890]: Your identification has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key
+vm-test-run-xyn-daos-smoke> machine # [   46.117399] sshd-keygen-start[890]: Your public key has been saved in /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
+vm-test-run-xyn-daos-smoke> machine # [   46.117671] sshd-keygen-start[890]: The key fingerprint is:
+vm-test-run-xyn-daos-smoke> machine # [   46.117884] sshd-keygen-start[890]: SHA256:tFkcVkl9Y2ew7ygSYFkvWSwv3NHk45z05ON6JY2uryY root@machine
+vm-test-run-xyn-daos-smoke> machine # [   46.118090] sshd-keygen-start[890]: The key's randomart image is:
+vm-test-run-xyn-daos-smoke> machine # [   46.120585] sshd-keygen-start[890]: +[MLDSA44-ED25519-+
+vm-test-run-xyn-daos-smoke> machine # [   46.123199] sshd-keygen-start[890]: |          +++=o. |
+vm-test-run-xyn-daos-smoke> machine # [   46.124814] sshd-keygen-start[890]: |         =.=+.o++|
+vm-test-run-xyn-daos-smoke> machine # [   46.125193] sshd-keygen-start[890]: |        =.=+..*o+|
+vm-test-run-xyn-daos-smoke> machine # [   46.125581] sshd-keygen-start[890]: |       o =o.o+ B |
+vm-test-run-xyn-daos-smoke> machine # [   46.125793] sshd-keygen-start[890]: |        S ..  +++|
+vm-test-run-xyn-daos-smoke> machine # [   46.125991] sshd-keygen-start[890]: |           .  +o+|
+vm-test-run-xyn-daos-smoke> machine # [   46.126365] sshd-keygen-start[890]: |          . ...oo|
+vm-test-run-xyn-daos-smoke> machine # [   46.126581] sshd-keygen-start[890]: |          E...o. |
+vm-test-run-xyn-daos-smoke> machine # [   46.126780] sshd-keygen-start[890]: |           oo=o  |
+vm-test-run-xyn-daos-smoke> machine # [   46.126978] sshd-keygen-start[890]: +----[SHA256]-----+
+vm-test-run-xyn-daos-smoke> machine # [   46.160781] systemd[1]: sshd-keygen.service: Deactivated successfully.
+vm-test-run-xyn-daos-smoke> machine # [   46.161927] systemd[1]: Finished SSH Host Keys Generation.
+vm-test-run-xyn-daos-smoke> machine # [   46.165253] systemd[1]: sshd-keygen.service: Consumed 4.583s CPU time over 7.541s wall clock time, 3.1M memory peak.
+vm-test-run-xyn-daos-smoke> machine # [   46.184558] systemd[1]: Starting SSH Daemon...
+vm-test-run-xyn-daos-smoke> machine # [   46.544633] dhcpcd[822]: eth0: soliciting a DHCP lease
+vm-test-run-xyn-daos-smoke> machine # [   46.621974] systemd[780]: Queued start job for default target Main User Target.
+vm-test-run-xyn-daos-smoke> machine # [   46.819460] NET: Registered PF_PACKET protocol family
+vm-test-run-xyn-daos-smoke> machine # [   47.046990] dhcpcd[822]: eth0: offered 10.0.2.15 from 10.0.2.2
+vm-test-run-xyn-daos-smoke> machine # [   47.047542] systemd[780]: Created slice User Application Slice.
+vm-test-run-xyn-daos-smoke> machine # [   47.049199] dhcpcd[822]: eth0: probing address 10.0.2.15/24
+vm-test-run-xyn-daos-smoke> machine # [   47.049546] systemd[780]: Created slice User Core Session Slice.
+vm-test-run-xyn-daos-smoke> machine # [   47.054632] sshd[892]: Server listening on 0.0.0.0 port 22.
+vm-test-run-xyn-daos-smoke> machine # [   47.055373] systemd[780]: Started Daily Cleanup of User's Temporary Directories.
+vm-test-run-xyn-daos-smoke> machine # [   47.057612] sshd[892]: Server listening on :: port 22.
+vm-test-run-xyn-daos-smoke> machine # [   47.057961] systemd[780]: Reached target Paths.
+vm-test-run-xyn-daos-smoke> machine # [   47.060725] systemd[780]: Reached target Timers.
+vm-test-run-xyn-daos-smoke> machine # [   47.061573] systemd[780]: Starting D-Bus User Message Bus Socket...
+vm-test-run-xyn-daos-smoke> machine # [   47.063709] systemd[780]: Listening on PipeWire PulseAudio.
+vm-test-run-xyn-daos-smoke> machine # [   47.064450] systemd[780]: Listening on PipeWire Multimedia System Sockets.
+vm-test-run-xyn-daos-smoke> machine # [   47.065604] systemd[780]: Listening on Query the User Interactively for a Password.
+vm-test-run-xyn-daos-smoke> machine # [   47.066245] systemd[780]: Listening on Disk Image Download Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   47.067778] systemd[780]: Listening on Journal Log Access Socket.
+vm-test-run-xyn-daos-smoke> machine # [   47.068312] systemd[780]: Listening on Virtual Machine and Container Registration Service Socket.
+vm-test-run-xyn-daos-smoke> machine # [   47.068723] systemd[780]: Listening on Simple File System Backed Storage Provider.
+vm-test-run-xyn-daos-smoke> machine # [   47.069382] systemd[780]: Starting Create User Files and Directories...
+vm-test-run-xyn-daos-smoke> machine # [   47.070462] systemd[1]: Started SSH Daemon.
+vm-test-run-xyn-daos-smoke> machine # [   47.074715] dhcpcd[822]: eth0: soliciting an IPv6 router
+vm-test-run-xyn-daos-smoke> machine # [   47.113794] dhcpcd[822]: eth0: Router Advertisement from fe80::2
+vm-test-run-xyn-daos-smoke> machine # [   47.115569] dhcpcd[822]: eth0: adding address fec0::5054:ff:fe12:3456/64
+vm-test-run-xyn-daos-smoke> machine # [   47.120358] dhcpcd[822]: eth0: adding route to fec0::/64
+vm-test-run-xyn-daos-smoke> machine # [   47.121754] dhcpcd[822]: eth0: adding default route via fe80::2
+vm-test-run-xyn-daos-smoke> machine # [   48.005747] systemd[780]: Finished Create User Files and Directories.
+vm-test-run-xyn-daos-smoke> machine # [   48.121822] systemd[780]: Listening on D-Bus User Message Bus Socket.
+vm-test-run-xyn-daos-smoke> machine # [   48.123295] systemd[780]: Reached target Sockets.
+vm-test-run-xyn-daos-smoke> machine # [   48.134642] systemd[780]: Starting D-Bus User Message Bus...
+vm-test-run-xyn-daos-smoke> machine # [   48.547793] dbus-broker-launch[904]: Ignoring duplicate name 'org.freedesktop.import1' in service file '/nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/dbus-1/services/org.freedesktop.import1.service'
+vm-test-run-xyn-daos-smoke> machine # [   48.550739] dbus-broker-launch[904]: Ignoring duplicate name 'org.freedesktop.machine1' in service file '/nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/dbus-1/services/org.freedesktop.machine1.service'
+vm-test-run-xyn-daos-smoke> machine # [   48.551927] dbus-broker-launch[904]: Ignoring duplicate name 'org.freedesktop.portable1' in service file '/nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/dbus-1/services/org.freedesktop.portable1.service'
+vm-test-run-xyn-daos-smoke> machine # [   48.552777] dbus-broker-launch[904]: Ignoring duplicate name 'org.freedesktop.systemd1' in service file '/nix/store/74isinnighi5hay0hrnjhigzsq5hv061-system-path/share/dbus-1/services/org.freedesktop.systemd1.service'
+vm-test-run-xyn-daos-smoke> machine # [   48.557944] systemd[780]: Started D-Bus User Message Bus.
+vm-test-run-xyn-daos-smoke> machine # [   48.560292] systemd[780]: Reached target Basic System.
+vm-test-run-xyn-daos-smoke> machine # [   48.564781] systemd[1]: Started User Manager for UID 1000.
+vm-test-run-xyn-daos-smoke> machine # [   48.569859] dbus-broker-launch[904]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +27: Eavesdropping is deprecated and ignored
+vm-test-run-xyn-daos-smoke> machine # [   48.570345] dbus-broker-launch[904]: Policy to allow eavesdropping in /etc/dbus-1/session.conf +29: Eavesdropping is deprecated and ignored
+vm-test-run-xyn-daos-smoke> machine # [   48.578849] systemd[780]: Starting Run user-specific NixOS activation...
+vm-test-run-xyn-daos-smoke> machine # [   48.590907] systemd[780]: Started PipeWire Multimedia Service.
+vm-test-run-xyn-daos-smoke> machine # [   48.605399] systemd[780]: Started Multimedia Service Session Manager.
+vm-test-run-xyn-daos-smoke> machine # [   48.612898] dbus-broker-launch[904]: Ready
+vm-test-run-xyn-daos-smoke> machine # [   48.619284] systemd[780]: Starting XynOS control service with the Maolan audio engine...
+vm-test-run-xyn-daos-smoke> machine # [   48.765823] systemd[780]: Finished Run user-specific NixOS activation.
+vm-test-run-xyn-daos-smoke> machine # [   49.340531] pipewire[912]: mod.rt: could not set nice-level to -11: Permission denied
+vm-test-run-xyn-daos-smoke> machine # [   49.521950] wireplumber[913]: mod.rt: could not set nice-level to -11: Permission denied
+vm-test-run-xyn-daos-smoke> machine # [   49.612604] systemd[1]: Starting RealtimeKit Scheduling Policy Service...
+vm-test-run-xyn-daos-smoke> machine # [   50.639367] systemd[1]: Started RealtimeKit Scheduling Policy Service.
+vm-test-run-xyn-daos-smoke> machine # [   50.652658] rtkit-daemon[931]: Handling system-suspend using logind.
+vm-test-run-xyn-daos-smoke> machine # [   50.811478] systemd[1]: Starting Authorization Manager...
+vm-test-run-xyn-daos-smoke> machine # [   51.747994] polkitd[950]: Started polkitd version 128
+vm-test-run-xyn-daos-smoke> machine # [   52.072289] systemd[1]: Started Authorization Manager.
+vm-test-run-xyn-daos-smoke> machine # [   52.263684] wireplumber[913]: mod.rt: could not set nice-level to -11: Permission denied
+vm-test-run-xyn-daos-smoke> machine # [   52.661747] dhcpcd[822]: eth0: leased 10.0.2.15 for 86400 seconds
+vm-test-run-xyn-daos-smoke> machine # [   52.665911] dhcpcd[822]: eth0: adding route to 10.0.2.0/24
+vm-test-run-xyn-daos-smoke> machine # [   52.666954] dhcpcd[822]: eth0: adding default route via 10.0.2.2
+vm-test-run-xyn-daos-smoke> machine # [   52.885427] xynd-maolan[914]: 2026-12-20T05:31:35.666480Z  INFO xyn_engine_maolan::maolan: maolan-engine 0.4.29 ready device=pipewire info=DeviceInfo { sample_rate_hz: 48000, period_frames: 1024, input_channels: 2, output_channels: 2, capture: false }
+vm-test-run-xyn-daos-smoke> machine # [   52.899507] xynd-maolan[914]: xynd-maolan: maolan-engine 0.4.29 on pipewire (48000 Hz, 1024 frames); socket /run/user/1000/xyn/control.sock, projects /home/developer/XynOS/Projects
+vm-test-run-xyn-daos-smoke> machine # [   52.915812] systemd[780]: Started XynOS control service with the Maolan audio engine.
+vm-test-run-xyn-daos-smoke> machine # [   52.919974] systemd[780]: Reached target Main User Target.
+vm-test-run-xyn-daos-smoke> machine # [   52.924004] systemd[780]: Startup finished in 8.884s.
+vm-test-run-xyn-daos-smoke> machine # [   53.270455] xynd-maolan[914]: 2026-12-20T05:31:36.057705Z  WARN maolan_engine::hw::alsa: ALSA duplex xrun; restarting both streams count=1
+vm-test-run-xyn-daos-smoke> machine # [   53.717960] systemd[1]: Started DHCP Client.
+vm-test-run-xyn-daos-smoke> machine # [   53.721623] systemd[1]: Reached target Multi-User System.
+vm-test-run-xyn-daos-smoke> machine # [   53.723259] systemd[1]: Startup finished in 2.526s (kernel) + 16.847s (initrd) + 34.348s (userspace) = 53.722s.
+vm-test-run-xyn-daos-smoke> [59.49s] machine: (finished: waiting for unit multi-user.target, in 59.44 seconds)
+vm-test-run-xyn-daos-smoke> [59.49s] machine: waiting for unit default.target with user developer
+vm-test-run-xyn-daos-smoke> machine # [   54.884681] su[1062]: Successful su for developer by root
+vm-test-run-xyn-daos-smoke> machine # [   54.942958] su[1062]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   55.267892] su[1062]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [60.09s] machine: (finished: waiting for unit default.target with user developer, in 0.61 seconds)
+vm-test-run-xyn-daos-smoke> ??? Warning (UserWarning): succeed(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+vm-test-run-xyn-daos-smoke>     File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+vm-test-run-xyn-daos-smoke> [60.09s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user start pipewire.service wireplumber.service'
+vm-test-run-xyn-daos-smoke> ??? Warning (UserWarning): execute(): passing a bare int/float as a duration is deprecated. Use datetime.timedelta instead.
+vm-test-run-xyn-daos-smoke>     File "/nix/store/l8z8810cqn0f0kjg3nxxk8wsia1cfkc0-nixos-test-driver-1.1/lib/python3.14/site-packages/test_driver/duration.py", line 61
+vm-test-run-xyn-daos-smoke> machine # [   55.436694] runuser[1069]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   55.629990] runuser[1069]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [60.45s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user start pipewire.service wireplumber.service', in 0.36 seconds)
+vm-test-run-xyn-daos-smoke> [60.45s] machine: waiting for unit pipewire.service with user developer
+vm-test-run-xyn-daos-smoke> machine # [   55.784289] su[1074]: Successful su for developer by root
+vm-test-run-xyn-daos-smoke> machine # [   55.840548] su[1074]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   56.077375] su[1074]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [60.90s] machine: (finished: waiting for unit pipewire.service with user developer, in 0.45 seconds)
+vm-test-run-xyn-daos-smoke> [60.90s] machine: waiting for unit wireplumber.service with user developer
+vm-test-run-xyn-daos-smoke> machine # [   56.222626] su[1081]: Successful su for developer by root
+vm-test-run-xyn-daos-smoke> machine # [   56.278405] su[1081]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   56.486400] su[1081]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [61.31s] machine: (finished: waiting for unit wireplumber.service with user developer, in 0.41 seconds)
+vm-test-run-xyn-daos-smoke> [61.31s] machine: waiting for success: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 pw-cli ls Node | grep -q xyn-test-sink
+vm-test-run-xyn-daos-smoke> machine # [   56.616988] runuser[1089]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   56.891434] runuser[1089]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [61.72s] machine: (finished: waiting for success: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 pw-cli ls Node | grep -q xyn-test-sink, in 0.41 seconds)
+vm-test-run-xyn-daos-smoke> [61.72s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'pw-dump | jq -r '"'"'.[] | select(.info.props["node.name"] == "xyn-test-sink") | .id'"'"''
+vm-test-run-xyn-daos-smoke> machine # [   57.021420] runuser[1095]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   57.362540] runuser[1095]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [62.19s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'pw-dump | jq -r '"'"'.[] | select(.info.props["node.name"] == "xyn-test-sink") | .id'"'"'', in 0.47 seconds)
+vm-test-run-xyn-daos-smoke> [62.19s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl set-default 32 && wpctl set-volume 32 1.0'
+vm-test-run-xyn-daos-smoke> machine # [   57.504488] runuser[1102]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   57.860595] runuser[1102]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [62.68s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl set-default 32 && wpctl set-volume 32 1.0', in 0.50 seconds)
+vm-test-run-xyn-daos-smoke> [62.68s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl status'
+vm-test-run-xyn-daos-smoke> machine # [   57.987419] runuser[1113]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   58.224868] runuser[1113]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [63.05s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'wpctl status', in 0.36 seconds)
+vm-test-run-xyn-daos-smoke> PipeWire 'pipewire-0' [1.6.11, developer@machine, cookie:413761029]
+vm-test-run-xyn-daos-smoke>  └─ Clients:
+vm-test-run-xyn-daos-smoke>         34. WirePlumber                         [1.6.11, developer@machine, pid:913]
+vm-test-run-xyn-daos-smoke>         36. PipeWire ALSA [xynd-maolan]         [1.6.11, developer@machine, pid:914]
+vm-test-run-xyn-daos-smoke>         49. WirePlumber [client]                [1.6.11, developer@machine, pid:913]
+vm-test-run-xyn-daos-smoke>         57. wpctl                               [1.6.11, developer@machine, pid:1114]
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> Audio
+vm-test-run-xyn-daos-smoke>  ├─ Devices:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Sinks:
+vm-test-run-xyn-daos-smoke>  │  *   32. Xyn test sink                       [vol: 1.00]
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Sources:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Filters:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  └─ Streams:
+vm-test-run-xyn-daos-smoke>         35. PipeWire ALSA [xynd-maolan]
+vm-test-run-xyn-daos-smoke>              53. output_FL       > Xyn test sink:playback_FL        [active]
+vm-test-run-xyn-daos-smoke>              54. output_FR       > Xyn test sink:playback_FR        [active]
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> Video
+vm-test-run-xyn-daos-smoke>  ├─ Devices:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Sinks:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Sources:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  ├─ Filters:
+vm-test-run-xyn-daos-smoke>  │
+vm-test-run-xyn-daos-smoke>  └─ Streams:
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> Settings
+vm-test-run-xyn-daos-smoke>  └─ Default Configured Devices:
+vm-test-run-xyn-daos-smoke>          0. Audio/Sink    xyn-test-sink
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> [63.05s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'pw-dump --monitor --no-colors > /tmp/pw-monitor.json 2> /tmp/pw-monitor.log & echo $! > /tmp/monitor.pid'
+vm-test-run-xyn-daos-smoke> machine # [   58.351580] runuser[1120]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   58.471706] runuser[1120]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [63.30s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'pw-dump --monitor --no-colors > /tmp/pw-monitor.json 2> /tmp/pw-monitor.log & echo $! > /tmp/monitor.pid', in 0.25 seconds)
+vm-test-run-xyn-daos-smoke> [63.30s] subtest: a tone file in the project folder
+vm-test-run-xyn-daos-smoke> [63.30s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'mkdir -p /home/developer/XynOS/Projects && cp /nix/store/fsj14j0vizwjiclmdzx0xjmckxn5bw6b-xyn-audio-fixtures/sine-1k-18dbfs-5s.wav /home/developer/XynOS/Projects/tone.wav && chmod 644 /home/developer/XynOS/Projects/tone.wav'
+vm-test-run-xyn-daos-smoke> machine # [   58.617471] runuser[1126]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   59.079468] runuser[1126]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [63.90s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'mkdir -p /home/developer/XynOS/Projects && cp /nix/store/fsj14j0vizwjiclmdzx0xjmckxn5bw6b-xyn-audio-fixtures/sine-1k-18dbfs-5s.wav /home/developer/XynOS/Projects/tone.wav && chmod 644 /home/developer/XynOS/Projects/tone.wav', in 0.61 seconds)
+vm-test-run-xyn-daos-smoke> [63.90s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'sha256sum /home/developer/XynOS/Projects/tone.wav'
+vm-test-run-xyn-daos-smoke> machine # [   59.207544] runuser[1133]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   59.464672] runuser[1133]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [64.29s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'sha256sum /home/developer/XynOS/Projects/tone.wav', in 0.39 seconds)
+vm-test-run-xyn-daos-smoke> [64.29s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'soxi -s /home/developer/XynOS/Projects/tone.wav'
+vm-test-run-xyn-daos-smoke> machine # [   59.599330] runuser[1138]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   63.236305] runuser[1138]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [68.06s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'soxi -s /home/developer/XynOS/Projects/tone.wav', in 3.77 seconds)
+vm-test-run-xyn-daos-smoke> [68.06s] (finished: subtest: a tone file in the project folder, in 4.76 seconds)
+vm-test-run-xyn-daos-smoke> [68.06s] subtest: xynd serves the socket with Maolan on PipeWire
+vm-test-run-xyn-daos-smoke> [68.06s] machine: waiting for unit xynd.service with user developer
+vm-test-run-xyn-daos-smoke> machine # [   63.397505] su[1144]: Successful su for developer by root
+vm-test-run-xyn-daos-smoke> machine # [   63.456694] su[1144]: pam_unix(su:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   63.663744] su[1144]: pam_unix(su:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [68.49s] machine: (finished: waiting for unit xynd.service with user developer, in 0.43 seconds)
+vm-test-run-xyn-daos-smoke> [68.49s] machine: must succeed: test -S /run/user/1000/xyn/control.sock
+vm-test-run-xyn-daos-smoke> [68.55s] machine: (finished: must succeed: test -S /run/user/1000/xyn/control.sock, in 0.05 seconds)
+vm-test-run-xyn-daos-smoke> [68.55s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'journalctl --user -u xynd --no-pager'
+vm-test-run-xyn-daos-smoke> machine # [   63.859549] runuser[1154]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   64.019356] runuser[1154]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [68.84s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'journalctl --user -u xynd --no-pager', in 0.30 seconds)
+vm-test-run-xyn-daos-smoke> Dec 20 05:31:31 machine systemd[780]: Starting XynOS control service with the Maolan audio engine...
+vm-test-run-xyn-daos-smoke> Dec 20 05:31:35 machine xynd-maolan[914]: 2026-12-20T05:31:35.666480Z  INFO xyn_engine_maolan::maolan: maolan-engine 0.4.29 ready device=pipewire info=DeviceInfo { sample_rate_hz: 48000, period_frames: 1024, input_channels: 2, output_channels: 2, capture: false }
+vm-test-run-xyn-daos-smoke> Dec 20 05:31:35 machine xynd-maolan[914]: xynd-maolan: maolan-engine 0.4.29 on pipewire (48000 Hz, 1024 frames); socket /run/user/1000/xyn/control.sock, projects /home/developer/XynOS/Projects
+vm-test-run-xyn-daos-smoke> Dec 20 05:31:35 machine systemd[780]: Started XynOS control service with the Maolan audio engine.
+vm-test-run-xyn-daos-smoke> Dec 20 05:31:36 machine xynd-maolan[914]: 2026-12-20T05:31:36.057705Z  WARN maolan_engine::hw::alsa: ALSA duplex xrun; restarting both streams count=1
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> [68.84s] (finished: subtest: xynd serves the socket with Maolan on PipeWire, in 0.78 seconds)
+vm-test-run-xyn-daos-smoke> [68.84s] subtest: the audio thread runs real-time with its memory locked
+vm-test-run-xyn-daos-smoke> [68.84s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user show -p MainPID --value xynd'
+vm-test-run-xyn-daos-smoke> machine # [   64.145946] runuser[1160]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   64.315302] runuser[1160]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [69.14s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user show -p MainPID --value xynd', in 0.30 seconds)
+vm-test-run-xyn-daos-smoke> [69.14s] machine: must succeed: cat /proc/914/limits
+vm-test-run-xyn-daos-smoke> [69.22s] machine: (finished: must succeed: cat /proc/914/limits, in 0.08 seconds)
+vm-test-run-xyn-daos-smoke> [69.22s] machine: must succeed: ps -L -o cls=,rtprio=,comm= -p 914
+vm-test-run-xyn-daos-smoke> [69.67s] machine: (finished: must succeed: ps -L -o cls=,rtprio=,comm= -p 914, in 0.45 seconds)
+vm-test-run-xyn-daos-smoke> Limit                     Soft Limit           Hard Limit           Units
+vm-test-run-xyn-daos-smoke> Max cpu time              unlimited            unlimited            seconds
+vm-test-run-xyn-daos-smoke> Max file size             unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max data size             unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max stack size            8388608              unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max core file size        unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max resident set          unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max processes             11468                11468                processes
+vm-test-run-xyn-daos-smoke> Max open files            1024                 524288               files
+vm-test-run-xyn-daos-smoke> Max locked memory         unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max address space         unlimited            unlimited            bytes
+vm-test-run-xyn-daos-smoke> Max file locks            unlimited            unlimited            locks
+vm-test-run-xyn-daos-smoke> Max pending signals       11468                11468                signals
+vm-test-run-xyn-daos-smoke> Max msgqueue size         819200               819200               bytes
+vm-test-run-xyn-daos-smoke> Max nice priority         0                    0
+vm-test-run-xyn-daos-smoke> Max realtime priority     95                   95
+vm-test-run-xyn-daos-smoke> Max realtime timeout      unlimited            unlimited            us
+vm-test-run-xyn-daos-smoke>   TS      - xynd-maolan
+vm-test-run-xyn-daos-smoke>  FF     18 alsa-worker
+vm-test-run-xyn-daos-smoke>  FF      8 xyn-maolan
+vm-test-run-xyn-daos-smoke>  TS      - xynd-maolan
+vm-test-run-xyn-daos-smoke>  FF      8 maolan-node-wor
+vm-test-run-xyn-daos-smoke>  FF      8 maolan-node-wor
+vm-test-run-xyn-daos-smoke>  FF      8 maolan-node-wor
+vm-test-run-xyn-daos-smoke>  FF      8 maolan-node-wor
+vm-test-run-xyn-daos-smoke>  FF      8 alsa-pipewire
+vm-test-run-xyn-daos-smoke>  FF     83 data-loop.0
+vm-test-run-xyn-daos-smoke>  TS      - xyn-audio-statu
+vm-test-run-xyn-daos-smoke>  TS      - xynd-accept
+vm-test-run-xyn-daos-smoke> 
+vm-test-run-xyn-daos-smoke> [69.67s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'journalctl --user -u xynd --no-pager'
+vm-test-run-xyn-daos-smoke> machine # [   64.968807] runuser[1171]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   65.110325] runuser[1171]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [69.93s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'journalctl --user -u xynd --no-pager', in 0.26 seconds)
+vm-test-run-xyn-daos-smoke> [69.93s] (finished: subtest: the audio thread runs real-time with its memory locked, in 1.09 seconds)
+vm-test-run-xyn-daos-smoke> [69.93s] subtest: Maolan's plug-in host loads the Xyn Sampler by its CLAP ID
+vm-test-run-xyn-daos-smoke> [69.93s] machine: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user show -p MainPID --value xynd'
+vm-test-run-xyn-daos-smoke> machine # [   65.232750] runuser[1176]: pam_unix(runuser:session): session opened for user developer(uid=1000) by (uid=0)
+vm-test-run-xyn-daos-smoke> machine # [   65.405962] runuser[1176]: pam_unix(runuser:session): session closed for user developer
+vm-test-run-xyn-daos-smoke> [70.23s] machine: (finished: must succeed: runuser -u developer -- env XDG_RUNTIME_DIR=/run/user/1000 sh -c 'systemctl --user show -p MainPID --value xynd', in 0.30 seconds)
+vm-test-run-xyn-daos-smoke> [70.23s] machine: must succeed: tr '\0' '\n' < /proc/914/environ
+shutting down[Kerror: interrupted by the user

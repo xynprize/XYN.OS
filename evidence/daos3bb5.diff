@@ -1,0 +1,11 @@
+diff -ru /tmp/daos3bb5/engine/maolan/default.nix ./engine/maolan/default.nix
+--- /tmp/daos3bb5/engine/maolan/default.nix	2026-12-20 00:16:12.000000000 -0500
++++ ./engine/maolan/default.nix	2026-12-20 00:26:29.905806339 -0500
+@@ -47,6 +47,7 @@
+         ))
+       ];
+     };
++    checkFlags = [ "--skip=tests::a_source_replaced_at_its_path_is_not_played_as_the_original" ];
+     cargoRoot = "engine/maolan";
+     buildAndTestSubdir = "engine/maolan";
+     cargoLock.lockFile = ./Cargo.lock;

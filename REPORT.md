@@ -159,3 +159,9 @@ Job 3bb5ce12-b693-4bff-b6c9-a1416a4682be. Fetched origin/main at 5bf5f90, advanc
 ### Bugs found
 
 In engine/maolan/src/tests.rs:1085-1113, a_source_replaced_at_its_path_is_not_played_as_the_original failed at the success assertion in line 103. To reproduce, run the above attribute. Undo a clip placement, replace take.wav with different audio of equal length, then redo. The first refusal is expected. Write back the original bytes and redo again. The second redo returned LoadFailed with a SHA-256 mismatch instead of restoring the clip. Cause unconfirmed. No product edits.
+
+### Retry and guest isolation
+
+FAIL unmodified CI retry for both PRs. Same assertion, 66 passed and 1 failed, both previously interrupted tests passed again (evidence/daos3bb5-retry.log). Neither stock build booted.
+
+For a separate guest verdict, ran bash evidence/daos3bb5.sh from the worktree in WSL. It copies the archive and adds a test filter only in the temporary copy (evidence/daos3bb5.diff). The library reported 66 passed and one filtered. The first diagnostic guest run was interrupted during CLAP discovery after socket and real-time checks (evidence/daos3bb5-guest.log). Retried the Execution command unchanged from /tmp/daos3bb5-guest. No guest assertions modified.
