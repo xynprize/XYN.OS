@@ -7,3 +7,16 @@ project
 mouse 49 175 636 205
 shot playlist135
 project
+dev cat /proc/$(pgrep -xo xyn-shell)/environ | tr "\000" "\n" | grep ^PATH=; wpctl status
+mouse 39 174
+mouse 49 188 636 205
+shot clip135
+project
+dev ps -u developer -o pid,comm,args | grep -E "xyn-shell|pw-play|aplay"; systemctl --user show xyn-shell -p Environment; ls -l ~/Kit/Tone.wav
+dev p=$(systemctl --user show xyn-shell -p MainPID --value); path=$(tr "\000" "\n" < /proc/$p/environ | sed -n "s/^PATH=//p"); echo "$path"; PATH="$path" sh -c "command -v pw-play paplay aplay" || echo unavailable
+dev p=$(systemctl --user show xyn-shell -p MainPID --value); path=$(tr "\000" "\n" < /proc/$p/environ | sed -n "s/^PATH=//p"); for player in pw-play paplay aplay; do echo "$player"; PATH="$path" command -v "$player" || echo absent; done
+dev d=$XDG_RUNTIME_DIR/systemd/user/xyn-shell.service.d; mkdir -p "$d"; printf "[Service]\nEnvironment=PATH=/run/current-system/sw/bin:%s\n" "$PATH" > "$d/test135.conf"; systemctl --user daemon-reload; systemctl --user restart xyn-shell; sleep 8
+shot retry135
+mouse 39 174
+capture 49 188
+end

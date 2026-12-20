@@ -127,3 +127,21 @@ No decision needed for #151.
 Job f1583ca9-b1a0-41b7-ab4d-bbcbf3cca6ae. Fetched origin/main at 5bf5f90, advanced from e09f35b and unchanged since #151. Integrated #135 head 27e73f6 into 078d3ca as f722fce without conflicts (evidence/merge-135.log). This rerun supersedes the original #135 exclusion. No product edits.
 
 Exported with git -c core.autocrlf=false archive f722fce -- . ':!evidence' ':!REPORT.md' to /tmp/x135f722 in WSL. Used the throttled Execution command above with look-vm.driver. Test harness evidence/live135.py uses the stock guest with a generated 12-second 1 kHz mono WAV, a live shell.json update, tablet input through QMP and PipeWire sink-monitor capture. The silent control service handles project edits. Browser audition uses the shell's external player.
+
+### Live results
+
+PASS look-vm.driver build and 139 shell tests (evidence/build135.log). First session interrupted after folders135.png (interrupted135.log). Fresh session exited 0 after collecting observations (run135.log). The driver exit status covers collection only. Paths below are relative to evidence/.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Live folder refresh | PASS | open135.png shows Test Kit and Tone.wav |
+| Stock preview | FAIL | silent135.log, silent135.wav, silent135.png and run135.log. Monitor RMS 0.000000 despite the visible waveform |
+| Rack drag | PASS | rack135.png and first project.get in run135.log. Tone instrument created |
+| Playlist drag | PASS | clip135.png and last project.get. New Tone audio track, clip starts at bar 3 (sample 192000), length 576000 samples |
+| Diagnostic preview with temporary guest PATH | PASS | preview135.png, preview135.wav, rms135.log and pw-play PID 2080 in run135.log. Left channel RMS 0.000000 before click, 0.176775 at 1 kHz from 4 to 10 seconds, 0.142048 overall |
+
+Run the driver from the last line of build135.log with bin/nixos-test-driver --test-script "$e/live135.py" -o /tmp/out135 where e is the absolute evidence directory. actions135.txt records the inputs. The rack import added a browser row, so the first playlist attempt toggled the folder (playlist135.png). Reopened and dragged from y=188 for clip135.png. Preserve the first preview135.wav and PNG as silent135.* before the second capture overwrites them. Run python3 evidence/rms135.py on each WAV. The stock recording fails the tone assertion.
+
+### Bugs found
+
+Stock audition fails in modules/look/default.nix:128 and shell/app/src/browser.rs:204. In look-vm, add a folder containing a WAV, expand it and click the file. The waveform appears but the monitor stays silent. The running xyn-shell.service PATH lacks pw-play, paplay and aplay. The interactive user has pw-play. A runtime-only systemd user drop-in adding the system and user binary paths, followed by a shell restart and another click, produced the expected tone. No product changes. Follow up on the service PATH before approval. Separately, the known custom --projects root mismatch in shell/app/src/browser.rs remains untested. This run used the default projects root.

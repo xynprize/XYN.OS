@@ -1,0 +1,15 @@
+_wave_params(nchannels=2, sampwidth=2, framerate=48000, nframes=413696, comptype='NONE', compname='not compressed')
+0-1s RMS 0.000000, positive zero crossings/s 0.0
+1-2s RMS 0.000000, positive zero crossings/s 0.0
+2-3s RMS 0.000000, positive zero crossings/s 0.0
+3-4s RMS 0.000000, positive zero crossings/s 0.0
+4-5s RMS 0.000000, positive zero crossings/s 0.0
+5-6s RMS 0.000000, positive zero crossings/s 0.0
+6-7s RMS 0.000000, positive zero crossings/s 0.0
+7-8s RMS 0.000000, positive zero crossings/s 0.0
+Full capture RMS 0.000000
+Traceback (most recent call last):
+  File "/mnt/d/agent-wt/xynos-vm-verify/evidence/rms135.py", line 18, in <module>
+    assert sum(r>0.01 and abs(f-1000)<20 for r,f in seconds)>=2
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
