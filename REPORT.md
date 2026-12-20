@@ -145,3 +145,17 @@ Run the driver from the last line of build135.log with bin/nixos-test-driver --t
 ### Bugs found
 
 Stock audition fails in modules/look/default.nix:128 and shell/app/src/browser.rs:204. In look-vm, add a folder containing a WAV, expand it and click the file. The waveform appears but the monitor stays silent. The running xyn-shell.service PATH lacks pw-play, paplay and aplay. The interactive user has pw-play. A runtime-only systemd user drop-in adding the system and user binary paths, followed by a shell restart and another click, produced the expected tone. No product changes. Follow up on the service PATH before approval. Separately, the known custom --projects root mismatch in shell/app/src/browser.rs remains untested. This run used the default projects root.
+
+## daos-smoke for #150 #142
+
+Job 3bb5ce12-b693-4bff-b6c9-a1416a4682be. Fetched origin/main at 5bf5f90, advanced from e09f35b and unchanged since #135. Tested integration HEAD 2d362560f1e7c18070d0c0fba5a06062489ff96a without merging main. Exported with git -c core.autocrlf=false archive HEAD -- . ':!evidence' ':!REPORT.md' into /tmp/daos3bb5 in WSL. Ran the throttled Execution command above with attribute daos-smoke.
+
+| Check | Result | Evidence |
+|---|---|---|
+| a_refused_bundle_switch_restores_the_previous_live_wav_aliases | PASS | evidence/daos3bb5.log |
+| an_explicit_sampler_track_saves_and_reopens | PASS | evidence/daos3bb5.log |
+| First daos-smoke attempt | FAIL before guest boot, Maolan library tests 66 passed and 1 failed | evidence/daos3bb5.log |
+
+### Bugs found
+
+In engine/maolan/src/tests.rs:1085-1113, a_source_replaced_at_its_path_is_not_played_as_the_original failed at the success assertion in line 103. To reproduce, run the above attribute. Undo a clip placement, replace take.wav with different audio of equal length, then redo. The first refusal is expected. Write back the original bytes and redo again. The second redo returned LoadFailed with a SHA-256 mismatch instead of restoring the clip. Cause unconfirmed. No product edits.
