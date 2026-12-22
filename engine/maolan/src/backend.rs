@@ -191,6 +191,8 @@ pub trait Backend {
     /// Stop while record-enabled, collect the takes the engine writes as it stops, then turn
     /// record-enable off. The engine adds each take to its track's clip list (last); the
     /// caller removes it, because Xyn places the take itself. Errors as [`Backend::stop`].
+    /// After Stalled the next call resumes the original Stop, preserving
+    /// the engine's take and any completion messages that arrived late.
     fn stop_recording(&mut self) -> BackendResult<RecordingStop>;
     fn seek(&mut self, sample: u64) -> BackendResult<()>;
     fn set_tempo(&mut self, bpm: f64) -> BackendResult<()>;

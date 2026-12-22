@@ -118,6 +118,8 @@ pub struct MaolanBackend {
     device: DeviceInfo,
     /// Capture from the default input at the next prepare ([`Backend::want_input`]).
     input_wanted: bool,
+    /// The original Stop is still queued. Keep its replies until it finishes.
+    pending_stop: Option<Vec<Result<Action, String>>>,
     counters: Arc<Counters>,
     midi_inputs: Vec<MidiInput>,
 }
@@ -172,6 +174,7 @@ impl MaolanBackend {
                 capture: false,
             },
             input_wanted: false,
+            pending_stop: None,
             counters,
             midi_inputs: Vec::new(),
         };
@@ -347,8 +350,14 @@ impl MaolanBackend {
 
     /// Drop replies that arrived since the last request, so a stale error is never blamed on
     /// the next one.
-    fn drain(&mut self) {
+    fn drain(&mut self) -> BackendResult<()> {
+        if self.pending_stop.is_some() {
+            return Err(BackendError::Rejected(
+                "recording Stop is pending, retry Stop to collect the takes".into(),
+            ));
+        }
         while self.link.replies.try_recv().is_ok() {}
+        Ok(())
     }
 
     /// Send one request and wait for its echo. An error seen first is this request's failure.
@@ -374,13 +383,23 @@ impl MaolanBackend {
         timeout: Duration,
         mut seen: Option<&mut Vec<Result<Action, String>>>,
     ) -> BackendResult<Action> {
-        self.drain();
+        // Only recording Stop uses `seen`. Never drain a late AddClip or
+        // send a second Stop when the first was queued behind a stall.
+        let resume = if let (Some(replies), Some(_)) = (seen.as_deref_mut(), &self.pending_stop) {
+            *replies = self.pending_stop.take().expect("pending recording Stop");
+            true
+        } else {
+            self.drain()?;
+            false
+        };
         let Self { runtime, link, .. } = self;
         runtime.block_on(async {
-            link.client
-                .send(Message::Request(action))
-                .await
-                .map_err(|_| BackendError::Disconnected)?;
+            if !resume {
+                link.client
+                    .send(Message::Request(action))
+                    .await
+                    .map_err(|_| BackendError::Disconnected)?;
+            }
             let deadline = Instant::now() + timeout;
             let mut probe_at = Some(Instant::now() + STALL_AFTER);
             loop {
@@ -450,7 +469,7 @@ impl MaolanBackend {
         what: &'static str,
         pick: impl Fn(QueryReply) -> Option<T>,
     ) -> BackendResult<T> {
-        self.drain();
+        self.drain()?;
         let Self { runtime, link, .. } = self;
         runtime.block_on(async {
             link.client
@@ -508,6 +527,7 @@ impl MaolanBackend {
     /// stuck: Maolan handles it at once and raises the cycle's stop flag.
     fn reconnect(&mut self) {
         self.quit();
+        self.pending_stop = None;
         self.link = self.runtime.block_on(connect(Arc::clone(&self.counters)));
         self.counters.xruns.store(0, Ordering::Relaxed);
     }
@@ -843,13 +863,18 @@ impl Backend for MaolanBackend {
         // Maolan writes every take before it answers the stop, so a long take holds the answer
         // for as long as the disk needs (a minute of stereo is 23 MB).
         let mut seen = Vec::new();
-        self.exchange(
+        if let Err(err) = self.exchange(
             Action::Stop,
             "stop",
             |a| matches!(a, Action::Stop),
             RECORDING_STOP_TIMEOUT,
             Some(&mut seen),
-        )?;
+        ) {
+            if matches!(err, BackendError::Stalled { .. }) {
+                self.pending_stop = Some(seen);
+            }
+            return Err(err);
+        }
         let sample = self.transport_sample()?;
         self.set_record_enabled(false)?;
         let mut stop = RecordingStop {

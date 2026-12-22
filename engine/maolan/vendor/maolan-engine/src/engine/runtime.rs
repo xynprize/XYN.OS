@@ -115,7 +115,10 @@ impl Engine {
             _ => {
                 self.dispatch.pending_requests.push_back(a);
                 if self.can_schedule_hw_cycle() {
-                    self.request_hw_cycle().await;
+                    // An in-flight render will request its own cycle.
+                    if self.executor.cycle_complete() {
+                        self.request_hw_cycle().await;
+                    }
                 } else {
                     self.drain_pending_requests_if_idle().await;
                 }
@@ -334,7 +337,7 @@ impl Engine {
         // While a bounce job exists, plan cycles are suspended: the bounce
         // worker renders through live track bodies and must be their only
         // mutator (LOCKLESS.md Phase 5, 5b-iii).
-        if !self.transport.playing
+        if !(self.transport.playing || self.transport.stopped_monitor)
             || !self.executor.cycle_complete()
             || !self.dispatch.offline_bounce_jobs.is_empty()
         {
@@ -1011,6 +1014,9 @@ impl Engine {
                 }
                 Message::Event(event @ Event::AudioXruns { .. }) => {
                     self.notify_event(event).await;
+                }
+                Message::HWCaptureStalled => {
+                    self.handle_capture_stall().await;
                 }
                 Message::HWFinished => {
                     self.handle_hw_finished().await;
