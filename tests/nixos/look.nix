@@ -93,6 +93,23 @@ pkgs.testers.runNixOSTest {
         # And Plymouth was started from it, before the root disk was mounted.
         machine.succeed("journalctl -b -o cat _PID=1 | grep -q 'Started Show Plymouth Boot Screen'")
 
+    with subtest("XynOS identity, recovery and compatibility"):
+        machine.succeed(
+            ". /etc/os-release && test \"$ID\" = xynos && test \"$ID_LIKE\" = nixos "
+            "&& test \"$NAME\" = XynOS && test \"$LOGO\" = xynos "
+            "&& test -s /run/current-system/sw/share/icons/hicolor/scalable/apps/$LOGO.svg"
+        )
+        machine.succeed("hostnamectl | grep 'Operating System: XynOS'")
+        machine.succeed("grep -F XynOS /etc/issue && ! grep -i nixos /etc/issue")
+        machine.succeed("test -f /etc/NIXOS && nixos-version && nixos-rebuild --help >/dev/null")
+        machine.succeed("grep -F NixOS /etc/xynos/credits/CREDITS.md && test -s /etc/xynos/credits/LICENSE")
+        machine.succeed("systemctl show emergency.service -p ExecStart | grep 'xyn-recovery'")
+        machine.fail("systemctl show emergency.service -p ExecStart | grep sulogin")
+        machine.succeed(
+            "${pkgs.zstd}/bin/zstd -dc < /run/booted-system/initrd | ${pkgs.cpio}/bin/cpio -t 2>/dev/null"
+            + " | grep -E '^nix/store/[^/]+-xyn-recovery$'"
+        )
+
     with subtest("the login screen is XynOS's"):
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)

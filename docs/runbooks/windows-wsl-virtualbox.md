@@ -7,6 +7,36 @@ don't want.
 WSL2 is the build host. VirtualBox runs the actual XynOS guest. WSL is never the test OS (it uses
 Microsoft's kernel and no real audio path).
 
+## Startup and recovery
+
+Press **Esc** just after the VirtualBox logo to open GRUB during its three-second
+hidden timeout. Choose **XynOS - All configurations**, then a generation by
+date and number. Booting an older generation leaves the default and your songs
+alone. On the EFI desktop and generic VM profiles, hold **Space** at power-on
+for systemd-boot. Keep the normal credentials for rescue and administration.
+
+If a disk check stops startup, record any visible errors. Press Ctrl+Alt+Del
+once (VirtualBox Input → Keyboard → Insert Ctrl+Alt+Del). Boot recovery media,
+preserve a copy of the disk and back up projects before repair. Check only
+an unmounted filesystem. A system generation cannot undo filesystem damage.
+The recovery screen offers no shell and does not change the root password.
+
+The BIOS runs on the host before GRUB. The OVA build suppresses the stock
+logo. For an existing BIOS appliance, build `nix build .#xyn-boot-art` in
+WSL and copy `result/xynos.bmp` to a permanent Windows path. With the guest
+powered off, use VirtualBox 7.2 in PowerShell, substituting that path.
+
+```powershell
+$vbox = "$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe"
+& $vbox modifyvm XynOS --firmware-logo-image-path "C:\VM-art\xynos.bmp" --firmware-boot-menu menuonly
+```
+
+F12 still selects a boot device. A guest rebuild cannot change the host's
+BIOS settings. To return to VirtualBox defaults, clear the custom image path
+in the VM settings and choose the default boot menu. Keep the root filesystem
+label `nixos` unchanged. It identifies the existing disk, independently of
+the operating system name.
+
 ## 1. WSL2 build host (once)
 
 1. **(installs)** In PowerShell: `wsl --install -d Ubuntu-24.04`, then reboot if asked.

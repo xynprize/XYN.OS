@@ -17,7 +17,7 @@ scripts/check        # evaluate, Nix lint, cargo fmt/clippy/test, generated audi
 scripts/test-vm      # headless VM: PipeWire plays and captures audio, pw-jack sees the graph (needs KVM)
 scripts/build-vm --run   # QEMU desktop VM (login developer / xyn)
 scripts/build-vbox   # VirtualBox .ova for Windows
-scripts/build-iso    # live ISO (its installer writes stock NixOS, so don't install from it yet)
+scripts/build-iso    # XynOS live session only, without an installer
 ```
 
 Windows: build in WSL2, test in VirtualBox, per the [runbook](docs/runbooks/windows-wsl-virtualbox.md).
