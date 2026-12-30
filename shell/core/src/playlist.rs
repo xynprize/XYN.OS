@@ -465,8 +465,8 @@ impl Arrangement {
         Some(Spot::Place(strip, (bar * self.bar_ticks()) as u64))
     }
 
-    /// The playlist's shapes in the view's own coordinates, with the playhead at `playhead` ticks.
-    pub fn shapes(&self, mixer: &Mixer, view: View, playhead: f64) -> Vec<Shape> {
+    /// Everything except the playhead, in the view's own coordinates.
+    pub fn still(&self, mixer: &Mixer, view: View) -> Vec<Shape> {
         let design = Design::get();
         let strips = mixer.strips();
         let mut out = Vec::with_capacity(64 + self.blocks.len() * 8);
@@ -718,15 +718,6 @@ impl Arrangement {
             };
             fill(&mut out, left, 0.0, right - left, 4.0, 2.0, colour);
         }
-        // The playhead.
-        let x = self.x_of(playhead) - view.left;
-        if x >= HEAD && x <= view.width {
-            fill(&mut out, x - 0.5, 0.0, 1.5, rows_foot, 0.0, design.accent);
-            out.push(Shape::Triangle {
-                points: [(x - 5.0, 0.0), (x + 5.0, 0.0), (x, 7.0)],
-                colour: design.accent,
-            });
-        }
         // The track headers, over everything that scrolls under them: each is the track's strip laid along its row
         // (docs/design/08-tracks.md), a tag in the track's colour, then its plug-ins and its sends.
         self.headers(&mut out, mixer, view);
@@ -741,6 +732,27 @@ impl Arrangement {
 }
 
 impl Arrangement {
+    /// The moving layer ends at the track headers, which cover the timeline.
+    pub fn playhead(&self, view: View, ticks: f64) -> Vec<Shape> {
+        let x = self.x_of(ticks) - view.left;
+        if x < HEAD || x > view.width {
+            return Vec::new();
+        }
+        let colour = Design::get().accent;
+        let left = (x - 0.5).max(HEAD);
+        vec![
+            Shape::Fill {
+                rect: Rect::new(left, 0.0, x + 1.0 - left, view.height),
+                radius: 0.0,
+                colour,
+            },
+            Shape::Triangle {
+                points: [((x - 5.0).max(HEAD), 0.0), (x + 5.0, 0.0), (x, 7.0)],
+                colour,
+            },
+        ]
+    }
+
     fn headers(&self, out: &mut Vec<Shape>, mixer: &Mixer, view: View) {
         let design = Design::get();
         let strips = mixer.strips();

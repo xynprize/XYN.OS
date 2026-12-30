@@ -743,6 +743,14 @@ impl Mixer {
         self.desk.linked()
     }
 
+    pub fn socket(&self) -> Option<&std::path::Path> {
+        self.desk.socket()
+    }
+
+    pub fn revision(&self) -> Option<u64> {
+        self.seen
+    }
+
     /// Reads the project again if the session's revision has moved since the mixer last read it: someone else,
     /// such as the `xyn` command line, may have changed it.
     pub fn refresh(&mut self) -> Result<Refresh, Refusal> {

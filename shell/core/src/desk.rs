@@ -222,6 +222,24 @@ impl Desk {
         matches!(self.link, Link::Socket(_))
     }
 
+    pub fn socket(&self) -> Option<&std::path::Path> {
+        match &self.link {
+            Link::Socket(path) => Some(path),
+            Link::Here(_) => None,
+        }
+    }
+
+    /// Read the optional meter feed separately from project commands.
+    pub fn meters(path: &std::path::Path) -> io::Result<Option<unix::EventStream>> {
+        let request = xyn_protocol::tool_request(
+            request_id(),
+            "events.subscribe".into(),
+            json!({"kinds":["meters"], "metersHz":60}),
+            None,
+        );
+        unix::subscribe(path, &request).map(|(_, stream)| stream)
+    }
+
     /// The session's revision in its last answer.
     pub fn revision(&self) -> u64 {
         self.revision

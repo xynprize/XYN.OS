@@ -13,7 +13,6 @@
 
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
 
 use iced::widget::{
     Space, button, column, container, mouse_area, pick_list, row, scrollable, text, text_input,
@@ -31,9 +30,6 @@ use crate::{Message as Outer, colour, face};
 
 /// The window's size: FL's settings window, a little wider for the plug-in manager's columns.
 pub const SIZE: Size = Size::new(780.0, 640.0);
-
-/// How often the engine's status is read again while the window is open (its underrun count moves).
-const REREAD: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -179,7 +175,6 @@ pub struct Settings {
     /// What reading the saved choice said, when it could not be read.
     choice_problem: Option<String>,
     status: Result<Option<AudioStatus>, String>,
-    read: Instant,
     midi: Vec<MidiDevice>,
     shell: ShellChoice,
     // A failed save must not be undone by the next poll of shell.json.
@@ -239,7 +234,6 @@ impl Settings {
             saved: AudioChoice::default(),
             choice_problem: None,
             status: Ok(None),
-            read: Instant::now(),
             midi: Vec::new(),
             shell,
             shell_unsaved: false,
@@ -283,7 +277,6 @@ impl Settings {
     }
 
     fn read_shell(&mut self) {
-        self.read = Instant::now();
         // Keep the last usable choices if an external writer is partway through a save.
         if !self.shell_unsaved
             && let Some(dir) = &self.config
@@ -317,11 +310,11 @@ impl Settings {
 
     /// Shared sample folders can change even while Settings is closed.
     pub fn tick(&mut self) {
-        if self.read.elapsed() >= REREAD {
-            self.read_shell();
-            if self.open {
-                self.read_status();
-            }
+        // The watcher already throttles disk checks. A second deadline here
+        // could discard the only notification of a settings change.
+        self.read_shell();
+        if self.open {
+            self.read_status();
         }
     }
 
@@ -1538,7 +1531,6 @@ pub(crate) mod tests {
         let file = dir.join("config/shell.json");
         let mut poll = |json: &str| {
             put(&file, json);
-            settings.read -= REREAD;
             settings.tick();
             settings.browser_folders().to_vec()
         };
@@ -1555,7 +1547,6 @@ pub(crate) mod tests {
         settings.update(Message::BrowserPath(dir.display().to_string()));
         settings.update(Message::AddBrowser);
         std::fs::remove_file(dir.join("config")).unwrap();
-        settings.read -= REREAD;
         settings.tick();
         assert_eq!(settings.browser_folders()[0].path, dir);
     }

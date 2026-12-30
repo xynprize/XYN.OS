@@ -729,19 +729,35 @@ impl Layout {
         out
     }
 
-    /// The moving parts of the meters. The engine reports no levels yet, so a real project's meters are empty. In the
-    /// demo, with a clock (seconds) the levels move around the demo's; without one they are the demo's own.
+    /// Without a live feed the wells are empty except in the
+    /// demo. With a clock (seconds) the levels move around the demo's; without one they are the demo's own.
     pub fn meters(&self, mixer: &Mixer, clock: Option<f32>) -> Vec<Shape> {
+        self.meter_shapes(mixer, clock, |_| None)
+    }
+
+    pub fn meter_shapes(
+        &self,
+        mixer: &Mixer,
+        clock: Option<f32>,
+        live: impl Fn(&str) -> Option<f32>,
+    ) -> Vec<Shape> {
         let design = Design::get();
         let mut out = Vec::with_capacity(self.columns.len() * 8);
         let level = |index: usize| {
-            let level = mixer.strips()[index].look.level;
-            clock.map_or(level, |clock| {
-                let swing = (clock * (1.7 + 0.13 * index as f32) + index as f32)
-                    .sin()
-                    .abs();
-                level * (0.55 + 0.45 * swing)
-            })
+            let strip = &mixer.strips()[index];
+            if let Some(peak) = live(&strip.id) {
+                return (peak, true);
+            }
+            let level = strip.look.level;
+            (
+                clock.map_or(level, |clock| {
+                    let swing = (clock * (1.7 + 0.13 * index as f32) + index as f32)
+                        .sin()
+                        .abs();
+                    level * (0.55 + 0.45 * swing)
+                }),
+                false,
+            )
         };
         for &(x, column) in &self.columns {
             let mut pen = Pen {
@@ -979,8 +995,9 @@ impl Pen<'_> {
         }
     }
 
-    /// The two bars of a meter and their peak marks: the right bar a little under the left, as the mockup has it.
-    fn levels(&mut self, x: f32, bar: f32, step: f32, level: f32) {
+    /// Both bars show the track maximum for a live feed. Only the demo
+    /// simulates a stereo offset and higher peak marks.
+    fn levels(&mut self, x: f32, bar: f32, step: f32, (level, live): (f32, bool)) {
         // No level reported: the wells stay empty, with no peak mark.
         if level <= 0.0 {
             return;
@@ -988,10 +1005,14 @@ impl Pen<'_> {
         let (design, rows) = (self.design, *self.rows);
         let foot = rows.travel + design.travel;
         let (amber, hot) = (design.travel * 0.8, design.travel * 0.95);
-        let bars = [
-            (x, level, (level + 0.06).min(1.0)),
-            (x + step, level * 0.93, (level + 0.03).min(1.0)),
-        ];
+        let bars = if live {
+            [(x, level, level), (x + step, level, level)]
+        } else {
+            [
+                (x, level, (level + 0.06).min(1.0)),
+                (x + step, level * 0.93, (level + 0.03).min(1.0)),
+            ]
+        };
         for (x, level, peak) in bars {
             let high = level.clamp(0.0, 1.0) * design.travel;
             self.fill(

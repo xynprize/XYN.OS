@@ -169,6 +169,7 @@ impl canvas::Program<Message> for Rack<'_> {
                     top: view.top - y,
                     ..view
                 });
+                shell.rack_cache.clear();
                 shell.scrolled.rack.set((moved.left, moved.top));
                 Some(canvas::Action::request_redraw().and_capture())
             }
@@ -185,11 +186,13 @@ impl canvas::Program<Message> for Rack<'_> {
         _cursor: mouse::Cursor,
     ) -> Vec<Geometry> {
         let shell = self.shell;
-        let mut frame = canvas::Frame::new(renderer, bounds.size());
         let _ = state;
-        let view = self.view(bounds);
-        shell.paint(&mut frame, &shell.rack.shapes(&shell.mixer, view));
-        vec![frame.into_geometry()]
+        if shell.uncached {
+            shell.rack_cache.clear();
+        }
+        vec![shell.rack_cache.draw(renderer, bounds.size(), |frame| {
+            shell.paint(frame, &shell.rack.shapes(&shell.mixer, self.view(bounds)));
+        })]
     }
 }
 
