@@ -45,15 +45,15 @@ In WSL, from the repo:
 scripts/build-vbox
 mkdir -p /mnt/d/XynOS && cp -L result-vbox/*.ova /mnt/d/XynOS/
 ```
-The appliance and the VM disk need tens of GB, so this runbook keeps everything on the `D:` drive.
-Any drive with space works; replace `D:` (and `/mnt/d`) throughout.
+The appliance and the VM disk need tens of GB. Use an SSD with space for snapshots. Replace
+the example `D:` (and `/mnt/d`) throughout. Avoid building on the same busy disk as the VM.
 The first build downloads several GB from cache.nixos.org and takes a while.
 
 ## 3. Import and configure in VirtualBox
 
 1. **(installs)** VirtualBox 7.1 or newer.
-2. File → Import Appliance → `D:\XynOS\xynos*.ova`. Keep the defaults (8 GB RAM, 6 vCPU), and set
-   **Machine Base Folder** to `D:\XynOS\VMs` so the VM disk lands on `D:` too. An existing VM can be
+2. File → Import Appliance → `D:\XynOS\xynos*.ova`. Keep the defaults (3 GiB RAM, 6 vCPU), and set
+   **Machine Base Folder** to a folder on the SSD. An existing VM can be
    moved later with Machine → Move.
 3. Settings → Audio: Host Audio Driver **Windows Audio Session (WASAPI)**, Controller **Intel HD Audio**,
    tick **Enable Audio Output** and **Enable Audio Input**.
@@ -69,8 +69,16 @@ WSL2). That is expected and slower; it's fine for functional tests, not for timi
 
 ## 4. First boot checks (T01 / D02)
 
-The guest logs in to Plasma automatically as `developer` (console password `xyn`; change it with
-`passwd`). Open Konsole and run:
+The VirtualBox guest logs in automatically as `developer` (console password `xyn`, change it with
+`passwd`). Sway starts the Music shell. Press Super+Enter for a terminal, Super+Shift+Space to
+float a window, Super+F for fullscreen and Super+Shift+E to log out. After logout, enter your
+credentials at the text prompt. To reopen a closed shell, run `systemctl --user start xyn-shell`.
+Use `swaymsg output '*' scale 1.25` to try a larger UI and `swaymsg output '*' scale 1` to restore it.
+Plasma remains the default for the native desktop and generic VM. To compare it on VirtualBox,
+set `xyn.desktop.session = "plasma"` in the host configuration, rebuild and reboot. Rebuilding
+an imported guest cannot change the VM's RAM allocation. Adjust that while it is powered off.
+
+In the terminal, check the following.
 
 | Check | Command | Pass if |
 |---|---|---|
@@ -119,6 +127,9 @@ to start with an empty project.
 
 ### Updating an imported VM in place
 
+The 3 GiB setting targets runtime. Build the system closure in WSL and transfer it via the
+approved deployment path for a small guest. A rebuild inside the guest can need more memory.
+
 An imported `XynOS` VM can update itself from the repository without a new OVA. Take a
 VirtualBox snapshot first, then in the guest:
 
@@ -132,6 +143,23 @@ inside `nix shell nixpkgs#git --command ...` once. From the same build on, the `
 lets `VBoxManage guestcontrol XynOS run --username developer ...` run commands in the guest.
 
 ## 5. Report back
+
+### Repeating the session measurement
+
+Use the same resolution, CPU count, audio device and source revision for both sessions. After
+three minutes with the shell open, run `sudo bash scripts/measure-session 20` inside the guest
+from the checked-out source. It reports boot time, longest units, memory used (total minus
+available), swap and per-process proportional memory in KiB. CPU is measured over the sample
+interval for processes alive at its end. Boot units run in parallel, so their times overlap.
+Record the VM process working set and private bytes on Windows separately from guest memory.
+
+For the visual playback sample, stop only `xyn-shell.service` with `systemctl --user stop xyn-shell`.
+Run `systemd-run --user --unit=xyn-demo "$(command -v xyn-shell)" --demo`, press Space and
+confirm the counter advances. Repeat the sample. The built-in demo is silent. Check the real
+sound service independently using the steps above. Stop the demo with
+`systemctl --user stop xyn-demo`, then run `systemctl --user start xyn-shell`.
+
+### Evidence
 
 Paste into the thread, or into `docs/status.md` on a branch:
 
