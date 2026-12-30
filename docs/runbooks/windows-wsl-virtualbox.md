@@ -162,6 +162,43 @@ confirm the counter advances. Repeat the sample. The built-in demo is silent. Ch
 sound service independently using the steps above. Stop the demo with
 `systemctl --user stop xyn-demo`, then run `systemctl --user start xyn-shell`.
 
+### Checking embedded editors on Sway
+
+Build the stand-in on the build host inside the pinned development shell with
+`cargo build --manifest-path shell/Cargo.toml --locked --release -p xyn-editor-probe`.
+Transfer the test binary and its runtime dependencies to the test guest. The probe
+sends clicks and keys, so use a dedicated workspace, a scratch project and one
+1280 × 800 output at scale 1. Keep the normal studio on its original workspace.
+
+From the guest terminal in the Sway session, with the probe on PATH, run the
+following in Bash. The test passes the X11 parent ID to a separate connection.
+It samples the parent's pixels because rootless Xwayland cannot read a screen
+image from the root window. The normal Xvfb test still uses the root window.
+
+```bash
+(
+  set -eu
+  work=$(mktemp -d)
+  swaymsg -q 'workspace x1-editor-test'
+  env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET XDG_CONFIG_HOME="$work" \
+    XYN_SHELL_EDITOR=1 xyn-shell >"$work/out" 2>"$work/log" &
+  pid=$!
+  trap 'kill "$pid" 2>/dev/null || true; swaymsg -q "workspace back_and_forth"' EXIT
+  for i in {1..80}; do
+    grep -q '^x11 window ' "$work/out" && break
+    sleep 0.2
+  done
+  id=$(sed -n 's/^x11 window //p' "$work/out" | head -1)
+  test -n "$id"
+  swaymsg -q "[id=$id] focus"
+  sleep 1
+  xyn-editor-probe "$id" "$work/log" --sway
+)
+```
+
+Expect six checks and `all checks passed`. This exercises the embedded child
+window protocol. Test real plug-ins separately in isolated guest profiles.
+
 ### Evidence
 
 Paste into the thread, or into `docs/status.md` on a branch:

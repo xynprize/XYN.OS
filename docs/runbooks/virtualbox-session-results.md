@@ -64,3 +64,103 @@ memory outside the working set. WSL and VirtualBox run in separate processes.
 `systemd-analyze time` reported 2.179 s kernel + 5.756 s initrd + 8.736 s
 userspace = 16.672 s. Blame listed DMI at 7.817 s, serial devices up to 7.654 s
 and the root partition at 5.792 s. Those waits overlap.
+
+## Matched session comparison, 30 December
+
+**Light met both memory goals.** Idle use fell from 1,348 MiB to 440 MiB
+(67%). The Windows VM working set fell by about 2.73 GiB. Both desktop
+services and the allocation changed, so the working set difference includes
+both effects. The shell still used most of a core. Only the separate redraw
+change in [PR #155](https://github.com/xynprize/XYN.OS/pull/155) brought idle
+shell CPU below 1%. Playback remains CPU intensive.
+
+### Method
+
+One guest at a time, six vCPUs, 1280 × 800, VMSVGA without 3D, the same
+virtual disk, HDA output and PipeWire. Each condition ran for at least three
+minutes before a 20-second sample. Idle uses the linked shell. Demo uses
+`xyn-shell --demo` with Space and a visibly advancing counter, with xynd
+still running. This is visual playback with the internal silent engine.
+The live service separately reported running at 48 kHz and 1024 frames.
+No microphone capture, hardware latency test or listening assessment.
+
+| Case | Source | RAM | System prefix | Shell prefix |
+|---|---|---:|---|---|
+| Plasma | fea2c30a | 8192 MiB | lym3fckv | 5hzadhmf |
+| Light | #154 session changes | 3072 MiB | jwd4hsqq | 5hzadhmf |
+| Light + #155 | Local test branch with 5fe5069 | 3072 MiB | wzxanvfs | f2k8lrzy |
+
+All three used the same Maolan package (`axjfijc0`). On WSL the unmodified
+Maolan test for replacing and restoring a WAV failed twice on redo. These
+three diagnostic builds assigned a distinct modification time to the
+restored test fixture. All 67 Maolan tests then passed without changing
+assertions, production code or audio configuration. That fixture adjustment
+and #155 are absent from this branch. The editor probe was rebuilt separately.
+
+### Results
+
+Each process cell shows **PSS in MiB / CPU percent**, with 100% equal to one
+logical core, sorted by Plasma idle PSS. A dash means no matching process.
+PSS attributes shared pages proportionally. It excludes kernel allocations.
+The desktop processes, including the 16 Akonadi processes in the recovered
+baseline, explain most of the memory reduction. The engine remained small.
+
+| Process | Plasma idle | Plasma demo | Light idle | Light demo | +155 idle | +155 demo |
+|---|---:|---:|---:|---:|---:|---:|
+| Plasma shell | 335.1 / 0.05 | 335.4 / 0.05 | — | — | — | — |
+| Akonadi | 254.3 / 0.05 | 255.0 / 0.00 | — | — | — | — |
+| KWin | 182.7 / 3.90 | 188.8 / 0.20 | — | — | — | — |
+| MariaDB | 74.3 / 0.05 | 74.3 / 0.00 | — | — | — | — |
+| Konsole | 36.1 / 0.00 | 36.2 / 0.00 | — | — | — | — |
+| xynd-maolan | 31.9 / 1.55 | 31.9 / 0.90 | 32.4 / 2.30 | 32.5 / 1.40 | 34.8 / 2.35 | 34.8 / 2.55 |
+| Xyn shell | 29.2 / 84.27 | 34.3 / 90.95 | 31.7 / 86.71 | 36.4 / 91.80 | 31.6 / 0.05 | 35.4 / 84.72 |
+| PipeWire, Pulse compatibility and WirePlumber | 26.4 / 0.20 | 26.4 / 0.05 | 27.3 / 1.40 | 27.3 / 0.65 | 27.2 / 0.70 | 27.2 / 0.70 |
+| Xwayland | 23.6 / 0.00 | 23.6 / 0.00 | 45.3 / 0.00 | 45.3 / 0.00 | 45.3 / 0.00 | 45.3 / 0.05 |
+| Baloo | 15.4 / 0.05 | 15.8 / 0.00 | — | — | — | — |
+| Sway | — | — | 19.5 / 0.15 | 19.5 / 0.05 | 19.4 / 0.00 | 19.4 / 2.75 |
+
+| Memory in MiB | Plasma idle | Plasma demo | Light idle | Light demo | +155 idle | +155 demo |
+|---|---:|---:|---:|---:|---:|---:|
+| Guest total minus available | 1348.1 | 1341.8 | 440.0 | 444.0 | 446.0 | 446.9 |
+| Windows VM working set | 4400.5 | 4407.0 | 1604.5 | 1614.0 | 1601.1 | 1606.1 |
+| Windows VM private bytes | 8395.1 | 8393.6 | 3184.5 | 3183.1 | 3186.6 | 3185.8 |
+| VmmemWSL working set | 2982.0 | 2569.5 | 2852.7 | 2368.5 | 2642.8 | 2201.1 |
+
+Swap use was zero throughout. VmmemWSL includes other Linux workloads and
+changes independently. The VM runs in VBoxHeadless. Do not add private bytes
+to the working set or use either as guest process memory.
+
+| Boot in seconds | Kernel | Initrd | Userspace | Total | DMI | Longest serial wait | Root partition |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Plasma | 2.252 | 5.693 | 10.062 | 18.007 | 8.776 | 8.475 | 6.590 |
+| Light | 1.151 | 5.431 | 8.311 | 14.894 | 7.293 | 7.071 | 5.141 |
+| Light + #155 | 1.184 | 6.555 | 8.037 | 15.777 | 7.018 | 6.897 | 4.696 |
+
+These are single boots. The last three columns come from `systemd-analyze
+blame`, overlap and cannot be summed. A separate attempt to boot the older
+recovered Plasma generation at 3 GiB stalled. Its state was saved before
+returning to a clean snapshot. The cause of that stall is unconfirmed.
+
+### Interaction checks
+
+- The light guest logged in as developer on tty1. Sway and graphical session
+  targets, xyn-shell, xynd, PipeWire and WirePlumber were active. No Plasma,
+  SDDM, Akonadi, KDE Connect, Discover or Baloo processes appeared.
+- F6, F7 and F9 opened the channel rack, piano roll and mixer. Space ran
+  the demo. The Wayland clipboard round-tripped text. Sway changed scale
+  from 1 to 1.25 (1024 × 640 logical) and back. Some views left unused space
+  below the shell at 1280 × 800.
+- Opened and cancelled the GTK file chooser through its portal backend and
+  qpwgraph's Qt Open Patchbay File dialog through Ctrl+O.
+- On a second workspace the linked shell ran under Xwayland with
+  `XYN_SHELL_EDITOR=1` and Wayland display variables unset for that process.
+  The editor stand-in passed all six checks on light. It stayed visible,
+  received pointer and keyboard input, then closed with zero residual
+  pixels and the shell accepted both inputs again. The separate #155 guest
+  missed an editor key once and passed on retry. An earlier exploratory
+  run against the detached demo left stale pixels. Use the linked shell
+  for this check. A real hosted plug-in editor remains unverified.
+
+**DECISION NEEDED** — Keep the physical-machine default on Plasma under
+ADR 006 unless the owner approves a change after native testing. The 908 MiB
+idle reduction here is specific to this VM and its startup services.
