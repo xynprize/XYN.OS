@@ -146,6 +146,9 @@ lets `VBoxManage guestcontrol XynOS run --username developer ...` run commands i
 
 ### Repeating the session measurement
 
+See the [recovered guest measurements](virtualbox-session-results.md) for the disk
+diagnosis and the first Plasma sample.
+
 Use the same resolution, CPU count, audio device and source revision for both sessions. After
 three minutes with the shell open, run `sudo bash scripts/measure-session 20` inside the guest
 from the checked-out source. It reports boot time, longest units, memory used (total minus

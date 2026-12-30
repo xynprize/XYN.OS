@@ -51,7 +51,7 @@ idle proportional memory. CPU percentages are fractions of one logical CPU.
 | Guest swap used | 0 | 0 |
 | Windows VBoxHeadless working set | 4210 | 4371 |
 | Windows VBoxHeadless private bytes | 8394 | 8393 |
-| Windows VmmemWSL working set | 1357 | 1466 |
+| Windows VmmemWSL working set | 1357 | 1467 |
 
 The largest desktop processes account for most of the guest memory. The Xyn
 shell dominates CPU even at rest. This sample cannot separate drawing from
