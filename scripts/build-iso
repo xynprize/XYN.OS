@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the live/installer ISO. Writing it to a USB stick or disk is a manual,
+# Build the live ISO. Writing it to a USB stick or disk is a manual,
 # approved step and is not done by this script.
 set -euo pipefail
 cd "$(dirname "$0")/.."

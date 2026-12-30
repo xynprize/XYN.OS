@@ -93,11 +93,43 @@ pkgs.testers.runNixOSTest {
         # And Plymouth was started from it, before the root disk was mounted.
         machine.succeed("journalctl -b -o cat _PID=1 | grep -q 'Started Show Plymouth Boot Screen'")
 
+    with subtest("XynOS identity, recovery and compatibility"):
+        machine.succeed(
+            ". /etc/os-release && test \"$ID\" = xynos && test \"$ID_LIKE\" = nixos "
+            "&& test \"$NAME\" = XynOS && test \"$LOGO\" = xynos "
+            "&& test -s /run/current-system/sw/share/icons/hicolor/scalable/apps/$LOGO.svg"
+        )
+        machine.succeed("hostnamectl | grep 'Operating System: XynOS'")
+        machine.succeed("grep -F XynOS /etc/issue && ! grep -i nixos /etc/issue")
+        machine.succeed("test -f /etc/NIXOS && nixos-version && nixos-rebuild --help >/dev/null")
+        machine.succeed("grep -F NixOS /etc/xynos/credits/CREDITS.md && test -s /etc/xynos/credits/LICENSE")
+        machine.succeed("systemctl show emergency.service -p ExecStart | grep 'xyn-recovery'")
+        machine.fail("systemctl show emergency.service -p ExecStart | grep sulogin")
+        # Read the drop-in and its note from the booted image. The vendor unit
+        # still contains sulogin, so the empty ExecStart must precede the replacement.
+        initrd_file = (
+            "${pkgs.zstd}/bin/zstd -dc < /run/booted-system/initrd | "
+            "${pkgs.cpio}/bin/cpio -i --to-stdout --quiet "
+        )
+        override = machine.succeed(initrd_file + "'nix/store/*-unit-emergency.service/emergency.service'")
+        starts = [line for line in override.splitlines() if line.startswith("ExecStart=")]
+        assert len(starts) == 2 and starts[0] == "ExecStart=", starts
+        assert "/bin/cat " in starts[1] and starts[1].endswith("-xyn-recovery"), starts
+        note = machine.succeed(initrd_file + "'nix/store/*-xyn-recovery'")
+        for phrase in ("XynOS recovery", "Back up your projects", "unmounted", "Ctrl+Alt+Del"):
+            assert phrase in note, note
+
     with subtest("the login screen is XynOS's"):
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)
         machine.succeed("grep -qx 'Current=xyn' /etc/sddm.conf.d/00-nixos.conf")
-        time.sleep(10)
+        # On cold storage the greeter process can precede the QML view by a
+        # minute. Wait for its daemon handshake before typing into that view.
+        machine.wait_until_succeeds(
+            "journalctl -b -o cat | grep -F 'Message received from daemon: HostName'",
+            timeout=180,
+        )
+        time.sleep(3)
         machine.screenshot("login")
 
     with subtest("logging in reaches the desktop in Xyn Dark"):

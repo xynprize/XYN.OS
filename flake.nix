@@ -74,6 +74,7 @@
         xyn-shell = pkgs.callPackage ./shell { };
         # Boot splash, login screen, Plasma look and colours, cut from the boot clip (design/os).
         xyn-look = pkgs.callPackage ./design/os { };
+        xyn-boot-art = pkgs.callPackage ./design/boot/art.nix { };
         # Rust third-party licence notices (licensing/README.md).
         third-party-notices = rust.notices;
         # D04 spike (not a check: it records verdicts instead of failing, and boots a VM).

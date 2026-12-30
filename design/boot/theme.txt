@@ -1,0 +1,30 @@
+title-text: ""
+desktop-color: "#11171d"
+
++ image {
+    left = 50%-116
+    top = 6%
+    width = 232
+    height = 105
+    file = "wordmark.png"
+}
+
++ boot_menu {
+    left = 8%
+    top = 34%
+    width = 84%
+    height = 48%
+    item_height = 28
+    item_padding = 4
+    item_spacing = 2
+    item_color = "#c6d1dc"
+    selected_item_color = "#ff9e3d"
+}
+
++ label {
+    top = 89%
+    width = 100%
+    align = "center"
+    color = "#c6d1dc"
+    text = "Up / Down to select     Enter to boot     Esc to go back"
+}

@@ -4,7 +4,10 @@ let
   cfg = config.xyn.base;
 in
 {
-  imports = [ ./credits.nix ];
+  imports = [
+    ./boot.nix
+    ./credits.nix
+  ];
 
   options.xyn.base = {
     user = lib.mkOption {

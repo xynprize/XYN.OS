@@ -20,10 +20,20 @@
       cpus = 6;
       audioin = "on";
       vram = 128;
+      # Don't export a reference to a builder-local BMP. Existing guests can
+      # install the custom BIOS logo on the VirtualBox host (see the runbook).
+      bioslogofadein = "off";
+      bioslogofadeout = "off";
+      bioslogodisplaytime = 0;
+      biosbootmenu = "menuonly";
     };
   };
 
   xyn.desktop.autoLogin = true;
+  # Give Plymouth a framebuffer before mounting the root disk on VMSVGA.
+  boot.initrd.kernelModules = [ "vmwgfx" ];
+  # Keep the graphics mode through kernel decompression, before quiet applies.
+  boot.loader.grub.gfxpayloadBios = "keep";
   # `VBoxManage guestcontrol` logs in through the `vbox` PAM service; without it NixOS falls back
   # to `other`, which denies everything, so the host could not run commands in the guest.
   security.pam.services.vbox = { };
