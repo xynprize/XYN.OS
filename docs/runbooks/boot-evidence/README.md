@@ -21,6 +21,31 @@ explains how to install the optional firmware image and recover an older system.
 | KDE Info Center | [NixOS](before-info.png) | [XynOS](after-info.png) | The name and icon come from OS metadata. `ID_LIKE=nixos` and `/etc/NIXOS` preserve compatibility. |
 | Restart | [Before](before-restart.png) | [After](after-restart.png) | The existing Plymouth theme also plays when leaving the session. |
 | Shutdown | [Before](before-shutdown.png) | [After](after-shutdown.png) | The before frame uses the light guest with the same Plymouth theme. |
+| ISO, BIOS | [ISOLINUX](before-iso-bios.png) | [ISOLINUX](after-iso-bios.png) | Amber selection, XynOS artwork and a live-session label replace the stock background and title. |
+| ISO, EFI | [GRUB](before-iso-efi.png) | [GRUB](after-iso-efi.png) | The live menu uses the same wordmark and includes its own font. |
+
+The separate [SDDM login capture](sddm.png) comes from the KVM test with
+automatic login disabled. The test waits for the greeter to receive the
+hostname before entering the password. On the cold run, the process appeared
+well before the view loaded. The rerun passed login, the Xyn Dark desktop,
+the shell and playback controls.
+
+```sh
+nix build --max-jobs 2 --cores 2 -L .#checks.x86_64-linux.look-vm .#checks.x86_64-linux.lint
+```
+
+The live ISO keeps its ten-second boot-device menu visible for recovery
+options. It reached [Plasma](after-live.png) without launching an installer.
+The [live console](live-tty.png) identifies the temporary session as
+`xyn-live` and warns that the local accounts have empty passwords. The
+upstream account name `nixos` is retained. SSH is disabled on the live image.
+
+For the two before menus we used main's pinned ISO generator, configuration
+and artwork with the OS payload omitted. Those images verify menu appearance
+only. The after images are from the full 3.4 GiB `xynos-live.iso` (store
+prefix `mz09v5v7`) in diskless QEMU with networking disabled. We booted the
+BIOS path to the desktop and checked the EFI menu with EDK II. We did not
+test installation. T20 still owns the XynOS install profile.
 
 ## Method and limits
 
@@ -47,7 +72,9 @@ initrd in QEMU with KVM, q35, two CPUs, 1536 MiB, standard VGA and a disposable
 32 MiB ext4 image labelled `nixos` in snapshot mode. Append a compressed newc
 archive containing the following drop-in under the initrd's resolved
 `/etc/systemd/system/systemd-fsck-root.service.d/` directory. Use the
-absolute path of `false` from the image's coreutils package.
+absolute path of `false` from the image's coreutils package. On this pin
+the generator creates `systemd-fsck-root.service` for the root device.
+A drop-in for the `systemd-fsck@.service` template misses that path.
 
 ```ini
 [Service]

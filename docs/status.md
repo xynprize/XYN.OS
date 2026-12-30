@@ -17,7 +17,7 @@ Spec: rev 0.3 (Rust-first, music-only). Branch `main`. Plain-language overview a
 | Nix lint (nixfmt, statix, deadnix, shellcheck) | Pass (cloud) | `checks.lint` |
 | CI workflow | Runs on GitHub for every PR (`scripts/check`) | Actions runs, Nov 2026; VM test job is manual |
 | VirtualBox appliance boot on Windows (T01) | Partial: boots to Plasma; SSH and logs pending | founder's screenshot of `XynOS [Running]` at the Plasma desktop, 29 Nov 2026 |
-| ISO build | Live session only. The stock Calamares installer is omitted until T20 | `isoImage` derivation |
+| ISO build | Live only until T20. Booted to Plasma in diskless QEMU via BIOS. EFI menu verified | [Boot evidence](runbooks/boot-evidence/README.md) |
 | Native desktop host | Not deployable | placeholder hardware config; needs `nixos-generate-config` on the machine plus approval |
 | Audible check, real interface, latency | Pending | VM audio is functional only; latency numbers need native hardware (T07/T10) |
 

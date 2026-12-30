@@ -123,7 +123,13 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)
         machine.succeed("grep -qx 'Current=xyn' /etc/sddm.conf.d/00-nixos.conf")
-        time.sleep(10)
+        # On cold storage the greeter process can precede the QML view by a
+        # minute. Wait for its daemon handshake before typing into that view.
+        machine.wait_until_succeeds(
+            "journalctl -b -o cat | grep -F 'Message received from daemon: HostName'",
+            timeout=180,
+        )
+        time.sleep(3)
         machine.screenshot("login")
 
     with subtest("logging in reaches the desktop in Xyn Dark"):
