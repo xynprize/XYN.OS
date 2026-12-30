@@ -2,13 +2,15 @@
 
 **Status:** first draft (2026-12-01). The founder asked for "the boot splash, login theme and Iced window" in the OS
 itself, so that the VM, rebuilt from main, boots and looks like XynOS. This is how each part is made and switched on.
-Each part was seen on a screen in the cloud (below). **Whether it all comes up on a booted guest is pending**: the VM
-test is written and runs on GitHub's checks; nothing has run in the founder's VM yet.
+The [VirtualBox screen comparisons](../runbooks/boot-evidence/README.md) cover the BIOS,
+boot menu, Plymouth, recovery, Plasma and system identity. The SDDM greeter is skipped on
+automatic login. The VM test below checks it separately.
 
 ## What happens from power on
 
 | When | What shows | Made by |
 |------|------------|---------|
+| BIOS and loader | Optional XynOS firmware image, then a hidden GRUB menu. Tap Esc for previous generations. | `design/boot`, `modules/base/boot.nix`, [VirtualBox setup](../runbooks/windows-wsl-virtualbox.md#startup-and-recovery) |
 | From the first boot image to the login manager | Plymouth plays the boot clip's print, rise and the hand's swing, and repeats the swing until the boot is done. Kernel and systemd messages stay off the screen (they are in the journal). | `design/os/plymouth`, frames 0 to 215 of the clip |
 | Login (when there is one) | The last frame of the clip, the logo, with the user, the password and Log in under it. Restart and Shut down at the bottom right. | `design/os/sddm` (SDDM, Qt 6) |
 | While Plasma starts | Plasma's splash plays the end of the clip: the hand lies down and the logo prints in. The logo stays until the desktop is ready. | `design/os/look-and-feel/contents/splash` |

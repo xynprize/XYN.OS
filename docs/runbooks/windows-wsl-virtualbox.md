@@ -9,11 +9,12 @@ Microsoft's kernel and no real audio path).
 
 ## Startup and recovery
 
-Press **Esc** just after the VirtualBox logo to open GRUB during its three-second
+Press **Esc** as the BIOS finishes to open GRUB during its three-second
 hidden timeout. Choose **XynOS - All configurations**, then a generation by
 date and number. Booting an older generation leaves the default and your songs
 alone. On the EFI desktop and generic VM profiles, hold **Space** at power-on
 for systemd-boot. Keep the normal credentials for rescue and administration.
+See the [screen comparisons and test notes](boot-evidence/README.md).
 
 If a disk check stops startup, record any visible errors. Press Ctrl+Alt+Del
 once (VirtualBox Input → Keyboard → Insert Ctrl+Alt+Del). Boot recovery media,

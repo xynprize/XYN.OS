@@ -105,10 +105,19 @@ pkgs.testers.runNixOSTest {
         machine.succeed("grep -F NixOS /etc/xynos/credits/CREDITS.md && test -s /etc/xynos/credits/LICENSE")
         machine.succeed("systemctl show emergency.service -p ExecStart | grep 'xyn-recovery'")
         machine.fail("systemctl show emergency.service -p ExecStart | grep sulogin")
-        machine.succeed(
-            "${pkgs.zstd}/bin/zstd -dc < /run/booted-system/initrd | ${pkgs.cpio}/bin/cpio -t 2>/dev/null"
-            + " | grep -E '^nix/store/[^/]+-xyn-recovery$'"
+        # Read the drop-in and its note from the booted image. The vendor unit
+        # still contains sulogin, so the empty ExecStart must precede the replacement.
+        initrd_file = (
+            "${pkgs.zstd}/bin/zstd -dc < /run/booted-system/initrd | "
+            "${pkgs.cpio}/bin/cpio -i --to-stdout --quiet "
         )
+        override = machine.succeed(initrd_file + "'nix/store/*-unit-emergency.service/emergency.service'")
+        starts = [line for line in override.splitlines() if line.startswith("ExecStart=")]
+        assert len(starts) == 2 and starts[0] == "ExecStart=", starts
+        assert "/bin/cat " in starts[1] and starts[1].endswith("-xyn-recovery"), starts
+        note = machine.succeed(initrd_file + "'nix/store/*-xyn-recovery'")
+        for phrase in ("XynOS recovery", "Back up your projects", "unmounted", "Ctrl+Alt+Del"):
+            assert phrase in note, note
 
     with subtest("the login screen is XynOS's"):
         machine.wait_for_unit("display-manager.service")
