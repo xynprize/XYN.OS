@@ -1,0 +1,6 @@
+Package {
+    name: "watch"
+    version: "0.1.0"
+    entry: "watch.main"
+    ffi: Ffi {}
+}
