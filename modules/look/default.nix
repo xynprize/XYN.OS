@@ -9,6 +9,7 @@
 }:
 let
   cfg = config.xyn.look;
+  plasma = config.xyn.desktop.session == "plasma";
   look = pkgs.callPackage ../../design/os { };
   shell = pkgs.callPackage ../../shell { };
   inherit (pkgs.kdePackages) plasma-workspace;
@@ -43,7 +44,7 @@ in
       default = config.xyn.apps.engineService || config.xyn.apps.previewService;
       defaultText = lib.literalExpression "config.xyn.apps.engineService || config.xyn.apps.previewService";
       description = ''
-        Open the XynOS shell window in every Plasma session, on the socket of the control service this host
+        Open the XynOS shell window in each desktop session, on the socket of the control service this host
         runs. Closing the window ends it until the next login; it is reopened only if it fails.
       '';
     };
@@ -53,7 +54,9 @@ in
     lib.mkMerge [
       {
         environment.systemPackages = [ look ] ++ lib.optional cfg.shell shell;
+      }
 
+      (lib.mkIf plasma {
         services.displayManager.sddm.theme = "xyn";
 
         # System defaults, which KDE reads when a user has no setting of their own: the Xyn Dark colours
@@ -73,7 +76,7 @@ in
           Engine=KSplashQML
           Theme=org.xynos.desktop
         '';
-      }
+      })
 
       (lib.mkIf cfg.bootSplash {
         boot.plymouth = {
@@ -93,7 +96,7 @@ in
         ];
       })
 
-      (lib.mkIf cfg.applyToUsers {
+      (lib.mkIf (plasma && cfg.applyToUsers) {
         systemd.user.services.xyn-look = {
           description = "Apply the XynOS look once for each version of it";
           wantedBy = [ "graphical-session.target" ];
