@@ -72,5 +72,8 @@ in
     storePaths = [ recovery ];
     services.emergency = guidance;
   };
-  systemd.services.emergency = lib.mkIf config.systemd.enableEmergencyMode guidance;
+  # Install media have no previous generations and provide their own recovery environment.
+  systemd.services.emergency = lib.mkIf (
+    config.systemd.enableEmergencyMode && config.system.nixos.variant_id != "installer"
+  ) guidance;
 }

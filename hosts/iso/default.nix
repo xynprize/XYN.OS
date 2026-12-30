@@ -21,7 +21,11 @@ in
     appendToMenuLabel = " Live";
     splashImage = "${art}/live.png";
     efiSplashImage = "${art}/live.png";
-    grubTheme = "${art}/grub";
+    # The live EFI menu only loads fonts inside the theme directory.
+    grubTheme = pkgs.runCommand "xyn-live-grub" { } ''
+      mkdir -p "$out"
+      cp ${art}/grub/* ${pkgs.grub2_efi}/share/grub/unicode.pf2 "$out/"
+    '';
     syslinuxTheme = ''
       MENU TITLE XynOS Live
       MENU RESOLUTION 800 600
