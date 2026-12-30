@@ -7,6 +7,8 @@
 //!
 //! Usage: `xyn-editor-probe WINDOW LOG`, where WINDOW is the X11 id of the shell's window (as
 //! the shell prints it with `XYN_SHELL_EDITOR=1`) and LOG is the file the shell writes its presses to.
+//! On rootless Xwayland in a dedicated Sway test session, add `--sway` for host-window
+//! readback and compositor pointer input (requires swaymsg on PATH, one output at scale 1).
 
 use std::error::Error;
 use std::sync::Arc;
@@ -58,6 +60,8 @@ struct Seen {
 struct Probe {
     test: RustConnection,
     root: Window,
+    /// Rootless Xwayland has no screen image on its root window (GetImage returns BadMatch).
+    parent_readback: Option<Window>,
     /// The editor's place on the screen.
     origin: (i16, i16),
     log: String,
@@ -72,19 +76,15 @@ impl Probe {
         }
     }
 
-    /// The screen over the editor's place, as 0xRRGGBB.
+    /// Read the editor's place through the host or screen, never the editor itself.
     fn grab(&self) -> Result<Vec<u32>, Box<dyn Error>> {
+        let (window, (x, y)) = match self.parent_readback {
+            Some(parent) => (parent, AT),
+            None => (self.root, self.origin),
+        };
         let image = self
             .test
-            .get_image(
-                ImageFormat::Z_PIXMAP,
-                self.root,
-                self.origin.0,
-                self.origin.1,
-                SIZE.0,
-                SIZE.1,
-                !0,
-            )?
+            .get_image(ImageFormat::Z_PIXMAP, window, x, y, SIZE.0, SIZE.1, !0)?
             .reply()?;
         let pixels = usize::from(SIZE.0) * usize::from(SIZE.1);
         if image.depth != 24 || image.data.len() != pixels * 4 {
@@ -112,6 +112,20 @@ impl Probe {
     }
 
     fn click(&self, x: i16, y: i16) -> Result<(), Box<dyn Error>> {
+        if self.parent_readback.is_some() {
+            // XTEST cannot drive the compositor's seat on rootless Xwayland.
+            let status = std::process::Command::new("swaymsg")
+                .arg("-q")
+                .arg(format!(
+                    "seat seat0 cursor set {x} {y}; seat seat0 cursor press button1; seat seat0 cursor release button1"
+                ))
+                .status()?;
+            if !status.success() {
+                return Err(format!("swaymsg failed: {status}").into());
+            }
+            thread::sleep(Duration::from_millis(400));
+            return Ok(());
+        }
         self.test
             .xtest_fake_input(MOTION_NOTIFY_EVENT, 0, 0, self.root, x, y, 0)?;
         self.test
@@ -150,8 +164,9 @@ fn main() {
 
 fn run() -> Result<usize, Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
+    const USAGE: &str = "usage: xyn-editor-probe WINDOW LOG [--sway]";
     let (Some(window), Some(log)) = (args.next(), args.next()) else {
-        return Err("usage: xyn-editor-probe WINDOW LOG".into());
+        return Err(USAGE.into());
     };
     let parent: Window = match window.strip_prefix("0x") {
         Some(hex) => u32::from_str_radix(hex, 16)?,
@@ -168,9 +183,15 @@ fn run() -> Result<usize, Box<dyn Error>> {
     let place = test
         .translate_coordinates(parent, screen.root, AT.0, AT.1)?
         .reply()?;
+    let parent_readback = match args.next().as_deref() {
+        None => None,
+        Some("--sway") if args.next().is_none() => Some(parent),
+        _ => return Err(USAGE.into()),
+    };
     let mut probe = Probe {
         test,
         root: screen.root,
+        parent_readback,
         origin: (place.dst_x, place.dst_y),
         log,
         failed: 0,
@@ -355,6 +376,16 @@ fn run() -> Result<usize, Box<dyn Error>> {
     let (presses, keys) = probe.shell();
     probe.click(outside.dst_x, outside.dst_y)?;
     probe.key(a)?;
+    // The X round trip confirms delivery to the server, not that Iced has processed
+    // the event. A software-rendered guest can take longer than one sampling delay.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < deadline {
+        let (p, k) = probe.shell();
+        if p > presses && k > keys {
+            break;
+        }
+        thread::sleep(Duration::from_millis(25));
+    }
     let (now_presses, now_keys) = probe.shell();
     probe.say(
         now_presses == presses + 1 && now_keys == keys + 1,
