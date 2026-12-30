@@ -1,6 +1,5 @@
 title-text: ""
 desktop-color: "#11171d"
-terminal-box: ""
 
 + image {
     left = 50%-116
