@@ -18,7 +18,9 @@
 //! The shell reaches the control service through its socket, as the `xyn` command line does:
 //! `$XDG_RUNTIME_DIR/xyn/control.sock`, or the path after `--socket`. The strips are the service's tracks, every
 //! change goes to the service, and the shell reads the project again four times a second, so that a change made
-//! elsewhere shows. If the service does not answer yet, the shell keeps asking for ten seconds, then gives up.
+//! elsewhere shows. The poll runs off the UI thread. Only a change wakes the window.
+//! A separate meter subscription drives the strips while levels fall.
+//! If the service does not answer yet, the shell keeps asking for ten seconds, then gives up.
 //! `--demo` gives the shell a session of its own with the mockup's demo project instead.
 //!
 //! `XYN_SHELL_ANIMATE=1` moves the meters, sixty times a second, and `XYN_SHELL_UNCACHED=1` draws the still part
@@ -61,6 +63,7 @@ mod browser;
 mod channel;
 mod editors;
 mod settings;
+mod watch;
 
 /// The height of the scroll bar over the foot of the strips.
 const SCROLL: f32 = 6.0;
@@ -117,6 +120,7 @@ enum Message {
     Opened(window::Id),
     /// Time to read the control service's project again.
     Poll,
+    Meters(watch::Peaks),
     /// The mixer's strips were scrolled sideways to this far.
     StripsScrolled(f32),
     /// Starts recording on the armed tracks.
@@ -207,8 +211,13 @@ struct Shell {
     uncached: bool,
     started: Instant,
     frames: Cell<u64>,
-    /// When the shell last read the control service's project.
-    polled: Cell<Instant>,
+    observed: watch::Observed,
+    meters: watch::Meters,
+    tree_cache: canvas::Cache,
+    chosen_cache: canvas::Cache,
+    rack_cache: canvas::Cache,
+    playlist_cache: canvas::Cache,
+    cached_view: Cell<View>,
     /// The control the pointer is on, for the hint line.
     hovered: Option<Over>,
     /// Which chord does which action: what the shell acts on and the hint line shows.
@@ -243,7 +252,7 @@ struct Shell {
     /// A sample held by the pointer, dragged from the browser.
     carry: Option<browser::Carry>,
     /// The player of the sample chosen last, and its file.
-    player: Option<(std::process::Child, usize)>,
+    player: Option<(watch::Player, usize)>,
     previewed: Option<std::path::PathBuf>,
 }
 
@@ -367,7 +376,13 @@ impl Shell {
             uncached: std::env::var_os("XYN_SHELL_UNCACHED").is_some(),
             started: Instant::now(),
             frames: Cell::new(0),
-            polled: Cell::new(Instant::now()),
+            observed: watch::Observed::default(),
+            meters: watch::Meters::default(),
+            tree_cache: canvas::Cache::new(),
+            chosen_cache: canvas::Cache::new(),
+            rack_cache: canvas::Cache::new(),
+            playlist_cache: canvas::Cache::new(),
+            cached_view: Cell::default(),
             hovered: None,
             keys: Keys::xynos(),
             windows: Windows::new(),
@@ -400,6 +415,7 @@ impl Shell {
 
     /// Sorts the still part of the strips and the window's frame into layers again, after anything changed.
     fn relayer(&mut self) {
+        self.playlist_cache.clear();
         self.layers = layered(self.layout.still(&self.mixer));
         self.caches
             .resize_with(self.layers.len(), canvas::Cache::new);
@@ -503,6 +519,14 @@ impl Shell {
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
+        if let Message::Meters(peaks) = message {
+            self.meters.receive(peaks, Instant::now());
+            return Task::none();
+        }
+        // The browser and rack can change on input without a full reshape.
+        self.tree_cache.clear();
+        self.chosen_cache.clear();
+        self.rack_cache.clear();
         let order: Vec<Window> = self.windows.shown().map(|placed| placed.window).collect();
         let had = (self.settings.open, self.channel.is_some());
         let task = self.answer(message);
@@ -859,6 +883,7 @@ impl Shell {
                 self.follow_settings();
                 return self.settings_effect(effect);
             }
+            Message::Meters(_) => unreachable!(),
             Message::Undo => self.mixer.undo(),
             // On a failure the bar says why (`Mixer::status`), and the next poll tries again.
             Message::Poll => match self.mixer.refresh() {
@@ -1013,6 +1038,12 @@ impl Shell {
             _ => None,
         });
         let mut all = vec![keys];
+        if let Some(path) = self.mixer.socket() {
+            all.push(watch::project(self, path));
+            if self.windows.is_open(Window::Mixer) {
+                all.push(watch::levels(path));
+            }
+        }
         if self.editor {
             all.push(window::open_events().map(Message::Opened));
         }
@@ -1489,9 +1520,10 @@ impl canvas::Program<Message> for Strips<'_> {
                 hover(&mut pointer.over, now)
             }
             Event::Mouse(mouse::Event::CursorLeft) => hover(&mut pointer.over, None),
-            Event::Window(window::Event::RedrawRequested(now)) if shell.animate => {
-                Some(canvas::Action::request_redraw_at(*now + FRAME))
-            }
+            Event::Window(window::Event::RedrawRequested(now)) => shell
+                .meters
+                .next(*now, shell.animate)
+                .map(canvas::Action::request_redraw_at),
             _ => None,
         }
     }
@@ -1516,7 +1548,11 @@ impl canvas::Program<Message> for Strips<'_> {
         }
         let clock = shell.animate.then(|| shell.started.elapsed().as_secs_f32());
         let mut moving = Frame::new(renderer, bounds.size());
-        shell.paint(&mut moving, &shell.layout.meters(&shell.mixer, clock));
+        let now = Instant::now();
+        let levels = shell
+            .layout
+            .meter_shapes(&shell.mixer, clock, |id| shell.meters.level(id, now));
+        shell.paint(&mut moving, &levels);
         let frames = shell.frames.get() + 1;
         shell.frames.set(frames);
         if frames.is_multiple_of(60) {
@@ -1803,19 +1839,10 @@ impl canvas::Program<Message> for Framed<'_> {
                 let message = press(shell.chrome.press(at.x, at.y)?);
                 Some(canvas::Action::publish(message).and_capture())
             }
-            // The counter is always there, so it reads the project on time whether or not the mixer is open.
-            (Part::Counter, Event::Window(window::Event::RedrawRequested(now))) => {
-                let linked = shell.mixer.linked();
-                if linked && *now >= shell.polled.get() + POLL {
-                    shell.polled.set(*now);
-                    return Some(canvas::Action::publish(Message::Poll));
-                }
-                let poll = linked.then(|| shell.polled.get() + POLL);
-                let frame = shell.transport.playing.then(|| *now + FRAME);
-                Some(canvas::Action::request_redraw_at(
-                    frame.into_iter().chain(poll).min()?,
-                ))
-            }
+            (Part::Counter, Event::Window(window::Event::RedrawRequested(now))) => shell
+                .transport
+                .playing
+                .then(|| canvas::Action::request_redraw_at(*now + FRAME)),
             (
                 Part::Shield(window),
                 // A release is let through: a drag begun in a window behind (a fader, a knob, a note) ends wherever the
@@ -2207,18 +2234,19 @@ impl canvas::Program<Message> for Playlist<'_> {
     ) -> Vec<Geometry> {
         let shell = self.shell;
         let view = self.view(bounds);
-        let mut frame = Frame::new(renderer, bounds.size());
-        // Text is not cut at a canvas's edge on its own: a row half out of the view would write its words over the
-        // mixer below.
-        frame.with_clip(Rectangle::with_size(bounds.size()), |frame| {
-            shell.paint(
-                frame,
-                &shell
-                    .arrangement
-                    .shapes(&shell.mixer, view, shell.playhead()),
-            );
+        if shell.cached_view.replace(view) != view || shell.uncached {
+            shell.playlist_cache.clear();
+        }
+        let still = shell.playlist_cache.draw(renderer, bounds.size(), |frame| {
+            frame.with_clip(Rectangle::with_size(bounds.size()), |frame| {
+                shell.paint(frame, &shell.arrangement.still(&shell.mixer, view));
+            });
         });
-        vec![frame.into_geometry()]
+        let mut moving = Frame::new(renderer, bounds.size());
+        moving.with_clip(Rectangle::with_size(bounds.size()), |frame| {
+            shell.paint(frame, &shell.arrangement.playhead(view, shell.playhead()));
+        });
+        vec![still, moving.into_geometry()]
     }
 }
 
@@ -2351,6 +2379,47 @@ mod tests {
             panic!("the service stopped: {}", desk.serve(&listener));
         });
         socket
+    }
+
+    fn redraw(shell: &Shell, now: Instant) -> (bool, bool) {
+        use iced::widget::canvas::Program;
+        let event = Event::Window(window::Event::RedrawRequested(now));
+        let bounds = Rectangle::with_size(chrome_size());
+        let cursor = mouse::Cursor::Unavailable;
+        let counter = Framed {
+            shell,
+            part: Part::Counter,
+        }
+        .update(&mut FrameState::default(), &event, bounds, cursor);
+        let strips =
+            Strips { shell, layer: None }.update(&mut Pointer::default(), &event, bounds, cursor);
+        (counter.is_some(), strips.is_some())
+    }
+
+    #[test]
+    fn a_stopped_linked_shell_sleeps_after_the_meters_settle() {
+        let mut shell = Shell::with(Mixer::attach(Desk::connect(service("settle"))).unwrap());
+        shell.animate = false;
+        let id = shell.mixer.strips()[0].id.clone();
+        let _ = shell.update(Message::Meters(HashMap::from([(id, 1.0)])));
+        let now = Instant::now();
+        assert_eq!(redraw(&shell, now), (false, true));
+        // Well past both the release and the former counter poll deadline.
+        assert_eq!(redraw(&shell, now + 4 * POLL), (false, false));
+    }
+
+    #[test]
+    fn fresh_meter_levels_wake_the_stopped_mixer() {
+        let mut shell = Shell::with(Mixer::attach(Desk::connect(service("wake"))).unwrap());
+        shell.animate = false;
+        let id = shell.mixer.strips()[0].id.clone();
+        assert_eq!(redraw(&shell, Instant::now()), (false, false));
+        let _ = shell.update(Message::Meters(HashMap::from([(id.clone(), 0.75)])));
+        let now = Instant::now();
+        assert!(shell.meters.level(&id, now).unwrap() > 0.0);
+        assert_eq!(redraw(&shell, now), (false, true));
+        let _ = shell.update(Message::Play);
+        assert_eq!(redraw(&shell, Instant::now() + 4 * POLL), (true, false));
     }
 
     #[test]

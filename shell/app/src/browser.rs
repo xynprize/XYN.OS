@@ -20,7 +20,7 @@ use xyn_shell_core::playlist::{HEAD, Spot, View};
 use xyn_shell_core::system::DEFAULT_RATE;
 use xyn_shell_core::windows::Window;
 
-use crate::{Message, Shell, colour, face};
+use crate::{Message, Shell, colour, face, watch};
 
 /// How far the pointer moves, pressed on a sample, before it is a drag rather than a press.
 const DRAG: f32 = 6.0;
@@ -211,7 +211,7 @@ impl Shell {
                 .spawn()
             {
                 Ok(child) => {
-                    self.player = Some((child, index));
+                    self.player = Some((watch::Player::new(child), index));
                     return;
                 }
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
@@ -235,7 +235,8 @@ impl Shell {
             return;
         };
         let index = *index;
-        match child.try_wait() {
+        let status = child.lock().try_wait();
+        match status {
             Ok(None) => {}
             Ok(Some(status)) => {
                 self.player = None;
@@ -251,7 +252,8 @@ impl Shell {
 
     /// Stops the sample playing: stopped on purpose, it is not handed to another player.
     pub(crate) fn stop_preview(&mut self) {
-        if let Some((mut child, _)) = self.player.take() {
+        if let Some((child, _)) = self.player.take() {
+            let mut child = child.lock();
             let _ = child.kill();
             let _ = child.wait();
         }
@@ -506,6 +508,7 @@ impl canvas::Program<Message> for Tree<'_> {
                 if now == state.over {
                     return None;
                 }
+                shell.tree_cache.clear();
                 state.over = now;
                 let named = now.and_then(|index| hint(&rows[index].kind));
                 if named == state.named {
@@ -544,18 +547,22 @@ impl canvas::Program<Message> for Tree<'_> {
         bounds: Rectangle,
         _cursor: mouse::Cursor,
     ) -> Vec<Geometry> {
-        let mut frame = canvas::Frame::new(renderer, bounds.size());
-        let library = &self.shell.library;
-        let shapes = chrome::tree(
-            &self.shell.browser_rows(),
-            library.chosen.as_deref(),
-            state.over,
-            library.scroll,
-            bounds.width,
-            bounds.height,
-        );
-        self.shell.paint(&mut frame, &shapes);
-        vec![frame.into_geometry()]
+        let cache = &self.shell.tree_cache;
+        if self.shell.uncached {
+            cache.clear();
+        }
+        vec![cache.draw(renderer, bounds.size(), |frame| {
+            let library = &self.shell.library;
+            let shapes = chrome::tree(
+                &self.shell.browser_rows(),
+                library.chosen.as_deref(),
+                state.over,
+                library.scroll,
+                bounds.width,
+                bounds.height,
+            );
+            self.shell.paint(frame, &shapes);
+        })]
     }
 }
 
@@ -576,26 +583,30 @@ impl canvas::Program<Message> for Chosen<'_> {
         bounds: Rectangle,
         _cursor: mouse::Cursor,
     ) -> Vec<Geometry> {
-        let mut frame = canvas::Frame::new(renderer, bounds.size());
-        let library = &self.shell.library;
-        let name = library
-            .chosen
-            .as_deref()
-            .and_then(Path::file_name)
-            .map(|name| name.to_string_lossy().into_owned());
-        let (details, problem) = match &library.details {
-            Some(Ok(details)) => (Some(details), None),
-            Some(Err(why)) => (None, Some(why.as_str())),
-            None => (None, None),
-        };
-        let shapes = chrome::details(
-            details,
-            problem,
-            name.as_deref(),
-            bounds.width,
-            bounds.height,
-        );
-        self.shell.paint(&mut frame, &shapes);
-        vec![frame.into_geometry()]
+        let cache = &self.shell.chosen_cache;
+        if self.shell.uncached {
+            cache.clear();
+        }
+        vec![cache.draw(renderer, bounds.size(), |frame| {
+            let library = &self.shell.library;
+            let name = library
+                .chosen
+                .as_deref()
+                .and_then(Path::file_name)
+                .map(|name| name.to_string_lossy().into_owned());
+            let (details, problem) = match &library.details {
+                Some(Ok(details)) => (Some(details), None),
+                Some(Err(why)) => (None, Some(why.as_str())),
+                None => (None, None),
+            };
+            let shapes = chrome::details(
+                details,
+                problem,
+                name.as_deref(),
+                bounds.width,
+                bounds.height,
+            );
+            self.shell.paint(frame, &shapes);
+        })]
     }
 }
