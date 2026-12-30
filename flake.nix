@@ -141,6 +141,10 @@
         look-vm = import ./tests/nixos/look.nix {
           inherit pkgs sharedModules;
         };
+        desktop-sessions = import ./tests/nixos/desktop-sessions.nix {
+          inherit pkgs;
+          inherit (self) nixosConfigurations;
+        };
         daos-smoke = import ./tests/nixos/daos-smoke.nix {
           inherit pkgs sharedModules;
           fixtures = self.packages.${system}.fixtures;

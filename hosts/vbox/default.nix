@@ -1,5 +1,10 @@
 # VirtualBox appliance. Build: `nix build .#nixosConfigurations.xyn-vbox.config.system.build.virtualBoxOVA`
-{ lib, modulesPath, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 {
   imports = [
     (modulesPath + "/virtualisation/virtualbox-image.nix")
@@ -10,12 +15,12 @@
 
   image.baseName = lib.mkForce "xynos";
 
-  # docs/08-development.md sizing for a 32 GB host: 6 vCPU, 8 GB RAM. Upstream defaults already set
+  # ADR 017: a runtime guest, with builds done in WSL. Upstream defaults already set
   # ICH AC97 audio, audio out, USB/EHCI, VMSVGA and NAT; we add audio in for recording tests.
   virtualbox = {
     vmName = "XynOS";
     vmDerivationName = "xynos-vbox";
-    memorySize = 8192;
+    memorySize = 3072;
     params = {
       cpus = 6;
       audioin = "on";
@@ -23,7 +28,14 @@
     };
   };
 
-  xyn.desktop.autoLogin = true;
+  xyn.desktop = {
+    autoLogin = true;
+    session = lib.mkDefault "light";
+  };
+  # VMSVGA without 3D acceleration. Avoid a software GL context per output.
+  programs.sway.extraSessionCommands = lib.mkIf (config.xyn.desktop.session == "light") ''
+    export WLR_RENDERER=pixman
+  '';
   # `VBoxManage guestcontrol` logs in through the `vbox` PAM service; without it NixOS falls back
   # to `other`, which denies everything, so the host could not run commands in the guest.
   security.pam.services.vbox = { };

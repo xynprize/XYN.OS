@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Sample a settled Linux guest. Run as root to see smaps_rollup across users.
+# CPU is an interval average (100% = one logical CPU), PSS is the end snapshot.
+set -euo pipefail
+export LC_ALL=C
+if (( EUID != 0 )); then
+  echo 'Run in the test guest as root to measure all processes.' >&2
+  exit 1
+fi
+seconds=${1:-20}
+[[ $seconds =~ ^[1-9][0-9]*$ ]] || exit 2
+if command -v getconf >/dev/null; then
+  hz=$(getconf CLK_TCK)
+elif [[ $(uname -m) == x86_64 ]]; then
+  hz=100 # Linux x86_64 USER_HZ, independent of the kernel timer frequency
+else
+  echo 'getconf is needed to determine CLK_TCK' >&2
+  exit 1
+fi
+
+systemd-analyze time
+systemd-analyze blame --no-pager | head -n 15 || true
+sample() {
+  # Keep PID and start time together so a reused PID cannot inherit CPU time.
+  awk -v pss="$1" '
+    BEGIN {
+      for (i = 1; i < ARGC; i++) {
+        dir = ARGV[i]
+        stat = dir "/stat"
+        if ((getline line < stat) <= 0) continue
+        close(stat)
+        split(dir, path, "/")
+        sub(/^[0-9]+ \(/, "", line)
+        name = line
+        sub(/\) .*/, "", name)
+        gsub(/[[:space:]]/, "_", name)
+        sub(/^.*\) /, "", line)
+        split(line, s, " ")
+        # Fields 14, 15 and 22 after removing PID and comm.
+        kib = 0
+        if (pss) {
+          file = dir "/smaps_rollup"
+          while ((getline < file) > 0) {
+            if ($1 == "Pss:") { kib = $2; break }
+          }
+          close(file)
+        }
+        print path[3], s[20], s[12]+s[13], kib, name
+      }
+      exit
+    }
+  ' /proc/[0-9]*
+}
+
+before=$(mktemp)
+trap 'rm -f "$before"' EXIT
+read -r start _ < /proc/uptime
+sample 0 > "$before"
+sleep "$seconds"
+read -r stop _ < /proc/uptime
+awk '/^MemTotal:/ {total=$2} /^MemAvailable:/ {available=$2}
+     /^SwapTotal:/ {swap=$2} /^SwapFree:/ {free=$2}
+     END {print "Used_KiB", total-available, "Swap_used_KiB", swap-free}' /proc/meminfo
+echo "Start_s $start Stop_s $stop CLK_TCK $hz"
+echo "PSS_KiB CPU_percent PID comm"
+sample 1 | awk -v hz="$hz" -v start="$start" -v stop="$stop" '
+  NR == FNR {ticks[$1,$2] = $3; next}
+  {
+    cpu = (($1,$2) in ticks) ? $3 - ticks[$1,$2] : $3
+    printf "%d %.2f %d %s\n", $4, 100*cpu/(hz*(stop-start)), $1, $5
+  }
+' "$before" - | sort -nr
