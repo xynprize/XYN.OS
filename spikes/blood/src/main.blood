@@ -1,0 +1,32 @@
+namespace watch
+
+fn fill(fd: std.os.Fd, mut dst: [u8]) needs { std.os.Libc } fails { std.os.Errno } {
+    let end = dst.len
+    loop (at: u64 = 0) {
+        if at == dst.len { break }
+        let n = std.os.recv(fd, mut dst[at..end])?
+        if n == 0 { fail std.os.Errno { code: std.os.EPIPE } }
+        continue(at + n)
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.os.Errno, std.sys.IoError } {
+    provide { std.os.Libc } {
+        let fd = std.os.unix_connect("control.sock")?
+        defer std.os.close_quiet(move fd)
+        let msg = b"{\"apiVersion\":1,\"requestId\":\"watch\",\"command\":\"events.subscribe\",\"args\":{\"kinds\":[\"transport\",\"engine\"]}}"
+        let header: [u8; 4] = [0; 4]
+        std.bytes.store_u32_be_slice(mut header, 0, msg.len.to_u32())
+        std.os.send_all(fd, header)?
+        std.os.send_all(fd, msg)?
+        let payload: [u8; 8192] = [0; 8192]
+        loop {
+            fill(fd, mut header)?
+            let size = std.bytes.load_u32_be(header, 0).to_u64()
+            if size == 0 || size > payload.len { fail std.os.Errno { code: std.os.EINVAL } }
+            fill(fd, mut payload[0..size])?
+            std.sys.Stdio.write_out(payload[0..size])?
+            std.sys.Stdio.write_out(b"\n")?
+        }
+    }
+}
